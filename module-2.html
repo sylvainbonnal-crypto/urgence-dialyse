@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projet Quizz — Module 2</title>
+<meta name="claude:search" content="Quiz de formation aux gestes d’urgence en hémodialyse pour les infirmiers et les agents : organisation, communication, plan dur, manutention et rappels RCP. On répond à des QCM, des exercices de priorisation et d’association, avec une correction animée et un topo envoyé par mail à la fin. Fond bleu hospitalier, tracé d’ECG animé.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinique, calme, net — un outil de formation sérieux mais vivant
+   IDEA: la fiche réflexe plastifiée accrochée au chariot d'urgence
+   PICTURE: le tracé du scope qui défile dans le bandeau ; ensuite la question elle-même est l'outil
+   COLOUR and TYPE: bleu blouse profond, blanc, rouge urgence ; Archivo + Atkinson Hyperlegible
+   LAYOUT: bandeau + choix du module, puis une carte question centrale de 780px */
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f9,#0c151e);--card:light-dark(#fff,#142230);--ink:light-dark(#11202d,#e4ecf2);--mut:light-dark(#4f6070,#9badbc);--line:light-dark(#d6e0e8,#28394a);--soft:light-dark(#e8f0f6,#1a2c3c);--blue:#0e3d61;--red:light-dark(#d2302a,#ff6158);--ok:light-dark(#1d7a4c,#53c78f);--okbg:light-dark(#e3f4eb,#173527);--kobg:light-dark(#fbe7e5,#3a1c1b);--warn:light-dark(#a86200,#f0b35a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+button,select{font:inherit;color:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;position:relative;overflow:hidden;padding:clamp(26px,4vw,56px) max(5vw,16px) clamp(28px,4vw,52px)}
+.ecg{position:absolute;left:0;right:0;top:18px;height:110px;opacity:.5;pointer-events:none}
+.ecg svg{width:200%;height:100%;animation:run 9s linear infinite}
+@keyframes run{to{transform:translateX(-50%)}}
+.top .in{position:relative;max-width:1180px;margin:0 auto}
+.brand{display:flex;gap:12px;align-items:center;font-weight:700;font-size:15px;color:#bfe0f5;margin-bottom:64px}
+.brand i{width:26px;height:26px;border-radius:6px;background:#fff;position:relative;flex:none}
+.brand i::before,.brand i::after{content:"";position:absolute;background:var(--red);left:50%;top:50%;transform:translate(-50%,-50%)}
+.brand i::before{width:16px;height:5px}.brand i::after{width:5px;height:16px}
+.top h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:20ch}
+.top .lead{color:#d3e6f3;max-width:60ch;margin:14px 0 30px}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mod{display:flex;flex-direction:column;gap:10px;text-align:left;background:#fff;color:#11202d;border:0;border-radius:16px;padding:22px 22px 20px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s}
+.mod:hover{transform:translateY(-3px)}
+.mod .n{font:800 15px Archivo,sans-serif;color:var(--blue);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.mod .n span{background:#e8f0f6;border-radius:99px;padding:3px 10px;font:700 13px "Atkinson Hyperlegible",sans-serif}
+.mod h2{font-size:24px}
+.mod p{margin:0;color:#4f6070;font-size:15px}
+.mod .tags{display:flex;flex-wrap:wrap;gap:6px}
+.mod .tags b{font-size:13px;font-weight:700;background:#fbe7e5;color:#a32520;border-radius:6px;padding:2px 8px}
+.mod .go{margin-top:auto;padding-top:8px;font-weight:700;color:#d2302a}
+.cor-links{margin-top:18px;font-size:15px;color:#bfe0f5}
+.cor-links a{color:#fff}
+.mods.one{grid-template-columns:minmax(0,560px)}
+@media(max-width:700px){.mods{grid-template-columns:minmax(0,1fr)}.brand{margin-bottom:34px}}
+</style>
+<header class="top" id="top">
+  <div class="ecg" aria-hidden="true"><svg viewBox="0 0 1600 100" preserveAspectRatio="none"><path id="hdrEcg" fill="none" stroke="#7fd0ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
+  <div class="in">
+    <div class="brand"><i></i>ATIR · Formation gestes d’urgence en dialyse</div>
+    <div id="homeHead">
+      <h1>Projet Quizz&nbsp;: testez vos réflexes d’urgence</h1>
+      <p class="lead">Choisissez votre module. Chaque réponse est suivie d’une correction expliquée. Les exercices de priorisation se font en touchant les actions dans l’ordre.</p>
+      <div class="mods">
+        <button class="mod" data-go="module-1">
+          <div class="n">MODULE 1 <span>Infirmiers</span></div>
+          <h2>Les défaillances en dialyse</h2>
+          <p>Hypotension, chocs, sepsis, hémorragie de FAV, douleur thoracique, anaphylaxie, hyperkaliémie, OAP, fausse route, convulsion, AVC, ACR.</p>
+          <div class="tags"><b>Clinique</b><b>Pharmacologie</b><b>Communication</b><b>Priorisation</b></div>
+          <div class="go" id="m1count">Commencer →</div>
+        </button>
+        <button class="mod" data-go="module-2">
+          <div class="n">MODULE 2 <span>Infirmiers et agents</span></div>
+          <h2>Organisation, communication et plan dur</h2>
+          <p>Travailler en équipe dans l’urgence : rôles, alerte, boucle fermée, patient au sol, manutention, plan dur, rappels RCP et DSA.</p>
+          <div class="tags"><b>Communication</b><b>Organisation</b><b>Plan dur</b><b>RCP</b></div>
+          <div class="go" id="m2count">Commencer →</div>
+        </button>
+      </div>
+      <p class="cor-links">Espace formateur : <a href="#corrige-1">corrigé module 1</a> · <a href="#corrige-2">corrigé module 2</a></p>
+    </div>
+    <div id="quizHead" hidden>
+      <h1 id="qhTitle" style="font-size:clamp(26px,4vw,38px)"></h1>
+      <p class="lead" id="qhSub" style="margin-bottom:0"></p>
+    </div>
+  </div>
+</header>
+
+<style>
+main{max-width:820px;margin:0 auto;padding:26px 16px 70px}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:16px;font-size:15px;color:var(--mut)}
+.bar a{color:var(--mut)}
+.track{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .5s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3.5vw,34px);box-shadow:0 6px 24px rgba(10,40,70,.07)}
+.card.in{animation:rise .45s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px;background:var(--soft);color:var(--mut)}
+.chip.t{background:var(--blue);color:#fff}.chip.p{background:var(--kobg);color:var(--red)}
+.cas{background:var(--soft);border-left:4px solid var(--blue);border-radius:4px 10px 10px 4px;padding:12px 16px;margin-bottom:16px;font-size:16px}
+.cas b{color:var(--blue)}:root[data-theme=dark] .cas b{color:#8ccaf2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cas b{color:#8ccaf2}}
+.qt{font-size:clamp(21px,3vw,26px);margin-bottom:6px}
+.hint{color:var(--mut);font-size:15px;margin:0 0 16px;font-style:italic}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#8fb3cc}
+.opt .lt{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--blue);background:var(--soft)}.opt.sel .lt{background:var(--blue);color:#fff}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.good .lt{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--kobg)}.opt.bad .lt{background:var(--red);color:#fff}
+.opt.miss{border-color:var(--ok);border-style:dashed}
+.done .opt,.done .pi,.done .seg button,.done select{pointer-events:none}
+.act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+</style>
+<main id="quiz" hidden>
+  <div class="bar"><a href="#" class="toHome">← Accueil</a><div class="track"><i id="prog" style="width:0"></i></div><span id="qn"></span></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+
+<style>
+.ord{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.lab{font-size:13px;font-weight:700;color:var(--mut);margin:0 0 8px}
+#pool,#seq{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.pi{text-align:left;min-height:48px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.pi.used{opacity:.35}
+#seq{min-height:120px;border:2px dashed var(--line);border-radius:12px;padding:8px;counter-reset:s}
+#seq:empty::before{content:"Touchez les actions dans l’ordre où vous les feriez. Laissez de côté celles qui ne servent pas.";color:var(--mut);font-size:14px;padding:8px;display:block}
+#seq .pi{display:flex;gap:10px;align-items:center;width:100%;border-color:var(--blue);animation:pop .25s}
+#seq .pi::before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+#seq .pi.ok{border-color:var(--ok)}#seq .pi.ok::before{background:var(--ok)}
+#seq .pi.ko{border-color:var(--red)}#seq .pi.ko::before{background:var(--red)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.mrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow p{margin:0;font-weight:700;font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:6px 10px;border-radius:9px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.seg button.sel{border-color:var(--blue);background:var(--blue);color:#fff}
+.seg button.good{border-color:var(--ok);background:var(--ok);color:#fff}
+.seg button.bad{border-color:var(--red);background:var(--red);color:#fff}
+.seg button.miss{border-color:var(--ok);border-style:dashed}
+select{width:100%;min-height:46px;font-size:16px;border-radius:9px;border:2px solid var(--line);background:var(--card);padding:6px 10px}
+select.good{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--red);background:var(--kobg)}
+.fix{display:block;font-size:13px;color:var(--ok);font-weight:700;margin-top:4px}
+@media(max-width:600px){.ord,.mrow{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.fbx{margin-top:22px;border-radius:14px;padding:18px 20px;animation:slide .5s ease-out;border:2px solid}
+.fbx.ok{background:var(--okbg);border-color:var(--ok)}.fbx.ko{background:var(--kobg);border-color:var(--red)}.fbx.mid{background:var(--soft);border-color:var(--warn)}
+@keyframes slide{from{opacity:0;transform:translateY(-8px)}}
+.verdict{font:800 20px Archivo,sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+.verdict i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:17px;flex:none}
+.ok .verdict i{background:var(--ok)}.ko .verdict i{background:var(--red)}.mid .verdict i{background:var(--warn)}
+.ex{font-size:16px}.ex p{margin:8px 0}.ex ul{margin:6px 0;padding-left:20px}
+.key{margin:12px 0 0;padding:10px 14px;background:var(--card);border-radius:10px;font-size:15px}
+.key b{color:var(--red)}
+.exp{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:6px;counter-reset:e}
+.exp li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:9px;padding:8px 12px;font-size:15px;animation:pop .35s both}
+.exp li::before{counter-increment:e;content:counter(e);flex:none;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.exp li.x{text-decoration:line-through;color:var(--mut)}.exp li.x::before{content:"✕";background:var(--mut)}
+</style>
+
+<style>
+.viz{margin:4px 0 18px;border-radius:14px;background:#0b1c2b;color:#cfe8f7;padding:14px 16px}
+.viz .row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}
+.viz .row+.row{margin-top:6px;border-top:1px solid #20384c;padding-top:8px}
+.viz small{font-size:13px;line-height:1.3}
+.viz .row svg{width:100%;height:84px;display:block}
+.viz .row path{fill:none;stroke-width:2.2;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s linear forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.metro{display:flex;align-items:center;gap:22px}
+.heart{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a80,#d2302a);box-shadow:0 0 0 8px rgba(210,48,42,.18);flex:none;transition:transform .12s}
+.heart.b{transform:scale(.8)}
+.mc{font:800 40px Archivo,sans-serif;margin:0;line-height:1;color:#fff}
+.ms{margin:4px 0 0;font-size:14px;color:#9fc6df}
+@media(max-width:520px){.viz .row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+.res-top{display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:center}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:16}
+.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--red);stroke-linecap:round;transition:stroke-dashoffset 1.4s ease-out}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:800 46px Archivo,sans-serif;line-height:1}.ring span{font-size:14px;color:var(--mut)}
+.th{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:10px;align-items:center;font-size:15px;margin:8px 0}
+.th .t{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.th .t i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.2s ease-out}
+.th em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;background:var(--card)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.ans{margin:8px 0;padding:10px 14px;background:var(--okbg);border-radius:10px;font-size:15px}
+.ans ol,.ans ul{margin:4px 0;padding-left:22px}
+.cor h3{font-size:19px;margin:6px 0 8px}
+.cor .card{margin-bottom:16px}
+@media(max-width:600px){.res-top{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.th{grid-template-columns:128px minmax(0,1fr) 46px;font-size:14px}}
+</style>
+<style>
+.whoc{max-width:560px;margin:0 auto}
+.fld{display:grid;gap:6px;margin:0 0 16px}
+.fld label{font-weight:700;font-size:15px}
+.fld small{color:var(--mut);font-size:13px}
+.fld input{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.fld input:focus{border-color:var(--blue)}
+.err{color:var(--red);font-weight:700;min-height:1.4em;margin:0}
+.who-line{margin:0 0 14px;color:var(--mut);font-size:15px}
+.send{margin-top:24px;padding:18px 20px;border-radius:14px;background:var(--soft)}
+.send h3{font-size:20px;margin-bottom:6px}.send p{margin:4px 0}
+.send .to{font-size:15px;overflow-wrap:anywhere}.send .warn{color:var(--warn);font-weight:700}
+.send .small{font-size:14px;color:var(--mut)}.copied{color:var(--ok);font-weight:700;font-size:15px}
+.hgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.hc svg{width:100%;max-width:120px;height:auto;overflow:visible}
+.hc b{font-size:14px;color:#fff}.hc span{font-size:13px;color:#ffd27a;min-height:2.6em;line-height:1.3}.hc span.q{font:800 22px Archivo,sans-serif;color:#fff}
+.hemo .cont{fill:none;stroke:#5d7d96;stroke-width:3}
+.hemo .tick{stroke:#0b1c2b;stroke-width:1.5;opacity:.5}
+.hemo .blood{fill:#d2302a}
+.hemo .lvl{transform-box:fill-box;transform-origin:bottom;transition:transform 1.4s ease-in-out}
+.hemo .pump{transform-box:fill-box;transform-origin:center;animation:beat .9s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(.86)}}
+.hemo #hLum{transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease-in-out}
+.hemo .wall{fill:#cfe8f7;transition:transform 1.4s ease-in-out}
+.hemo .flow circle{fill:#ff9b94}
+.hemo .flow{animation:flow 1.6s linear infinite}
+@keyframes flow{to{transform:translateX(36px)}}
+.hemo .needle{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.25;transform-origin:60px 84px;transition:transform 1.6s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+.hemo .needle.on{opacity:1}
+.hcap{margin:6px 0 0;text-align:center;font-size:14px;color:#9fc6df}
+.replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
+@media(max-width:520px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main id="who" hidden>
+  <div class="bar"><a href="#" class="toHome">← Accueil</a></div>
+  <section class="card in whoc">
+    <h2 style="font-size:26px;margin-bottom:6px">Avant de commencer</h2>
+    <p style="color:var(--mut);margin:0 0 20px">Votre adresse sert à vous envoyer votre topo à la fin du quiz.</p>
+    <form id="whoF" novalidate>
+      <input type="hidden" id="wM">
+      <div class="fld"><label for="wMail">Votre adresse e-mail *</label><input id="wMail" type="email" autocomplete="email" inputmode="email" required placeholder="prenom.nom@exemple.nc"></div>
+      <div class="fld"><label for="wPre">Votre prénom</label><input id="wPre" type="text" autocomplete="given-name"><small>Rempli à partir de votre e-mail. Il apparaîtra dans le message SAED.</small></div>
+      <div class="fld"><label for="wForm">E-mails des formateurs urgence</label><input id="wForm" type="text" inputmode="email" autocomplete="off"><small>Ils recevront aussi votre topo. Séparez les adresses par une virgule.</small></div>
+      <p class="err" id="wErr" aria-live="polite"></p>
+      <div class="act"><button class="btn" type="submit">Commencer le quiz →</button></div>
+    </form>
+  </section>
+</main>
+<main id="res" hidden></main>
+<main id="cor" class="cor" hidden></main>
+
+<script>
+{
+const TUNNEL="<p>L’<b>effet tunnel</b> (ou tunnelisation attentionnelle), c’est quand toute l’attention se fixe sur <b>une seule tâche</b> pendant trop longtemps. Le cerveau filtre le reste : on n’entend plus les alarmes ni les collègues, on ne voit plus le scope.</p><ul><li><b>Ce qui le favorise</b> : le stress, un geste technique qui résiste (ponction, perfusion, intubation), la fatigue, le bruit, un leader qui met lui-même les mains dans l’action.</li><li><b>Comment le reconnaître</b> : la personne ne répond plus, répète le même geste, a perdu la notion du temps (« ça fait 5 minutes ? »).</li><li><b>Le danger</b> : on rate l’essentiel (SpO₂ qui chute, arrêt cardiaque, saignement).</li></ul><p><b>Pour l’éviter</b> : un leader qui garde les mains libres et la vue d’ensemble ; des tâches réparties ; anticiper (« et si… ? ») ; un point « On a / On fait / On anticipe » toutes les 3 minutes.</p><p><b>Pour en sortir</b> : un équipier dit le prénom, un fait et une proposition (« Laure, stop. SpO₂ 85 %. On met l’O₂ ? »). Pause de 10 secondes, puis on re-priorise. Chacun, agent ou IDE, peut le faire.</p>";
+/* ---------- QUESTIONS MODULE 1 (infirmiers) ---------- */
+const Q1=[];
+
+/* ---------- QUESTIONS MODULE 2 (infirmiers et agents) ---------- */
+const Q2=[
+{th:"Organisation",pub:"Tous",type:"qcu",q:"Comment définir une situation d’urgence ?",opts:["Une situation qui surprend tout le monde","Une situation qui engage, ou risque d’engager à court terme, la vie du patient","Une situation qui demande un médecin spécialiste"],ans:1,
+expl:"<p>Urgence vitale : <b>faire vite et bien</b>. Repérer, alerter, agir. Rester calme, ne pas crier, prioriser.</p>"},
+{th:"RCP",pub:"Tous",type:"qcu",viz:"metro",q:"Arrêt cardiaque chez un adulte : quel rythme ?",opts:["15 compressions / 2 insufflations","30 compressions / 2 insufflations","30 compressions / 1 insufflation","10 compressions / 1 insufflation"],ans:1,
+expl:"<p><b>30:2</b>. Si vous ne savez pas insuffler : massez sans vous arrêter. Le massage est ce qui fait circuler le sang vers le cerveau.</p>",key:"Chaque minute sans massage = 10 % de chances de survie en moins."},
+{th:"RCP",pub:"Tous",type:"qcu",q:"Qu’est-ce qu’un massage cardiaque efficace ?",opts:["Enfoncer de 5 à 6 cm, 100 à 120 fois par minute, en relâchant complètement","Enfoncer de 2 cm, 60 fois par minute","Enfoncer de 8 cm, 150 fois par minute","La profondeur n’a pas d’importance si on va vite"],ans:0,
+expl:"<p>Talon de la main au centre de la poitrine dénudée, bras tendus, <b>épaules à l’aplomb</b> du sternum. Se rapprocher et se rehausser si besoin (marchepied).</p>"},
+{th:"RCP",pub:"Tous",type:"qcu",q:"Le massage fatigue vite. Quand change-t-on de masseur ?",opts:["Toutes les 2 minutes, pendant l’analyse du DSA, avec une pause de moins de 10 secondes","Uniquement quand on n’en peut plus","Toutes les 10 minutes","Jamais, c’est toujours la même personne"],ans:0,
+expl:"<p>Après 2 minutes, la qualité baisse sans qu’on s’en rende compte. Le relais s’annonce : « Je prends le relais au prochain cycle. » <b>Tout le monde</b>, agent compris, peut masser.</p>"},
+{th:"RCP",pub:"Tous",type:"qcm",q:"Le DSA arrive. Qu’est-ce qui est juste ?",hint:"Plusieurs réponses possibles.",opts:["On l’allume et on suit la voix","On colle les électrodes sur la peau sèche sans arrêter le massage","Personne ne touche le patient pendant l’analyse et le choc","On attend le médecin pour le poser","On débranche d’abord le patient du générateur"],ans:[0,1,2],
+expl:"<p><b>Tout le monde peut utiliser un DSA</b>, sans médecin. Il passe avant la ventilation. Avant le choc, on le dit à voix haute : « Écartez-vous, je vais choquer… je choque. »</p><p>En dialyse : on arrête la pompe à sang, on ne perd pas de temps à débrancher.</p>"},
+{th:"RCP",pub:"Tous",type:"qcu",q:"On ventile au ballon (BAVU) à 4 mains, comme c’est maintenant recommandé. Qui fait quoi ?",opts:["Un soignant tient le masque bien appliqué avec ses deux mains, un deuxième presse le ballon, un troisième masse","Une seule personne fait tout : masque, ballon et massage","Deux personnes pressent le ballon en même temps","On arrête le massage pendant toute la ventilation"],ans:0,
+expl:"<p>Tenir le masque à deux mains, à la tête du patient, donne une bien meilleure étanchéité : l’air va dans les poumons et non à côté. Un agent peut tout à fait presser le ballon, sur les indications de l’IDE : <b>1 seconde</b> par insufflation, juste de quoi voir la poitrine se soulever.</p><p>Avec 3 personnes : 1 masse, 2 ventilent. On change de rôle toutes les 2 minutes.</p>",key:"4 mains = 2 pour le masque, 2 pour le ballon."},
+{th:"Plan dur",pub:"Tous",type:"qcu",q:"Pourquoi faut-il un plan dur pour masser un patient dans son lit ou son fauteuil ?",opts:["Sur un support mou, le matelas s’enfonce à la place de la poitrine : le massage ne sert presque à rien","Pour pouvoir déplacer le patient plus tard","Pour protéger le dos du soignant","Ce n’est pas utile si on appuie fort"],ans:0,
+expl:"<p>Sur le plan dur, la force va au cœur. Lit à air : mettre le matelas en <b>mode CPR</b> (dégonflage rapide). Un patient <b>au sol</b> est déjà sur un plan dur : on masse sur place.</p>"},
+{th:"Plan dur",pub:"Tous",type:"qcu",q:"Dans notre centre, où se trouve la planche de massage (plan dur) ?",opts:["Derrière le chariot d’urgence","Dans le bureau du cadre","Dans la réserve, sous les cartons","Il n’y en a pas"],ans:0,
+expl:"<p>« Tous le même chariot, tous ATIR » : le chariot est toujours au même endroit, avec la <b>planche derrière</b> et la bouteille d’O<sub>2</sub> sur le côté. Celui qui va chercher le chariot rapporte aussi le DSA et le plan dur.</p>"},
+{th:"Plan dur",pub:"Tous",type:"order",cas:"Un patient fait un arrêt cardiaque dans son fauteuil de dialyse. Vous êtes 2 IDE et 1 agent.",q:"Classez les étapes pour installer le plan dur. Deux actions sont à éviter.",items:["Commencer le massage tout de suite","L’agent apporte chariot, DSA et plan dur","Mettre le fauteuil (ou le lit) à plat","Tourner le patient sur le côté, en bloc, au signal","Glisser le plan dur sous le thorax et remettre le patient sur le dos","Reprendre aussitôt le massage (pause de moins de 10 s)","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],ans:[0,1,2,3,4,5],
+expl:"<p>Certaines actions se font <b>en même temps</b> : on masse pendant que l’agent va chercher le matériel. La pause pour glisser la planche doit être la plus courte possible.</p><p>Le plan dur se place sous le <b>thorax</b> (des épaules au bas des côtes), pas sous les fesses.</p>",key:"On ne s’arrête jamais de masser pour aller chercher du matériel."},
+{th:"Organisation",pub:"Tous",type:"qcu",q:"Un patient est au sol. Il est conscient et respire. Que faire en premier ?",opts:["Le relever vite pour le remettre dans son fauteuil","Le laisser au sol, le sécuriser, l’évaluer, appeler de l’aide","Le tirer par les bras jusqu’au lit","Le relever seul pour ne pas déranger les collègues"],ans:1,
+expl:"<p>Un patient au sol <b>n’est pas en danger</b> : il ne peut pas tomber plus bas. On en profite pour sécuriser (pompe arrêtée, lignes), évaluer et stabiliser.</p><p>La manutention ne se fait pas <b>dans</b> l’urgence : elle s’organise <b>pendant</b> l’urgence. On relève seulement avec le matériel adapté et assez de personnes.</p>"},
+{th:"Organisation",pub:"Tous",type:"order",cas:"<b>Mr Petelo, 130 kg</b>, est en séance depuis 3 h. Un bruit vous alerte : il est au sol, côté machine. Il ne répond pas et ne respire pas normalement.",q:"Classez les actions. Certaines ne sont pas prioritaires ou sont à éviter.",items:["Appeler à l’aide (sans quitter le patient)","Restituer si possible ; sinon arrêter la pompe et sécuriser lignes et aiguilles","Vérifier conscience et respiration (10 secondes maximum)","Alerter : 15 ou médecin en salle","Masser au sol (le sol sert de plan dur)","Poser le DSA dès son arrivée","Remettre le patient dans son lit","Débrancher complètement le patient avant d’appeler","Chercher le pouls pendant 1 minute"],ans:[0,1,2,3,4,5],
+expl:"<p>Avec plusieurs soignants, ces actions se font <b>en parallèle</b> : le leader les répartit.</p><ul><li>130 kg au sol : on <b>masse au sol</b>, on ne le remonte pas.</li><li><b>Restitution si possible</b> : le sang du circuit revient au patient. Elle est lancée par un soignant pendant que l’autre évalue, et ne doit jamais retarder le massage. <b>Sinon : sécurisation</b> (pompe arrêtée, lignes et aiguilles fixées) pour éviter l’arrachement et l’hémorragie.</li><li>Respiration absente ou anormale = arrêt cardiaque : on ne perd pas de temps à chercher le pouls.</li></ul>",key:"Au sol = plan dur naturel. On masse là où il est."},
+{th:"Organisation",pub:"Tous",type:"qcm",q:"Manutention : quelles règles protègent le dos du soignant ?",hint:"Plusieurs réponses possibles.",opts:["Pieds écartés, bonne stabilité (3 appuis)","Pousser avec les jambes, pas avec le dos","Tenir le patient au plus près de soi","Travailler à hauteur de ceinture (régler le lit)","Soulever vite, dos rond, pour gagner du temps","Tirer le patient par les bras"],ans:[0,1,2,3],
+expl:"<p>On répartit le poids entre plusieurs personnes et on utilise le matériel (lève-personne, drap de glisse). Tirer par les bras peut luxer une épaule.</p>"},
+{th:"Communication",pub:"Tous",type:"qcu",q:"Pour tourner un patient en bloc et glisser le plan dur, qui donne les ordres, et comment ?",opts:["Chacun tourne quand il est prêt","La personne placée à la tête : un ordre préparatoire (« Attention pour tourner vers moi… Prêts ? »), puis un ordre exécutoire (« Tournez ! »)","Le plus fort de l’équipe, en criant « Allez ! »","Le patient"],ans:1,
+expl:"<p>La personne à la tête tient l’axe tête-cou-tronc et voit toute l’équipe : c’est elle qui commande.</p><ul><li><b>Ordre préparatoire</b> : il annonce le geste et sa direction, chacun se met en place (« Attention pour tourner vers moi… Prêts ? » — les équipiers répondent « Prêt »).</li><li><b>Ordre exécutoire</b> : un mot court, qui déclenche le geste au même instant pour tous (« Tournez ! », « Levez ! »).</li></ul><p>Tout le monde bouge ensemble : pas de torsion pour le patient, pas de blessure pour les soignants.</p>",key:"Ordre préparatoire, « Prêts ? », puis ordre exécutoire."},
+{th:"Communication",pub:"Tous",type:"match",q:"Ordre préparatoire ou ordre exécutoire ?",rows:["« Attention pour le relevé, on soulève à mon ordre… »","« Levez ! »","« Laure, tu prends le massage au prochain cycle. »","« Relais ! »","« Écartez-vous, je vais choquer. »","« Je choque ! »"],cols:["Préparatoire","Exécutoire"],ans:[0,1,0,1,0,1],
+expl:"<p>Le <b>préparatoire</b> est plus long : il dit <b>qui</b>, <b>quoi</b> et <b>comment</b>, et laisse le temps de se préparer. L’<b>exécutoire</b> est très court et déclenche l’action au même moment pour tous. Entre les deux, on vérifie que tout le monde est prêt.</p>"},
+{th:"Organisation",pub:"Tous",type:"match",cas:"Exemple d’équipe en mise en situation : <b>2 IDE + 1 agent</b>.",q:"Qui fait quoi ?",rows:["Annonce « Je prends le lead », coordonne, répartit les tâches","Appelle le médecin ou le 15 avec un message structuré","Prépare les médicaments sur consigne médicale","Apporte chariot, DSA, plan dur et O₂","Ouvre les portes et guide le SMUR jusqu’à la salle","Rassure et éloigne les autres patients","Prend le relais du massage toutes les 2 minutes"],cols:["IDE leader","2e IDE","Agent","Tout le monde"],ans:[0,1,1,2,2,2,3],
+expl:"<p>Les rôles s’adaptent au nombre de personnes présentes. L’important : <b>un leader annoncé à voix haute</b>, et chacun connaît son rôle. Le leader coordonne, il ne fait pas tout, et il écoute les propositions de l’équipe.</p>"},
+{th:"Communication",pub:"Tous",type:"qcu",cas:"Le leader, Manu : « Marie, ramène le chariot d’urgence et dis-moi quand il est là. »",q:"Que répond Marie ?",opts:["Elle part sans rien dire","« Reçu, je vais le chercher. » … puis « Chariot arrivé. »","« Reçu, je vais le chercher. » … puis « Manu, chariot arrivé. »","« Ok » et elle reste pour regarder"],ans:2,
+expl:"<p><b>Boucle fermée</b> : j’entends, je répète, je fais, j’annonce. Sans retour, le leader ne sait pas si l’action est faite, et deux personnes risquent de faire la même chose.</p><p><b>On nomme celui à qui on parle</b> : « Manu, chariot arrivé. » Dans le bruit et le stress, une phrase lancée en l’air (« Chariot arrivé ») peut n’être entendue par personne. En entendant son prénom, le leader tourne la tête et enregistre l’information.</p>",key:"Prénom + information : « Manu, chariot arrivé. »"},
+{th:"Communication",pub:"Tous",type:"order",q:"Vous appelez le 15 pour un arrêt cardiaque. Mettez votre message dans l’ordre. Une action est à éviter.",items:["Je me présente et je donne l’adresse exacte du centre et un numéro de rappel","Ce qui se passe : patient de 65 ans en arrêt cardiaque pendant la dialyse","Ce qu’on fait : massage en cours, DSA posé, 1 choc délivré","Je réponds aux questions et j’applique les consignes","J’attends que le régulateur raccroche en premier","Je raccroche vite pour retourner masser"],ans:[0,1,2,3,4],
+expl:"<p>Le SAMU écoute et analyse les appels, envoie les moyens adaptés (SMUR = Service Mobile d’Urgence et de Réanimation) et cherche une place d’hospitalisation.</p>"},
+{th:"Communication",pub:"Tous",type:"qcu",q:"Dans la salle, tout le monde parle en même temps. Que faire ?",opts:["Le leader fait une pause de 10 s, parle calmement, nomme chaque personne et redonne les priorités","Parler plus fort que les autres","Chacun fait ce qu’il pense être bien","Quitter la salle"],ans:0,
+expl:"<p>Exemple : « Pause 10 secondes. Priorité 1 : le massage. Laure, tu masses. Manu, tu appelles le 15 et tu me dis quand c’est fait. » Les autres se taisent, sauf information importante.</p>"},
+{th:"Communication",pub:"Tous",type:"qcu",q:"Qu’est-ce que l’effet tunnel (tunnelisation) ?",opts:["Toute l’attention se fixe sur une seule tâche, trop longtemps : on n’entend et on ne voit plus le reste","Le fait de travailler dans un couloir étroit","Une technique pour se concentrer, à encourager","Le fait de bien suivre le protocole"],ans:0,
+expl:TUNNEL},
+{th:"Communication",pub:"Tous",type:"qcu",cas:"Laure, IDE, essaie de piquer la FAV depuis 5 minutes. Elle ne répond plus quand on lui parle. Sur le scope, la SpO₂ est à 85 %.",q:"Que dites-vous pour l’aider à sortir du tunnel ?",opts:["Rien, il ne faut pas la déranger","« Laure, stop. Ça fait 5 minutes. La SpO₂ est à 85 %. Je propose qu’on mette l’O₂ d’abord. Tu valides ? »","« Dépêche-toi ! »","Je lui prends l’aiguille des mains sans rien dire"],ans:1,
+expl:"<p>Pour faire sortir quelqu’un du tunnel :</p><ul><li><b>Son prénom</b> : il accroche l’attention (« Laure… ») ;</li><li><b>un fait</b> objectif, sans reproche (« Ça fait 5 minutes, SpO₂ 85 % ») ;</li><li><b>une proposition</b> et une question (« On met l’O₂ d’abord. Tu valides ? »).</li></ul><p>Agents comme IDE, <b>tout le monde a le droit et le devoir</b> de le faire. Ce n’est pas un manque de respect : c’est de la sécurité pour le patient.</p>",key:"Prénom + fait + proposition."},
+{th:"Communication",pub:"Tous",type:"qcu",q:"D’autres patients sont branchés dans la salle pendant l’urgence. Que faire ?",opts:["Une personne les rassure, explique simplement, surveille leurs séances et tire un paravent","On les ignore, l’urgence passe avant tout","On arrête toutes les séances","On leur demande d’aider"],ans:0,
+expl:"<p>Ils voient et entendent tout : stress, malaise, hypotension possibles. Après l’événement, un <b>temps d’échange</b> avec eux est prévu aussi.</p>"},
+{th:"Organisation",pub:"Tous",type:"qcu",q:"Quand vérifie-t-on le chariot d’urgence ?",opts:["Chaque mois (péremptions), chaque semaine (DSA, O₂, emplacement) et après chaque utilisation (traçabilité, scellé)","Une fois par an","Seulement quand on en a besoin","Quand le cadre le demande"],ans:0,
+expl:"<p>Le contenu doit être connu de <b>tous</b>. Tiroir 1 : intubation · 2 : perfusion · 3 : médicaments · 4 : solutés · 5 : ventilation et aspiration. Après usage : fiche de traçabilité et nouveau scellé.</p>"},
+{th:"Organisation",pub:"IDE",type:"qcu",q:"Un patient reçoit 4 L/min d’O₂ avec une bouteille de 5 L à 200 bars. Quelle autonomie avez-vous ?",hint:"Calcul de tête !",opts:["1 h 25","3 h 20","4 h 10","5 h"],ans:2,
+expl:"<p>Volume disponible = 5 L × 200 bars = <b>1 000 L</b>. 1 000 ÷ 4 = <b>250 min = 4 h 10</b>.</p>"},
+{th:"Organisation",pub:"IDE",type:"qcu",cas:"L’IDE des urgences vous appelle : une patiente en OAP vue cette nuit doit venir faire sa dialyse chez vous ce matin.",q:"Que faites-vous ?",opts:["Je refuse : elle doit aller dans un centre lourd","Je passe le téléphone à un collègue","Je demande aux urgences de contacter le néphrologue d’astreinte, qui me donnera les consignes","Je prépare la machine et l’O₂ sans rien demander"],ans:2,
+expl:"<p>Hors urgence vitale, c’est le <b>néphrologue</b> qui décide : dialyse sur place et avec quelles consignes, ou transfert. S’il y a urgence vitale (ACR, hémorragie, choc, AVC) : le SAMU.</p>"},
+{th:"Organisation",pub:"Tous",type:"qcu",q:"Que veut dire SMUR ?",opts:["Service Médical d’Urgence Réanimation","Service Médical Urbain de Réanimation","Service Mobile d’Urgence et de Réanimation","Service Médical d’Urgence Régional"],ans:2,
+expl:"<p>Le SMUR, c’est l’équipe mobile envoyée par le SAMU (centre 15). L’agent qui l’accueille et le guide fait gagner de précieuses minutes.</p>"},
+{th:"Communication",pub:"Tous",type:"qcu",q:"L’urgence est terminée. Que fait l’équipe ?",opts:["Un débriefing à chaud, sans jugement : ressenti, faits, ce qui a marché, ce qu’on améliore","On n’en parle plus","On cherche qui a fait une erreur","On remplit seulement le dossier"],ans:0,
+expl:"<p>Le débriefing <b>réduit le stress post-traumatique</b>. On laisse parler chacun, on reconstitue la chronologie, on regarde les facteurs humains (information perdue, rôles, stress). Plus tard : un débriefing approfondi (type RMM) pour améliorer les protocoles.</p>",key:"Pédagogie de l’erreur : on apprend ensemble, on ne juge pas."}
+];
+
+const M={1:{t:"Module 1 — Les défaillances en dialyse",s:"Public : infirmiers · Clinique, pharmacologie, communication",qs:Q1},
+         2:{t:"Module 2 — Organisation, communication et plan dur",s:"Public : infirmiers et agents · Les questions « IDE » sont pour les infirmiers, mais tout le monde peut essayer",qs:Q2}};
+const L="ABCDEFGHIJ";
+const $=s=>document.querySelector(s);
+let S=null;
+
+/* ECG du bandeau */
+(()=>{let d="M0 50";for(let i=0;i<8;i++){const o=i*200,y=50;d+=` L${o+30} ${y} Q${o+42} ${y-8} ${o+54} ${y} L${o+70} ${y} L${o+74} ${y+5} L${o+80} ${y-40} L${o+86} ${y+12} L${o+92} ${y} L${o+118} ${y} Q${o+138} ${y-14} ${o+158} ${y} L${o+200} ${y}`}$("#hdrEcg").setAttribute("d",d)})();
+$("#m1count").textContent=Q1.length+" questions · Commencer →";
+$("#m2count").textContent=Q2.length+" questions · Commencer →";
+const ONLY=2;
+if(ONLY){document.querySelectorAll("[data-go]").forEach(b=>{if(b.dataset.go!=="module-"+ONLY)b.remove()});$(".mods").classList.add("one");
+ $(".cor-links").innerHTML=`Espace formateur : <a href="#corrige-${ONLY}">corrigé du module ${ONLY}</a>`;
+ $("#homeHead .lead").textContent="Chaque réponse est suivie d’une correction expliquée. Les exercices de priorisation se font en touchant les actions dans l’ordre. À la fin, votre topo est envoyé par mail.";
+ $("#homeHead h1").innerHTML="Projet Quizz · Module "+ONLY}
+
+function ecgPath(k){const y=58;let d=`M0 ${y}`;const W=k==="h"?260:200;for(let b=0;b*W<600;b++){const o=b*W;
+ if(k==="n")d+=` L${o+20} ${y} Q${o+32} ${y-12} ${o+44} ${y} L${o+60} ${y} L${o+64} ${y+5} L${o+70} ${y-48} L${o+76} ${y+12} L${o+82} ${y} L${o+108} ${y} Q${o+128} ${y-18} ${o+148} ${y} L${o+W} ${y}`;
+ else d+=` L${o+50} ${y} L${o+55} ${y+4} L${o+68} ${y-30} L${o+86} ${y+18} L${o+100} ${y} L${o+116} ${y} L${o+136} ${y-52} L${o+156} ${y} L${o+W} ${y}`}return d}
+
+/* ---------- identité du stagiaire ---------- */
+const FORMATEUR="sbonnal@atir.asso.nc, emarteau@atir.asso.nc"; /* formateurs urgence */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let ID={p:"",e:"",f:""};
+try{ID.f=localStorage.getItem("pq-formateurs-v2")||FORMATEUR}catch(e){ID.f=FORMATEUR}
+const T=s=>String(s).split("{P}").join(esc(ID.p||"votre prénom"));
+function prenomDe(mail){const t=(mail.split("@")[0]||"").split(/[._\-0-9]+/).filter(Boolean)[0]||"";return t?t[0].toUpperCase()+t.slice(1).toLowerCase():""}
+const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const mails=s=>s.split(/[,;\s]+/).filter(Boolean);
+
+/* ---------- visuels ---------- */
+let hemoT=null;
+function viz(v,q){
+ if(v==="ecg")return `<div class="viz"><div class="row"><small>Normal<br>K⁺ = 4,5</small><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path pathLength="1" stroke="#7fd0ff" vector-effect="non-scaling-stroke" d="${ecgPath("n")}"/></svg></div><div class="row"><small>Mr P<br>K⁺ = 7,3</small><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path pathLength="1" stroke="#ff8a80" vector-effect="non-scaling-stroke" d="${ecgPath("h")}"/></svg></div></div>`;
+ if(v==="metro")return `<div class="viz metro"><div class="heart" id="heart"></div><div><p class="mc" id="mc">1</p><p class="ms" id="ms">compression · rythme 110 / min</p></div></div>`;
+ if(v==="hemo")return `<div class="viz hemo"><div class="hgrid">
+  <div class="hc"><svg viewBox="0 0 120 120"><rect x="30" y="8" width="60" height="104" rx="10" class="cont"/><rect x="35" y="13" width="50" height="94" rx="6" class="blood lvl" id="hLvl"/><path d="M35 40h50M35 70h50" class="tick"/></svg><b>Volémie</b><span id="hS0">normale</span></div>
+  <div class="hc"><svg viewBox="0 0 120 120"><g class="pump" id="hPump"><path d="M60 98 C20 72 16 40 38 30 C50 25 58 33 60 40 C62 33 70 25 82 30 C104 40 100 72 60 98Z" class="blood"/></g></svg><b>Pompe (cœur)</b><span id="hS1">normale</span></div>
+  <div class="hc"><svg viewBox="0 0 120 120"><rect x="6" y="42" width="108" height="36" class="blood" id="hLum"/><g class="flow" id="hFlow"><circle cx="10" cy="60" r="4"/><circle cx="46" cy="60" r="4"/><circle cx="82" cy="60" r="4"/></g><rect x="6" y="34" width="108" height="8" rx="3" class="wall" id="hW1"/><rect x="6" y="78" width="108" height="8" rx="3" class="wall" id="hW2"/></svg><b>Vaisseaux (RVS)</b><span id="hS2">normaux</span></div>
+  <div class="hc"><svg viewBox="0 0 120 120"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".5" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="hNeedle"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><b>PA</b><span id="hS3" class="q">?</span></div>
+ </div><p class="hcap" id="hCap">Patient normal…</p><button class="replay" id="hReplay">Rejouer l’animation</button></div>`;
+ return "";
+}
+function hemoSet(st){const r=st.r,lvl=$("#hLvl");if(!lvl)return;
+ lvl.style.transform=`scaleY(${st.v})`;
+ $("#hPump").style.animationDuration=(0.9/st.p)+"s";$("#hFlow").style.animationDuration=(1.6/st.p)+"s";
+ $("#hLum").style.transform=`scaleY(${r})`;$("#hW1").style.transform=`translateY(${18*(1-r)}px)`;$("#hW2").style.transform=`translateY(${-18*(1-r)}px)`;}
+function startHemo(q){const h=q.hv;clearTimeout(hemoT);hemoSet({v:1,r:1,p:1});["normale","normale","normaux"].forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="Patient normal…";
+ hemoT=setTimeout(()=>{hemoSet(h);h.lab.forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="… puis la situation de la question."},1300);
+ $("#hReplay").onclick=()=>startHemo(q);}
+function revealHemo(q){const n=$("#hNeedle");if(!n)return;hemoSet(q.hv);q.hv.lab.forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="Situation de la question : regardez l’aiguille de la PA.";n.style.transform=`rotate(${q.hv.pa}deg)`;n.classList.add("on");const s=$("#hS3");s.classList.remove("q");s.textContent=["monte","stable","↓","↓↓"][q.ans]}
+let metro=null;
+function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
+ metro=setInterval(()=>{if(n<30){n++;c.textContent=n;m.textContent=(n>1?"compressions":"compression")+" · rythme 110 / min";h.classList.add("b");setTimeout(()=>h.classList.remove("b"),140)}
+ else{ins++;c.textContent=ins<=2?"2":"…";m.textContent="insufflations (1 seconde chacune)";if(ins>=4){n=0;ins=0}}},545)}
+function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT)}
+
+function hint(q){return q.hint||({qcu:"Une seule réponse.",qcm:"Plusieurs réponses possibles.",order:"Touchez les actions dans l’ordre. Touchez une action de votre séquence pour la retirer.",match:"Choisissez une réponse pour chaque ligne."})[q.type]}
+function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":"Pour tous"}</span>`:""}</div>`}
+const useSeg=q=>q.multi||(q.cols.length<=4&&q.cols.every(c=>c.length<16));
+function body(q){
+ if(q.type==="qcu"||q.type==="qcm")return `<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-o="${k}"><span class="lt">${L[k]}</span><span>${o}</span></button>`).join("")}</div>`;
+ if(q.type==="order")return `<div class="ord"><div><p class="lab">Propositions</p><div id="pool">${S.ord.map(k=>`<button class="pi" data-p="${k}">${q.items[k]}</button>`).join("")}</div></div><div><p class="lab">Ma séquence</p><ol id="seq"></ol></div></div>`;
+ if(q.type==="match")return q.rows.map((r,i)=>`<div class="mrow"><p>${r}</p>${useSeg(q)?`<div class="seg${q.multi?" multi":""}">${q.cols.map((c,j)=>`<button data-r="${i}" data-c="${j}">${c}</button>`).join("")}</div>`:`<div><select data-r="${i}"><option value="-1">Choisir…</option>${q.cols.map((c,j)=>`<option value="${j}">${c}</option>`).join("")}</select></div>`}</div>`).join("");
+}
+
+function show(id){for(const x of ["quiz","res","cor","who"])$("#"+x).hidden=x!==id}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function head(m,pre){$("#homeHead").hidden=true;$("#quizHead").hidden=false;$("#qhTitle").textContent=(pre||"")+M[m].t;$("#qhSub").textContent=M[m].s}
+
+/* début : on demande l’e-mail à chaque nouveau quiz (tablette partagée) */
+function start(m){stopMetro();S=null;head(m);ID.p="";ID.e="";
+ $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");window.scrollTo(0,0);setTimeout(()=>$("#wMail").focus(),50)}
+$("#wMail").addEventListener("input",e=>{const p=$("#wPre");if(!p.dataset.touched)p.value=prenomDe(e.target.value.trim())});
+$("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1"});
+$("#whoF").addEventListener("submit",e=>{e.preventDefault();
+ const mail=$("#wMail").value.trim(),f=$("#wForm").value.trim(),p=$("#wPre").value.trim()||prenomDe(mail);
+ if(!okMail(mail)){$("#wErr").textContent="Merci d’entrer une adresse e-mail valide.";$("#wMail").focus();return}
+ if(f&&!mails(f).every(okMail)){$("#wErr").textContent="Une adresse de formateur n’est pas valide (séparez-les par une virgule).";$("#wForm").focus();return}
+ ID={p,e:mail,f};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
+ delete $("#wPre").dataset.touched;
+ S={m:+$("#wM").value,i:0,res:[],t0:new Date()};show("quiz");showQ()});
+
+function showQ(){
+ stopMetro();const m=M[S.m],q=m.qs[S.i],c=$("#card");
+ S.sel=q.type==="qcu"?null:q.type==="match"?q.rows.map(()=>q.multi?[]:-1):[];S.done=false;
+ if(q.type==="order")S.ord=shuffle(q.items.map((_,k)=>k));
+ $("#qn").textContent=`${S.i+1} / ${m.qs.length}`;$("#prog").style.width=(S.i/m.qs.length*100)+"%";
+ c.className="card";c.innerHTML=T(chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+viz(q.viz,q)+`<div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div>`);
+ void c.offsetWidth;c.classList.add("in");
+ if(q.viz==="metro")startMetro();
+ if(q.viz==="hemo")startHemo(q);
+ $("#val").onclick=()=>S.done?next():validate();
+ window.scrollTo({top:$("#quiz").offsetTop-10,behavior:"smooth"});
+}
+function canVal(q){if(q.type==="qcu")return S.sel!==null;if(q.type==="match")return S.sel.every(v=>q.multi?v.length>0:v>=0);return S.sel.length>0}
+function renderSel(){const q=M[S.m].qs[S.i];
+ if(q.type==="qcu"||q.type==="qcm")document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.toggle("sel",q.type==="qcu"?S.sel===k:S.sel.includes(k))});
+ if(q.type==="order"){document.querySelectorAll("#pool .pi").forEach(b=>b.classList.toggle("used",S.sel.includes(+b.dataset.p)));$("#seq").innerHTML=T(S.sel.map((k,p)=>`<li><button class="pi" data-s="${p}">${q.items[k]}</button></li>`).join(""))}
+ if(q.type==="match")document.querySelectorAll(".seg button").forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c;b.classList.toggle("sel",q.multi?S.sel[r].includes(c):S.sel[r]===c)});
+ $("#val").disabled=!canVal(q);
+}
+$("#card").addEventListener("click",e=>{if(!S||S.done)return;const q=M[S.m].qs[S.i];const b=e.target.closest("button");if(!b||b.id==="hReplay")return;
+ if(b.dataset.o!==undefined){const k=+b.dataset.o;if(q.type==="qcu")S.sel=k;else S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k]}
+ else if(b.dataset.p!==undefined){const k=+b.dataset.p;S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k]}
+ else if(b.dataset.s!==undefined){S.sel.splice(+b.dataset.s,1)}
+ else if(b.dataset.r!==undefined){const r=+b.dataset.r,c=+b.dataset.c;if(q.multi)S.sel[r]=S.sel[r].includes(c)?S.sel[r].filter(x=>x!==c):[...S.sel[r],c];else S.sel[r]=c}
+ else return;renderSel()});
+$("#card").addEventListener("change",e=>{if(!S||S.done||!e.target.matches("select"))return;S.sel[+e.target.dataset.r]=+e.target.value;renderSel()});
+
+const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+function score(q,sel){
+ if(q.type==="qcu")return sel===q.ans?1:0;
+ if(q.type==="qcm")return sameSet(sel,q.ans)?1:0;
+ if(q.type==="match")return sel.filter((v,i)=>q.multi?sameSet(v,q.ans[i]):v===q.ans[i]).length/q.rows.length;
+ if(q.type==="order"){if(sel.join()===q.ans.join())return 1;return sameSet(sel,q.ans)?.5:0}
+}
+function validate(){
+ const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;stopMetro();$("#card").classList.add("done");
+ if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans,mine=q.type==="qcu"?[S.sel]:S.sel;
+  document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.remove("sel");if(good.includes(k))b.classList.add(mine.includes(k)?"good":"miss");else if(mine.includes(k))b.classList.add("bad")})}
+ if(q.viz==="hemo")revealHemo(q);
+ let extra="";
+ if(q.type==="order"){document.querySelectorAll("#seq .pi").forEach((b,p)=>b.classList.add(S.sel[p]===q.ans[p]?"ok":"ko"));
+  const elim=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));
+  extra=`<p style="margin:6px 0 0;font-weight:700">Ordre attendu</p><ol class="exp">${q.ans.map((k,p)=>`<li style="animation-delay:${p*.12}s">${q.items[k]}</li>`).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.12}s">${q.items[k]}</li>`).join("")}</ol>`}
+ if(q.type==="match"){q.rows.forEach((_,i)=>{const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
+  document.querySelectorAll(`.seg button[data-r="${i}"]`).forEach(b=>{const c=+b.dataset.c;b.classList.remove("sel");if(want.includes(c))b.classList.add(mine.includes(c)?"good":"miss");else if(mine.includes(c))b.classList.add("bad")});
+  const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
+ const cls=sc===1?"ok":sc>0?"mid":"ko",txt=sc===1?"Bonne réponse":sc>0?(q.type==="order"?"Bonnes actions, mais pas dans le bon ordre":"En partie juste"):"À revoir",ic=sc===1?"✓":sc>0?"~":"✕";
+ $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
+ const v=$("#val");v.textContent=S.i<M[S.m].qs.length-1?"Question suivante →":"Voir mon score";v.disabled=false;
+ setTimeout(()=>$("#fb").scrollIntoView({behavior:"smooth",block:"nearest"}),80);
+}
+function next(){if(S.i<M[S.m].qs.length-1){S.i++;showQ()}else results()}
+
+function ansHTML(q){
+ if(q.type==="qcu")return `<b>Réponse :</b> ${q.opts[q.ans]}`;
+ if(q.type==="qcm")return `<b>Réponses :</b><ul>${q.ans.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`;
+ if(q.type==="order"){const el=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));return `<b>Ordre attendu :</b><ol>${q.ans.map(k=>`<li>${q.items[k]}</li>`).join("")}</ol><b>À éliminer :</b><ul>${el.map(k=>`<li>${q.items[k]}</li>`).join("")}</ul>`}
+ if(q.type==="match")return `<ul>${q.rows.map((r,i)=>`<li>${r} → <b>${q.multi?q.ans[i].map(c=>q.cols[c]).join(" + "):q.cols[q.ans[i]]}</b></li>`).join("")}</ul>`;
+}
+const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h).replace(/<br>|<\/li>|<\/p>/g,"\n").replace(/<li>/g,"  - ");return d.textContent.replace(/\n{2,}/g,"\n").trim()};
+
+function topo(full){
+ const m=M[S.m],qs=m.qs,tot=S.res.reduce((a,b)=>a+b,0),pct=Math.round(tot/qs.length*100);
+ const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i];th[q.th][1]++});
+ const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>S.res[i]<1);
+ let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.p} (${ID.e})\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
+ t+=miss.length?`Questions à reprendre (${miss.length}) :\n`:"Aucune erreur : bravo !\n";
+ miss.forEach(([q,i])=>{t+=`\n${i+1}. ${plain(T(q.q))}\n${plain(T(ansHTML(q)))}\n`;if(full)t+=`Explication : ${plain(T(q.expl))}\n`;if(q.key)t+=`À retenir : ${plain(q.key)}\n`});
+ return t;
+}
+function results(){
+ const m=M[S.m],qs=m.qs,tot=S.res.reduce((a,b)=>a+b,0),pct=Math.round(tot/qs.length*100);
+ $("#prog").style.width="100%";
+ const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i];th[q.th][1]++});
+ const msg=pct>=85?"Excellent : vos réflexes sont solides.":pct>=65?"Bon niveau. Quelques points à revoir avec le groupe.":pct>=40?"Des bases, mais plusieurs réflexes à retravailler en mise en situation.":"On reprend ensemble les points clés : c’est fait pour ça.";
+ const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>S.res[i]<1);
+ const C=2*Math.PI*84;
+ let mailBody=topo(false);if(mailBody.length>1700)mailBody=mailBody.slice(0,1700)+"\n…\n(Topo complet : bouton « Copier le topo complet » dans le quiz.)";
+ const to=[ID.e].concat(mails(ID.f));
+ const href=`mailto:${to.join(",")}?subject=${encodeURIComponent("Projet Quizz – "+m.t+" – "+ID.p)}&body=${encodeURIComponent(mailBody)}`;
+ $("#res").innerHTML=T(`<section class="card in"><p class="who-line">Stagiaire : <b>${esc(ID.p)}</b> · ${esc(ID.e)}</p><div class="res-top"><div class="ring"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="84"/><circle class="fg" id="fg" cx="100" cy="100" r="84" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div><b>${pct}%</b><span>${(Math.round(tot*10)/10).toString().replace(".",",")} / ${qs.length}</span></div></div>
+ <div><h2 style="font-size:clamp(26px,4vw,34px)">${msg}</h2><p style="color:var(--mut)">${m.t}</p>${Object.entries(th).map(([k,[a,n]])=>`<div class="th"><span>${k}</span><span class="t"><i data-w="${Math.round(a/n*100)}" style="background:${a/n>=.75?"var(--ok)":a/n>=.5?"var(--warn)":"var(--red)"}"></i></span><em>${Math.round(a/n*100)} %</em></div>`).join("")}</div></div>
+ <div class="send"><h3>Envoyer le topo</h3><p>Le bouton ouvre votre messagerie avec le topo déjà rempli. Il ne reste qu’à appuyer sur <b>Envoyer</b>.</p>
+ <p class="to">À : <b>${esc(ID.e)}</b>${ID.f?` · Formateurs urgence : <b>${mails(ID.f).map(esc).join("</b>, <b>")}</b>`:` · <span class="warn">aucune adresse formateur renseignée</span>`}</p>
+ <div class="act" style="justify-content:flex-start;margin-top:10px"><a class="btn" href="${href}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Envoyer le topo par mail</a><button class="btn ghost" id="copy">Copier le topo complet</button></div><p class="copied" id="copied" aria-live="polite"></p>
+ <p class="small">Si la messagerie ne s’ouvre pas : touchez « Copier le topo complet », puis collez-le dans un mail aux adresses ci-dessus.</p></div>
+ <div class="act" style="justify-content:flex-start"><button class="btn ghost" id="again">Recommencer</button><a class="btn ghost" href="#corrige-${S.m}" style="text-decoration:none;display:inline-flex;align-items:center">Corrigé complet</a><a class="btn ghost" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Accueil</a></div></section>
+ <h2 style="font-size:24px;margin:30px 0 10px">${miss.length?`Questions à reprendre au débriefing (${miss.length})`:"Aucune erreur : bravo !"}</h2>
+ ${miss.map(([q,i])=>`<details><summary>${i+1}. ${q.q}</summary><div class="ans">${ansHTML(q)}</div><div class="ex">${q.expl}</div></details>`).join("")}`);
+ show("res");
+ const mm=S.m;$("#again").onclick=()=>start(mm);
+ $("#copy").onclick=async()=>{const t=topo(true);try{await navigator.clipboard.writeText(t);$("#copied").textContent="Topo copié. Collez-le dans un mail."}catch(_){$("#copied").innerHTML=`<textarea readonly style="width:100%;min-height:200px;font-size:14px">${esc(t)}</textarea>Sélectionnez le texte puis copiez-le.`}};
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$("#fg").style.strokeDashoffset=C*(1-pct/100);document.querySelectorAll(".th i").forEach(i=>i.style.width=i.dataset.w+"%")}));
+ window.scrollTo({top:$("#res").offsetTop-10,behavior:"smooth"});
+}
+function corrige(m){
+ stopMetro();S=null;ID.p="";head(m,"Corrigé formateur · ");
+ $("#cor").innerHTML=`<div class="bar"><a href="#">← Accueil</a><span style="margin-left:auto"><a href="#module-${m}">Lancer le quiz</a></span></div>`+M[m].qs.map((q,i)=>`<section class="card">${chips(q,m)}${q.cas?`<div class="cas">${q.cas}</div>`:""}<h3>${i+1}. ${q.q}</h3><div class="ans">${ansHTML(q)}</div><div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</section>`).join("").split("{P}").join("[prénom du stagiaire]");
+ show("cor");window.scrollTo(0,0);
+}
+function home(){stopMetro();S=null;$("#homeHead").hidden=false;$("#quizHead").hidden=true;show("none");window.scrollTo(0,0)}
+function route(){let h=location.hash.slice(1);if(ONLY&&/[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
+ if(h==="module-1"||h==="module-2")start(+h.slice(-1));
+ else if(h==="corrige-1"||h==="corrige-2")corrige(+h.slice(-1));
+ else home()}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(location.hash==="#"+b.dataset.go)route();else location.hash=b.dataset.go}));
+document.querySelectorAll(".toHome").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);home()}));
+addEventListener("hashchange",route);
+route();
+}
+</script>
+</body>
+</html>
