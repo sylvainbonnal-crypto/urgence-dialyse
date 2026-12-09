@@ -382,8 +382,8 @@ expl:"<p>Gluconate de calcium 10 % = 1 g / 10 mL, <b>IVL sur 10 min au moins</b>
 expl:"<p>Risque d’<b>hypoglycémie</b>, parfois retardée de plusieurs heures. Contrôler la glycémie régulièrement, même après la dialyse.</p>"},
 {th:"Pharmacologie",type:"qcu",q:"Bradycardie symptomatique (FC 38, malaise). Le médecin prescrit de l’atropine en première intention. Que savez-vous ?",opts:["0,5 mg pur en IVD, à renouveler, maximum 3 mg","1 mg IM dans la cuisse","Perfusion continue de 1 mg dans 500 mL","Elle est contre-indiquée en dialyse"],ans:0,
 expl:"<p>Atropine 0,5 mg / 1 mL, <b>IVD pure</b>, renouvelable jusqu’à <b>3 mg</b>. C’est le seul médicament de la bradycardie qui reste dans le chariot ATIR (l’Isuprel a été retiré) : si l’atropine ne suffit pas, c’est le SMUR.</p><p>Chez le dialysé, une bradycardie doit faire penser à l’<b>hyperkaliémie</b> : calcium et dialyse.</p>"},
-{th:"Clinique",type:"qcm",cas:"<b>Mme A</b> n’est pas venue depuis 1 semaine. Dyspnée, expectoration mousseuse, PA 180/100, SpO₂ 88 % en air ambiant.",q:"OAP : que faites-vous avant la séance ?",hint:"Plusieurs réponses possibles.",opts:["Position semi-assise","O₂ au débit nécessaire pour obtenir une SpO₂ correcte","Scope, PA, SpO₂, i-STAT","Prévenir le médecin pour brancher vite (UF maximale en début de séance)","Remplissage vasculaire","Position de Trendelenburg"],ans:[0,1,2,3],
-expl:"<p>Le traitement de l’OAP du dialysé, c’est <b>la séance avec perte de poids</b> (UF isolée possible la 1re heure). Risordan IV possible sur prescription. Penser à l’hyperkaliémie associée.</p><p>O<sub>2</sub> <b>qsp SpO₂ correcte</b> (objectif fixé par le médecin) : lunettes 1 à 5 L/min, masque simple 5 à 10 L/min, masque haute concentration 10 à 15 L/min (réservoir toujours gonflé) si la SpO₂ reste basse. On adapte le débit en surveillant la SpO₂.</p>"},
+{th:"Clinique",type:"qcm",cas:"<b>Mme A</b> n’est pas venue depuis 1 semaine. Dyspnée, expectoration mousseuse, PA 180/100, SpO₂ 88 % en air ambiant.",q:"OAP : que faites-vous avant la séance ?",hint:"Plusieurs réponses possibles.",opts:["Position semi-assise","O₂ au débit nécessaire pour obtenir une SpO₂ correcte","Scope, PA, SpO₂, i-STAT","Prévenir le médecin pour brancher vite (UF maximale en début de séance)","Remplissage vasculaire","Position de Trendelenburg","ECG 12 dérivations","Bilan infectieux sur prescription (T°, hémocultures, CRP)"],ans:[0,1,2,3],bonus:[6,7],
+expl:"<p>Le traitement de l’OAP du dialysé, c’est <b>la séance avec perte de poids</b> (UF isolée possible la 1re heure). Risordan IV possible sur prescription. Penser à l’hyperkaliémie associée.</p><p><b>Sécurité : penser au diagnostic différentiel.</b> Un essoufflement en début de dialyse n’est pas toujours une surcharge. Un <b>infarctus</b> peut se présenter comme un OAP (ECG 12 dérivations), et un <b>sepsis</b> peut donner une dyspnée (température, bilan infectieux sur prescription). Ces deux réponses ne sont pas obligatoires, mais elles sont un bon réflexe.</p><p>O<sub>2</sub> <b>qsp SpO₂ correcte</b> (objectif fixé par le médecin) : lunettes 1 à 5 L/min, masque simple 5 à 10 L/min, masque haute concentration 10 à 15 L/min (réservoir toujours gonflé) si la SpO₂ reste basse. On adapte le débit en surveillant la SpO₂.</p>"},
 {th:"Clinique",type:"qcu",cas:"Un patient mange pendant la séance et s’étouffe. Il <b>tousse fort</b>, sa respiration est bruyante, il arrive à vous répondre.",q:"Que faites-vous ?",opts:["Je l’encourage à tousser, je le rassure et je reste avec lui","Je donne 5 claques dans le dos","Je fais 5 compressions abdominales","Je lui donne à boire"],ans:0,
 expl:"<p>C’est une <b>obstruction partielle</b> : l’air passe. Les manœuvres pourraient déplacer le corps étranger et bloquer complètement les voies aériennes.</p>"},
 {th:"Clinique",type:"qcu",cas:"Le même patient ne peut plus parler, <b>aucun son</b>, bouche ouverte, il s’agite.",q:"Que faites-vous ?",opts:["5 claques dans le dos, puis 5 compressions abdominales, à répéter","Je le fais tousser","Je pose une canule de Guedel","J’attends le médecin"],ans:0,
@@ -574,14 +574,14 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function score(q,sel){
  if(q.type==="qcu")return sel===q.ans?1:0;
  /* any : une seule bonne réponse cochée suffit ; bonne + fausse = en partie juste */
- if(q.type==="qcm"){if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}return sameSet(sel,q.ans)?1:0}
+ if(q.type==="qcm"){if(q.bonus)return sameSet(sel.filter(x=>!q.bonus.includes(x)),q.ans)?1:0;if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}return sameSet(sel,q.ans)?1:0}
  if(q.type==="match")return sel.filter((v,i)=>q.multi?sameSet(v,q.ans[i]):v===q.ans[i]).length/q.rows.length;
  if(q.type==="order"){if(sel.join()===q.ans.join())return 1;return sameSet(sel,q.ans)?.5:0}
 }
 function validate(again){
  const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;
  S.sv=S.sv||{};S.sv[S.i]={sel:JSON.parse(JSON.stringify(S.sel)),ord:S.ord};if(metro){clearInterval(metro);metro=null}$("#card").classList.add("done");
- if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans,mine=q.type==="qcu"?[S.sel]:S.sel;
+ if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans.concat(q.bonus||[]),mine=q.type==="qcu"?[S.sel]:S.sel;
   document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.remove("sel");if(good.includes(k))b.classList.add(mine.includes(k)?"good":"miss");else if(mine.includes(k))b.classList.add("bad")})}
  if(q.viz==="hemo")revealHemo(q);
  let extra="";
@@ -611,7 +611,7 @@ function next(){const a=answered(),n=a.length;
 
 function ansHTML(q){
  if(q.type==="qcu")return `<b>Réponse :</b> ${q.opts[q.ans]}`;
- if(q.type==="qcm")return `<b>${q.any?"Bonnes réponses (une seule suffit) :":"Réponses :"}</b><ul>${q.ans.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`;
+ if(q.type==="qcm")return `<b>${q.any?"Bonnes réponses (une seule suffit) :":"Réponses :"}</b><ul>${q.ans.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`+(q.bonus?`<b>Conseillé aussi (sécurité, non obligatoire) :</b><ul>${q.bonus.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`:"");
  if(q.type==="order"){const el=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));return `<b>Ordre conseillé :</b><ol>${q.ans.map(k=>`<li>${q.items[k]}</li>`).join("")}</ol><b>À éliminer :</b><ul>${el.map(k=>`<li>${q.items[k]}</li>`).join("")}</ul>`}
  if(q.type==="match")return `<ul>${q.rows.map((r,i)=>`<li>${r} → <b>${q.multi?q.ans[i].map(c=>q.cols[c]).join(" + "):q.cols[q.ans[i]]}</b></li>`).join("")}</ul>`;
 }
@@ -674,7 +674,7 @@ function corrige(m){
  show("cor");window.scrollTo(0,0);
 }
 function home(){stopMetro();S=null;document.body.classList.remove("inq");$("#homeHead").hidden=false;$("#quizHead").hidden=true;show("none");window.scrollTo(0,0)}
-function route(){let h=location.hash.slice(1);if(ONLY&&/[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
+function route(){let h=location.hash.slice(1);if(ONLY&&/^(module|corrige)-[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
  const qm=h.match(/^question-(\d+)$/);
  /* aperçu formateur : #question-8 ouvre directement la question 8, sans formulaire ni envoi de mail */
  if(qm){const n=Math.min(Math.max(1,+qm[1]),M[ONLY||1].qs.length);stopMetro();head(ONLY||1,"Aperçu · ");ID={p:"Formateur",e:"",f:""};S={m:ONLY||1,i:n-1,res:[],t0:new Date(),preview:true,sent:true};show("quiz");showQ();return}
