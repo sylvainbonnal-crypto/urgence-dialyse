@@ -336,6 +336,8 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .plg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .plg .k1{background:#9fc6df}.plg .k2{background:#c9a7e8}.plg .k3{background:#d2302a}.plg .k4{background:#cfd8e0}
 .psv .btop{transition:transform .9s ease-in-out}.psv.tren .btop,.psv.tren:not(.floor) .ptm{transform-box:view-box;transform-origin:200px 110px;transform:rotate(-5deg)}
+.psv.deb .ln{display:none}.psv.deb .pmp{animation:none}
+.psv.big .up rect,.psv.big .lg rect{transform-box:fill-box;transform-origin:center;transform:scaleY(1.55)}
 .psv .board{fill:#e6a23c;opacity:0;transition:opacity .4s}.psv.board .board{opacity:1}
 .psv .mask{fill:none;stroke:#53c78f;stroke-width:3;opacity:0}.psv.o2 .mask{opacity:1}
 .psv .scope{opacity:0;transition:opacity .4s}.psv.o2 .scope{opacity:1}.psv .ecgl{fill:none;stroke:#53c78f;stroke-width:2}
@@ -562,7 +564,9 @@ let posR=0,PQ=null;
 function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.pv==="fr")f.add("seat");(q.init||[]).forEach(x=>f.add(x));
  const D=(...a)=>a.forEach(x=>f.delete(x));
  for(const k of seq){const x=q.fx[k];
-  if(x==="bn")f.add("bN");else if(x==="br")f.add("bR");else if(x==="bc"||x==="pouls1")f.add("bC");
+  if(x==="bnr"){f.add("bN");f.add("bR")}
+  else if(x==="deb")f.add("deb");
+  else if(x==="bn")f.add("bN");else if(x==="br")f.add("bR");else if(x==="bc"||x==="pouls1")f.add("bC");
   else if(x==="aid")f.add("aid");else if(x==="frein")f.add("frein");
   else if(x==="lit"){f.add("flat");f.delete("tren")}
   else if(x==="mas"||x==="rep"){f.add("mass");D("side","pls")}
@@ -584,10 +588,10 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
 const BUB={bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
- res:"Restitution lancée",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
+ res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
  sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}`);$("#pBub").textContent=BUB[last]||"";
- $("#pScr").textContent=f.has("restit")?"RESTITUTION":"DIALYSE";
+ $("#pScr").textContent=f.has("deb")?"ARRÊT":f.has("restit")?"RESTITUTION":"DIALYSE";
  const B=q.bil||{};[["N","bN","n"],["R","bR","r"],["C","bC","c"]].forEach(([L,fl,k])=>{const e=$("#b"+L),v=B[k];
   if(f.has(fl)&&v){const pc=k==="c"&&seq.some(i=>q.fx[i]==="pouls1")&&!seq.some(i=>q.fx[i]==="bc");e.textContent=`${L} : ${pc?"pouls cherché 1 min…":v[0]}`;e.setAttribute("class","bl "+(pc?"bad":v[1]))}
   else{e.textContent=`${L} : ?`;e.setAttribute("class","bl")}});
