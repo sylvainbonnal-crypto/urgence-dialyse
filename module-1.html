@@ -565,6 +565,7 @@ function topo(full){
    Le mail part vers le 1er formateur, avec copie aux autres formateurs et au participant.
    La toute 1re fois, FormSubmit envoie un mail d'activation au 1er formateur : il faut cliquer sur le lien une fois. */
 function autoSend(m,pct,tot){
+ if(S.preview){const e=$("#sendSt");if(e)e.textContent="Mode aperçu : aucun mail envoyé.";return}
  if(S.sent)return;S.sent=true;
  const st=t=>{const e=$("#sendSt");if(e)e.innerHTML=t};
  const f=mails(ID.f),to=f[0]||ID.e,cc=[...f.slice(1),ID.e].filter((x,i,a)=>x&&x!==to&&a.indexOf(x)===i);
@@ -609,6 +610,9 @@ function corrige(m){
 }
 function home(){stopMetro();S=null;$("#homeHead").hidden=false;$("#quizHead").hidden=true;show("none");window.scrollTo(0,0)}
 function route(){let h=location.hash.slice(1);if(ONLY&&/[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
+ const qm=h.match(/^question-(\d+)$/);
+ /* aperçu formateur : #question-8 ouvre directement la question 8, sans formulaire ni envoi de mail */
+ if(qm){const n=Math.min(Math.max(1,+qm[1]),M[ONLY||1].qs.length);stopMetro();head(ONLY||1,"Aperçu · ");ID={p:"Formateur",e:"",f:""};S={m:ONLY||1,i:n-1,res:[],t0:new Date(),preview:true,sent:true};show("quiz");showQ();return}
  if(h==="module-1"||h==="module-2")start(+h.slice(-1));
  else if(h==="corrige-1"||h==="corrige-2")corrige(+h.slice(-1));
  else home()}
