@@ -7,32 +7,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: pédagogique, net, fait pour être projeté et commenté
-   IDEA: le banc d'essai hydraulique — l'équation au-dessus, le circuit animé en dessous, puis le patient
-   PICTURE: l'équation à trous alignée sur les dessins
+/* VOICE: pédagogique, net, fait pour être projeté ; le formateur mène, la salle cherche
+   IDEA: le banc d'essai hydraulique — l'équation à trous, le circuit animé dessous, puis le patient
+   PICTURE: une seule colonne : numéro du cas, équation, animation, participants, puis le cas clinique
    COLOUR and TYPE: bleu blouse, scène nuit, rouge sang, « ? » jaune ; Archivo + Atkinson Hyperlegible
-   LAYOUT: équation → animation + frise de temps → solution et cas clinique ; à droite le cas, les votes, le QR */
+   LAYOUT: barre de navigation (◀ Cas n ▶, menu, QR, solution), situation, scène, participants + QR, solution */
 :root{color-scheme:light dark;--bg:light-dark(#f2f6f9,#0c151e);--card:light-dark(#fff,#142230);--ink:light-dark(#11202d,#e4ecf2);--mut:light-dark(#4f6070,#9badbc);--line:light-dark(#d6e0e8,#28394a);--soft:light-dark(#e8f0f6,#1a2c3c);--blue:#0e3d61;--red:light-dark(#d2302a,#ff6158);--ok:light-dark(#1d7a4c,#53c78f);--okbg:light-dark(#e3f4eb,#173527)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
-button{font:inherit;color:inherit;cursor:pointer}
+button,select{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.top{background:var(--blue);color:#fff;padding:14px max(3vw,14px) 18px}
-.top .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.top h1{font-size:clamp(24px,3.4vw,38px);font-weight:800}
-.top p{color:#d3e6f3;margin:0;flex-basis:100%;max-width:70ch}
+.top{background:var(--blue);color:#fff;padding:12px max(3vw,14px)}
+.top .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.top h1{font-size:clamp(22px,3vw,34px);font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:14px max(3vw,14px) 60px}
 
-.wrap{max-width:1320px;margin:0 auto;padding:16px max(3vw,14px) 50px}
-.modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.modes button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
-.modes button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.modes .lib{border-color:var(--red);color:var(--red)}.modes .lib.on{background:var(--red);color:#fff}
-.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+/* barre du formateur */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.bar .nv{min-height:50px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.bar .nv:disabled{opacity:.35;cursor:default}
+.bar .num{font:800 clamp(26px,3.4vw,38px) Archivo,sans-serif;padding:0 6px;white-space:nowrap}
+.bar select{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-weight:700;font-size:17px}
+.bar .sp{flex:1}
+.bar .qb{min-height:50px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:700}
+.bar .sol{min-height:50px;padding:8px 18px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700}
+.bar .sol:disabled{opacity:.4;cursor:default}
+.sit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 12px;font-size:clamp(17px,1.6vw,20px)}
+.sit b{display:block;margin-top:6px;border-left:4px solid var(--red);padding-left:10px}
 
 /* scène sombre : équation + dessins + frise */
 .scene{background:#0b1c2b;color:#cfe8f7;border-radius:18px;padding:16px 16px 14px}
@@ -40,26 +44,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}
 .t{position:relative;background:#11283a;border:2px solid #2b4a63;border-radius:14px;padding:6px 4px 8px;text-align:center;transition:border-color .4s,box-shadow .4s}
 .t .lb{display:block;font-size:15px;color:#cfe8f7;font-weight:700;line-height:1.2}
-.t .ar{display:block;font:800 clamp(28px,3.6vw,44px)/1.1 Archivo,sans-serif;color:#e4ecf2;font-variant-numeric:tabular-nums}
+.t .ar{display:block;font:800 clamp(28px,3.6vw,46px)/1.1 Archivo,sans-serif;color:#e4ecf2}
 .t .ar.d{color:#ff8a80}.t .ar.u{color:#7fd0ff}
 .t[data-op]::after{content:attr(data-op);position:absolute;right:-22px;top:50%;transform:translateY(-50%);font:800 26px Archivo,sans-serif;color:#9fc6df;width:18px;text-align:center}
 .t.pa{background:#1b3346;border-color:#4c7594}
-.t.hid{border-style:dashed;border-color:#ffd27a}.t.hid .ar{color:#ffd27a}
-.t.hid{cursor:pointer}.t.hid:hover{background:#1e3a52}
+.t.hid{border-style:dashed;border-color:#ffd27a;cursor:pointer;animation:glow 1.8s ease-in-out infinite}.t.hid .ar{color:#ffd27a}.t.hid:hover{background:#1e3a52}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,210,122,.3)}}
 .t.bad{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.pk{margin-top:12px;background:#11283a;border:2px solid #ffd27a;border-radius:14px;padding:10px 12px;text-align:center}
-.pk p{margin:0 0 8px;font-weight:700;color:#fff}
-.pk .b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.pk button{min-height:48px;min-width:120px;padding:8px 14px;border-radius:12px;border:2px solid #3a5a74;background:#0b1c2b;color:#fff;font:800 18px Archivo,sans-serif}
-.pk button:hover{border-color:#ffd27a}
-.pk .fb{margin:8px 0 0;color:#ff8a80;font-weight:700;min-height:1.4em}
 .t.sol{border-color:#53c78f;box-shadow:0 0 0 5px rgba(83,199,143,.28);animation:pop .6s ease-out}
 @keyframes pop{40%{transform:scale(1.08)}}
 .brace{grid-column:1/4;margin-top:4px;height:14px;border:2px solid #5d7d96;border-top:0;border-radius:0 0 14px 14px}
 .dlab{grid-column:1/4;text-align:center;font-size:15px;color:#cfe8f7;margin-top:2px}
 .dlab b{font:800 22px Archivo,sans-serif;margin-left:6px}.dlab b.d{color:#ff8a80}.dlab b.u{color:#7fd0ff}.dlab b.q{color:#ffd27a}
 .side{grid-column:4/6;text-align:center;font-size:14px;color:#8fb3cc;margin-top:6px;align-self:end}
-
+.pk{margin-top:12px;background:#11283a;border:2px solid #ffd27a;border-radius:14px;padding:10px 12px;text-align:center}
+.pk[hidden]{display:none}
+.pk p{margin:0 0 8px;font-weight:700;color:#fff}
+.pk .b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pk button{min-height:48px;min-width:130px;padding:8px 14px;border-radius:12px;border:2px solid #3a5a74;background:#0b1c2b;color:#fff;font:800 18px Archivo,sans-serif}
+.pk button:hover{border-color:#ffd27a}
+.pk .fb{margin:8px 0 0;color:#ff8a80;font-weight:700;min-height:1.4em}
 .stage{margin-top:14px;padding-top:12px;border-top:1px solid #1f3a50}
 .el{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
 .el svg{width:100%;max-width:150px;height:auto;overflow:visible}
@@ -79,10 +83,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wall{fill:#cfe8f7;transition:transform .35s linear}
 .needle{stroke:#fff;stroke-width:4;stroke-linecap:round;transform-origin:60px 84px;transition:transform .35s linear}
 .cap{text-align:center;font-size:17px;color:#cfe8f7;margin:10px 0 0;min-height:1.6em;font-weight:700}
-
-/* frise de temps */
 .tl{margin-top:10px;background:#11283a;border-radius:12px;padding:10px 12px}
-.tlbar{position:relative}
 .tlbar input{width:100%;height:34px;margin:0;accent-color:#ffd27a;cursor:pointer}
 .tlz{position:relative;height:8px;margin:0 9px}
 .tlz span{position:absolute;top:0;height:8px;border-radius:4px}
@@ -97,62 +98,47 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tlb .tm{font-variant-numeric:tabular-nums;color:#9fc6df;font-size:14px}
 @media(max-width:620px){.cols{column-gap:16px}.t .lb{font-size:12px}.t[data-op]::after{right:-15px;font-size:18px}.el .q{font-size:40px}}
 
+/* participants + QR */
+.row2{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin-top:14px;align-items:start}
+@media(max-width:820px){.row2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px}
+.vh h3{font-size:20px}
+.vs{font-size:14px;color:var(--mut)}.vs.ok{color:var(--ok);font-weight:700}.vs.bad{color:var(--red);font-weight:700}
+.wait{color:var(--mut);margin:4px 0}
+.pt{width:100%;border-collapse:collapse;font-size:17px}
+.pt th,.pt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
+.pt th:first-child,.pt td:first-child{text-align:left;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt th.cur{background:var(--blue);color:#fff;border-radius:6px 6px 0 0}
+.pt td.cur{background:var(--soft)}
+.pt td.an{color:var(--mut)}.pt td.y{color:var(--ok);font-weight:700;font-size:1.2em}
+.pt td.nw{animation:fl 1.4s ease}@keyframes fl{0%{background:var(--okbg)}}
+.pt tfoot td{font-weight:700;border-bottom:0;color:var(--mut);font-size:15px}
+.lg{font-size:13px;color:var(--mut);margin:6px 0 0}
+.qrc{text-align:center}
+#qr{background:#fff;padding:8px;border-radius:12px;display:inline-block;line-height:0}
+#qr svg{width:min(190px,60vw);height:auto}
+.code{font-size:20px;font-weight:700;letter-spacing:.06em;margin:6px 0 2px}
+.url{font-size:12px;color:var(--mut);word-break:break-all}
+.qrw{font-size:13px;color:var(--red);margin:6px 0 0}
+.qrc .lk{border:0;background:none;color:var(--mut);text-decoration:underline;font-size:14px;margin-top:6px;min-height:32px}
+
 /* solution + cas clinique */
 .solu{margin-top:16px;animation:rise .5s ease-out}
 .solu[hidden]{display:none}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.solu h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
-.solu .ans{background:var(--okbg);border-radius:12px;padding:12px 16px;margin:8px 0 18px}
+.solu .tag{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok)}
+.solu .big{font:800 clamp(34px,5.4vw,60px)/1.05 Archivo,sans-serif;margin:4px 0 12px;color:var(--ink)}
+.solu .ans{background:var(--okbg);border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:18px}
 .solu .ans p{margin:6px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:10px}
+.solu h3{font-size:22px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px}
 .cc{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft)}
-.cc .tag{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
-.cc h3{font-size:21px;margin:2px 0 6px}
+.cc .ct{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
+.cc h4{font:800 22px/1.15 Archivo,sans-serif;margin:2px 0 6px}
 .cc p{margin:0 0 8px}
 .cc .mech{background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;margin:0}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-
-/* colonne de droite */
-aside{display:grid;gap:14px}
-.case h2{font-size:clamp(21px,2.4vw,26px);margin-bottom:8px}
-.case .sit{margin:0 0 12px}
-.ask{background:var(--soft);border-left:4px solid var(--red);border-radius:4px 10px 10px 4px;padding:12px 14px;font-weight:700;margin:0 0 14px}
-.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
-.btn:disabled{opacity:.45;cursor:default}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.kb{font-size:13px;color:var(--mut);margin:10px 0 0}
-.sl{margin:0 0 16px}
-.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:16px}
-.sl label span{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sl input{width:100%;height:44px;accent-color:var(--red)}
-.sl small{display:block;color:var(--mut);font-size:14px;margin-top:-4px}
-
-.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px}
-.vh h3{font-size:19px}
-.vs{font-size:14px;color:var(--mut)}.vs.ok{color:var(--ok);font-weight:700}.vs.bad{color:var(--red);font-weight:700}
-.pt{width:100%;border-collapse:collapse;font-size:16px}
-.pt th,.pt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}
-.pt th:first-child,.pt td:first-child{text-align:left;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pt th.cur{background:var(--blue);color:#fff;border-radius:6px 6px 0 0}
-.pt td.an{color:var(--mut)}.pt td.o{color:#c77700;font-weight:700}.pt td.y{color:var(--ok);font-weight:700}.pt td.x{color:var(--red);font-weight:700}
-.pt td.nw{animation:fl 1.4s ease}@keyframes fl{0%{background:var(--okbg)}}
-.pt tfoot td{font-weight:700;border-bottom:0;color:var(--mut)}
-.lg{font-size:13px;color:var(--mut);margin:6px 0 0}
-.vq{margin:10px 0 4px;font-weight:700}
-.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;align-items:center;gap:8px;margin:4px 0;font-size:15px}
-.bar .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
-.bar .fi{height:100%;background:#7d97ab;border-radius:6px;transition:width .5s}
-.bar.good .fi{background:var(--ok)}.bar.good{font-weight:700;color:var(--ok)}
-.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.wait{color:var(--mut);margin:4px 0}
-.qrc{text-align:center}
-#qr{background:#fff;padding:8px;border-radius:12px;display:inline-block;line-height:0}
-#qr svg{width:min(200px,60vw);height:auto}
-.code{font-size:22px;font-weight:700;letter-spacing:.06em;margin:6px 0 2px}
-.url{font-size:12px;color:var(--mut);word-break:break-all}
-.qrw{font-size:13px;color:var(--red);margin:6px 0 0}
-.qrb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.kb{font-size:13px;color:var(--mut);margin:10px 0 0;text-align:center}
 
 .qrov{position:fixed;inset:0;z-index:100;background:#fff;color:#13212c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
 .qrov[hidden]{display:none}
@@ -184,16 +170,25 @@ aside{display:grid;gap:14px}
 <header class="top"><div class="in">
  <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
  <h1>La pression artérielle : débit × résistances</h1>
- <p>Résolvez l’équation : trouvez la donnée cachée derrière le « ? ». Ce n’est pas toujours la PA.</p>
 </div></header>
 
 <main class="wrap">
- <div class="modes" id="modes"></div>
- <div class="main">
-  <div>
-   <section class="scene" aria-label="Équation et animation">
-    <p class="eqT" id="eqT">L’équation à résoudre</p>
-    <div class="cols" id="eq">
+ <nav class="bar" aria-label="Navigation entre les cas">
+  <button class="nv" id="prev" aria-label="Cas précédent">◀</button>
+  <span class="num" id="num" aria-live="polite"></span>
+  <button class="nv" id="next" aria-label="Cas suivant">▶</button>
+  <label class="sr" for="sel" style="position:absolute;left:-9999px">Aller au cas</label>
+  <select id="sel"></select>
+  <span class="sp"></span>
+  <button class="qb" id="qg2">QR code en grand</button>
+  <button class="sol" id="rev">Donner la solution</button>
+ </nav>
+
+ <p class="sit" id="sit"></p>
+
+ <section class="scene" aria-label="Équation et animation">
+  <p class="eqT">L’équation à résoudre : touchez le « ? » pour le remplir</p>
+  <div class="cols" id="eq">
      <div class="t" id="q-v" data-op="×"><span class="lb">Volémie</span><span class="ar"></span></div>
      <div class="t" id="q-c" data-op="×"><span class="lb">Contractilité</span><span class="ar"></span></div>
      <div class="t" id="q-f" data-op="×"><span class="lb">Fréq. cardiaque</span><span class="ar"></span></div>
@@ -211,8 +206,9 @@ aside{display:grid;gap:14px}
      <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="4.5"/><circle cx="36" cy="60" r="4.5"/><circle cx="66" cy="60" r="4.5"/><circle cx="96" cy="60" r="4.5"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><span class="st" id="sR"></span></div>
      <div class="el" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><span class="num" id="nP"></span><span class="st" id="sP"></span></div>
     </div>
-    <p class="cap" id="cap" aria-live="polite"></p>
-    <div class="tl" id="tl" hidden>
+    
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="tl" id="tl" hidden>
      <div class="tlbar">
       <div class="tlz" aria-hidden="true"><span class="z0" id="z0"></span><span class="z1" id="z1"></span><span class="z2" id="z2"></span></div>
       <input type="range" id="tlR" min="0" max="1000" value="0" aria-label="Chronologie de l’animation">
@@ -227,31 +223,26 @@ aside{display:grid;gap:14px}
       <label><input type="checkbox" id="tlL" checked> En boucle</label>
      </div>
     </div>
-   </section>
+   
+ </section>
 
-   <section class="solu card" id="solu" hidden aria-live="polite"></section>
-  </div>
-
-  <aside>
-   <div id="panel"></div>
-   <section class="card" id="votes" aria-labelledby="vT">
-    <div class="vh"><h3 id="vT">Premières réponses</h3><span class="vs" id="vS"></span></div>
-    <div id="vB"></div>
-   </section>
-   <section class="card" aria-labelledby="pT">
-    <div class="vh"><h3 id="pT">Participants</h3></div>
-    <div id="pB"></div>
-   </section>
-   <section class="card qrc" aria-labelledby="qT">
-    <h3 id="qT" style="font-size:19px;margin-bottom:8px">Scannez pour répondre</h3>
-    <div id="qr"></div>
-    <div class="code" id="qc"></div>
-    <div class="url" id="qu"></div>
-    <p class="qrw" id="qw" hidden>Le QR code ne fonctionnera qu’une fois la page en ligne (GitHub Pages).</p>
-    <div class="qrb"><button class="btn" id="qg">Afficher en grand</button><button class="btn ghost" id="qn">Nouvelle session</button></div>
-   </section>
-  </aside>
+ <div class="row2">
+  <section class="card" aria-labelledby="pT">
+   <div class="vh"><h3 id="pT">Participants</h3><span class="vs" id="vS"></span></div>
+   <div id="pB"></div>
+  </section>
+  <section class="card qrc" aria-labelledby="qT">
+   <h3 id="qT" style="font-size:18px;margin-bottom:8px">Scannez pour répondre</h3>
+   <div id="qr"></div>
+   <div class="code" id="qc"></div>
+   <div class="url" id="qu"></div>
+   <p class="qrw" id="qw" hidden>Le QR code ne fonctionnera qu’une fois la page en ligne (GitHub Pages).</p>
+   <button class="lk" id="qn">Nouvelle session (vider le tableau)</button>
+  </section>
  </div>
+
+ <section class="solu card" id="solu" hidden aria-live="polite"></section>
+ <p class="kb">Clavier : ← → changer de cas · Espace pause · S solution</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -267,7 +258,6 @@ const cls=a=>a==="?"?"q":sens(a);
 /* ---------- dessin ---------- */
 function fcPoints(f){const beats=Math.max(1,Math.round(3*f));let pts=[];const w=120/beats;for(let i=0;i<beats;i++){const o=i*w;pts.push(`${o},70 ${o+w*.35},70 ${o+w*.42},74 ${o+w*.5},30 ${o+w*.58},80 ${o+w*.65},70 ${o+w},70`)}return pts.join(" ")}
 let lastDur="",lastFl="",lastBeats=-1;
-/* show : valeurs dessinées ; real : vraies valeurs (PA, débit) ; hide : données masquées */
 function draw(show,real,hide){
  const R=calc(real);
  [["V","v"],["C","c"],["F","f"],["R","r"],["P","pa"]].forEach(([e,k])=>$("#e"+e).classList.toggle("hid",hide.includes(k)));
@@ -283,20 +273,20 @@ function draw(show,real,hide){
  $("#sR").textContent=show.r>1.1?"serrés":show.r<.9?"dilatés":"normaux";
  $("#nP").textContent=R.pas+"/"+R.pad;$("#sP").textContent="débit ≈ "+(R.d*5).toFixed(1).replace(".",",")+" L/min";
 }
-/* équation au-dessus des dessins */
 let found=new Set();
 function eqRender(p,hide,solved){
  TERMS.forEach(([k])=>{const t=$("#q-"+k),ok=solved||found.has(k),h=hide.includes(k)&&!ok,a=h?"?":arrowOf(p,k);
   t.classList.toggle("hid",h);t.classList.toggle("sol",ok&&hide.includes(k));
   if(h){t.setAttribute("role","button");t.tabIndex=0;t.setAttribute("aria-label",TNAME[k]+" : donnée cachée, toucher pour répondre")}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("aria-label")}
   const s=t.querySelector(".ar");s.textContent=a;s.className="ar "+cls(a)});
- const dh=!solved&&hide.some(k=>"vcf".includes(k)),a=dh?"?":arrowOf(p,"d");const d=$("#q-d");d.textContent=a;d.className=cls(a);
+ const dh=!solved&&hide.some(k=>"vcf".includes(k)&&!found.has(k)),a=dh?"?":arrowOf(p,"d");const d=$("#q-d");d.textContent=a;d.className=cls(a);
 }
 
 /* ---------- chronologie ---------- */
-const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE; /* début (patient normal), transformation, fin (tenue) */
+const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE;
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 $("#z0").style.cssText=`left:0;width:${T0/TOT*100}%`;$("#z1").style.cssText=`left:${T0/TOT*100}%;width:${TM/TOT*100}%`;$("#z2").style.cssText=`left:${(T0+TM)/TOT*100}%;width:${TE/TOT*100}%`;
+$("#tl").hidden=false;
 let view=null,solved=false,pos=0,playing=false,lastTs=0,raf=0,loops=0;
 function frame(){if(!view)return;
  const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM)));const p={};for(const k in N)p[k]=N[k]+(view.val[k]-N[k])*e;
@@ -316,28 +306,27 @@ $("#tlE").onclick=()=>seek(TOT-1,false);
 $("#tlRe").onclick=()=>{loops=0;seek(0,true)};
 $("#tlR").addEventListener("input",e=>{setPlay(false);seek(+e.target.value/1000*TOT)});
 
-/* ---------- les cas ---------- */
-const modes=$("#modes");
-modes.innerHTML=`<button class="lib" data-m="libre">Simulateur libre</button>`+CASES.map((c,i)=>`<button data-m="${c.id}">${i+1}. ${c.t}</button>`).join("");
-modes.addEventListener("click",e=>{const b=e.target.closest("button");if(b)open(b.dataset.m)});
-function open(id){modes.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===id));
- $("#solu").hidden=true;solved=false;found=new Set();$("#pk").hidden=true;
- if(id==="libre"){view=null;setPlay(false);pub({k:"case",c:null});return libre()}
- const i=CASES.findIndex(c=>c.id===id),c=CASES[i];view=c;loops=0;
- $("#tl").hidden=false;$("#eqT").textContent="L’équation à résoudre : que cache le « ? » ?";
- $("#panel").innerHTML=`<div class="card case"><p style="margin:0 0 6px;color:var(--mut);font-weight:700;font-size:14px">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p class="sit">${c.sit}</p><p class="ask">${c.ask}</p><button class="btn" id="rev">Donner la solution</button><div class="nav">${i>0?`<button class="btn ghost" data-n="${CASES[i-1].id}">← Précédent</button>`:""}${i<CASES.length-1?`<button class="btn ghost" data-n="${CASES[i+1].id}">Suivant →</button>`:""}</div><p class="kb">Touchez le « ? » de l’équation pour le remplir. Clavier : ← → changer de cas · Entrée résoudre · Espace pause</p></div>`;
- $("#rev").onclick=reveal;
- $("#panel").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>open(b.dataset.n));
- seek(0,true);pub({k:"case",c:id});renderVotes();renderPeople();
+/* ---------- les cas : le formateur fait avancer ---------- */
+$("#sel").innerHTML=CASES.map((c,i)=>`<option value="${c.id}">Aller au cas ${i+1}</option>`).join("");
+$("#sel").onchange=e=>open(e.target.value);
+$("#prev").onclick=()=>{const i=CASES.indexOf(view);if(i>0)open(CASES[i-1].id)};
+$("#next").onclick=()=>{const i=CASES.indexOf(view);if(i<CASES.length-1)open(CASES[i+1].id)};
+function open(id){const i=CASES.findIndex(c=>c.id===id),c=CASES[i];view=c;loops=0;solved=false;found=new Set();
+ $("#num").textContent=`Cas ${i+1} / ${CASES.length}`;$("#sel").value=id;$("#prev").disabled=i===0;$("#next").disabled=i===CASES.length-1;
+ $("#sit").innerHTML=`${c.sit}<b>${c.ask}</b>`;
+ $("#solu").hidden=true;$("#pk").hidden=true;$("#rev").disabled=false;
+ seek(0,true);pub({k:"case",c:id});renderPeople();
+ try{localStorage.setItem("rvs-cur",id)}catch(e){}
 }
 function reveal(){if(!view||solved)return;solved=true;$("#rev").disabled=true;$("#pk").hidden=true;
- if(pos<T0+TM)pos=T0+TM; /* on saute à la fin pour montrer la situation complète */
+ if(pos<T0+TM)pos=T0+TM;
  frame();
  const c=view,cl=clinOf(c.id);
- $("#solu").innerHTML=`<h2>Équation résolue</h2><div class="ans">${c.ans}</div><h2>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h2><div class="grid">${cl.map(x=>`<article class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>`;
- $("#solu").hidden=false;setTimeout(()=>$("#solu").scrollIntoView({behavior:"smooth",block:"nearest"}),500);
- rev.add(c.id);pub({k:"rev",c:c.id});renderVotes();renderPeople();
+ $("#solu").innerHTML=`<span class="tag">Équation résolue</span><h2 class="big">${c.t}</h2><div class="ans">${c.ans}</div><h3>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h3><div class="grid">${cl.map(x=>`<article class="cc"><span class="ct">Cas clinique</span><h4>${x.who}</h4><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>`;
+ $("#solu").hidden=false;setTimeout(()=>$("#solu").scrollIntoView({behavior:"smooth",block:"start"}),500);
+ pub({k:"rev",c:c.id});
 }
+$("#rev").onclick=reveal;
 
 /* toucher le « ? » pour le remplir */
 let pkK=null;
@@ -350,24 +339,14 @@ $("#pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   const left=view.hide.filter(k=>!found.has(k));if(left.length)askTerm(left[0]);else reveal()}
  else{const t=$("#q-"+pkK);t.classList.remove("bad");void t.offsetWidth;t.classList.add("bad");$("#pkF").textContent="Non : regardez les autres données et réessayez."}});
 
-/* simulateur libre */
-const SL=[["v","Volémie","le volume de sang dans les vaisseaux",.3,1.3],["c","Contractilité","la force de la pompe",.3,1.5],["f","Fréquence cardiaque","",.4,2],["r","RVS","le calibre des vaisseaux : haut = serrés",.4,1.8]];
-let P={...N};
-function libre(){$("#tl").hidden=true;$("#eqT").textContent="L’équation en direct";$("#cap").textContent="Bougez les curseurs : tout se recalcule en direct.";
- $("#panel").innerHTML=`<div class="card"><h2 style="font-size:24px;margin-bottom:14px">Simulateur libre</h2>${SL.map(([k,l,h,a,b])=>`<div class="sl"><label for="s${k}">${l} <span id="l${k}"></span></label><input type="range" id="s${k}" min="${a}" max="${b}" step=".05" value="${P[k]}">${h?`<small>${h}</small>`:""}</div>`).join("")}<button class="btn ghost" id="reset">Patient normal</button></div>`;
- const upd=()=>{SL.forEach(([k])=>{P[k]=+$("#s"+k).value;$("#l"+k).textContent=k==="f"?Math.round(75*P[k])+" /min":Math.round(P[k]*100)+" %"});draw(P,P,[]);eqRender(P,[],false)};
- SL.forEach(([k])=>$("#s"+k).addEventListener("input",upd));$("#reset").onclick=()=>{P={...N};SL.forEach(([k])=>$("#s"+k).value=1);upd()};upd();renderVotes();
-}
-
 /* clavier (projection) */
-addEventListener("keydown",e=>{if(!$("#qrov").hidden||e.target.closest("input,textarea,select"))return;if(!view)return;
- const i=CASES.indexOf(view);
- if(e.key==="ArrowRight"&&i<CASES.length-1){e.preventDefault();open(CASES[i+1].id)}
- else if(e.key==="ArrowLeft"&&i>0){e.preventDefault();open(CASES[i-1].id)}
- else if(e.key==="Enter"&&!e.target.closest("button,.t")){e.preventDefault();reveal()}
- else if(e.key===" "&&!e.target.closest("button")){e.preventDefault();$("#tlP").click()}});
+addEventListener("keydown",e=>{if(!$("#qrov").hidden||e.target.closest("input,textarea,select"))return;
+ if(e.key==="ArrowRight"){e.preventDefault();$("#next").click()}
+ else if(e.key==="ArrowLeft"){e.preventDefault();$("#prev").click()}
+ else if((e.key==="s"||e.key==="S")&&!e.ctrlKey&&!e.metaKey){reveal()}
+ else if(e.key===" "&&!e.target.closest("button,.t")){e.preventDefault();$("#tlP").click()}});
 
-/* ---------- QR code et réponses en direct (ntfy.sh) ---------- */
+/* ---------- QR code et participants en direct (ntfy.sh) ---------- */
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
 let SES="";try{SES=localStorage.getItem("rvs-ses")||""}catch(e){}
@@ -375,12 +354,11 @@ if(!SES){SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}}
 const topic=()=>"rvs-dialyse-"+SES.toLowerCase();
 const gameUrl=()=>new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES;
 function pub(o){fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{})}
-const answers={},people=new Map();let es=null,opened=false,errT=0,rpT=0;
-function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,200);$("#qc").textContent="Session "+SES;$("#qu").textContent=u;$("#qw").hidden=location.protocol==="https:"}
+const people=new Map();let es=null,opened=false,errT=0,rpT=0;
+function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,190);$("#qc").textContent="Session "+SES;$("#qu").textContent=u;$("#qw").hidden=location.protocol==="https:"}
 function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
-/* un nouveau téléphone arrive : on lui renvoie le cas en cours */
-function rebroadcast(){clearTimeout(rpT);rpT=setTimeout(()=>{pub({k:"case",c:view?view.id:null});if(view&&solved)pub({k:"rev",c:view.id})},1200)}
-function connect(){setQR();if(es)es.close();for(const k in answers)delete answers[k];people.clear();opened=false;renderVotes();renderPeople();
+function rebroadcast(){clearTimeout(rpT);rpT=setTimeout(()=>{if(view){pub({k:"case",c:view.id});if(solved)pub({k:"rev",c:view.id})}},1200)}
+function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPeople();
  $("#vS").textContent="connexion…";$("#vS").className="vs";clearTimeout(errT);
  errT=setTimeout(()=>{if(!opened){$("#vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer)";$("#vS").className="vs bad"}},8000);
  try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){$("#vS").textContent="hors ligne";return}
@@ -389,42 +367,35 @@ function connect(){setQR();if(es)es.close();for(const k in answers)delete answer
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
   if(!m||typeof m.id!=="string")return;const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
   if(m.k==="hi"){const isNew=!people.has(id);const p=people.get(id)||{n,c:new Map()};p.n=n;people.set(id,p);if(isNew&&Date.now()/1000-(d.time||0)<60)rebroadcast();status();renderPeople();return}
-  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c||!m.a)return;
-  const a={};for(const k of c.hide)if(["d","n","u"].includes(m.a[k]))a[k]=m.a[k];
-  const full=c.hide.every(k=>a[k]);
-  const p=people.get(id)||{n,c:new Map()};p.n=n;p.c.set(c.id,{a,ok:!!m.ok,e:Math.max(0,+m.e||0)});p.fresh=c.id;people.set(id,p);
-  if(full)(answers[c.id]=answers[c.id]||new Map()).set(id,a);status();renderPeople();if(view&&view.id===c.id)renderVotes()}}
-const rev=new Set();
+  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
+  const p=people.get(id)||{n,c:new Map()};p.n=n;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
+  status();renderPeople()}}
+/* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
 function renderPeople(){const B=$("#pB");
  if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et entrent leur prénom.</p>`;return}
- let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th title="${c.t}"${view&&view.id===c.id?' class="cur"':""}>${i+1}</th>`).join("")}</tr></thead><tbody>`;
- for(const p of people.values()){h+=`<tr><td>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),nw=p.fresh===c.id?" nw":"";if(!r)return "<td></td>";
-   if(r.ok)return r.e?`<td class="o${nw}" title="trouvé après ${r.e} erreur${r.e>1?"s":""}">✓</td>`:`<td class="y${nw}" title="trouvé du premier coup">✓</td>`;
-   return `<td class="${r.e?"x":"an"}${nw}" title="en cours">${r.e?"✗":"●"}</td>`}).join("")+"</tr>";p.fresh=null}
- h+=`</tbody><tfoot><tr><td>${people.size} participant${people.size>1?"s":""}</td>${CASES.map(c=>{const A=answers[c.id];return `<td>${A?A.size:""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> du premier coup · <b style="color:#c77700">✓</b> après une erreur · <b style="color:var(--red)">✗</b> s’est trompé, cherche encore · ● en cours</p>`;
- B.innerHTML=h}
-function renderVotes(){const B=$("#vB");
- if(!view){B.innerHTML=`<p class="wait"><b>Choisissez un cas</b> dans la liste en haut : il s’affiche aussitôt sur les téléphones. En « Simulateur libre », les téléphones attendent.</p>`;return}
- const A=answers[view.id]||new Map(),n=A.size;
- if(!n){B.innerHTML=`<p class="wait">En attente des réponses… Les participants scannent le QR code.</p>`;return}
- let h=`<p class="wait" style="margin:0">${n} réponse${n>1?"s":""}</p>`;
- for(const k of view.hide){const ct={d:0,n:0,u:0};for(const a of A.values())ct[a[k]]++;const good=dirOf(view,k);
-  h+=`<p class="vq">${TNAME[k]} ?</p>`+["d","n","u"].map(v=>`<div class="bar${solved&&v===good?" good":""}"><span>${DIRL[v]}${solved&&v===good?" ✓":""}</span><span class="tr"><span class="fi" style="display:block;width:${Math.round(ct[v]/n*100)}%"></span></span><b>${ct[v]}</b></div>`).join("")}
- if(solved){let ok=0;for(const a of A.values())if(view.hide.every(k=>a[k]===dirOf(view,k)))ok++;h+=`<p style="margin:10px 0 0;font-weight:700;color:var(--ok)">${ok} / ${n} ont résolu l’équation</p>`}
+ const cur=view?view.id:null;
+ let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}</tr></thead><tbody>`;
+ for(const p of people.values()){h+=`<tr><td>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
+   if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓</td>`}
+   if(r===false)return `<td class="an${k}" title="cherche">●</td>`;return `<td class="${k.trim()}"></td>`}).join("")+"</tr>";p.fresh=null}
+ h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche</p>`;
  B.innerHTML=h}
 let lastFocus=null;
-$("#qg").onclick=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u;$("#qrov").hidden=false;$("#qclose").focus()};
+const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u;$("#qrov").hidden=false;$("#qclose").focus()};
+$("#qg2").onclick=bigQR;
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
-$("#qn").onclick=()=>{if(!confirmNew())return;SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}rev.clear();connect();if(view)pub({k:"case",c:view.id})};
-let armed=0;function confirmNew(){const b=$("#qn");if(armed)return armed=0,b.textContent="Nouvelle session",true;armed=1;b.textContent="Confirmer : nouveau QR";setTimeout(()=>{armed=0;b.textContent="Nouvelle session"},4000);return false}
+let armed=0;
+$("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirmer : nouveau QR code, tableau vidé";setTimeout(()=>{armed=0;b.textContent="Nouvelle session (vider le tableau)"},4000);return}
+ armed=0;b.textContent="Nouvelle session (vider le tableau)";SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();if(view)pub({k:"case",c:view.id})};
 
 /* menu */
 {const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
 
 connect();
-open("libre");
-if(location.hash==="#qr")$("#qg").click();
+let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
+open(start);
+if(location.hash==="#qr")bigQR();
 }
 </script>
 </body>

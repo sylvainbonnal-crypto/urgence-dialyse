@@ -81,6 +81,9 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 
 .res{background:var(--okbg);border-radius:14px;padding:12px 14px;margin-bottom:12px;animation:rise .45s ease-out}
 .res p{margin:6px 0}
+.res .tg{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin:0}
+.res .big{font:800 30px/1.08 Archivo,sans-serif;margin:2px 0 8px}
+.chips[hidden]{display:none}
 .cc{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .cc .tag{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
 .cc h3{font:800 19px/1.15 Archivo,sans-serif;margin:2px 0 6px}.cc p{margin:0 0 6px}
@@ -193,13 +196,13 @@ $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!
 function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.done[c.id]?"ok":""}">${i+1}</button>`).join("");
  const n=CASES.filter(c=>S.done[c.id]).length;$("score").textContent=n+" / "+CASES.length+" équations résolues"+(n===CASES.length?" : bravo !":"")}
 function render(){chips();pkK=null;$("pk").hidden=true;
- if(!cur){$("top").innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul.<br>Vous pouvez aussi toucher un numéro.</p>`;$("scene").hidden=true;$("out").innerHTML="";return}
+ if(!cur){$("top").innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul.</p>`;$("scene").hidden=true;$("out").innerHTML="";return}
  const i=CASES.findIndex(c=>c.id===cur),c=CASES[i];
- $("top").innerHTML=`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p style="margin:0">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
+ $("top").innerHTML=`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><p style="margin:0">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
  $("scene").hidden=false;
  const solved=isSolved(c.id);$("tap").textContent=solved?"":"👆 Touchez le « ? » jaune pour répondre";
- if(solved){const cl=clinOf(c.id),e=S.err[c.id]||0;
-  $("out").innerHTML=`<div class="res"><p style="font-weight:700;font-size:19px">${S.done[c.id]?(e?"Trouvé ! (après "+e+" erreur"+(e>1?"s":"")+")":"Bravo, du premier coup !"):"La solution"}</p>${c.ans}</div><div class="card"><h2>${cl.length>1?"Les cas cliniques":"Le cas clinique"}</h2>${cl.map(x=>`<div class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p>${x.mech}</p></div>`).join("")}</div>`}
+ if(solved){const cl=clinOf(c.id);
+  $("out").innerHTML=`<div class="res"><p class="tg">${S.done[c.id]?"Trouvé !":"La solution"}</p><h2 class="big">${c.t}</h2>${c.ans}</div><div class="card"><h2>${cl.length>1?"Les cas cliniques":"Le cas clinique"}</h2>${cl.map(x=>`<div class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p>${x.mech}</p></div>`).join("")}</div>`}
  else $("out").innerHTML="";
  pos=solved?T0+TM:0;frame()}
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;render();scrollTo({top:0,behavior:"smooth"})});
@@ -216,8 +219,8 @@ $("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.t
  CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})});
 if(TOPIC){whoView();
  try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let opened=false;
-  setTimeout(()=>{if(!opened)st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")},8000);
-  es.onopen=()=>{opened=true;if(S.n)hello()};
+  setTimeout(()=>{if(!opened)$("chips").hidden=false;if(!opened)st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")},8000);
+  es.onopen=()=>{opened=true;$("chips").hidden=true;if(S.n)hello()};
   es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
    if(!m)return;
    if(m.k==="case"&&m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}

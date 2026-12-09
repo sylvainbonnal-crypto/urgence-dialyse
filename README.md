@@ -22,13 +22,14 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 
 ## Utiliser PA = débit × RVS
 
-1. Projeter `rvs.html`, cliquer **Afficher en grand** : les participants scannent le QR code.
-2. Choisir un cas : il s'affiche tout seul sur les téléphones. L'animation tourne en boucle (frise : Début, Fin, Rejouer).
-3. Les votes arrivent à droite. Cliquer **Résoudre l'équation** : la solution et le cas clinique s'affichent, à l'écran et sur les téléphones.
+1. Projeter `rvs.html`, cliquer **QR code en grand** : les participants scannent et entrent leur prénom.
+2. Le formateur fait avancer les cas avec ◀ ▶ (ou le menu « Aller au cas »). Seul le numéro est affiché, pas le titre. Le cas s'affiche tout seul sur les téléphones.
+3. Chacun touche le « ? » de l'équation pour le remplir. Dès que c'est juste, le titre du cas, l'explication et le cas clinique apparaissent (à l'écran si on répond au tableau, sur le téléphone pour chacun).
+4. Le tableau « Participants » montre qui a trouvé (✓) et qui cherche (●), sans classement. « Donner la solution » affiche la réponse partout.
 
-Clavier : ← → changer de cas · Entrée résoudre · Espace pause.
+Clavier : ← → changer de cas · Espace pause · S solution.
 
-Les réponses passent par le service gratuit ntfy.sh, sans nom (réponses anonymes).
+Les réponses passent par le service gratuit ntfy.sh : prénoms ou noms d'équipe uniquement.
 
 ## Mettre à jour une page
 
