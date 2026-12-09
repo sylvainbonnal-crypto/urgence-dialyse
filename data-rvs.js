@@ -1,20 +1,22 @@
 /* ===== Données communes (page formateur + jeu téléphone) ===== */
 const N={v:1,c:1,f:1,r:1};
-/* Cas : valeurs (1 = normal) et données cachées (le « ? » de l'équation) */
+/* Cas : valeurs (1 = normal) et données cachées (le « ? » de l'équation)
+   Étape 1 : sit et ask ne décrivent QUE les données hémodynamiques, sans indice clinique (pas de cause, pas de symptôme).
+   Étape 2 : une fois le « ? » trouvé, on affiche le mécanisme (t, ans) puis les cas cliniques (CLIN). */
 const CASES=[
-{id:"uf",t:"UF trop importante, sans compensation",sit:"Patient sous bêtabloquant : son cœur ne peut pas accélérer, ses vaisseaux réagissent peu. L’UF retire trop vite.",ask:"Volémie basse, cœur et vaisseaux inchangés. Que fait la PA ?",val:{v:.6,c:1,f:1,r:1},hide:["pa"],
+{id:"uf",t:"UF trop importante, sans compensation",sit:"Une seule donnée a changé : la volémie a baissé. Le cœur ne peut pas accélérer, les vaisseaux ne réagissent pas.",ask:"Que devient la PA ?",val:{v:.6,c:1,f:1,r:1},hide:["pa"],
  ans:"<p><b>La PA baisse.</b> Le cœur se remplit moins, le débit baisse, et rien ne compense : <b>débit ↓ × RVS = → PA ↓</b>.</p><p>Les bêtabloquants empêchent la tachycardie de compensation : la chute arrive plus tôt et sans signe d’alerte.</p>"},
-{id:"comp",t:"Hémorragie compensée",sit:"Saignement au point de ponction. Le patient a perdu du sang, il est tachycarde… mais sa PA est normale.",ask:"La volémie a baissé, la PA tient. Quelle donnée cachée explique cela ?",val:{v:.6,c:1.05,f:1.3,r:1.3},hide:["r"],
+{id:"comp",t:"Hémorragie compensée",sit:"La volémie a baissé, le cœur accélère… et pourtant la PA reste normale.",ask:"Que cache le « ? » ?",val:{v:.6,c:1.05,f:1.3,r:1.3},hide:["r"],
  ans:"<p><b>La vasoconstriction</b> : les vaisseaux se resserrent (RVS ↗) et le cœur accélère. <b>Débit ↓ × RVS ↗ = PA stable.</b></p><p>C’est un piège : la PA est normale mais le patient est en danger. On cherche la vasoconstriction ailleurs : <b>pâleur, extrémités froides, marbrures, tachycardie, bâillements, crampes</b>. Quand elle s’épuise, la PA s’effondre d’un coup.</p>"},
-{id:"vaso",t:"Repas, dialysat chaud, antihypertenseurs",sit:"Le patient a mangé pendant la séance (ou le dialysat est à 38 °C, ou il a pris ses antihypertenseurs avant de venir). Volume et cœur sont normaux, mais la PA baisse.",ask:"Volémie et cœur normaux, PA basse. Qu’est-ce qui a changé ?",val:{v:1,c:1,f:1.15,r:.65},hide:["r"],
+{id:"vaso",t:"Vasodilatation : repas, dialysat chaud, antihypertenseurs",sit:"Volémie et contractilité normales, le cœur accélère un peu. Pourtant la PA baisse.",ask:"Que cache le « ? » ?",val:{v:1,c:1,f:1.15,r:.65},hide:["r"],
  ans:"<p><b>Les vaisseaux se dilatent</b> (RVS ↓) : le sang part vers l’intestin (repas) ou la peau (chaleur). <b>Débit = × RVS ↓ = PA ↓</b>.</p><p>Prévention : pas de repas pendant la séance chez les patients qui font des hypotensions, dialysat moins chaud, antihypertenseurs adaptés.</p>"},
-{id:"ana",t:"Choc anaphylactique",sit:"Prurit, visage rouge, angoisse, oppression. Vaisseaux très dilatés, cœur rapide. Mais une autre donnée a changé, qu’on ne voit pas à l’œil nu.",ask:"Vaisseaux dilatés et tachycardie, oui. Quelle autre donnée a baissé ?",val:{v:.7,c:1.1,f:1.6,r:.45},hide:["v"],
+{id:"ana",t:"Choc anaphylactique",sit:"Les vaisseaux sont très dilatés, le cœur bat vite. Mais la PA chute plus que la dilatation seule ne l’explique.",ask:"Que cache le « ? » ?",val:{v:.7,c:1.1,f:1.6,r:.45},hide:["v"],
  ans:"<p><b>La volémie efficace</b> : les vaisseaux deviennent poreux, le plasma fuit dans les tissus (œdème, Quincke). Il y a donc <b>moins de sang dans les tuyaux</b>, même sans saignement.</p><p>D’où les deux traitements : <b>adrénaline</b> (resserre les vaisseaux, soutient le cœur) et <b>remplissage</b> au NaCl 0,9 %.</p>"},
-{id:"sep",t:"Sepsis",sit:"Frissons au branchement, fièvre, PA effondrée malgré un cœur rapide.",ask:"Deux données sont cachées. Lesquelles ont baissé ?",val:{v:.7,c:.9,f:1.5,r:.55},hide:["v","r"],
+{id:"sep",t:"Sepsis",sit:"Le cœur bat vite, mais la PA s’effondre. Deux données sont cachées.",ask:"Dans quel sens va chacune d’elles ?",val:{v:.7,c:.9,f:1.5,r:.55},hide:["v","r"],
  ans:"<p><b>Volémie ↓ ET RVS ↓</b> : l’infection dilate les vaisseaux et les rend poreux (fuite capillaire). Deux facteurs baissent : <b>PA ↓↓</b>, et la tachycardie ne suffit pas.</p><p>Choc septique : <b>remplissage</b> (volémie) + <b>noradrénaline</b> (RVS) + <b>antibiotiques</b> (la cause).</p>"},
-{id:"card",t:"La pompe défaille",sit:"Douleur thoracique, sueurs, essoufflement, crépitants aux bases. Le volume est normal, les vaisseaux sont même serrés, le cœur bat vite… et pourtant la PA baisse.",ask:"Volume normal, vaisseaux serrés, cœur rapide. Quelle donnée cachée explique la chute ?",val:{v:1.15,c:.4,f:1.45,r:1.15},hide:["c"],
+{id:"card",t:"La pompe défaille",sit:"Volume conservé, vaisseaux serrés, cœur rapide… et pourtant la PA baisse.",ask:"Que cache le « ? » ?",val:{v:1.15,c:.4,f:1.45,r:1.15},hide:["c"],
  ans:"<p><b>La contractilité</b> : le cœur ne pompe plus (infarctus, trouble du rythme, tamponnade). Le sang reste en amont et reflue vers les poumons : <b>crépitants, OAP</b>. Remplir aggrave.</p><p>Si le choc cardiogénique est confirmé : la dobutamine renforce la contraction. Elle n’est plus dans le chariot ATIR : elle sera débutée par le SMUR ou en réanimation.</p>"},
-{id:"brady",t:"Bradycardie",sit:"Lundi matin. Malaise, jambes faibles, séance manquée. Volume, vaisseaux et contractilité presque normaux.",ask:"Qu’est-ce qui fait chuter le débit ici ?",val:{v:1,c:.9,f:.47,r:1.15},hide:["f"],
+{id:"brady",t:"Bradycardie",sit:"Volume, vaisseaux et contractilité presque normaux. Pourtant le débit et la PA chutent.",ask:"Que cache le « ? » ?",val:{v:1,c:.9,f:.47,r:1.15},hide:["f"],
  ans:"<p><b>La fréquence cardiaque</b> : à 35/min, même un cœur qui se remplit bien éjecte trop peu de sang par minute. <b>Débit = volume éjecté × FC</b>.</p><p>Chez le dialysé : penser <b>hyperkaliémie</b> → ECG, calcium, dialyse. Atropine sur prescription (seul médicament de la bradycardie dans le chariot ATIR).</p>"}
 ];
 const CLIN=[
@@ -24,7 +26,8 @@ const CLIN=[
 {who:"Mme M, 28 ans",txt:"1re heure : démangeaisons, visage rouge, angoisse, PA 60/40.",mech:"<b>Anaphylaxie</b> : vasodilatation massive + fuite capillaire. Adrénaline et remplissage.",cases:["ana"]},
 {who:"Mr P, 55 ans",txt:"Gêne au milieu du thorax. S’il se dégrade : sueurs, essoufflement, crépitants, PA basse.",mech:"<b>Défaillance de la pompe</b> (contractilité ↓) : penser infarctus, choc cardiogénique. Remplir aggrave.",cases:["card"]},
 {who:"Mr P, un lundi",txt:"Malaise, jambes faibles, séance manquée. ECG : T amples et pointues.",mech:"<b>Bradycardie hyperkaliémique</b> : la FC s’effondre, donc le débit aussi.",cases:["brady"]},
-{who:"Un patient qui mange",txt:"Plateau-repas pendant la séance, puis bâillements et hypotension.",mech:"<b>Vasodilatation digestive</b> (RVS ↓) : le sang part vers l’intestin.",cases:["vaso"]}
+{who:"Un patient qui mange",txt:"Plateau-repas pendant la séance, puis bâillements et hypotension.",mech:"<b>Vasodilatation digestive</b> (RVS ↓) : le sang part vers l’intestin.",cases:["vaso"]},
+{who:"Un patient sous bêtabloquant",txt:"Grosse prise de poids entre deux séances, UF horaire élevée. 3e heure : PA 75/45, FC 68, aucun signe d’alerte avant.",mech:"<b>UF trop rapide</b> : la volémie baisse, et le bêtabloquant empêche le cœur d’accélérer. Rien ne compense : la PA chute.",cases:["uf"]}
 ];
 /* Les termes de l'équation, dans l'ordre des dessins */
 const TERMS=[["v","Volémie"],["c","Contractilité"],["f","Fréq. cardiaque"],["r","RVS"],["pa","PA"]];
