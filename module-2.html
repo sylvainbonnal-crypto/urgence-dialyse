@@ -104,6 +104,8 @@ body.inq .bar{margin-bottom:10px}
 @media (orientation:landscape) and (min-width:700px){
  .card.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:clamp(20px,2.5vw,40px);align-items:start}
  .card.split{padding:clamp(14px,2vw,26px)}
+ .card.split.stk .qL{position:sticky;top:8px}
+ .card.split.stk .cas{margin-bottom:8px}.card.split.stk .hint{margin-bottom:8px}
  .hemo .hc svg{max-height:22vh}
  .card.split .qR .fbx:first-child{margin-top:0}
  .card.split .ord{grid-template-columns:minmax(0,1fr)}
@@ -288,37 +290,46 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .tlt i{display:block;height:100%;width:0;background:#ffd27a;border-radius:99px}
 .tll{display:flex;justify-content:space-between;font-size:11px;color:#8fb3cc;padding:0 34px}
 
-/* animation lit / fauteuil / sol */
-.psv{width:100%;height:auto;display:block;max-height:46vh}
-.psv .skin{fill:#f0c9a5}.psv .shirt{fill:#7fb3d5}.psv .pants{fill:#4a6d8c}
+/* scène interactive lit / fauteuil / sol */
+.psv{width:100%;height:auto;display:block;max-height:44vh}
+.psv .skin{fill:#f0c9a5}.psv .shirt{fill:#7fb3d5}.psv .shirt2{fill:#ffd27a}.psv .pants{fill:#4a6d8c}
 .psv .floor{stroke:#5d7d96;stroke-width:3}.psv .frame{stroke:#5d7d96;stroke-width:4;fill:#5d7d96}
-.psv .mat{fill:#cfe8f7}.psv .chair{fill:#8fa6b8}.psv .plank{fill:#c98a45;opacity:0;transform:translateX(-160px);transition:transform .8s,opacity .4s}
+.psv .mat{fill:#cfe8f7}.psv .chair{fill:#8fa6b8}.psv .plank{fill:#c98a45}
+.psv .ptm .plank{opacity:0;transform:translateX(-170px);transition:transform .8s,opacity .4s}
+.psv.plank .ptm .plank{opacity:1;transform:none}.psv.plank .cplank{opacity:0}
 .psv .arm{stroke:#ffd27a;stroke-width:7;stroke-linecap:round;fill:none}
 .psv .hd{opacity:0;transition:opacity .3s}
-.psv .up,.psv .bk{transform-box:view-box;transition:transform .9s ease-in-out}
-.psv .up{transform-origin:205px 0px}.psv .bk{transform-origin:205px 109px}
-.psv .lr,.psv .lg{transform-box:view-box;transition:transform .9s ease-in-out}.psv .lr{transform-origin:205px 110px}.psv .lg{transform-origin:205px 0px}
-.psv .ptm,.psv .hdw{transition:transform 1.1s ease-in-out}
-.psv .team{opacity:0;transition:opacity .4s}.psv .team circle,.psv .team rect{fill:#9fc6df}.psv .team text{fill:#ffd27a;font:700 13px Archivo,sans-serif;text-anchor:middle;opacity:0}
-.psv .nobed{opacity:0;transition:opacity .4s}.psv .arw{fill:none;stroke:#ff8a80;stroke-width:3;stroke-dasharray:6 6}.psv .xx{stroke:#ff6158;stroke-width:6;stroke-linecap:round}
-.psv .dsa{opacity:0;transition:opacity .4s}.psv .dsa rect{fill:#53c78f}.psv .dsa .bolt{fill:none;stroke:#fff;stroke-width:3}.psv .dsa .wire{fill:none;stroke:#cfe8f7;stroke-width:2}
 @keyframes push{50%{transform:translateY(7px)}}
-.psv .hd.go,.psv.push .hd{opacity:1}.psv.push .hd{animation:push .5s ease-in-out infinite}
-/* lit */
-.sc-lit.s0 .up,.sc-lit.s0 .bk{transform:rotate(24deg)}
-.sc-lit.s2 .plank,.sc-lit.s3 .plank{opacity:1;transform:none}
-.sc-lit.s3 .hd{opacity:1;animation:push .5s ease-in-out infinite}
-/* fauteuil */
-.sc-fauteuil.s0 .up,.sc-fauteuil.s0 .bk{transform:rotate(34deg)}.sc-fauteuil.s0 .lr,.sc-fauteuil.s0 .lg{transform:rotate(22deg)}
-.sc-fauteuil.s1 .hd{opacity:1;animation:push .5s ease-in-out infinite}
-.sc-fauteuil.s2 .team,.sc-fauteuil.s3 .team{opacity:1}.sc-fauteuil.s2 .team text{opacity:1}
-.sc-fauteuil.s3 .ptm,.sc-fauteuil.s4 .ptm,.sc-fauteuil.s4 .hdw{transform:translate(-75px,64px)}
-.sc-fauteuil.s4 .hd{opacity:1;animation:push .5s ease-in-out infinite}
-/* sol */
-.sc-sol .ptm,.sc-sol .hdw{transform:translateY(64px);transition:none}
-.sc-sol.s1 .nobed{opacity:1}
-.sc-sol.s2 .hd,.sc-sol.s3 .hd{opacity:1;animation:push .5s ease-in-out infinite}
-.sc-sol.s3 .dsa{opacity:1}
+.psv.mass .hd{opacity:1;animation:push .5s ease-in-out infinite}
+.psv .up,.psv .bk,.psv .lr,.psv .lg{transform-box:view-box;transition:transform .9s ease-in-out}
+.psv .up{transform-origin:205px 0px}.psv .bk{transform-origin:205px 109px}.psv .lr{transform-origin:205px 110px}.psv .lg{transform-origin:205px 0px}
+.psv.sc-lit:not(.flat) .up,.psv.sc-lit:not(.flat) .bk{transform:rotate(24deg)}
+.psv.sc-fauteuil:not(.flat) .up,.psv.sc-fauteuil:not(.flat) .bk{transform:rotate(34deg)}.psv.sc-fauteuil:not(.flat) .lr,.psv.sc-fauteuil:not(.flat) .lg{transform:rotate(22deg)}
+.psv.side .up{transform:translateY(-10px) rotate(-6deg)}
+.psv .ptm{transition:transform 1.1s ease-in-out}
+.psv.floor .ptm{transform:translate(-75px,64px)}.psv.sc-sol .ptm{transform:translate(0,64px)}
+.psv.tobed .ptm{transform:none}.psv.tobra .ptm{transform:translateY(-12px)}
+.psv .sup{transition:opacity .6s}.psv .supbed,.psv .supbra{opacity:0}
+.psv.tobed .supbed,.psv.tobra .supbra{opacity:1}.psv.tobed .supfau,.psv.tobra .supfau,.psv.tobra .suplit{opacity:0}
+.psv .ln{fill:none;stroke-width:3;stroke-dasharray:6 5;animation:flowl 1s linear infinite}.psv .la{stroke:#ff6158}.psv .lv{stroke:#7fd0ff}
+@keyframes flowl{to{stroke-dashoffset:-22}}
+.psv.restit .ln{stroke:#ffb3ad;animation-direction:reverse}
+.psv .mbody{fill:#cfd8e0}.psv .mscr{fill:#0b1c2b}.psv #pScr{fill:#53c78f;font:700 7px Archivo,sans-serif;text-anchor:middle}.psv.restit #pScr{fill:#ffd27a}
+.psv .mpc{fill:#8fa6b8}.psv .mps{stroke:#0b1c2b;stroke-width:3}.psv .mbtn{fill:#53c78f}
+.psv .pmp{transform-box:fill-box;transform-origin:center;animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.psv .cart{opacity:0;transform:translateX(-90px);transition:transform 1s ease-out,opacity .4s}.psv.cart .cart{opacity:1;transform:none}
+.psv .cbody{fill:#d2302a}.psv .cdr{stroke:#8a1d19;stroke-width:2}.psv .cdsa{fill:#53c78f}.psv.dsa .cdsa{opacity:0}
+.psv .stf circle,.psv .stf rect{fill:#9fc6df}.psv .stf{transition:opacity .5s,transform 1s}
+.psv .agent circle,.psv .agent rect{fill:#c9a7e8}.psv .agent{opacity:0;transform:translateX(-90px)}.psv.cart .agent{opacity:1;transform:none}
+.psv.mass .ide1{opacity:0}
+.psv.away .ide2{opacity:.25;transform:translateX(90px)}
+.psv.restit .ide2{transform:translateX(8px)}
+.psv .dsa{opacity:0;transition:opacity .4s}.psv.dsa .dsa{opacity:1}.psv .dsa rect{fill:#53c78f}.psv .dsa .bolt{fill:none;stroke:#fff;stroke-width:3}.psv .dsa .wire{fill:none;stroke:#cfe8f7;stroke-width:2}
+.psv .pbub{fill:#ffd27a;font:700 13px Archivo,sans-serif;text-anchor:middle;opacity:0;transition:opacity .3s}.psv.bub .pbub{opacity:1}
+.plg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#9fc6df;margin:4px 0 0}
+.plg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.plg .k1{background:#9fc6df}.plg .k2{background:#c9a7e8}.plg .k3{background:#d2302a}.plg .k4{background:#cfd8e0}
+.pbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pbtns .replay{margin:8px 0 0}
 .replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
 @media(max-width:520px){.hgrid{gap:4px}.hc b{font-size:11px;line-height:1.2}.hc span{font-size:11px}.viz.hemo{padding:10px 8px}.eb{font-size:10px;padding:4px 1px}.eb b{font-size:20px}.eb small{font-size:10px}.eqt{font-size:10px}.card{padding:14px 12px}.tll{padding:0 30px}}
 /* l'équation au-dessus de l'animation : ce qui change est surligné */
@@ -383,11 +394,11 @@ expl:"<p>Tenir le masque à deux mains, à la tête du patient, donne une bien m
 expl:"<p>Sur le plan dur, la force va au cœur. Lit à air : mettre le matelas en <b>mode CPR</b> (dégonflage rapide). Un patient <b>au sol</b> est déjà sur un plan dur : on masse sur place.</p>"},
 {th:"Plan dur",pub:"Tous",type:"qcu",q:"Dans notre centre, où se trouve la planche de massage (plan dur) ?",opts:["Derrière le chariot d’urgence","Dans le bureau du cadre","Dans la réserve, sous les cartons","Il n’y en a pas"],ans:0,
 expl:"<p>« Tous le même chariot, tous ATIR » : le chariot est toujours au même endroit, avec la <b>planche derrière</b> et la bouteille d’O<sub>2</sub> sur le côté. Celui qui va chercher le chariot rapporte aussi le DSA et le plan dur.</p>"},
-{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"lit",cas:"<b>Situation 1/3 : au lit.</b> Un patient fait un arrêt cardiaque dans son lit de dialyse. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Mettre le lit à plat (matelas à air : mode CPR)","Commencer le massage tout de suite","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Tourner le patient sur le côté, en bloc, au signal","Glisser le plan dur sous le thorax et remettre le patient sur le dos","Reprendre aussitôt le massage (pause de moins de 10 s)","Organiser la manutention et descendre le patient au sol, en équipe, au signal","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],ans:[0,1,2,3,4,5,6],
+{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"lit",cas:"<b>Situation 1/3 : au lit.</b> Un patient fait un arrêt cardiaque dans son lit de dialyse. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Mettre le lit à plat (matelas à air : mode CPR)","Commencer le massage tout de suite","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Tourner le patient sur le côté, en bloc, au signal","Glisser le plan dur sous le thorax et remettre le patient sur le dos","Reprendre aussitôt le massage (pause de moins de 10 s)","Organiser la manutention et descendre le patient au sol, en équipe, au signal","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],fx:["lit","mas","agt","res","tou","gli","rep","sol","arr","bra"],ans:[0,1,2,3,4,5,6],
 expl:"<p><b>Au lit : on met à plat et on glisse le plan dur.</b> Lit à air : mode CPR (dégonflage rapide). Le lit est déjà à bonne hauteur : pas besoin de descendre le patient au sol.</p><p>Certaines actions se font <b>en même temps</b> : on masse pendant que l’agent va chercher le matériel et qu’un soignant lance la restitution. La pause pour glisser la planche doit être la plus courte possible. Le plan dur se place sous le <b>thorax</b> (des épaules au bas des côtes).</p>",key:"Au lit : à plat + plan dur."},
-{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"fauteuil",cas:"<b>Situation 2/3 : au fauteuil.</b> Un patient fait un arrêt cardiaque dans son fauteuil de dialyse. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Mettre le fauteuil à plat","Commencer le massage tout de suite","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Organiser la manutention et descendre le patient au sol, en équipe, au signal","Masser au sol : le sol sert de plan dur","Transférer le patient du fauteuil au lit","Tourner le patient sur le côté, en bloc, au signal","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],ans:[0,1,2,3,4,5],
+{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"fauteuil",cas:"<b>Situation 2/3 : au fauteuil.</b> Un patient fait un arrêt cardiaque dans son fauteuil de dialyse. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Mettre le fauteuil à plat","Commencer le massage tout de suite","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Organiser la manutention et descendre le patient au sol, en équipe, au signal","Masser au sol : le sol sert de plan dur","Transférer le patient du fauteuil au lit","Tourner le patient sur le côté, en bloc, au signal","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],fx:["fau","mas","agt","res","sol","msol","tlit","tou","arr","bra"],ans:[0,1,2,3,4,5],
 expl:"<p><b>Au fauteuil : on organise la descente au sol.</b> Un fauteuil n’est pas fait pour masser : il est instable, étroit, et le plan dur tient mal. On commence à masser fauteuil à plat, puis on <b>descend le patient au sol en équipe</b> : ordre préparatoire, chacun répond « Prêt », puis ordre exécutoire. Au sol, le sol sert de plan dur.</p><p><b>Et le lit ?</b> Transférer au lit est plus long et plus haut (il faut soulever), et il faut ensuite un plan dur. Le sol est plus rapide et plus sûr pour l’équipe.</p>",key:"Au fauteuil : manutention organisée vers le sol."},
-{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"sol",cas:"<b>Situation 3/3 : au sol.</b> Un patient est retrouvé au sol, en arrêt cardiaque. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Masser au sol : le sol sert de plan dur","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Poser le DSA dès son arrivée","Remettre le patient dans son lit avant de masser","Glisser un plan dur sous le patient au sol","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],ans:[0,1,2,3],
+{th:"Plan dur",pub:"Tous",type:"order",viz:"pos",pv:"sol",cas:"<b>Situation 3/3 : au sol.</b> Un patient est retrouvé au sol, en arrêt cardiaque. Vous êtes 2 IDE et 1 agent.",q:"Classez les actions utiles dans l’ordre. Toutes ne sont pas adaptées à cette situation.",items:["Masser au sol : le sol sert de plan dur","L’agent apporte chariot, DSA et plan dur","Un soignant lance la restitution, sans débrancher le patient","Poser le DSA dès son arrivée","Remettre le patient dans son lit avant de masser","Glisser un plan dur sous le patient au sol","Arrêter le massage le temps d’aller chercher le plan dur","Transférer le patient sur un brancard avant de masser"],fx:["msol","agt","res","dsa","relit","plsol","arr","bra"],ans:[0,1,2,3],
 expl:"<p><b>Au sol : il reste au sol.</b> On ne le remet pas au lit : ce serait une perte de temps et un risque pour le dos des soignants. Le sol est un plan dur parfait : <b>on masse tout de suite</b>, pas besoin de planche.</p><p>Pendant ce temps, l’agent apporte chariot et DSA, et un soignant lance la restitution (sans débrancher ; sinon pompe arrêtée et lignes sécurisées).</p>",key:"Au sol = plan dur naturel. On masse là où il est."},
 {th:"Organisation",pub:"Tous",type:"qcu",q:"Un patient est au sol. Il est conscient et respire. Que faire en premier ?",opts:["Le relever vite pour le remettre dans son fauteuil","Le laisser au sol, le sécuriser, l’évaluer, appeler de l’aide","Le tirer par les bras jusqu’au lit","Le relever seul pour ne pas déranger les collègues"],ans:1,
 expl:"<p>Un patient au sol <b>n’est pas en danger</b> : il ne peut pas tomber plus bas. On en profite pour sécuriser (pompe arrêtée, lignes), évaluer et stabiliser.</p><p>La manutention ne se fait pas <b>dans</b> l’urgence : elle s’organise <b>pendant</b> l’urgence. On relève seulement avec le matériel adapté et assez de personnes.</p>"},
@@ -504,29 +515,60 @@ function startHemo(q){cancelAnimationFrame(hemoR);lastP=0;HQ={q,t0:performance.n
  hemoR=requestAnimationFrame(fr);
  $("#hReplay").onclick=()=>{if(HQ){HQ.t0=performance.now();HQ.ph=-1}};}
 function revealHemo(q){const n=$("#hNeedle");if(!n)return;if(HQ){HQ.rev=true;HQ.ph=-1}n.classList.add("on");const s=$("#hS3");s.classList.remove("q");s.textContent=["monte","stable","↓","↓↓"][q.ans];eqReveal(q)}
-/* ---------- animation : arrêt cardiaque au lit, au fauteuil, au sol ----------
-   Les étapes défilent en boucle (dernière étape plus longue), puis retour instantané au début. */
-const POS={
- lit:["Au lit, en arrêt cardiaque : dossier relevé","1. Lit à plat (matelas à air : mode CPR)","2. En bloc, au signal : le plan dur glisse sous le thorax","3. Massage : sur le plan dur, la force va au cœur"],
- fauteuil:["Au fauteuil, en arrêt cardiaque","1. Fauteuil à plat : on commence à masser","2. « Équipiers, êtes-vous prêts ? » … « Prêt ! » « Prêt ! »","3. « Descendez ! » : tous ensemble, vers le sol","4. Au sol : le sol sert de plan dur, on masse"],
- sol:["Au sol, en arrêt cardiaque","On ne le remet pas au lit","Le sol sert de plan dur : on masse tout de suite","Le DSA est posé au sol, à côté de lui"]};
+/* ---------- scène interactive : arrêt cardiaque au lit, au fauteuil, au sol ----------
+   Chaque action touchée par l'apprenant s'ajoute à la scène, dans SON ordre (lit, fauteuil, machine de dialyse,
+   chariot d'urgence, équipe). Aucun jugement avant « Valider ». Après, on peut rejouer l'ordre conseillé.
+   q.fx[k] = effet de l'action k : lit fau mas agt res tou gli rep sol msol dsa relit tlit arr bra plsol */
 let posR=0,PQ=null;
+function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");
+ for(const k of seq){const x=q.fx[k];
+  if(x==="lit"||x==="fau")f.add("flat");
+  else if(x==="mas"||x==="rep"){f.add("mass");f.delete("side")}
+  else if(x==="msol"){f.add("mass");f.add("floor");f.add("flat");f.delete("side");f.delete("tobed");f.delete("tobra")}
+  else if(x==="agt")f.add("cart");
+  else if(x==="res")f.add("restit");
+  else if(x==="tou"){f.add("side");f.delete("mass")}
+  else if(x==="gli"){f.add("plank");f.delete("side")}
+  else if(x==="sol"){f.add("floor");f.add("flat");f.delete("mass");f.delete("side");f.delete("tobed");f.delete("tobra")}
+  else if(x==="dsa")f.add("dsa");
+  else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");f.delete("floor");f.delete("mass");f.delete("tobra")}
+  else if(x==="arr"){f.delete("mass");f.add("away")}
+  else if(x==="bra"){f.add("tobra");f.add("flat");f.delete("floor");f.delete("tobed");f.delete("mass")}
+  else if(x==="plsol")f.add("plank")}
+ return f}
+const BUB={tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",sol:"« Équipiers, prêts ? » « Prêt ! » … « Descendez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",res:"Restitution lancée",arr:"Je vais chercher le plan dur !"};
+function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
+ sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}`);$("#pBub").textContent=BUB[last]||"";
+ $("#pScr").textContent=f.has("restit")?"RESTITUTION":"DIALYSE";
+ $("#pCap").textContent=cap||(seq.length?`Étape ${seq.length} : ${q.items[seq[seq.length-1]]}`:"Touchez les actions : la scène suit vos choix, dans votre ordre.")}
 function posViz(sc){
- const pt=`<g transform="translate(0,95)"><g class="ptm"><g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/></g><g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g></g></g>`;
- const hands=`<g class="hdw"><g class="hd"><path d="M150 30 L158 76 M170 30 L162 76" class="arm"/><rect x="148" y="74" width="24" height="8" rx="3" class="skin"/></g></g>`;
- const floor=`<line x1="0" y1="168" x2="400" y2="168" class="floor"/>`;
- let sup="",extra="";
- if(sc==="lit")sup=`<line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g><rect x="110" y="102" width="96" height="9" rx="2" class="plank"/>`;
- if(sc==="fauteuil"){sup=`<rect x="194" y="114" width="22" height="50" class="frame"/><rect x="164" y="162" width="82" height="6" rx="2" class="frame"/><g class="bk"><rect x="88" y="104" width="121" height="12" rx="4" class="chair"/></g><g class="lr"><rect x="203" y="104" width="117" height="12" rx="4" class="chair"/></g><circle cx="205" cy="110" r="9" class="frame"/>`;
-  extra=`<g class="team"><g><circle cx="60" cy="60" r="9"/><rect x="51" y="71" width="18" height="34" rx="6"/><text x="60" y="44">Prêt !</text></g><g><circle cx="345" cy="60" r="9"/><rect x="336" y="71" width="18" height="34" rx="6"/><text x="345" y="44">Prêt !</text></g><g><circle cx="200" cy="34" r="9"/><rect x="191" y="45" width="18" height="18" rx="6"/></g></g>`}
- if(sc==="sol")extra=`<g class="nobed"><rect x="250" y="30" width="120" height="10" rx="3" class="mat"/><line x1="260" y1="40" x2="260" y2="70" class="frame"/><line x1="360" y1="40" x2="360" y2="70" class="frame"/><path d="M230 140 C 250 100, 260 80, 290 50" class="arw"/><path d="M285 35 l20 20 M305 35 l-20 20" class="xx"/></g><g class="dsa"><rect x="40" y="128" width="40" height="30" rx="5"/><path d="M62 133 l-8 11 h8 l-6 11" class="bolt"/><path d="M80 140 C 110 140, 120 150, 140 152" class="wire"/></g>`;
- return `<div class="viz pos"><svg viewBox="0 0 400 180" class="psv sc-${sc} s0" id="psv" aria-hidden="true">${floor}${sup}${extra}${pt}${hands}</svg><p class="hcap" id="pCap"></p><div class="tlb"><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div><button class="replay" id="pReplay">↻ Rejouer depuis le début</button></div>`}
-function startPos(q){cancelAnimationFrame(posR);const cap=POS[q.pv],n=cap.length,D=2300,LAST=3500,TOT=D*(n-1)+LAST;PQ={t0:performance.now(),k:-1};
- const sv=$("#psv");$("#pT2").textContent=mmss(TOT);
- const fr=now=>{if(!PQ||!$("#psv"))return;const t=(now-PQ.t0)%TOT,k=Math.min(n-1,Math.floor(t/D));
-  if(k!==PQ.k){PQ.k=k;sv.setAttribute("class",`psv sc-${q.pv} s${k}`);$("#pCap").textContent=cap[k]}
+ const man=(x,c)=>`<g class="stf ${c}"><circle cx="${x}" cy="62" r="9"/><rect x="${x-9}" y="73" width="18" height="36" rx="6"/><rect x="${x-8}" y="108" width="7" height="60" rx="3"/><rect x="${x+1}" y="108" width="7" height="60" rx="3"/></g>`;
+ const pt=`<g transform="translate(0,95)"><g class="ptm">
+  <path d="M188 -2 C 260 -40, 330 -20, 398 0" class="ln la"/><path d="M188 3 C 262 -30, 334 -8, 398 6" class="ln lv"/>
+  <rect x="110" y="8" width="96" height="8" rx="2" class="plank"/>
+  <g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/></g><g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g>
+  <g class="dsa"><rect x="36" y="-12" width="34" height="24" rx="4"/><path d="M55 -8 l-7 9 h7 l-5 9" class="bolt"/><path d="M70 0 C 100 -14, 120 -14, 140 -8" class="wire"/></g>
+  <g class="hd"><circle cx="160" cy="-80" r="9" class="skin"/><rect x="151" y="-70" width="18" height="8" rx="4" class="shirt2"/><path d="M152 -64 L158 -18 M168 -64 L162 -18" class="arm"/><rect x="148" y="-20" width="24" height="8" rx="3" class="skin"/></g>
+ </g></g>`;
+ const lit=`<g class="sup suplit"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g></g>`;
+ const bed=`<g class="sup supbed"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="85" y="104" width="235" height="10" rx="3" class="mat"/></g>`;
+ const fau=`<g class="sup supfau"><rect x="194" y="114" width="22" height="50" class="frame"/><rect x="164" y="162" width="82" height="6" rx="2" class="frame"/><g class="bk"><rect x="88" y="104" width="121" height="12" rx="4" class="chair"/></g><g class="lr"><rect x="203" y="104" width="117" height="12" rx="4" class="chair"/></g><circle cx="205" cy="110" r="9" class="frame"/></g>`;
+ const bra=`<g class="sup supbra"><rect x="85" y="92" width="235" height="8" rx="3" class="mat"/><rect x="85" y="99" width="235" height="5" class="frame"/><line x1="110" y1="104" x2="110" y2="158" class="frame"/><line x1="295" y1="104" x2="295" y2="158" class="frame"/><circle cx="110" cy="162" r="6" class="frame"/><circle cx="295" cy="162" r="6" class="frame"/></g>`;
+ const mach=`<g class="mach"><rect x="395" y="50" width="52" height="118" rx="5" class="mbody"/><rect x="401" y="58" width="40" height="20" rx="2" class="mscr"/><text x="421" y="71" id="pScr">DIALYSE</text><g class="pmp"><circle cx="421" cy="102" r="11" class="mpc"/><path d="M421 92 v20 M411 102 h20" class="mps"/></g><rect x="405" y="124" width="32" height="8" rx="2" class="mbtn"/></g>`;
+ const cart=`<g class="cart"><rect x="-66" y="108" width="50" height="52" rx="4" class="cbody"/><path d="M-66 125 h50 M-66 142 h50" class="cdr"/><circle cx="-58" cy="164" r="5" class="frame"/><circle cx="-24" cy="164" r="5" class="frame"/><rect x="-62" y="96" width="24" height="12" rx="2" class="cdsa"/><rect x="-14" y="70" width="7" height="94" rx="2" class="plank cplank"/></g>`;
+ return `<div class="viz pos"><svg viewBox="-72 0 524 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-72" y1="168" x2="452" y2="168" class="floor"/>${mach}${sc==="lit"?lit:""}${sc==="fauteuil"?fau:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}<text x="190" y="18" id="pBub" class="pbub"></text></svg>
+ <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span></div>
+ <p class="hcap" id="pCap"></p><div class="tlb" id="pTb" hidden><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div>
+ <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Voir l’ordre conseillé</button><button class="replay" id="pMine">↺ Revoir mon ordre</button></div></div>`}
+function posPlay(q,seq,label){cancelAnimationFrame(posR);const D=1700,END=3200,n=seq.length,TOT=D*n+END;PQ={t0:performance.now(),k:-2};
+ $("#pTb").hidden=false;$("#pT2").textContent=mmss(TOT);
+ const fr=now=>{if(!PQ||!$("#psv"))return;const t=(now-PQ.t0)%TOT,k=Math.min(n,Math.floor(t/D));
+  if(k!==PQ.k){PQ.k=k;const part=seq.slice(0,k);posRender(q,part,k?`${label} · étape ${k} : ${q.items[seq[k-1]]}`:`${label} : situation de départ`)}
   $("#pTl").style.width=(t/TOT*100)+"%";$("#pT1").textContent=mmss(t);posR=requestAnimationFrame(fr)};
- posR=requestAnimationFrame(fr);$("#pReplay").onclick=()=>{if(PQ){PQ.t0=performance.now();PQ.k=-1}}}
+ posR=requestAnimationFrame(fr)}
+function posAfter(q){const b=$("#pBt");if(!b)return;b.hidden=false;
+ $("#pPlay").onclick=()=>posPlay(q,q.ans,"Ordre conseillé");
+ $("#pMine").onclick=()=>posPlay(q,S.sv&&S.sv[S.i]?S.sv[S.i].sel:S.sel,"Votre ordre")}
 let metro=null;
 function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
  metro=setInterval(()=>{if(n<30){n++;c.textContent=n;m.textContent=(n>1?"compressions":"compression")+" · rythme 110 / min";h.classList.add("b");setTimeout(()=>h.classList.remove("b"),140)}
@@ -576,11 +618,11 @@ function showQ(){
  if(q.type==="order")S.ord=sv?sv.ord:shuffle(q.items.map((_,k)=>k));
  $("#qn").textContent=`${S.i+1} / ${m.qs.length}`;
  const nt=S.notice;S.notice="";
- c.className="card split";c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
+ c.className="card split"+(q.viz==="pos"?" stk":"");c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
  void c.offsetWidth;c.classList.add("in");
  if(q.viz==="metro")startMetro();
  if(q.viz==="hemo")startHemo(q);
- if(q.viz==="pos")startPos(q);
+ if(q.viz==="pos")posRender(q,S.sel);
  $("#val").onclick=()=>S.done?next():validate();
  if(sv){renderSel();validate(true)}
  renderNav();
@@ -603,6 +645,7 @@ function renderSel(){const q=M[S.m].qs[S.i];
  if(q.type==="qcu"||q.type==="qcm")document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.toggle("sel",q.type==="qcu"?S.sel===k:S.sel.includes(k))});
  if(q.type==="order"){document.querySelectorAll("#pool .pi").forEach(b=>b.classList.toggle("used",S.sel.includes(+b.dataset.p)));$("#seq").innerHTML=T(S.sel.map((k,p)=>`<li><button class="pi" data-s="${p}">${q.items[k]}</button></li>`).join(""))}
  if(q.type==="match")document.querySelectorAll(".seg button").forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c;b.classList.toggle("sel",q.multi?S.sel[r].includes(c):S.sel[r]===c)});
+ if(q.viz==="pos"&&!S.done)posRender(q,S.sel);
  $("#val").disabled=!canVal(q);
 }
 $("#card").addEventListener("click",e=>{if(!S||S.done)return;const q=M[S.m].qs[S.i];const b=e.target.closest("button");if(!b||b.id==="hReplay")return;
@@ -627,6 +670,7 @@ function validate(again){
  if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans.concat(q.bonus||[]),mine=q.type==="qcu"?[S.sel]:S.sel;
   document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.remove("sel");if(good.includes(k))b.classList.add(mine.includes(k)?"good":"miss");else if(mine.includes(k))b.classList.add("bad")})}
  if(q.viz==="hemo")revealHemo(q);
+ if(q.viz==="pos"){posRender(q,S.sel);posAfter(q)}
  let extra="";
  let txtO=null;
  if(q.type==="order"){
