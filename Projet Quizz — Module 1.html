@@ -325,10 +325,24 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .psv.away .ide2{opacity:.25;transform:translateX(90px)}
 .psv.restit .ide2{transform:translateX(8px)}
 .psv .dsa{opacity:0;transition:opacity .4s}.psv.dsa .dsa{opacity:1}.psv .dsa rect{fill:#53c78f}.psv .dsa .bolt{fill:none;stroke:#fff;stroke-width:3}.psv .dsa .wire{fill:none;stroke:#cfe8f7;stroke-width:2}
-.psv .pbub{fill:#ffd27a;font:700 13px Archivo,sans-serif;text-anchor:middle;opacity:0;transition:opacity .3s}.psv.bub .pbub{opacity:1}
+.pos .pbub{margin:0 0 2px;min-height:1.4em;text-align:center;font:700 15px Archivo,sans-serif;color:#ffd27a}.psv .sct{fill:#8fb3cc;font:9px Archivo,sans-serif;text-anchor:middle}
 .plg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#9fc6df;margin:4px 0 0}
 .plg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .plg .k1{background:#9fc6df}.plg .k2{background:#c9a7e8}.plg .k3{background:#d2302a}.plg .k4{background:#cfd8e0}
+.psv .board{fill:#e6a23c;opacity:0;transition:opacity .4s}.psv.board .board{opacity:1}
+.psv .mask{fill:none;stroke:#53c78f;stroke-width:3;opacity:0}.psv.o2 .mask{opacity:1}
+.psv .scope{opacity:0;transition:opacity .4s}.psv.o2 .scope{opacity:1}.psv .ecgl{fill:none;stroke:#53c78f;stroke-width:2}
+.psv .knee{fill:none;stroke:#4a6d8c;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .4s}.psv.pls .knee{opacity:1}.psv.pls .lg{opacity:.35}
+.psv.pls .up{transform:translateY(-6px) rotate(-5deg)}
+.psv .whl{fill:none;stroke:#5d7d96;stroke-width:4}.psv .brk{fill:#ff6158;opacity:0;transition:opacity .3s}.psv.frein .brk{opacity:1}
+.psv .pseat{transition:opacity .6s}.psv.sc-fr .ptm{opacity:0}.psv.sc-fr.tobed .ptm,.psv.sc-fr.floor .ptm,.psv.sc-fr.tobra .ptm{opacity:1}
+.psv.sc-fr:not(.seat) .pseat{opacity:0}
+.psv.sc-fr .ln{display:none}.psv.sc-fr.floor .ptm{transform:translate(-30px,64px)}
+.psv.sc-fr .cart{transform:translateX(470px)}.psv.sc-fr.cart .cart{transform:translateX(392px)}.psv.sc-fr .agent{transform:translateX(470px)}.psv.sc-fr.cart .agent{transform:translateX(330px)}
+.psv.sc-fr .mach{opacity:.35}
+.psv .ide2{opacity:0}.psv.aid .ide2,.psv.restit .ide2,.psv.away .ide2{opacity:1}.psv.away .ide2{opacity:.25}
+.psv .bil rect{fill:#11283a;stroke:#2b4a63}.psv .bl{fill:#8fb3cc;font:700 10px Archivo,sans-serif}.psv .bl.ok{fill:#7fe0ac}.psv .bl.bad{fill:#ff8a80}
+.plg .k5{background:#11283a;border:1px solid #8fb3cc}
 .pbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pbtns .replay{margin:8px 0 0}
 .replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
 @media(max-width:520px){.hgrid{gap:4px}.hc b{font-size:11px;line-height:1.2}.hc span{font-size:11px}.viz.hemo{padding:10px 8px}.eb{font-size:10px;padding:4px 1px}.eb b{font-size:20px}.eb small{font-size:10px}.eqt{font-size:10px}.card{padding:14px 12px}.tll{padding:0 30px}}
@@ -536,44 +550,62 @@ function revealHemo(q){const n=$("#hNeedle");if(!n)return;if(HQ){HQ.rev=true;HQ.
    chariot d'urgence, équipe). Aucun jugement avant « Valider ». Après, on peut rejouer l'ordre conseillé.
    q.fx[k] = effet de l'action k : lit fau mas agt res tou gli rep sol msol dsa relit tlit arr bra plsol */
 let posR=0,PQ=null;
-function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");
+/* effets : bn br bc pouls1 (bilan) · aid frein · plb pls o2 eat keep (patient qui respire) ·
+   lit mas rep msol agt res gli tou dsa solg relit tlit arr bra plsol (arrêt cardiaque) */
+function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.pv==="fr")f.add("seat");(q.init||[]).forEach(x=>f.add(x));
+ const D=(...a)=>a.forEach(x=>f.delete(x));
  for(const k of seq){const x=q.fx[k];
-  if(x==="lit"||x==="fau")f.add("flat");
-  else if(x==="mas"||x==="rep"){f.add("mass");f.delete("side")}
-  else if(x==="msol"){f.add("mass");f.add("floor");f.add("flat");f.delete("side");f.delete("tobed");f.delete("tobra")}
+  if(x==="bn")f.add("bN");else if(x==="br")f.add("bR");else if(x==="bc"||x==="pouls1")f.add("bC");
+  else if(x==="aid")f.add("aid");else if(x==="frein")f.add("frein");
+  else if(x==="lit")f.add("flat");
+  else if(x==="mas"||x==="rep"){f.add("mass");D("side","pls")}
+  else if(x==="msol"||x==="solg"){f.add("floor");f.add("flat");D("seat","side","tobed","tobra","board","pls");if(x==="msol")f.add("mass");else f.delete("mass")}
   else if(x==="agt")f.add("cart");
   else if(x==="res")f.add("restit");
   else if(x==="tou"){f.add("side");f.delete("mass")}
   else if(x==="gli"){f.add("plank");f.delete("side")}
-  else if(x==="sol"){f.add("floor");f.add("flat");f.delete("mass");f.delete("side");f.delete("tobed");f.delete("tobra")}
   else if(x==="dsa")f.add("dsa");
-  else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");f.delete("floor");f.delete("mass");f.delete("tobra")}
+  else if(x==="plb"){f.add("tobed");f.add("board");f.add("flat");D("seat","floor","mass")}
+  else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");D("seat","floor","mass","tobra")}
+  else if(x==="pls"){f.add("pls");f.add("flat");f.delete("mass")}
+  else if(x==="o2")f.add("o2");
   else if(x==="arr"){f.delete("mass");f.add("away")}
-  else if(x==="bra"){f.add("tobra");f.add("flat");f.delete("floor");f.delete("tobed");f.delete("mass")}
+  else if(x==="bra"){f.add("tobra");f.add("flat");D("seat","floor","tobed","mass")}
   else if(x==="plsol")f.add("plank")}
  return f}
-const BUB={tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",sol:"« Équipiers, prêts ? » « Prêt ! » … « Descendez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",res:"Restitution lancée",arr:"Je vais chercher le plan dur !"};
+const BUB={bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
+ aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
+ plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
+ res:"Restitution lancée",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
  sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}`);$("#pBub").textContent=BUB[last]||"";
  $("#pScr").textContent=f.has("restit")?"RESTITUTION":"DIALYSE";
+ const B=q.bil||{};[["N","bN","n"],["R","bR","r"],["C","bC","c"]].forEach(([L,fl,k])=>{const e=$("#b"+L),v=B[k];
+  if(f.has(fl)&&v){const pc=k==="c"&&seq.some(i=>q.fx[i]==="pouls1")&&!seq.some(i=>q.fx[i]==="bc");e.textContent=`${L} : ${pc?"pouls cherché 1 min…":v[0]}`;e.setAttribute("class","bl "+(pc?"bad":v[1]))}
+  else{e.textContent=`${L} : ?`;e.setAttribute("class","bl")}});
  $("#pCap").textContent=cap||(seq.length?`Étape ${seq.length} : ${q.items[seq[seq.length-1]]}`:"Touchez les actions : la scène suit vos choix, dans votre ordre.")}
 function posViz(sc){
  const man=(x,c)=>`<g class="stf ${c}"><circle cx="${x}" cy="62" r="9"/><rect x="${x-9}" y="73" width="18" height="36" rx="6"/><rect x="${x-8}" y="108" width="7" height="60" rx="3"/><rect x="${x+1}" y="108" width="7" height="60" rx="3"/></g>`;
  const pt=`<g transform="translate(0,95)"><g class="ptm">
   <path d="M188 -2 C 260 -40, 330 -20, 398 0" class="ln la"/><path d="M188 3 C 262 -30, 334 -8, 398 6" class="ln lv"/>
+  <rect x="78" y="9" width="246" height="7" rx="3" class="board"/>
   <rect x="110" y="8" width="96" height="8" rx="2" class="plank"/>
-  <g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/></g><g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g>
+  <g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/><circle cx="96" cy="3" r="7" class="mask"/></g>
+  <g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g><path d="M215 -4 L250 -26 L285 -6" class="knee"/>
   <g class="dsa"><rect x="36" y="-12" width="34" height="24" rx="4"/><path d="M55 -8 l-7 9 h7 l-5 9" class="bolt"/><path d="M70 0 C 100 -14, 120 -14, 140 -8" class="wire"/></g>
   <g class="hd"><circle cx="160" cy="-80" r="9" class="skin"/><rect x="151" y="-70" width="18" height="8" rx="4" class="shirt2"/><path d="M152 -64 L158 -18 M168 -64 L162 -18" class="arm"/><rect x="148" y="-20" width="24" height="8" rx="3" class="skin"/></g>
  </g></g>`;
  const lit=`<g class="sup suplit"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g></g>`;
  const bed=`<g class="sup supbed"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="85" y="104" width="235" height="10" rx="3" class="mat"/></g>`;
- const fau=`<g class="sup supfau"><rect x="194" y="114" width="22" height="50" class="frame"/><rect x="164" y="162" width="82" height="6" rx="2" class="frame"/><g class="bk"><rect x="88" y="104" width="121" height="12" rx="4" class="chair"/></g><g class="lr"><rect x="203" y="104" width="117" height="12" rx="4" class="chair"/></g><circle cx="205" cy="110" r="9" class="frame"/></g>`;
  const bra=`<g class="sup supbra"><rect x="85" y="92" width="235" height="8" rx="3" class="mat"/><rect x="85" y="99" width="235" height="5" class="frame"/><line x1="110" y1="104" x2="110" y2="158" class="frame"/><line x1="295" y1="104" x2="295" y2="158" class="frame"/><circle cx="110" cy="162" r="6" class="frame"/><circle cx="295" cy="162" r="6" class="frame"/></g>`;
+ const wc=`<g class="sup supwc"><circle cx="-24" cy="138" r="28" class="whl"/><circle cx="-24" cy="138" r="4" class="frame"/><circle cx="26" cy="161" r="7" class="whl"/><rect x="-54" y="112" width="62" height="7" rx="2" class="frame"/><rect x="-56" y="58" width="7" height="60" rx="2" class="frame"/><line x1="-56" y1="60" x2="-68" y2="60" class="frame"/><line x1="6" y1="118" x2="18" y2="150" class="frame"/><rect x="10" y="150" width="24" height="4" class="frame"/><rect x="-10" y="126" width="12" height="9" rx="2" class="brk"/>
+  <g class="pseat"><circle cx="-30" cy="58" r="11" class="skin"/><rect x="-48" y="66" width="18" height="50" rx="8" class="shirt"/><rect x="-44" y="102" width="56" height="14" rx="6" class="pants"/><rect x="2" y="108" width="12" height="44" rx="5" class="pants"/><circle cx="-26" cy="61" r="7" class="mask"/></g></g>`;
  const mach=`<g class="mach"><rect x="395" y="50" width="52" height="118" rx="5" class="mbody"/><rect x="401" y="58" width="40" height="20" rx="2" class="mscr"/><text x="421" y="71" id="pScr">DIALYSE</text><g class="pmp"><circle cx="421" cy="102" r="11" class="mpc"/><path d="M421 92 v20 M411 102 h20" class="mps"/></g><rect x="405" y="124" width="32" height="8" rx="2" class="mbtn"/></g>`;
+ const scope=`<g class="scope"><rect x="222" y="6" width="50" height="30" rx="3" class="mscr"/><path d="M226 24 h9 l3 -9 l4 16 l3 -7 h23" class="ecgl"/><text x="247" y="46" class="sct">scope</text></g>`;
  const cart=`<g class="cart"><rect x="-66" y="108" width="50" height="52" rx="4" class="cbody"/><path d="M-66 125 h50 M-66 142 h50" class="cdr"/><circle cx="-58" cy="164" r="5" class="frame"/><circle cx="-24" cy="164" r="5" class="frame"/><rect x="-62" y="96" width="24" height="12" rx="2" class="cdsa"/><rect x="-14" y="70" width="7" height="94" rx="2" class="plank cplank"/></g>`;
- return `<div class="viz pos"><svg viewBox="-72 0 524 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-72" y1="168" x2="452" y2="168" class="floor"/>${mach}${sc==="lit"?lit:""}${sc==="fauteuil"?fau:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}<text x="190" y="18" id="pBub" class="pbub"></text></svg>
- <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span></div>
+ const bil=`<g class="bil"><rect x="296" y="2" width="154" height="46" rx="6"/><text x="303" y="16" id="bN" class="bl">N : ?</text><text x="303" y="30" id="bR" class="bl">R : ?</text><text x="303" y="44" id="bC" class="bl">C : ?</text></g>`;
+ return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-72 0 524 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-72" y1="168" x2="452" y2="168" class="floor"/>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
+ <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span></div>
  <p class="hcap" id="pCap"></p><div class="tlb" id="pTb" hidden><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div>
  <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Voir l’ordre conseillé</button><button class="replay" id="pMine">↺ Revoir mon ordre</button></div></div>`}
 function posPlay(q,seq,label){cancelAnimationFrame(posR);const D=1700,END=3200,n=seq.length,TOT=D*n+END;PQ={t0:performance.now(),k:-2};
