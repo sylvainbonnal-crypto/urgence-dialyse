@@ -243,7 +243,12 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 /* l'équation au-dessus de l'animation : ce qui change est surligné */
 .eqb{display:grid;gap:8px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #20384c}
 .eqt{margin:0;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fb3cc;text-align:center}
-.eql{display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr);align-items:center;gap:4px}
+.eql{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);align-items:center;gap:3px}
+/* accolade « débit » sous Volémie × Pompe */
+.eqd{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);gap:3px;margin-top:-4px}
+.eqd span{grid-column:1/4;height:9px;border:2px solid #5d7d96;border-top:0;border-radius:0 0 10px 10px}
+.eqd p{grid-column:1/4;grid-row:2;margin:0;text-align:center;font-size:13px;color:#cfe8f7}
+.eqd b{font:800 17px Archivo,sans-serif;color:#7fd0ff;margin-left:4px}.eqd b.rvd{color:#7fe0ac}
 .eql>i{font:800 18px Archivo,sans-serif;font-style:normal;color:#9fc6df;text-align:center}
 .eb{display:flex;flex-direction:column;align-items:center;text-align:center;background:#11283a;border:2px solid #2b4a63;border-radius:10px;padding:5px 2px;font-size:12px;font-weight:700;line-height:1.15;color:#cfe8f7}
 .eb b{font:800 24px/1.1 Archivo,sans-serif;color:#e4ecf2}
@@ -404,9 +409,10 @@ function viz(v,q){
 const AW=a=>{a=a==="→"?"=":a;return [a,a[0]==="↓"?"baisse":a[0]==="↗"?"monte":"normal"]};
 function eb(name,a,cls,id){const [ar,w]=a?AW(a):["?",""];return `<span class="eb ${cls||""}${a&&ar!=="="?" ch":""}"${id?` id="${id}"`:""}>${name}<b>${ar}</b><small>${w}</small></span>`}
 function eqBar(q){const l=q.hv.lab;return `<div class="eqb"><p class="eqt">L’équation : ce qui change est en jaune</p>
- <div class="eql">${eb("Débit",null,"q","eqD1")}<i>=</i>${eb("Volémie",l[0])}<i>×</i>${eb("Pompe (cœur)",l[1])}</div>
- <div class="eql">${eb("PA",null,"q pa","eqPA")}<i>=</i>${eb("Débit",null,"q","eqD2")}<i>×</i>${eb("RVS (vaisseaux)",l[2])}</div></div>`}
-function eqReveal(q){const pa=["↗","=","↓","↓↓"][q.ans];[["eqD1",q.hv.d],["eqD2",q.hv.d],["eqPA",pa]].forEach(([id,a])=>{const e=$("#"+id);if(!e)return;const [ar,w]=AW(a);e.classList.remove("q");e.classList.add("rv");e.querySelector("b").textContent=ar;e.querySelector("small").textContent=a==="↓↓"?"s’effondre":id==="eqPA"&&a==="="?"stable":w})}
+ <div class="eql">${eb("Volémie",l[0])}<i>×</i>${eb("Pompe",l[1])}<i>×</i>${eb("RVS",l[2])}<i>=</i>${eb("PA",null,"q pa","eqPA")}</div>
+ <div class="eqd"><span></span><p id="eqDeb">débit <b>?</b></p></div></div>`}
+function eqReveal(q){const pa=["↗","=","↓","↓↓"][q.ans];const d=$("#eqDeb");if(d){const [ar]=AW(q.hv.d);d.innerHTML=`débit <b class="rvd">${ar}</b>`}
+ [["eqPA",pa]].forEach(([id,a])=>{const e=$("#"+id);if(!e)return;const [ar,w]=AW(a);e.classList.remove("q");e.classList.add("rv");e.querySelector("b").textContent=ar;e.querySelector("small").textContent=a==="↓↓"?"s’effondre":id==="eqPA"&&a==="="?"stable":w})}
 function hemoSet(st){const r=st.r,lvl=$("#hLvl");if(!lvl)return;
  lvl.style.transform=`scaleY(${st.v})`;
  $("#hPump").style.animationDuration=(0.9/st.p)+"s";$("#hFlow").style.animationDuration=(1.6/st.p)+"s";
