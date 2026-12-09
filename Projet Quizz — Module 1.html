@@ -267,6 +267,14 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .fld small{color:var(--mut);font-size:13px}
 .fld input{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .fld input:focus{border-color:var(--blue)}
+.fld .lbl{font-weight:700;font-size:15px}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.roles label{display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
+.roles label:has(input:checked){border-color:var(--blue);background:var(--soft)}
+.roles input{position:absolute;opacity:0}.roles label:focus-within{outline:3px solid #4aa3df;outline-offset:2px}
+.roles small{color:var(--mut);font-size:13px}
+.cdp{margin:0 0 14px;border:2px solid #4a90d9;border-radius:12px;padding:8px 12px;background:var(--card)}
+.cdp summary{color:#2f6fb5;font-weight:700}.cdp p{margin:6px 0 2px}
 .err{color:var(--red);font-weight:700;min-height:1.4em;margin:0}
 .who-line{margin:0 0 14px;color:var(--mut);font-size:15px}
 .send{margin-top:24px;padding:18px 20px;border-radius:14px;background:var(--soft)}
@@ -350,8 +358,25 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .psv.sc-fr .cart{transform:translateX(470px)}.psv.sc-fr.cart .cart{transform:translateX(392px)}.psv.sc-fr .agent{transform:translateX(470px)}.psv.sc-fr.cart .agent{transform:translateX(330px)}
 .psv.sc-fr .mach{opacity:.35}
 .psv .ide2{opacity:0}.psv.aid .ide2,.psv.restit .ide2,.psv.away .ide2{opacity:1}.psv.away .ide2{opacity:.25}
+.psv.nobil .bil{display:none}
 .psv .bil rect{fill:#11283a;stroke:#2b4a63}.psv .bl{fill:#8fb3cc;font:700 10px Archivo,sans-serif}.psv .bl.ok{fill:#7fe0ac}.psv .bl.bad{fill:#ff8a80}
 .plg .k5{background:#11283a;border:1px solid #8fb3cc}
+
+/* IDE en blanc, agents en bleu ; patient en vert */
+.psv .shirt{fill:#8fbf9f}.psv .pants{fill:#4f7a5e}
+.psv .stf circle,.psv .stf rect{fill:#eef3f7}
+.psv .agent circle,.psv .agent rect{fill:#4a90d9}
+.psv .arm{stroke:#eef3f7}.psv .shirt2{fill:#eef3f7}
+.psv.agmass .arm{stroke:#4a90d9}.psv.agmass .shirt2{fill:#4a90d9}
+.psv.mass.agmass .ide1{opacity:1}
+.plg .k1{background:#eef3f7}.plg .k2{background:#4a90d9}
+.psv.sig .agent{opacity:1;transform:none}
+.psv.agl .agent{opacity:1;transform:translateX(-52px)}
+.psv.agl:not(.aid) .ide1{opacity:0}
+.psv.agl.seul .stf.agent{opacity:.25;transform:translateX(-120px)}
+.psv.samu .stf.agent{opacity:.3;transform:translateX(460px)}
+.psv .bavu{opacity:0;transition:opacity .4s}.psv.bavu .bavu{opacity:1}.psv .bavu ellipse{fill:#ffd27a}.psv .bavu path{stroke:#ffd27a;stroke-width:3}
+.psv .scr{opacity:0;transition:opacity .5s}.psv.pat .scr{opacity:1}.psv .scr rect{fill:#5d7d96}.psv .scr path{stroke:#3e5a70;stroke-width:2}
 .pbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pbtns .replay{margin:8px 0 0}
 .replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
 @media(max-width:520px){.hgrid{gap:4px}.hc b{font-size:11px;line-height:1.2}.hc span{font-size:11px}.viz.hemo{padding:10px 8px}.eb{font-size:10px;padding:4px 1px}.eb b{font-size:20px}.eb small{font-size:10px}.eqt{font-size:10px}.card{padding:14px 12px}.tll{padding:0 30px}}
@@ -383,6 +408,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
       <div class="fld"><label for="wMail">Votre adresse e-mail *</label><input id="wMail" type="email" autocomplete="email" inputmode="email" required placeholder="prenom.nom@exemple.nc"></div>
       <div class="fld"><label for="wPre">Votre prénom</label><input id="wPre" type="text" autocomplete="given-name"><small>Rempli à partir de votre e-mail. Il apparaîtra dans le message SAED.</small></div>
       <div class="fld"><label for="wForm">E-mails des formateurs urgence</label><input id="wForm" type="text" inputmode="email" autocomplete="off"><small>Ils recevront aussi votre topo. Séparez les adresses par une virgule.</small></div>
+      <div class="fld" id="wRoleF" hidden><span class="lbl">Vous êtes *</span><div class="roles"><label><input type="radio" name="wRole" value="ide"><b>Infirmier(e)</b><small>Tous les cas cliniques</small></label><label><input type="radio" name="wRole" value="agent"><b>Agent</b><small>Vos cas, avec des coups de pouce</small></label></div></div>
       <p class="err" id="wErr" aria-live="polite"></p>
       <div class="act"><button class="btn" type="submit">Commencer le quiz →</button></div>
     </form>
@@ -478,7 +504,7 @@ expl:"<p>Phrases courtes, voix calme, regard. On dit <b>ce qui se passe et ce qu
 const Q2=[];
 
 const M={1:{t:"Module 1 — Les défaillances en dialyse",s:"Public : infirmiers · Clinique, pharmacologie, communication",qs:Q1},
-         2:{t:"Module 2 — Organisation, communication et plan dur",s:"Public : infirmiers et agents · Les questions « IDE » sont pour les infirmiers, mais tout le monde peut essayer",qs:Q2}};
+         2:{t:"Module 2 — Organisation, communication et plan dur",s:"Public : infirmiers et agents · Les infirmiers font tous les cas ; les agents ont leurs propres cas, avec des coups de pouce",qs:Q2,roles:true}};
 const L="ABCDEFGHIJ";
 const $=s=>document.querySelector(s);
 let S=null;
@@ -580,21 +606,27 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");D("seat","floor","mass","tobra")}
   else if(x==="pls"){f.add("pls");f.add("flat");f.delete("mass")}
   else if(x==="o2")f.add("o2");
+  else if(x==="sig")f.add("sig");
+  else if(x==="mat"){f.add("o2");f.add("bavu")}
+  else if(x==="relais"){f.add("mass");f.add("agmass");f.delete("samu")}
+  else if(x==="samu"){f.add("samu");f.delete("agmass")}
+  else if(x==="pat")f.add("pat");
+  else if(x==="seul")f.add("seul");
   else if(x==="tren"){f.add("tren");f.add("flat")}
   else if(x==="arr"){f.delete("mass");f.add("away")}
   else if(x==="bra"){f.add("tobra");f.add("flat");D("seat","floor","tobed","mass")}
   else if(x==="plsol")f.add("plank")}
  return f}
-const BUB={bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
+const BUB={sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"Portes ouvertes, ascenseur bloqué : j’accueille le SAMU",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
  res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
- sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}`);$("#pBub").textContent=BUB[last]||"";
+ const nb=!q.bil||!Object.keys(q.bil).length;sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}${nb?" nobil":""}`);$("#pBub").textContent=BUB[last]||"";
  $("#pScr").textContent=f.has("deb")?"ARRÊT":f.has("restit")?"RESTITUTION":"DIALYSE";
  const B=q.bil||{};[["N","bN","n"],["R","bR","r"],["C","bC","c"]].forEach(([L,fl,k])=>{const e=$("#b"+L),v=B[k];
   if(f.has(fl)&&v){const pc=k==="c"&&seq.some(i=>q.fx[i]==="pouls1")&&!seq.some(i=>q.fx[i]==="bc");e.textContent=`${L} : ${pc?"pouls cherché 1 min…":v[0]}`;e.setAttribute("class","bl "+(pc?"bad":v[1]))}
-  else{e.textContent=`${L} : ?`;e.setAttribute("class","bl")}});
+  else{e.textContent=v?`${L} : ?`:"";e.setAttribute("class","bl")}});
  $("#pCap").textContent=cap||(seq.length?`Étape ${seq.length} : ${q.items[seq[seq.length-1]]}`:"Touchez les actions : la scène suit vos choix, dans votre ordre.")}
 function posViz(sc){
  const man=(x,c)=>`<g class="stf ${c}"><circle cx="${x}" cy="62" r="9"/><rect x="${x-9}" y="73" width="18" height="36" rx="6"/><rect x="${x-8}" y="108" width="7" height="60" rx="3"/><rect x="${x+1}" y="108" width="7" height="60" rx="3"/></g>`;
@@ -602,7 +634,7 @@ function posViz(sc){
   <path d="M188 -2 C 260 -40, 330 -20, 398 0" class="ln la"/><path d="M188 3 C 262 -30, 334 -8, 398 6" class="ln lv"/>
   <rect x="78" y="9" width="246" height="7" rx="3" class="board"/>
   <rect x="110" y="8" width="96" height="8" rx="2" class="plank"/>
-  <g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/><circle cx="96" cy="3" r="7" class="mask"/></g>
+  <g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/><circle cx="96" cy="3" r="7" class="mask"/><g class="bavu"><ellipse cx="78" cy="-14" rx="14" ry="8"/><path d="M90 -10 L96 -4"/></g></g>
   <g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g><path d="M215 -4 L250 -26 L285 -6" class="knee"/>
   <g class="dsa"><rect x="36" y="-12" width="34" height="24" rx="4"/><path d="M55 -8 l-7 9 h7 l-5 9" class="bolt"/><path d="M70 0 C 100 -14, 120 -14, 140 -8" class="wire"/></g>
   <g class="hd"><circle cx="160" cy="-80" r="9" class="skin"/><rect x="151" y="-70" width="18" height="8" rx="4" class="shirt2"/><path d="M152 -64 L158 -18 M168 -64 L162 -18" class="arm"/><rect x="148" y="-20" width="24" height="8" rx="3" class="skin"/></g>
@@ -616,7 +648,7 @@ function posViz(sc){
  const scope=`<g class="scope"><rect x="222" y="6" width="50" height="30" rx="3" class="mscr"/><path d="M226 24 h9 l3 -9 l4 16 l3 -7 h23" class="ecgl"/><text x="247" y="46" class="sct">scope</text></g>`;
  const cart=`<g class="cart"><rect x="-66" y="108" width="50" height="52" rx="4" class="cbody"/><path d="M-66 125 h50 M-66 142 h50" class="cdr"/><circle cx="-58" cy="164" r="5" class="frame"/><circle cx="-24" cy="164" r="5" class="frame"/><rect x="-62" y="96" width="24" height="12" rx="2" class="cdsa"/><rect x="-14" y="70" width="7" height="94" rx="2" class="plank cplank"/></g>`;
  const bil=`<g class="bil"><rect x="296" y="2" width="154" height="46" rx="6"/><text x="303" y="16" id="bN" class="bl">N : ?</text><text x="303" y="30" id="bR" class="bl">R : ?</text><text x="303" y="44" id="bC" class="bl">C : ?</text></g>`;
- return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-72 0 524 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-72" y1="168" x2="452" y2="168" class="floor"/>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
+ return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-112 0 564 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-112" y1="168" x2="452" y2="168" class="floor"/><g class="scr"><rect x="-108" y="70" width="34" height="98" rx="3"/><path d="M-100 70 v98 M-91 70 v98 M-82 70 v98"/></g>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
  <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span></div>
  <p class="hcap" id="pCap"></p><div class="tlb" id="pTb" hidden><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div>
  <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Voir l’ordre conseillé</button><button class="replay" id="pMine">↺ Revoir mon ordre</button></div></div>`}
@@ -636,7 +668,7 @@ function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let
 function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null;cancelAnimationFrame(posR);PQ=null}
 
 function hint(q){return q.hint||({qcu:"Une seule réponse.",qcm:"Plusieurs réponses possibles.",order:"Touchez les actions dans l’ordre. Dans votre séquence : glissez ⠿ pour monter ou descendre une action, touchez-la pour la retirer.",match:"Choisissez une réponse pour chaque ligne."})[q.type]}
-function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":"Pour tous"}</span>`:""}</div>`}
+function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":q.pub==="Agent"?"Rôle de l’agent":"Pour tous"}</span>`:""}</div>`}
 /* ordre d'affichage des propositions : la bonne réponse n'est pas toujours en A.
    Ordre fixe par question (le même à chaque passage), jamais une bonne réponse en premier si possible.
    endGood : les bonnes réponses à la fin. Les exercices d'hémodynamique gardent leur échelle (monte → s'effondre). */
@@ -660,6 +692,7 @@ function head(m,pre){document.body.classList.add("inq");$("#homeHead").hidden=tr
 
 /* début : on demande l’e-mail à chaque nouveau quiz (tablette partagée) */
 function start(m){stopMetro();S=null;head(m);ID.p="";ID.e="";
+ $("#wRoleF").hidden=!M[m].roles;document.querySelectorAll("input[name=wRole]").forEach(x=>x.checked=false);
  $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");window.scrollTo(0,0);setTimeout(()=>$("#wMail").focus(),50)}
 $("#wMail").addEventListener("input",e=>{const p=$("#wPre");if(!p.dataset.touched)p.value=prenomDe(e.target.value.trim())});
 $("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1"});
@@ -667,9 +700,13 @@ $("#whoF").addEventListener("submit",e=>{e.preventDefault();
  const mail=$("#wMail").value.trim(),f=$("#wForm").value.trim(),p=$("#wPre").value.trim()||prenomDe(mail);
  if(!okMail(mail)){$("#wErr").textContent="Merci d’entrer une adresse e-mail valide.";$("#wMail").focus();return}
  if(f&&!mails(f).every(okMail)){$("#wErr").textContent="Une adresse de formateur n’est pas valide (séparez-les par une virgule).";$("#wForm").focus();return}
- ID={p,e:mail,f};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
+ const mm=+$("#wM").value,r=(document.querySelector("input[name=wRole]:checked")||{}).value||"";
+ if(M[mm].roles&&!r){$("#wErr").textContent="Choisissez votre profil : infirmier(e) ou agent.";return}
+ ID={p,e:mail,f,r};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
  delete $("#wPre").dataset.touched;
- S={m:+$("#wM").value,i:0,res:[],t0:new Date()};show("quiz");showQ()});
+ /* profil : les agents ne voient pas les questions réservées aux IDE ; les IDE font tout */
+ M[mm].all=M[mm].all||M[mm].qs;M[mm].qs=M[mm].all.filter(q=>!(r==="agent"&&q.pub==="IDE"));
+ S={m:mm,i:0,res:[],t0:new Date()};show("quiz");showQ()});
 
 function showQ(){
  stopMetro();const m=M[S.m],q=m.qs[S.i],c=$("#card");
@@ -678,7 +715,7 @@ function showQ(){
  if(q.type==="order")S.ord=sv?sv.ord:shuffle(q.items.map((_,k)=>k));
  $("#qn").textContent=`${S.i+1} / ${m.qs.length}`;
  const nt=S.notice;S.notice="";
- c.className="card split"+(q.viz==="pos"?" stk":"");c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
+ c.className="card split"+(q.viz==="pos"?" stk":"");c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+(ID.r==="agent"&&q.aide?`<details class="cdp"><summary>💡 Un coup de pouce</summary><p>${q.aide}</p></details>`:"")+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
  void c.offsetWidth;c.classList.add("in");
  if(q.viz==="metro")startMetro();
  if(q.viz==="hemo")startHemo(q);
@@ -785,7 +822,7 @@ function topo(full){
  const m=M[S.m],qs=m.qs,tot=S.res.reduce((a,b)=>a+(b||0),0),pct=Math.round(tot/qs.length*100);
  const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i]||0;th[q.th][1]++});
  const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=1));
- let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.p} (${ID.e})\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
+ let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.p} (${ID.e})${ID.r?`\nProfil : ${ID.r==="agent"?"agent":"infirmier(e)"}`:""}\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
  t+=miss.length?`Questions à reprendre (${miss.length}) :\n`:"Aucune erreur : bravo !\n";
  miss.forEach(([q,i])=>{t+=`\n${i+1}. ${plain(T(q.q))}\n${plain(T(ansHTML(q)))}\n`;if(full)t+=`Explication : ${plain(T(q.expl))}\n`;if(q.key)t+=`À retenir : ${plain(q.key)}\n`});
  return t;
@@ -833,6 +870,7 @@ function results(){
  window.scrollTo({top:$("#res").offsetTop-10,behavior:"smooth"});
 }
 function corrige(m){
+ if(M[m].all)M[m].qs=M[m].all;
  stopMetro();S=null;ID.p="";head(m,"Corrigé formateur · ");
  $("#cor").innerHTML=`<div class="bar"><a href="#">← Accueil</a><span style="margin-left:auto"><a href="#module-${m}">Lancer le quiz</a></span></div>`+M[m].qs.map((q,i)=>`<section class="card">${chips(q,m)}${q.cas?`<div class="cas">${q.cas}</div>`:""}<h3>${i+1}. ${q.q}</h3><div class="ans">${ansHTML(q)}</div><div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</section>`).join("").split("{P}").join("[prénom du stagiaire]");
  show("cor");window.scrollTo(0,0);
@@ -841,6 +879,7 @@ function home(){stopMetro();S=null;document.body.classList.remove("inq");$("#hom
 function route(){let h=location.hash.slice(1);if(ONLY&&/^(module|corrige)-[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
  const qm=h.match(/^question-(\d+)$/);
  /* aperçu formateur : #question-8 ouvre directement la question 8, sans formulaire ni envoi de mail */
+ if(qm&&M[ONLY||1].all)M[ONLY||1].qs=M[ONLY||1].all;
  if(qm){const n=Math.min(Math.max(1,+qm[1]),M[ONLY||1].qs.length);stopMetro();head(ONLY||1,"Aperçu · ");ID={p:"Formateur",e:"",f:""};S={m:ONLY||1,i:n-1,res:[],t0:new Date(),preview:true,sent:true};show("quiz");showQ();return}
  if(h==="module-1"||h==="module-2")start(+h.slice(-1));
  else if(h==="corrige-1"||h==="corrige-2")corrige(+h.slice(-1));
