@@ -29,6 +29,9 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
 .bar .nv{min-height:50px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
 .bar .nv:disabled{opacity:.35;cursor:default}
+.bar .nx{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nxb{display:block;width:100%;margin-top:12px;min-height:54px;border-radius:12px;border:0;background:var(--blue);color:#fff;font:800 20px Archivo,sans-serif}
+.fin{margin:12px 0 0;text-align:center;font-weight:700;color:var(--mut)}
 .bar .num{font:800 clamp(26px,3.4vw,38px) Archivo,sans-serif;padding:0 6px;white-space:nowrap}
 .bar select{min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-weight:700;font-size:17px}
 .bar .sp{flex:1}
@@ -216,7 +219,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
   <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
   <button class="nv" id="prev" aria-label="Cas précédent">◀</button>
   <span class="num" id="num" aria-live="polite"></span>
-  <button class="nv" id="next" aria-label="Cas suivant">▶</button>
+  <button class="nv nx" id="next">Cas suivant ▶</button>
   <label class="sr" for="sel" style="position:absolute;left:-9999px">Aller au cas</label>
   <select id="sel"></select>
   <span class="sp"></span>
@@ -365,7 +368,8 @@ function reveal(){if(!view||solved)return;solved=true;$("#rev").disabled=true;$(
  if(pos<T0+TM)pos=T0+TM;
  frame();
  const c=view,cl=clinOf(c.id);
- $("#solu").innerHTML=`<span class="tag">Équation résolue</span><h2 class="big">${c.t}</h2><div class="ans">${c.ans}</div><h3>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h3><div class="grid">${cl.map(x=>`<article class="cc"><span class="ct">Cas clinique</span><h4>${x.who}</h4><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>`;
+ $("#solu").innerHTML=`<span class="tag">Équation résolue</span><h2 class="big">${c.t}</h2><div class="ans">${c.ans}</div><h3>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h3><div class="grid">${cl.map(x=>`<article class="cc"><span class="ct">Cas clinique</span><h4>${x.who}</h4><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>${CASES.indexOf(c)<CASES.length-1?`<button class="nxb" id="nxb">Cas suivant ▶</button>`:`<p class="fin">C’était le dernier cas.</p>`}`;
+ const nb=$("#nxb");if(nb)nb.onclick=()=>$("#next").click();
  $("#solu").hidden=false;document.body.classList.add("solved");$("#solu").scrollTop=0;
  pub({k:"rev",c:c.id});
 }
