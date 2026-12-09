@@ -335,6 +335,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .plg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#9fc6df;margin:4px 0 0}
 .plg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .plg .k1{background:#9fc6df}.plg .k2{background:#c9a7e8}.plg .k3{background:#d2302a}.plg .k4{background:#cfd8e0}
+.psv .btop{transition:transform .9s ease-in-out}.psv.tren .btop,.psv.tren:not(.floor) .ptm{transform-box:view-box;transform-origin:200px 110px;transform:rotate(-5deg)}
 .psv .board{fill:#e6a23c;opacity:0;transition:opacity .4s}.psv.board .board{opacity:1}
 .psv .mask{fill:none;stroke:#53c78f;stroke-width:3;opacity:0}.psv.o2 .mask{opacity:1}
 .psv .scope{opacity:0;transition:opacity .4s}.psv.o2 .scope{opacity:1}.psv .ecgl{fill:none;stroke:#53c78f;stroke-width:2}
@@ -563,7 +564,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
  for(const k of seq){const x=q.fx[k];
   if(x==="bn")f.add("bN");else if(x==="br")f.add("bR");else if(x==="bc"||x==="pouls1")f.add("bC");
   else if(x==="aid")f.add("aid");else if(x==="frein")f.add("frein");
-  else if(x==="lit")f.add("flat");
+  else if(x==="lit"){f.add("flat");f.delete("tren")}
   else if(x==="mas"||x==="rep"){f.add("mass");D("side","pls")}
   else if(x==="msol"||x==="solg"){f.add("floor");f.add("flat");D("seat","side","tobed","tobra","board","pls");if(x==="msol")f.add("mass");else f.delete("mass")}
   else if(x==="agt")f.add("cart");
@@ -575,6 +576,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");D("seat","floor","mass","tobra")}
   else if(x==="pls"){f.add("pls");f.add("flat");f.delete("mass")}
   else if(x==="o2")f.add("o2");
+  else if(x==="tren"){f.add("tren");f.add("flat")}
   else if(x==="arr"){f.delete("mass");f.add("away")}
   else if(x==="bra"){f.add("tobra");f.add("flat");D("seat","floor","tobed","mass")}
   else if(x==="plsol")f.add("plank")}
@@ -582,7 +584,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
 const BUB={bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
- res:"Restitution lancée",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
+ res:"Restitution lancée",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
  sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}`);$("#pBub").textContent=BUB[last]||"";
  $("#pScr").textContent=f.has("restit")?"RESTITUTION":"DIALYSE";
@@ -601,8 +603,8 @@ function posViz(sc){
   <g class="dsa"><rect x="36" y="-12" width="34" height="24" rx="4"/><path d="M55 -8 l-7 9 h7 l-5 9" class="bolt"/><path d="M70 0 C 100 -14, 120 -14, 140 -8" class="wire"/></g>
   <g class="hd"><circle cx="160" cy="-80" r="9" class="skin"/><rect x="151" y="-70" width="18" height="8" rx="4" class="shirt2"/><path d="M152 -64 L158 -18 M168 -64 L162 -18" class="arm"/><rect x="148" y="-20" width="24" height="8" rx="3" class="skin"/></g>
  </g></g>`;
- const lit=`<g class="sup suplit"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g></g>`;
- const bed=`<g class="sup supbed"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="85" y="104" width="235" height="10" rx="3" class="mat"/></g>`;
+ const lit=`<g class="sup suplit"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><g class="btop"><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g></g></g>`;
+ const bed=`<g class="sup supbed"><line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><g class="btop"><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="85" y="104" width="235" height="10" rx="3" class="mat"/></g></g>`;
  const bra=`<g class="sup supbra"><rect x="85" y="92" width="235" height="8" rx="3" class="mat"/><rect x="85" y="99" width="235" height="5" class="frame"/><line x1="110" y1="104" x2="110" y2="158" class="frame"/><line x1="295" y1="104" x2="295" y2="158" class="frame"/><circle cx="110" cy="162" r="6" class="frame"/><circle cx="295" cy="162" r="6" class="frame"/></g>`;
  const wc=`<g class="sup supwc"><circle cx="-24" cy="138" r="28" class="whl"/><circle cx="-24" cy="138" r="4" class="frame"/><circle cx="26" cy="161" r="7" class="whl"/><rect x="-54" y="112" width="62" height="7" rx="2" class="frame"/><rect x="-56" y="58" width="7" height="60" rx="2" class="frame"/><line x1="-56" y1="60" x2="-68" y2="60" class="frame"/><line x1="6" y1="118" x2="18" y2="150" class="frame"/><rect x="10" y="150" width="24" height="4" class="frame"/><rect x="-10" y="126" width="12" height="9" rx="2" class="brk"/>
   <g class="pseat"><circle cx="-30" cy="58" r="11" class="skin"/><rect x="-48" y="66" width="18" height="50" rx="8" class="shirt"/><rect x="-44" y="102" width="56" height="14" rx="6" class="pants"/><rect x="2" y="108" width="12" height="44" rx="5" class="pants"/><circle cx="-26" cy="61" r="7" class="mask"/></g></g>`;
