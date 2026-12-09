@@ -640,6 +640,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="o2")f.add("o2");
   else if(x==="sig")f.add("sig");
   else if(x==="mat"){f.add("o2");f.add("bavu")}
+  else if(x==="bavu"){f.add("o2");f.add("bavu")}
   else if(x==="relais"){f.add("mass");f.add("agmass");f.delete("samu")}
   else if(x==="samu"){f.add("samu");f.delete("agmass")}
   else if(x==="pat")f.add("pat");
@@ -649,7 +650,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="bra"){f.add("tobra");f.add("flat");D("seat","floor","tobed","mass")}
   else if(x==="plsol")f.add("plank")}
  return f}
-const BUB={sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"J’ouvre les portes, j’accueille le SAMU et je le guide jusqu’au patient",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
+const BUB={bavu:"BAVU : 2 insufflations après 30 compressions, sans retarder massage ni DSA",sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"J’ouvre les portes, j’accueille le SAMU et je le guide jusqu’au patient",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
  res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"PLS si besoin : vomit ? encombré ? voies aériennes ?",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
@@ -804,6 +805,8 @@ $("#card").addEventListener("change",e=>{if(!S||S.done||!e.target.matches("selec
    sauf pour les paires déclarées libres (q.flex en indices, q.flexk en clés d'effets fx) :
    ex. appeler à l'aide avant ou après le bilan neuro. */
 function flexPairs(q){if(q.flex)return q.flex;if(q.flexk&&q.fx)return q.flexk.map(([a,b])=>[q.fx.indexOf(a),q.fx.indexOf(b)]);return[]}
+function delayed(q,sel){const F=flexPairs(q),free=(a,b)=>F.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)),out=[];
+ for(let i=0;i<q.ans.length;i++)for(let j=i+1;j<q.ans.length;j++){const a=q.ans[i],b=q.ans[j];if(sel.includes(a)&&sel.includes(b)&&!free(a,b)&&sel.indexOf(a)>sel.indexOf(b))out.push([a,b])}return out}
 function orderOK(q,sel){if(!sameSet(sel,q.ans))return false;const F=flexPairs(q),free=(a,b)=>F.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
  for(let i=0;i<q.ans.length;i++)for(let j=i+1;j<q.ans.length;j++){const a=q.ans[i],b=q.ans[j];if(!free(a,b)&&sel.indexOf(a)>sel.indexOf(b))return false}return true}
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
@@ -829,7 +832,7 @@ function validate(again){
   const elim=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));
   const nW=S.sel.filter(k=>!q.ans.includes(k)).length,nM=q.ans.filter(k=>!S.sel.includes(k)).length;
   if(sc<1){const parts=[];if(nM)parts.push(`il manque ${nM} action${nM>1?"s":""}`);if(nW)parts.push(`${nW} action${nW>1?"s":""} à éviter (en rouge)`);
-   txtO=!nW&&!nM?"Les bonnes actions sont là, mais cet ordre retarde une action importante. Voici un ordre suggéré :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
+   txtO=!nW&&!nM?(()=>{const d=delayed(q,S.sel)[0];return d?`Les bonnes actions sont là, mais cet ordre retarde « ${q.items[d[0]]} » (placée après « ${q.items[d[1]]} »). Voici un ordre suggéré :`:"Les bonnes actions sont là ! Voici un ordre suggéré :"})():"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
   extra=`<p class="ordh">Ordre suggéré <span>(d’autres ordres se discutent s’ils restent logiques)</span></p><ol class="exp">${q.ans.map((k,p)=>`<li style="animation-delay:${p*.08}s">${q.items[k]}</li>`).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.08}s">${q.items[k]}</li>`).join("")}</ol><button class="mrep" id="mReplay" type="button">↻ Revoir mon ordre se transformer</button>`}
  if(q.type==="match"){q.rows.forEach((_,i)=>{
   if((q.free||[]).includes(i)){const bs=document.querySelectorAll(`.seg button[data-r="${i}"]`);bs.forEach(b=>{if(b.classList.contains("sel")){b.classList.remove("sel");b.classList.add("neu")}});if(bs[0])bs[0].closest(".mrow").insertAdjacentHTML("beforeend",`<span class="fix nf">Ni juste ni faux : voir l’explication</span>`);return}
