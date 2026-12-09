@@ -213,6 +213,17 @@ select.good{border-color:var(--ok);background:var(--okbg)}select.bad{border-colo
 .key{margin:12px 0 0;padding:10px 14px;background:var(--card);border-radius:10px;font-size:15px}
 .key b{color:var(--red)}
 
+
+#seq.morph{counter-reset:none}
+#seq.morph li{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--blue);border-radius:10px;padding:8px 10px;font-size:15px;margin:0}
+#seq.morph li .mn{flex:none;min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px}
+#seq.morph li .mtx{flex:1}#seq.morph li .mt{font-style:normal;font-weight:800;width:18px;text-align:center}
+#seq.morph li.ok{border-color:var(--ok)}#seq.morph li.ok .mn{background:var(--ok)}#seq.morph li.ok .mt{color:var(--ok)}
+#seq.morph li.mv{border-color:var(--warn)}#seq.morph li.mv .mn{background:var(--warn)}#seq.morph li.mv .mt{color:var(--warn)}
+#seq.morph li.add{border-color:var(--ok);border-style:dashed}#seq.morph li.add .mn{background:var(--ok)}#seq.morph li.add .mt{color:var(--ok)}
+#seq.morph li.add.in{animation:pop .5s}
+#seq.morph li.x{border-color:var(--red);color:var(--mut);text-decoration:line-through}#seq.morph li.x .mn{background:var(--red)}#seq.morph li.x .mt{color:var(--red)}
+#pool .pi.pick{outline:3px solid var(--ok);outline-offset:2px;opacity:1}
 .ordh{margin:8px 0 4px;font-weight:700}.ordh span{font-weight:400;color:var(--mut);font-size:14px}
 .morph{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:6px}
 .morph li{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:9px;padding:7px 10px;font-size:15px}
@@ -467,7 +478,7 @@ expl:"<p><b>Le mécanisme :</b> le volume est normal, mais les <b>vaisseaux se d
 expl:"<p><b>Le mécanisme :</b> deux facteurs baissent ensemble. Les vaisseaux se dilatent (RVS ↓) et deviennent poreux : le liquide fuit hors des vaisseaux (volémie ↓). <b>Débit ↓ × RVS ↓ = PA ↓↓.</b> Le cœur qui accélère ne suffit pas.</p>"+CC([["Sepsis","Mme B, 72 ans : frissons au branchement, PA 70/40. Penser au cathéter. Remplissage + noradrénaline + antibiotiques."],["Choc anaphylactique","Mme M, 28 ans : démangeaisons, visage rouge, PA 60/40. Adrénaline + remplissage."]]),key:"Volémie ↓ ET RVS ↓ = la PA s’effondre."},
 {th:"Hémodynamique",type:"match",multi:true,q:"À quel(s) déterminant(s) de la PA rattachez-vous chaque cause d’hypotension ?",hint:"Une ou plusieurs cases par ligne.",rows:["Hémorragie","Infarctus du myocarde","Réaction au dialyseur","Dialysat à 38 °C","Sepsis","Repas pendant la séance","UF trop importante","Tamponnade"],cols:["Volémie","Contractilité","RVS (vaisseaux)"],ans:[[0],[1],[2],[2],[0,2],[2],[0],[1]],
 expl:"<ul><li><b>Volémie</b> : hémorragie, UF trop forte / refilling insuffisant.</li><li><b>Contractilité (la pompe)</b> : infarctus, troubles du rythme, tamponnade, endocardite.</li><li><b>Vasodilatation (RVS ↓)</b> : réaction au dialyseur, dialysat trop chaud, repas, antihypertenseurs, dysautonomie.</li><li><b>Sepsis : volémie ET RVS</b> (vasodilatation + fuite capillaire).</li></ul>"},
-{th:"Clinique",type:"order",cas:"<b>Mme G, 80 ans</b>, diabétique, hypertendue. 2e heure de séance : PA 80/60, malaise <b>sans</b> perte de connaissance, pas de douleur thoracique.",q:"Classez vos actions. Certaines ne doivent pas être faites.",items:["Arrêter l’UF","Position de Trendelenburg","Bolus de remplissage on-line 150–200 mL si besoin","Surveiller et réévaluer PA et conscience","PA non améliorée : appeler le médecin, discuter la restitution","Donner une bouffée de Natispray","Perfuser une macromolécule (Voluven, Plasmion)"],ans:[0,1,2,3,4],
+{th:"Clinique",type:"order",cas:"<b>Mme G, 80 ans</b>, diabétique, hypertendue. 2e heure de séance : PA 80/60, malaise <b>sans</b> perte de connaissance, pas de douleur thoracique.",q:"Classez vos actions. Certaines ne doivent pas être faites.",items:["Arrêter l’UF","Position de Trendelenburg","Bolus de remplissage on-line 150–200 mL si besoin","Surveiller et réévaluer PA et conscience","PA non améliorée : appeler le médecin, discuter la restitution","Donner une bouffée de Natispray","Perfuser une macromolécule (Voluven, Plasmion)"],ans:[0,1,2,3,4],flex:[[0,1]],
 expl:"<p>Le remplissage se fait avec de <b>l’eau et du sel</b> : soluté on-line (le meilleur en dialyse, il contient du bicarbonate) ou NaCl 0,9 %. Les macromolécules et l’albumine ne sont pas en première intention. Le Natispray ferait encore baisser la PA.</p><p>Si la PA remonte : reprendre l’UF en la réduisant et le signaler à la visite. <b>Signes de gravité d’emblée</b> (trouble neurologique, douleur thoracique, perte de connaissance) : restitution et appel du médecin d’astreinte.</p>",key:"Stop UF → jambes en l’air → bolus → réévaluer."},
 {th:"Clinique",type:"qcu",cas:"Même situation, mais Mme G <b>ne répond plus</b>. Elle respire. La PA est imprenable.",q:"Que faites-vous ?",opts:["Je continue la séance en baissant l’UF","Arrêt de l’UF, bolus, Trendelenburg, et je reprends une tension","Je lui donne du sucre par la bouche","Restitution immédiate + Trendelenburg + appel à l’aide et au médecin, puis je réévalue conscience, respiration et PA"],ans:3,
 expl:"<p>Perte de connaissance = signe de gravité. La <b>restitution immédiate</b> rend au patient le sang du circuit : c’est un remplissage rapide, sans attendre. Ensuite on <b>réévalue</b> : conscience, respiration, PA, glycémie. Si la restitution est impossible : arrêt de la pompe et sécurisation des lignes.</p><p>Pourquoi pas « arrêt UF, bolus, Trendelenburg » ? C’est la bonne conduite pour un malaise <b>sans</b> perte de connaissance. Ici, le cerveau manque déjà de sang. <b>La restitution est réversible</b> : on pourra rebrancher si tout rentre dans l’ordre. <b>Les séquelles d’une hypotension prolongée ne le sont pas</b> (cœur : infarctus ; cerveau : AVC, lésions anoxiques).</p><ul><li>Elle se réveille, PA remonte : surveillance rapprochée, le médecin décide de la suite.</li><li>Respiration absente ou anormale : c’est un arrêt cardiaque → RCP.</li></ul><p>Rien par la bouche chez un patient inconscient (fausse route).</p>",key:"Dans le doute, on restitue : la restitution se rattrape, l’anoxie du cœur et du cerveau non."},
@@ -479,11 +490,11 @@ expl:"<p>À ce stade, on ne sait pas encore que c’est un choc cardiogénique :
 expl:"<p>Des <b>frissons au branchement</b> font penser à une bactériémie (cathéter++). La température peut être normale : ne pas se rassurer.</p><p>Sepsis = infection + dysfonction d’organe. Choc septique = besoin de vasopresseurs pour maintenir une PAM ≥ 65 mmHg et lactates &gt; 2 mmol/L malgré le remplissage.</p>",key:"Frissons + hypotension en début de séance = sepsis jusqu’à preuve du contraire."},
 {th:"Clinique",type:"qcm",cas:"<b>Mr B</b> prend de la Coumadine (AVK). Fin de séance, FAV radiale droite : après 20 min de compression, le point veineux saigne encore.",q:"Quelles peuvent être les causes de ce saignement ?",hint:"Plusieurs réponses possibles.",opts:["Surdosage en AVK (INR trop haut)","Héparine reçue pendant la séance","Sténose ou hyperpression sur la veine de la FAV","Compression mal placée ou insuffisante","Hyperkaliémie"],ans:[0,1,2,3],
 expl:"<p>Conduite : compression ferme et bien placée, <b>sans écraser la FAV</b> (le thrill doit persister), appel du médecin, contrôle de l’<b>INR</b>. L’antidote des AVK (vitamine K ± PPSB) se donne sur prescription.</p><p>Si le saignement est important : restitution, remplissage, O<sub>2</sub>, chariot d’urgence. Prévention : fixation des lignes « en cravate ».</p>"},
-{th:"Clinique",type:"order",cas:"<b>Mr P, 55 ans</b>, diabétique. 1re heure : il signale une <b>gêne au milieu du thorax</b>.",q:"Classez vos actions. Certaines ne doivent pas être faites.",items:["Installer ½ assis, desserrer les vêtements, arrêter l’UF, rassurer","Constantes : PA, FC, SpO₂, FR, et heure de début","ECG 12 dérivations (filtre activé)","Prévenir le médecin (SAED)","Troponine H0 sur prescription (tube vert)","Attendre la fin de séance pour voir si ça passe","Le faire marcher pour voir si la douleur change"],ans:[0,1,2,3,4],
+{th:"Clinique",type:"order",cas:"<b>Mr P, 55 ans</b>, diabétique. 1re heure : il signale une <b>gêne au milieu du thorax</b>.",q:"Classez vos actions. Certaines ne doivent pas être faites.",items:["Installer ½ assis, desserrer les vêtements, arrêter l’UF, rassurer","Constantes : PA, FC, SpO₂, FR, et heure de début","ECG 12 dérivations (filtre activé)","Prévenir le médecin (SAED)","Troponine H0 sur prescription (tube vert)","Attendre la fin de séance pour voir si ça passe","Le faire marcher pour voir si la douleur change"],ans:[0,1,2,3,4],flex:[[1,2],[2,3],[1,3]],
 expl:"<p>Rapprocher le chariot, O<sub>2</sub> si besoin, scope. Causes graves à éliminer (« PIED ») : <b>P</b>neumothorax/péricardite, <b>I</b>nfarctus, <b>E</b>mbolie pulmonaire, <b>D</b>issection aortique.</p><p>Troponine à H0 et H3–H4 : une <b>variation ≥ 20 %</b> signe une lésion aiguë évolutive. Chez le dialysé, une troponine haute mais stable est fréquente.</p>",key:"Douleur thoracique = ECG dans les 10 minutes."},
 {th:"Pharmacologie",type:"qcu",q:"Avant de donner une bouffée de Natispray (trinitrine) à Mr P, que vérifiez-vous surtout ?",opts:["La glycémie","La pression artérielle, et je fais un ECG avant et après","La kaliémie","La température"],ans:1,
 expl:"<p>La trinitrine dilate les vaisseaux : risque d’<b>hypotension</b> (déjà fréquente en dialyse). Pas de Natispray si la PA est basse.</p><p>Une bouffée sous la langue, bouche fermée, sans respirer quelques secondes. Renouvelable 1 à 2 fois sur prescription.</p>",key:"Natispray : PA avant, ECG avant et après."},
-{th:"Clinique",type:"order",cas:"<b>Mme M, 28 ans</b>, 1re heure de dialyse. Démangeaisons, visage rouge, angoisse, oppression thoracique. PA 60/40.",q:"Choc anaphylactique : classez vos actions. Certaines ne doivent pas être faites.",items:["Arrêter la dialyse SANS restituer et stopper l’allergène","Appeler le médecin d’astreinte","Adrénaline IM (Anapen 300 µg) après son accord","Position ½ assise, O₂, scope","Remplissage NaCl 0,9 % si hypotension","Restituer le sang du circuit à la patiente","Antihistaminique per os et attendre"],ans:[0,1,2,3,4],
+{th:"Clinique",type:"order",cas:"<b>Mme M, 28 ans</b>, 1re heure de dialyse. Démangeaisons, visage rouge, angoisse, oppression thoracique. PA 60/40.",q:"Choc anaphylactique : classez vos actions. Certaines ne doivent pas être faites.",items:["Arrêter la dialyse SANS restituer et stopper l’allergène","Appeler le médecin d’astreinte","Adrénaline IM (Anapen 300 µg) après son accord","Position ½ assise, O₂, scope","Remplissage NaCl 0,9 % si hypotension","Restituer le sang du circuit à la patiente","Antihistaminique per os et attendre"],ans:[0,1,2,3,4],flex:[[0,1],[1,3],[2,3],[3,4]],
 expl:"<p><b>Ne jamais restituer</b> : on réinjecterait l’allergène (membrane, produit). Aérosol de salbutamol si signes respiratoires (bronchospasme).</p><p>Facteurs déclenchants en dialyse : membrane, médicaments (antibiotiques, fer IV), produits de contraste.</p>",key:"Anaphylaxie grave : ce qui sauve, c’est l’ADRÉNALINE."},
 {th:"Pharmacologie",type:"qcu",q:"Comment injecter l’Anapen 300 µg ?",opts:["IM dans la face antéro-latérale de la cuisse, même à travers le pantalon","IV directe dans la ligne veineuse du circuit","Sous-cutané dans le bras","IM dans la fesse"],ans:0,
 expl:"<p>Intramusculaire, <b>face antéro-latérale de la cuisse</b>, maintenir quelques secondes. Possible à travers un vêtement fin. Noter l’heure. Une 2e dose peut être demandée par le médecin après 5 à 15 min si pas d’amélioration.</p>"},
@@ -641,7 +652,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
 const BUB={sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"J’ouvre les portes, j’accueille le SAMU et je le guide jusqu’au patient",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
- res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
+ res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"PLS si besoin : vomit ? encombré ? voies aériennes ?",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
  const nb=!q.bil||!Object.keys(q.bil).length;sv.setAttribute("class",`psv sc-${q.pv} ${[...f].join(" ")}${BUB[last]?" bub":""}${nb?" nobil":""}`);$("#pBub").textContent=BUB[last]||"";
  $("#pScr").textContent=f.has("deb")?"ARRÊT":f.has("restit")?"RESTITUTION":"DIALYSE";
@@ -703,7 +714,7 @@ function disp(q){const n=q.opts.length,id=[...Array(n).keys()],good=q.type==="qc
 const useSeg=q=>q.multi||(q.cols.length<=4&&q.cols.every(c=>c.length<16));
 function body(q){
  if(q.type==="qcu"||q.type==="qcm")return `<div class="opts">${disp(q).map((k,p)=>`<button class="opt" data-o="${k}"><span class="lt">${L[p]}</span><span>${q.opts[k]}</span></button>`).join("")}</div>`;
- if(q.type==="order")return `<div class="ord"><div><p class="lab">Propositions</p><div id="pool">${S.ord.map(k=>`<button class="pi" data-p="${k}">${q.items[k]}</button>`).join("")}</div></div><div><p class="lab">Ma séquence</p><ol id="seq"></ol></div></div>`;
+ if(q.type==="order")return `<div class="ord"><div><p class="lab">Propositions</p><div id="pool">${S.ord.map(k=>`<button class="pi" data-p="${k}">${q.items[k]}</button>`).join("")}</div></div><div><p class="lab" id="seqLab">Ma séquence</p><ol id="seq"></ol></div></div>`;
  if(q.type==="match")return q.rows.map((r,i)=>`<div class="mrow"><p>${r}</p>${useSeg(q)?`<div class="seg${q.multi?" multi":""}">${q.cols.map((c,j)=>`<button data-r="${i}" data-c="${j}">${c}</button>`).join("")}</div>`:`<div><select data-r="${i}"><option value="-1">Choisir…</option>${q.cols.map((c,j)=>`<option value="${j}">${c}</option>`).join("")}</select></div>`}</div>`).join("");
 }
 
@@ -789,13 +800,19 @@ $("#card").addEventListener("keydown",e=>{const g=e.target.closest("#seq .grip")
  else if(e.key==="ArrowDown"&&i<S.sel.length-1){e.preventDefault();moveSel(i,i+1);const n=$("#seq").children[i+1];if(n)n.querySelector(".grip").focus()}});
 $("#card").addEventListener("change",e=>{if(!S||S.done||!e.target.matches("select"))return;S.sel[+e.target.dataset.r]=+e.target.value;renderSel()});
 
+/* ordre « logique » : toutes les bonnes actions, aucune à éviter, et l'ordre suggéré respecté
+   sauf pour les paires déclarées libres (q.flex en indices, q.flexk en clés d'effets fx) :
+   ex. appeler à l'aide avant ou après le bilan neuro. */
+function flexPairs(q){if(q.flex)return q.flex;if(q.flexk&&q.fx)return q.flexk.map(([a,b])=>[q.fx.indexOf(a),q.fx.indexOf(b)]);return[]}
+function orderOK(q,sel){if(!sameSet(sel,q.ans))return false;const F=flexPairs(q),free=(a,b)=>F.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+ for(let i=0;i<q.ans.length;i++)for(let j=i+1;j<q.ans.length;j++){const a=q.ans[i],b=q.ans[j];if(!free(a,b)&&sel.indexOf(a)>sel.indexOf(b))return false}return true}
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function score(q,sel){
  if(q.type==="qcu")return sel===q.ans?1:0;
  /* any : une seule bonne réponse cochée suffit ; bonne + fausse = en partie juste */
  if(q.type==="qcm"){if(q.bonus)return sameSet(sel.filter(x=>!q.bonus.includes(x)),q.ans)?1:0;if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}return sameSet(sel,q.ans)?1:0}
  if(q.type==="match"){const R=q.rows.map((_,i)=>i).filter(i=>!(q.free||[]).includes(i));return R.filter(i=>q.multi?sameSet(sel[i],q.ans[i]):sel[i]===q.ans[i]).length/R.length}
- if(q.type==="order"){if(sel.join()===q.ans.join())return 1;return sameSet(sel,q.ans)?.5:0}
+ if(q.type==="order"){if(sel.join()===q.ans.join()||orderOK(q,sel))return 1;return sameSet(sel,q.ans)?.5:0}
 }
 function validate(again){
  const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;
@@ -812,34 +829,44 @@ function validate(again){
   const elim=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));
   const nW=S.sel.filter(k=>!q.ans.includes(k)).length,nM=q.ans.filter(k=>!S.sel.includes(k)).length;
   if(sc<1){const parts=[];if(nM)parts.push(`il manque ${nM} action${nM>1?"s":""}`);if(nW)parts.push(`${nW} action${nW>1?"s":""} à éviter (en rouge)`);
-   txtO=!nW&&!nM?"Les bonnes actions sont là ! Voici un ordre suggéré, discutable s’il reste logique :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
-  extra=`<p class="ordh">De votre ordre à l’ordre suggéré <span>(d’autres ordres se discutent s’ils restent logiques)</span></p><ol class="morph" id="morph"></ol><p class="mlg"><span class="m-ok">✓ à sa place</span><span class="m-mv">↕ déplacée</span><span class="m-add">+ oubliée</span><span class="m-x">✕ à éviter</span></p><button class="mrep" id="mReplay" type="button">↻ Revoir la transformation</button>`}
+   txtO=!nW&&!nM?"Les bonnes actions sont là, mais cet ordre retarde une action importante. Voici un ordre suggéré :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
+  extra=`<p class="ordh">Ordre suggéré <span>(d’autres ordres se discutent s’ils restent logiques)</span></p><ol class="exp">${q.ans.map((k,p)=>`<li style="animation-delay:${p*.08}s">${q.items[k]}</li>`).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.08}s">${q.items[k]}</li>`).join("")}</ol><button class="mrep" id="mReplay" type="button">↻ Revoir mon ordre se transformer</button>`}
  if(q.type==="match"){q.rows.forEach((_,i)=>{
   if((q.free||[]).includes(i)){const bs=document.querySelectorAll(`.seg button[data-r="${i}"]`);bs.forEach(b=>{if(b.classList.contains("sel")){b.classList.remove("sel");b.classList.add("neu")}});if(bs[0])bs[0].closest(".mrow").insertAdjacentHTML("beforeend",`<span class="fix nf">Ni juste ni faux : voir l’explication</span>`);return}
   const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
   document.querySelectorAll(`.seg button[data-r="${i}"]`).forEach(b=>{const c=+b.dataset.c;b.classList.remove("sel");if(want.includes(c))b.classList.add(mine.includes(c)?"good":"miss");else if(mine.includes(c))b.classList.add("bad")});
   const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
- const cls=sc===1?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?"Bonne réponse":txtO||(sc>0?"En partie juste":"À revoir"),ic=sc===1?"✓":sc>0||txtO?"~":"✕";
+ const cls=sc===1?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?(q.type==="order"&&S.sel.join()!==q.ans.join()?"Bonne réponse : votre ordre est valable. Comparez avec l’ordre suggéré :":"Bonne réponse"):txtO||(sc>0?"En partie juste":"À revoir"),ic=sc===1?"✓":sc>0||txtO?"~":"✕";
  $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
- if(q.type==="order")morph(q,S.sel);
+ if(q.type==="order")seqMorph(q,S.sel,!again);
  const v=$("#val");v.textContent=answered().every(Boolean)?"Voir mon score":"Question suivante →";v.disabled=false;renderNav();
- if(!again)setTimeout(()=>$("#fb").scrollIntoView({behavior:"smooth",block:"nearest"}),80);
+ if(!again)setTimeout(()=>(q.type==="order"&&$("#seq")?$("#seq"):$("#fb")).scrollIntoView({behavior:"smooth",block:q.type==="order"?"center":"nearest"}),80);
 }
 
-/* ---------- de votre ordre à l'ordre suggéré : chaque action glisse vers sa place (animation FLIP) ---------- */
-let morphT=0;
-function morph(q,sel){const box=$("#morph");if(!box)return;clearTimeout(morphT);
- const others=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k)&&!sel.includes(k)),miss=q.ans.filter(k=>!sel.includes(k));
- const start=sel.concat(miss,others),end=q.ans.concat(sel.filter(k=>!q.ans.includes(k)),others);
- const tag=k=>{const a=q.ans.indexOf(k),m=sel.indexOf(k);if(a<0)return m<0?["x0","✕"]:["x","✕"];if(m<0)return["add","+"];return a===m?["ok","✓"]:["mv","↕"]};
- box.innerHTML=start.map(k=>{const m=sel.indexOf(k);return `<li data-k="${k}" class="${m<0?"hid":"mine"}"><b class="mn">${m<0?"":m+1}</b><span>${T(q.items[k])}</span><i class="mt"></i></li>`}).join("");
- $("#mReplay").onclick=()=>morph(q,sel);
- morphT=setTimeout(()=>{const lis=[...box.children],first=new Map(lis.map(li=>[li,li.getBoundingClientRect().top]));
-  end.forEach(k=>box.appendChild(box.querySelector(`li[data-k="${k}"]`)));
-  [...box.children].forEach(li=>{const k=+li.dataset.k,[c,ic]=tag(k),a=q.ans.indexOf(k);li.className=c;li.querySelector(".mt").textContent=ic;
-   const mn=li.querySelector(".mn"),m=sel.indexOf(k);mn.textContent=a<0?"":(m>=0&&m!==a?`${m+1}→${a+1}`:a+1);
-   const dy=first.get(li)-li.getBoundingClientRect().top;li.style.transition="none";li.style.transform=`translateY(${dy}px)`});
-  box.offsetHeight;[...box.children].forEach((li,i)=>{li.style.transition=`transform .9s ease-in-out ${i*.06}s,opacity .6s,background .6s`;li.style.transform=""})},1100)}
+/* ---------- dans « Ma séquence » : les actions de l'apprenant glissent une à une vers l'ordre suggéré ----------
+   On pioche dans l'ordre suggéré : l'action n°1 monte à sa place, puis la n°2… Une action oubliée est tirée
+   des propositions (« + »). À la fin, les actions à éviter descendent, barrées. */
+let MT=[];
+function flipMove(box,fn){const lis=[...box.children],first=new Map(lis.map(li=>[li,li.getBoundingClientRect().top]));fn();
+ [...box.children].forEach(li=>{if(!first.has(li))return;const dy=first.get(li)-li.getBoundingClientRect().top;if(!dy)return;li.style.transition="none";li.style.transform=`translateY(${dy}px)`});
+ box.offsetHeight;[...box.children].forEach(li=>{li.style.transition="transform .6s ease-in-out,background .4s,border-color .4s";li.style.transform=""})}
+function seqMorph(q,sel,auto){const box=$("#seq");if(!box)return;MT.forEach(clearTimeout);MT=[];
+ box.classList.add("morph");$("#seqLab").textContent="Votre ordre…";
+ box.innerHTML=sel.map((k,i)=>`<li data-k="${k}" class="sm"><b class="mn">${i+1}</b><span class="mtx">${T(q.items[k])}</span><i class="mt"></i></li>`).join("");
+ const rb=$("#mReplay");if(rb)rb.onclick=()=>{box.scrollIntoView({behavior:"smooth",block:"center"});seqMorph(q,sel,true)};
+ if(!auto)return finalMorph(q,sel,box);
+ const D=850;q.ans.forEach((k,pos)=>MT.push(setTimeout(()=>{$("#seqLab").textContent=`Votre ordre → ordre suggéré : action ${pos+1} / ${q.ans.length}`;
+  let li=box.querySelector(`li[data-k="${k}"]`);const m=sel.indexOf(k);
+  if(!li){const pb=document.querySelector(`#pool .pi[data-p="${k}"]`);if(pb){pb.classList.add("pick");setTimeout(()=>pb.classList.remove("pick"),900)}
+   li=document.createElement("li");li.dataset.k=k;li.innerHTML=`<b class="mn"></b><span class="mtx">${T(q.items[k])}</span><i class="mt"></i>`;li.className="add in";}
+  flipMove(box,()=>{box.insertBefore(li,box.children[pos]||null)});
+  li.classList.add(m<0?"add":m===pos?"ok":"mv");li.querySelector(".mt").textContent=m<0?"+":m===pos?"✓":"↕";
+  li.querySelector(".mn").textContent=m<0||m===pos?pos+1:`${m+1}→${pos+1}`},700+pos*D)));
+ MT.push(setTimeout(()=>{flipMove(box,()=>{[...box.children].filter(li=>!q.ans.includes(+li.dataset.k)).forEach(li=>{box.appendChild(li);li.className="x";li.querySelector(".mt").textContent="✕";li.querySelector(".mn").textContent=""})});
+  $("#seqLab").textContent="Ordre suggéré (✓ à sa place · ↕ déplacée · + oubliée · ✕ à éviter)"},700+q.ans.length*D))}
+function finalMorph(q,sel,box){const end=q.ans.concat(sel.filter(k=>!q.ans.includes(k)));
+ box.innerHTML=end.map((k,pos)=>{const m=sel.indexOf(k),a=q.ans.indexOf(k),c=a<0?"x":m<0?"add":m===a?"ok":"mv";return `<li data-k="${k}" class="${c}"><b class="mn">${a<0?"":m<0||m===a?a+1:`${m+1}→${a+1}`}</b><span class="mtx">${T(q.items[k])}</span><i class="mt">${{x:"✕",add:"+",ok:"✓",mv:"↕"}[c]}</i></li>`}).join("");
+ $("#seqLab").textContent="Ordre suggéré (✓ à sa place · ↕ déplacée · + oubliée · ✕ à éviter)"}
 function next(){const a=answered(),n=a.length;
  for(let k=S.i+1;k<n;k++)if(!a[k]){S.i=k;return showQ()}
  const left=a.map((x,i)=>x?-1:i).filter(i=>i>=0);
