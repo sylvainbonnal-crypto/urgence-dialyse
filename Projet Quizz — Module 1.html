@@ -189,6 +189,8 @@ body.inq .bar{margin-bottom:10px}
 select{width:100%;min-height:46px;font-size:16px;border-radius:9px;border:2px solid var(--line);background:var(--card);padding:6px 10px}
 select.good{border-color:var(--ok);background:var(--okbg)}select.bad{border-color:var(--red);background:var(--kobg)}
 .fix{display:block;font-size:13px;color:var(--ok);font-weight:700;margin-top:4px}
+.fix.nf{grid-column:1/-1;color:var(--warn);margin-top:0}
+.seg button.neu{border-color:var(--warn);background:var(--warn);color:#fff}
 @media(max-width:600px){.ord,.mrow{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -285,6 +287,38 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .tlt{flex:1;height:6px;background:#1f3a50;border-radius:99px;overflow:hidden}
 .tlt i{display:block;height:100%;width:0;background:#ffd27a;border-radius:99px}
 .tll{display:flex;justify-content:space-between;font-size:11px;color:#8fb3cc;padding:0 34px}
+
+/* animation lit / fauteuil / sol */
+.psv{width:100%;height:auto;display:block;max-height:46vh}
+.psv .skin{fill:#f0c9a5}.psv .shirt{fill:#7fb3d5}.psv .pants{fill:#4a6d8c}
+.psv .floor{stroke:#5d7d96;stroke-width:3}.psv .frame{stroke:#5d7d96;stroke-width:4;fill:#5d7d96}
+.psv .mat{fill:#cfe8f7}.psv .chair{fill:#8fa6b8}.psv .plank{fill:#c98a45;opacity:0;transform:translateX(-160px);transition:transform .8s,opacity .4s}
+.psv .arm{stroke:#ffd27a;stroke-width:7;stroke-linecap:round;fill:none}
+.psv .hd{opacity:0;transition:opacity .3s}
+.psv .up,.psv .bk{transform-box:view-box;transition:transform .9s ease-in-out}
+.psv .up{transform-origin:205px 0px}.psv .bk{transform-origin:205px 109px}
+.psv .lr,.psv .lg{transform-box:view-box;transition:transform .9s ease-in-out}.psv .lr{transform-origin:205px 110px}.psv .lg{transform-origin:205px 0px}
+.psv .ptm,.psv .hdw{transition:transform 1.1s ease-in-out}
+.psv .team{opacity:0;transition:opacity .4s}.psv .team circle,.psv .team rect{fill:#9fc6df}.psv .team text{fill:#ffd27a;font:700 13px Archivo,sans-serif;text-anchor:middle;opacity:0}
+.psv .nobed{opacity:0;transition:opacity .4s}.psv .arw{fill:none;stroke:#ff8a80;stroke-width:3;stroke-dasharray:6 6}.psv .xx{stroke:#ff6158;stroke-width:6;stroke-linecap:round}
+.psv .dsa{opacity:0;transition:opacity .4s}.psv .dsa rect{fill:#53c78f}.psv .dsa .bolt{fill:none;stroke:#fff;stroke-width:3}.psv .dsa .wire{fill:none;stroke:#cfe8f7;stroke-width:2}
+@keyframes push{50%{transform:translateY(7px)}}
+.psv .hd.go,.psv.push .hd{opacity:1}.psv.push .hd{animation:push .5s ease-in-out infinite}
+/* lit */
+.sc-lit.s0 .up,.sc-lit.s0 .bk{transform:rotate(24deg)}
+.sc-lit.s2 .plank,.sc-lit.s3 .plank{opacity:1;transform:none}
+.sc-lit.s3 .hd{opacity:1;animation:push .5s ease-in-out infinite}
+/* fauteuil */
+.sc-fauteuil.s0 .up,.sc-fauteuil.s0 .bk{transform:rotate(34deg)}.sc-fauteuil.s0 .lr,.sc-fauteuil.s0 .lg{transform:rotate(22deg)}
+.sc-fauteuil.s1 .hd{opacity:1;animation:push .5s ease-in-out infinite}
+.sc-fauteuil.s2 .team,.sc-fauteuil.s3 .team{opacity:1}.sc-fauteuil.s2 .team text{opacity:1}
+.sc-fauteuil.s3 .ptm,.sc-fauteuil.s4 .ptm,.sc-fauteuil.s4 .hdw{transform:translate(-75px,64px)}
+.sc-fauteuil.s4 .hd{opacity:1;animation:push .5s ease-in-out infinite}
+/* sol */
+.sc-sol .ptm,.sc-sol .hdw{transform:translateY(64px);transition:none}
+.sc-sol.s1 .nobed{opacity:1}
+.sc-sol.s2 .hd,.sc-sol.s3 .hd{opacity:1;animation:push .5s ease-in-out infinite}
+.sc-sol.s3 .dsa{opacity:1}
 .replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
 @media(max-width:520px){.hgrid{gap:4px}.hc b{font-size:11px;line-height:1.2}.hc span{font-size:11px}.viz.hemo{padding:10px 8px}.eb{font-size:10px;padding:4px 1px}.eb b{font-size:20px}.eb small{font-size:10px}.eqt{font-size:10px}.card{padding:14px 12px}.tll{padding:0 30px}}
 /* l'équation au-dessus de l'animation : ce qui change est surligné */
@@ -392,10 +426,10 @@ expl:"<p><b>Obstruction totale</b> : 5 claques dans le dos, puis 5 compressions 
 expl:"<p>Patient inconscient : <b>rien par la bouche</b> (fausse route). Resucrage IV au G30 %.</p><p>Conduite : PLS, arrêt UF, restitution, O<sub>2</sub>, scope. Canule de Guedel déconseillée <b>pendant</b> la crise. Benzodiazépines sur prescription si crise prolongée.</p>"},
 {th:"Clinique",type:"qcm",cas:"Avant le branchement, Mme X parle bizarrement et ne lève plus le bras droit.",q:"Suspicion d’AVC : que faites-vous ?",endGood:true,hint:"Plusieurs réponses possibles.",opts:["Noter l’heure de début des symptômes","Si le médecin décide de brancher : dialyse SANS anticoagulant (pas d’héparine)","Prévenir le médecin et les secours : filière AVC sans délai","Brancher comme d’habitude, avec l’héparine, pour ne pas perdre la séance","Allonger à plat et faire boire"],ans:[0,1,2],
 expl:"<p>Test rapide : sourire, lever les bras, répéter une phrase. Position proclive 30° si conscient, PLS sinon. Scope, glycémie, ECG.</p><p><b>Pas d’héparine.</b> Tant que le scanner n’est pas fait, l’AVC peut être <b>hémorragique</b>, et une thrombolyse peut être décidée. Si le patient doit être branché (sur décision médicale), on dialyse <b>sans anticoagulant</b>, au cas où. S’il est déjà branché : on arrête l’héparine et on prévient. La séance ne doit jamais retarder le transfert vers la filière AVC.</p><p>L’<b>heure de début</b> décide du traitement : thrombolyse jusqu’à 4 h 30, thrombectomie (geste endovasculaire) jusqu’à 6 h, parfois 24 h.</p><p><b>Gagner du temps, c’est sauver du cerveau.</b> Tant que l’artère est bouchée, environ <b>2 millions de neurones</b> meurent chaque minute.</p><ul><li><b>Thrombolyse</b> : chaque <b>15 minutes</b> gagnées, le risque de décès baisse d’environ <b>4 %</b> et le patient a environ <b>4 %</b> de chances en plus de remarcher en sortant de l’hôpital.</li><li><b>Thrombectomie</b> : <b>64 %</b> des patients retrouvent leur autonomie quand elle est faite à 3 h, contre <b>46 %</b> à 8 h. Chaque <b>10 minutes</b> de retard coûtent en moyenne environ <b>40 jours</b> de vie sans handicap.</li></ul><p>Notre rôle en dialyse : reconnaître vite, noter l’heure, appeler tout de suite, et ne rien faire qui retarde le transfert.</p>",key:"Le temps, c’est du cerveau. Et pas d’héparine avant le scanner."},
-{th:"Communication",type:"order",q:"Vous appelez le néphrologue d’astreinte pour Mme B (frissons, PA 70/40). Remettez votre message SAED dans l’ordre. Deux phrases sont à éviter.",items:["S : « Je suis {P}, IDE à l’ATIR. J’appelle pour Mme B, 72 ans : frissons et PA 70/40 depuis 10 min. »","A : « Dialysée depuis 2 ans sur cathéter, diabétique, vasculaire. »","E : « T° 38,9, FC 118, SpO₂ 94 %. UF arrêtée, bolus de 200 mL sans effet. Je suis inquiet. »","D : « Pouvez-vous venir ? Je prépare des hémocultures ? Je vous rappelle si la PA reste sous 90. »","« Bonjour docteur, désolé de vous déranger, je pense que ce n’est rien mais… »","« Je ne sais pas trop, venez voir quand vous pourrez. »"],ans:[0,1,2,3],
+{th:"Communication",type:"order",q:"Vous appelez le néphrologue d’astreinte pour Mme B (frissons, PA 70/40). Remettez votre message SAED dans l’ordre. Toutes les phrases ne sont pas adaptées.",items:["S : « Je suis {P}, IDE à l’ATIR. J’appelle pour Mme B, 72 ans : frissons et PA 70/40 depuis 10 min. »","A : « Dialysée depuis 2 ans sur cathéter, diabétique, vasculaire. »","E : « T° 38,9, FC 118, SpO₂ 94 %. UF arrêtée, bolus de 200 mL sans effet. Je suis inquiet. »","D : « Pouvez-vous venir ? Je prépare des hémocultures ? Je vous rappelle si la PA reste sous 90. »","« Bonjour docteur, désolé de vous déranger, je pense que ce n’est rien mais… »","« Je ne sais pas trop, venez voir quand vous pourrez. »"],ans:[0,1,2,3],
 expl:"<p><b>S</b>ituation, <b>A</b>ntécédents, <b>É</b>valuation, <b>D</b>emande : « ça aide » à être écouté et compris vite. Dans l’évaluation, dites ce qui est fait et le matériel disponible (DSA, Anapen…).</p><p>Le médecin reformule puis décide. Vous attendez qu’il conclue avant de raccrocher, et vous laissez un numéro de rappel.</p>",key:"Une demande claire obtient une réponse claire."},
 {th:"Communication",type:"qcu",cas:"Le DSA annonce « choc recommandé ». Vous tenez le bouton.",q:"Que dites-vous, et dans quel ordre ?",opts:["« Je choque » en appuyant aussitôt","D’abord l’ordre préparatoire « Écartez-vous, je vais choquer », je vérifie que personne ne touche le patient, puis l’ordre exécutoire « Je choque »","Rien : le DSA parle déjà","« Attention » une fois le choc délivré"],ans:1,
-expl:"<p>Un ordre en deux temps :</p><ul><li>l’<b>ordre préparatoire</b> annonce ce qui va se passer et laisse à chacun le temps de se préparer (« Écartez-vous, je vais choquer ») ;</li><li>l’<b>ordre exécutoire</b>, court, déclenche l’action au même moment pour tous (« Je choque ! »).</li></ul><p>Même principe pour un relais de massage (« Laure, tu prends le massage au prochain cycle »… « Relais ! ») ou pour une manutention (« Attention pour tourner vers moi… »… « Tournez ! »).</p>",key:"Préparer, puis déclencher : personne n’est surpris."},
+expl:"<p>Un ordre en deux temps :</p><ul><li>l’<b>ordre préparatoire</b> annonce ce qui va se passer et laisse à chacun le temps de se préparer (« Écartez-vous, je vais choquer ») ;</li><li>l’<b>ordre exécutoire</b>, court, déclenche l’action au même moment pour tous (« Je choque ! »).</li></ul><p>Même principe pour un relais de massage (« Laure, prête pour le relais ? » — « Prête ! »… « Relais dans 3, 2, 1… relais ! ») ou pour une manutention (« Attention pour tourner vers moi… »… « Tournez ! »).</p>",key:"Préparer, puis déclencher : personne n’est surpris."},
 {th:"Communication",type:"qcu",cas:"Au téléphone, le médecin vous dit : « Tu fais l’Anapen 300. »",q:"Quelle réponse est la bonne ?",opts:["« D’accord. »","« Je fais Anapen 300 µg en IM dans la cuisse. » … puis « Docteur, Anapen fait à 10 h 12. »","Je raccroche et je cherche l’Anapen","« Ok, quelqu’un va le faire. »"],ans:1,
 expl:"<p>C’est la <b>communication en boucle fermée</b> : j’entends, je répète, je fais, j’annonce le résultat (avec l’heure). En cas de doute : « Tu peux me redire ? » (check-back).</p><p>On <b>nomme toujours la personne à qui on parle</b> (« Docteur, … », « Manu, … ») : dans le bruit, une information lancée « en l’air » n’est entendue par personne.</p><p>Un ordre oral est tracé et fait valider par écrit ensuite.</p>"},
 {th:"Communication",type:"qcu",q:"Toutes les 3 minutes environ, le leader fait un point à voix haute. Quelle formule ?",endGood:true,opts:["« On a… / On fait… / On anticipe… »","« Tout va bien, continuez. »","« Qui a fait quoi ? »","Il ne dit rien pour ne pas déranger"],ans:0,
@@ -443,6 +477,7 @@ const mails=s=>s.split(/[,;\s]+/).filter(Boolean);
 let hemoT=null;
 function viz(v,q){
  if(v==="ecg")return `<div class="viz"><div class="row"><small>Normal<br>K⁺ = 4,5</small><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path pathLength="1" stroke="#7fd0ff" vector-effect="non-scaling-stroke" d="${ecgPath("n")}"/></svg></div><div class="row"><small>Mr P<br>K⁺ = 7,3</small><svg viewBox="0 0 600 100" preserveAspectRatio="none"><path pathLength="1" stroke="#ff8a80" vector-effect="non-scaling-stroke" d="${ecgPath("h")}"/></svg></div></div>`;
+ if(v==="pos")return posViz(q.pv);
  if(v==="metro")return `<div class="viz metro"><div class="heart" id="heart"></div><div><p class="mc" id="mc">1</p><p class="ms" id="ms">compression · rythme 110 / min</p></div></div>`;
  if(v==="hemo")return `<div class="viz hemo">${eqBar(q)}<div class="hgrid">
   <div class="hc"><svg viewBox="0 0 120 120"><rect x="30" y="8" width="60" height="104" rx="10" class="cont"/><rect x="35" y="13" width="50" height="94" rx="6" class="blood lvl" id="hLvl"/><path d="M35 40h50M35 70h50" class="tick"/></svg><b>Volémie</b><span id="hS0">normale</span></div>
@@ -485,11 +520,34 @@ function startHemo(q){cancelAnimationFrame(hemoR);lastP=0;HQ={q,t0:performance.n
  hemoR=requestAnimationFrame(fr);
  $("#hReplay").onclick=()=>{if(HQ){HQ.t0=performance.now();HQ.ph=-1}};}
 function revealHemo(q){const n=$("#hNeedle");if(!n)return;if(HQ){HQ.rev=true;HQ.ph=-1}n.classList.add("on");const s=$("#hS3");s.classList.remove("q");s.textContent=["monte","stable","↓","↓↓"][q.ans];eqReveal(q)}
+/* ---------- animation : arrêt cardiaque au lit, au fauteuil, au sol ----------
+   Les étapes défilent en boucle (dernière étape plus longue), puis retour instantané au début. */
+const POS={
+ lit:["Au lit, en arrêt cardiaque : dossier relevé","1. Lit à plat (matelas à air : mode CPR)","2. En bloc, au signal : le plan dur glisse sous le thorax","3. Massage : sur le plan dur, la force va au cœur"],
+ fauteuil:["Au fauteuil, en arrêt cardiaque","1. Fauteuil à plat : on commence à masser","2. « Équipiers, êtes-vous prêts ? » … « Prêt ! » « Prêt ! »","3. « Descendez ! » : tous ensemble, vers le sol","4. Au sol : le sol sert de plan dur, on masse"],
+ sol:["Au sol, en arrêt cardiaque","On ne le remet pas au lit","Le sol sert de plan dur : on masse tout de suite","Le DSA est posé au sol, à côté de lui"]};
+let posR=0,PQ=null;
+function posViz(sc){
+ const pt=`<g transform="translate(0,95)"><g class="ptm"><g class="up"><circle cx="100" cy="0" r="11" class="skin"/><rect x="111" y="-9" width="96" height="18" rx="8" class="shirt"/></g><g class="lg"><rect x="203" y="-7" width="108" height="14" rx="6" class="pants"/></g></g></g>`;
+ const hands=`<g class="hdw"><g class="hd"><path d="M150 30 L158 76 M170 30 L162 76" class="arm"/><rect x="148" y="74" width="24" height="8" rx="3" class="skin"/></g></g>`;
+ const floor=`<line x1="0" y1="168" x2="400" y2="168" class="floor"/>`;
+ let sup="",extra="";
+ if(sc==="lit")sup=`<line x1="95" y1="118" x2="95" y2="168" class="frame"/><line x1="310" y1="118" x2="310" y2="168" class="frame"/><rect x="85" y="113" width="235" height="6" class="frame"/><rect x="205" y="104" width="115" height="10" rx="3" class="mat"/><g class="bk"><rect x="85" y="104" width="122" height="10" rx="3" class="mat"/></g><rect x="110" y="102" width="96" height="9" rx="2" class="plank"/>`;
+ if(sc==="fauteuil"){sup=`<rect x="194" y="114" width="22" height="50" class="frame"/><rect x="164" y="162" width="82" height="6" rx="2" class="frame"/><g class="bk"><rect x="88" y="104" width="121" height="12" rx="4" class="chair"/></g><g class="lr"><rect x="203" y="104" width="117" height="12" rx="4" class="chair"/></g><circle cx="205" cy="110" r="9" class="frame"/>`;
+  extra=`<g class="team"><g><circle cx="60" cy="60" r="9"/><rect x="51" y="71" width="18" height="34" rx="6"/><text x="60" y="44">Prêt !</text></g><g><circle cx="345" cy="60" r="9"/><rect x="336" y="71" width="18" height="34" rx="6"/><text x="345" y="44">Prêt !</text></g><g><circle cx="200" cy="34" r="9"/><rect x="191" y="45" width="18" height="18" rx="6"/></g></g>`}
+ if(sc==="sol")extra=`<g class="nobed"><rect x="250" y="30" width="120" height="10" rx="3" class="mat"/><line x1="260" y1="40" x2="260" y2="70" class="frame"/><line x1="360" y1="40" x2="360" y2="70" class="frame"/><path d="M230 140 C 250 100, 260 80, 290 50" class="arw"/><path d="M285 35 l20 20 M305 35 l-20 20" class="xx"/></g><g class="dsa"><rect x="40" y="128" width="40" height="30" rx="5"/><path d="M62 133 l-8 11 h8 l-6 11" class="bolt"/><path d="M80 140 C 110 140, 120 150, 140 152" class="wire"/></g>`;
+ return `<div class="viz pos"><svg viewBox="0 0 400 180" class="psv sc-${sc} s0" id="psv" aria-hidden="true">${floor}${sup}${extra}${pt}${hands}</svg><p class="hcap" id="pCap"></p><div class="tlb"><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div><button class="replay" id="pReplay">↻ Rejouer depuis le début</button></div>`}
+function startPos(q){cancelAnimationFrame(posR);const cap=POS[q.pv],n=cap.length,D=2300,LAST=3500,TOT=D*(n-1)+LAST;PQ={t0:performance.now(),k:-1};
+ const sv=$("#psv");$("#pT2").textContent=mmss(TOT);
+ const fr=now=>{if(!PQ||!$("#psv"))return;const t=(now-PQ.t0)%TOT,k=Math.min(n-1,Math.floor(t/D));
+  if(k!==PQ.k){PQ.k=k;sv.setAttribute("class",`psv sc-${q.pv} s${k}`);$("#pCap").textContent=cap[k]}
+  $("#pTl").style.width=(t/TOT*100)+"%";$("#pT1").textContent=mmss(t);posR=requestAnimationFrame(fr)};
+ posR=requestAnimationFrame(fr);$("#pReplay").onclick=()=>{if(PQ){PQ.t0=performance.now();PQ.k=-1}}}
 let metro=null;
 function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
  metro=setInterval(()=>{if(n<30){n++;c.textContent=n;m.textContent=(n>1?"compressions":"compression")+" · rythme 110 / min";h.classList.add("b");setTimeout(()=>h.classList.remove("b"),140)}
  else{ins++;c.textContent=ins<=2?"2":"…";m.textContent="insufflations (1 seconde chacune)";if(ins>=4){n=0;ins=0}}},545)}
-function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null}
+function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null;cancelAnimationFrame(posR);PQ=null}
 
 function hint(q){return q.hint||({qcu:"Une seule réponse.",qcm:"Plusieurs réponses possibles.",order:"Touchez les actions dans l’ordre. Touchez une action de votre séquence pour la retirer.",match:"Choisissez une réponse pour chaque ligne."})[q.type]}
 function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":"Pour tous"}</span>`:""}</div>`}
@@ -538,6 +596,7 @@ function showQ(){
  void c.offsetWidth;c.classList.add("in");
  if(q.viz==="metro")startMetro();
  if(q.viz==="hemo")startHemo(q);
+ if(q.viz==="pos")startPos(q);
  $("#val").onclick=()=>S.done?next():validate();
  if(sv){renderSel();validate(true)}
  renderNav();
@@ -575,7 +634,7 @@ function score(q,sel){
  if(q.type==="qcu")return sel===q.ans?1:0;
  /* any : une seule bonne réponse cochée suffit ; bonne + fausse = en partie juste */
  if(q.type==="qcm"){if(q.bonus)return sameSet(sel.filter(x=>!q.bonus.includes(x)),q.ans)?1:0;if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}return sameSet(sel,q.ans)?1:0}
- if(q.type==="match")return sel.filter((v,i)=>q.multi?sameSet(v,q.ans[i]):v===q.ans[i]).length/q.rows.length;
+ if(q.type==="match"){const R=q.rows.map((_,i)=>i).filter(i=>!(q.free||[]).includes(i));return R.filter(i=>q.multi?sameSet(sel[i],q.ans[i]):sel[i]===q.ans[i]).length/R.length}
  if(q.type==="order"){if(sel.join()===q.ans.join())return 1;return sameSet(sel,q.ans)?.5:0}
 }
 function validate(again){
@@ -594,7 +653,9 @@ function validate(again){
   if(sc<1){const parts=[];if(nM)parts.push(`il manque ${nM} action${nM>1?"s":""}`);if(nW)parts.push(`${nW} action${nW>1?"s":""} à éviter (en rouge)`);
    txtO=!nW&&!nM?"Les bonnes actions sont là ! On peut gagner du temps avec cet ordre :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici l’ordre conseillé :"}
   extra=`<p style="margin:6px 0 0;font-weight:700">Ordre conseillé</p><ol class="exp">${q.ans.map((k,p)=>`<li style="animation-delay:${p*.12}s">${q.items[k]}</li>`).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.12}s">${q.items[k]}</li>`).join("")}</ol>`}
- if(q.type==="match"){q.rows.forEach((_,i)=>{const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
+ if(q.type==="match"){q.rows.forEach((_,i)=>{
+  if((q.free||[]).includes(i)){const bs=document.querySelectorAll(`.seg button[data-r="${i}"]`);bs.forEach(b=>{if(b.classList.contains("sel")){b.classList.remove("sel");b.classList.add("neu")}});if(bs[0])bs[0].closest(".mrow").insertAdjacentHTML("beforeend",`<span class="fix nf">Ni juste ni faux : voir l’explication</span>`);return}
+  const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
   document.querySelectorAll(`.seg button[data-r="${i}"]`).forEach(b=>{const c=+b.dataset.c;b.classList.remove("sel");if(want.includes(c))b.classList.add(mine.includes(c)?"good":"miss");else if(mine.includes(c))b.classList.add("bad")});
   const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
  const cls=sc===1?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?"Bonne réponse":txtO||(sc>0?"En partie juste":"À revoir"),ic=sc===1?"✓":sc>0||txtO?"~":"✕";
@@ -613,7 +674,7 @@ function ansHTML(q){
  if(q.type==="qcu")return `<b>Réponse :</b> ${q.opts[q.ans]}`;
  if(q.type==="qcm")return `<b>${q.any?"Bonnes réponses (une seule suffit) :":"Réponses :"}</b><ul>${q.ans.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`+(q.bonus?`<b>Conseillé aussi (sécurité, non obligatoire) :</b><ul>${q.bonus.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`:"");
  if(q.type==="order"){const el=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));return `<b>Ordre conseillé :</b><ol>${q.ans.map(k=>`<li>${q.items[k]}</li>`).join("")}</ol><b>À éliminer :</b><ul>${el.map(k=>`<li>${q.items[k]}</li>`).join("")}</ul>`}
- if(q.type==="match")return `<ul>${q.rows.map((r,i)=>`<li>${r} → <b>${q.multi?q.ans[i].map(c=>q.cols[c]).join(" + "):q.cols[q.ans[i]]}</b></li>`).join("")}</ul>`;
+ if(q.type==="match")return `<ul>${q.rows.map((r,i)=>`<li>${r} → <b>${(q.free||[]).includes(i)?"ni juste ni faux (ordre incomplet)":q.multi?q.ans[i].map(c=>q.cols[c]).join(" + "):q.cols[q.ans[i]]}</b></li>`).join("")}</ul>`;
 }
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h).replace(/<br>|<\/li>|<\/p>|<\/b>(?=<p>)/g,"\n").replace(/<li>/g,"  - ");return d.textContent.replace(/\n{2,}/g,"\n").trim()};
 
