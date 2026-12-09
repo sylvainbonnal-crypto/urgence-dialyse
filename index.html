@@ -1,17 +1,62 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Formation urgences en dialyse — ATIR</title>
+<title>Gestes d’urgence en dialyse — portail de la formation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;display:grid;place-items:center;padding:24px;box-sizing:border-box}
-main{max-width:900px;width:100%}h1{font:800 clamp(30px,5vw,46px)/1.1 Archivo,sans-serif;margin:0 0 8px}p{color:#d3e6f3;margin:0 0 26px}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-a{display:block;background:#fff;color:#11202d;text-decoration:none;border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
-a b{display:block;font:800 22px Archivo,sans-serif;margin:4px 0 6px}a small{color:#4f6070}a span{color:#d2302a;font-weight:700;font-size:14px}
+/* VOICE: portail de formation, clair, projetable
+   IDEA: le sommaire du classeur : trois espaces, chacun avec sa couleur
+   PICTURE: trois bandes de tuiles : simulateur, quiz et animations, gaz du sang
+   COLOUR and TYPE: bleu blouse ; rouge = urgence, vert = quiz, violet = gaz du sang ; Archivo + Atkinson Hyperlegible
+   LAYOUT: titre, puis une section par espace ; un badge « QR » sur ce qui se joue au téléphone */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:clamp(24px,5vw,52px) max(4vw,16px)}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo,sans-serif;margin:0 0 6px}
+.sub{color:#d3e6f3;margin:0 0 28px}
+section{margin-top:26px}
+h2{font:800 15px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#bfe0f5;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+a.t{display:flex;flex-direction:column;gap:4px;background:#fff;color:#11202d;text-decoration:none;border-radius:16px;padding:18px 20px;border-top:6px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.22);min-height:44px}
+a.t:hover,a.t:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+a.t b{font:800 21px/1.15 Archivo,sans-serif}
+a.t small{color:#4f6070;font-size:15px}
+a.t .k{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+a.t .k span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+a.t .k .qr{background:#11202d;color:#fff;border-radius:6px;padding:1px 7px}
+.big a.t{padding:22px 24px}.big a.t b{font-size:26px}
+footer{margin-top:34px;color:#a9c7dc;font-size:14px}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
-<h1>Gestes d’urgence en dialyse</h1><p>ATIR · Formation des équipes</p>
+<h1>Gestes d’urgence en dialyse</h1>
+<p class="sub">ATIR · Formation des équipes · tous les supports en un seul endroit</p>
+
+<section class="big" style="--c:#d2302a" aria-labelledby="s1">
+<h2 id="s1">Le simulateur</h2>
 <div class="g">
-<a href="module-1.html"><span>QUIZ · INFIRMIERS</span><b>Module 1</b><small>Défaillances, pharmacologie, communication</small></a>
-<a href="module-2.html"><span>QUIZ · INFIRMIERS ET AGENTS</span><b>Module 2</b><small>Organisation, communication, plan dur, RCP</small></a>
-<a href="rvs.html"><span>ANIMATION · DIAPORAMA</span><b>PA = débit × RVS</b><small>Simulateur et cas à deviner</small></a>
-</div></main></body></html>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/Simu-im60/"><span class="k"><span>Mise en situation</span><span class="qr">tablette + téléphone</span></span><b>Moniteur EDAN iM60</b><small>Scope plein écran sur la tablette, télécommande du formateur sur le téléphone. Bradycardie hyperkaliémique, OAP, chute sous AVK, choc anaphylactique.</small></a>
+</div>
+</section>
+
+<section style="--c:#1d7a4c" aria-labelledby="s2">
+<h2 id="s2">Quiz et animations</h2>
+<div class="g">
+<a class="t" href="module-1.html"><span class="k"><span>Quiz · infirmiers</span></span><b>Module 1</b><small>Défaillances, pharmacologie, communication.</small></a>
+<a class="t" href="module-2.html"><span class="k"><span>Quiz · infirmiers et agents</span></span><b>Module 2</b><small>Organisation, communication, plan dur, RCP.</small></a>
+<a class="t" href="rvs.html"><span class="k"><span>Animation + jeu</span><span class="qr">QR</span></span><b>PA = débit × RVS</b><small>L’équation à résoudre, l’animation, puis le cas clinique. Les participants répondent sur leur téléphone.</small></a>
+</div>
+</section>
+
+<section style="--c:#7b3fb3" aria-labelledby="s3">
+<h2 id="s3">Gaz du sang et volémie</h2>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html"><span class="k"><span>Jeu</span><span class="qr">QR</span></span><b>Gaz du sang (EDAN i15)</b><small>Le jeu des 5 tickets sur téléphone, les réponses en direct et les tickets à présenter.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"><span class="k"><span>Animation</span></span><b>Équilibre acido-basique</b><small>La balance CO₂ / bicarbonate, les causes, la compensation, le potassium.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"><span class="k"><span>Animation</span></span><b>Volémie en dialyse</b><small>VSR, refilling, régulation automatique, 4 cas cliniques.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html"><span class="k"><span>Complément</span></span><b>Volémie : biais et limites</b><small>Ce que le capteur de volume sanguin ne dit pas.</small></a>
+</div>
+</section>
+
+<footer>Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les protocoles du service priment.</footer>
+</main></body></html>

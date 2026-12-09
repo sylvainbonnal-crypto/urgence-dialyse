@@ -4,15 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PA = débit × RVS</title>
-<meta name="claude:search" content="Page pédagogique animée pour comprendre la pression artérielle en hémodialyse : PA = débit cardiaque × résistances vasculaires. Un simulateur avec curseurs (volémie, contractilité, fréquence cardiaque, RVS) anime un réservoir, un cœur, des vaisseaux et un manomètre. Des cas où une donnée est cachée (vasoconstriction, fuite, bradycardie…) à deviner, puis les cas cliniques correspondants. Fond bleu hospitalier, scène sombre, pensé pour la projection.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: pédagogique, net, fait pour être projeté et commenté
-   IDEA: le banc d'essai hydraulique — un réservoir, une pompe, des tuyaux, un manomètre
-   PICTURE: la scène animée du circuit, grande, au centre de l'écran
-   COLOUR and TYPE: bleu blouse, scène nuit, rouge sang, aiguille blanche ; Archivo + Atkinson Hyperlegible
-   LAYOUT: formule en bandeau, scène + panneau (curseurs ou cas), puis les cas cliniques */
+   IDEA: le banc d'essai hydraulique — l'équation au-dessus, le circuit animé en dessous, puis le patient
+   PICTURE: l'équation à trous alignée sur les dessins
+   COLOUR and TYPE: bleu blouse, scène nuit, rouge sang, « ? » jaune ; Archivo + Atkinson Hyperlegible
+   LAYOUT: équation → animation + frise de temps → solution et cas clinique ; à droite le cas, les votes, le QR */
 :root{color-scheme:light dark;--bg:light-dark(#f2f6f9,#0c151e);--card:light-dark(#fff,#142230);--ink:light-dark(#11202d,#e4ecf2);--mut:light-dark(#4f6070,#9badbc);--line:light-dark(#d6e0e8,#28394a);--soft:light-dark(#e8f0f6,#1a2c3c);--blue:#0e3d61;--red:light-dark(#d2302a,#ff6158);--ok:light-dark(#1d7a4c,#53c78f);--okbg:light-dark(#e3f4eb,#173527)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -21,192 +20,363 @@ h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:bala
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
 
-<style>
-.top{background:var(--blue);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
-.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
-.top h1{font-size:clamp(30px,4.6vw,50px);font-weight:800}
-.top p{color:#d3e6f3;margin:10px 0 0;max-width:62ch}
-.formula{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:14px 18px;font:700 clamp(17px,2vw,22px) Archivo,sans-serif;line-height:1.5;white-space:nowrap}
-.formula small{display:block;font:400 15px "Atkinson Hyperlegible",sans-serif;color:#bfe0f5}
-@media(max-width:820px){.top .in{grid-template-columns:minmax(0,1fr)}.formula{white-space:normal}}
-</style>
-<header class="top"><div class="in">
-  <div><h1>La pression artérielle&nbsp;: débit × résistances</h1>
-  <p>Jouez avec les curseurs, puis cherchez dans chaque cas la donnée qui a changé. Ce n’est pas toujours la PA.</p></div>
-  <div class="formula">PA = débit cardiaque × RVS<small>débit = volume éjecté (volémie, contractilité) × fréquence cardiaque</small></div>
-</div></header>
+.top{background:var(--blue);color:#fff;padding:14px max(3vw,14px) 18px}
+.top .in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.top h1{font-size:clamp(24px,3.4vw,38px);font-weight:800}
+.top p{color:#d3e6f3;margin:0;flex-basis:100%;max-width:70ch}
 
-<style>
-.wrap{max-width:1240px;margin:0 auto;padding:22px max(3vw,14px) 10px}
+.wrap{max-width:1320px;margin:0 auto;padding:16px max(3vw,14px) 50px}
 .modes{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
 .modes button{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
 .modes button.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .modes .lib{border-color:var(--red);color:var(--red)}.modes .lib.on{background:var(--red);color:#fff}
-.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-.stage{background:#0b1c2b;color:#cfe8f7;border-radius:18px;padding:18px 16px 14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:relative}
-@media(max-width:620px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}.el.pa{grid-column:1/-1}}
+.main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
+
+/* scène sombre : équation + dessins + frise */
+.scene{background:#0b1c2b;color:#cfe8f7;border-radius:18px;padding:16px 16px 14px}
+.eqT{font:700 13px "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fb3cc;margin:0 0 8px;text-align:center}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}
+.t{position:relative;background:#11283a;border:2px solid #2b4a63;border-radius:14px;padding:6px 4px 8px;text-align:center;transition:border-color .4s,box-shadow .4s}
+.t .lb{display:block;font-size:15px;color:#cfe8f7;font-weight:700;line-height:1.2}
+.t .ar{display:block;font:800 clamp(28px,3.6vw,44px)/1.1 Archivo,sans-serif;color:#e4ecf2;font-variant-numeric:tabular-nums}
+.t .ar.d{color:#ff8a80}.t .ar.u{color:#7fd0ff}
+.t[data-op]::after{content:attr(data-op);position:absolute;right:-22px;top:50%;transform:translateY(-50%);font:800 26px Archivo,sans-serif;color:#9fc6df;width:18px;text-align:center}
+.t.pa{background:#1b3346;border-color:#4c7594}
+.t.hid{border-style:dashed;border-color:#ffd27a}.t.hid .ar{color:#ffd27a}
+.t.sol{border-color:#53c78f;box-shadow:0 0 0 5px rgba(83,199,143,.28);animation:pop .6s ease-out}
+@keyframes pop{40%{transform:scale(1.08)}}
+.brace{grid-column:1/4;margin-top:4px;height:14px;border:2px solid #5d7d96;border-top:0;border-radius:0 0 14px 14px}
+.dlab{grid-column:1/4;text-align:center;font-size:15px;color:#cfe8f7;margin-top:2px}
+.dlab b{font:800 22px Archivo,sans-serif;margin-left:6px}.dlab b.d{color:#ff8a80}.dlab b.u{color:#7fd0ff}.dlab b.q{color:#ffd27a}
+.side{grid-column:4/6;text-align:center;font-size:14px;color:#8fb3cc;margin-top:6px;align-self:end}
+
+.stage{margin-top:14px;padding-top:12px;border-top:1px solid #1f3a50}
 .el{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
 .el svg{width:100%;max-width:150px;height:auto;overflow:visible}
-.el b{font-size:15px;color:#fff;margin-top:4px}
 .el .st{font-size:15px;color:#ffd27a;min-height:1.5em;font-variant-numeric:tabular-nums}
-.el .num{font:800 clamp(18px,2.2vw,26px) Archivo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.el .num{font:800 clamp(17px,2vw,24px) Archivo,sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .el .q{position:absolute;inset:0 0 3.2em;display:none;place-items:center;font:800 64px Archivo,sans-serif;color:#ffd27a;text-shadow:0 2px 12px #000}
 .el.hid .q{display:grid}.el.hid svg{opacity:.18}.el.hid .st,.el.hid .num{visibility:hidden}
 .tank{fill:none;stroke:#5d7d96;stroke-width:3}
 .blood{fill:#d2302a}
-.lvl{transform-box:fill-box;transform-origin:bottom;transition:transform 1.4s ease-in-out}
+.lvl{transform-box:fill-box;transform-origin:bottom;transition:transform .35s linear}
 .heart{transform-box:fill-box;transform-origin:center;animation:beat var(--dur,.8s) ease-in-out infinite}
 @keyframes beat{40%{transform:scale(var(--sq,.85))}}
 .dots circle{fill:#ff9b94}
 .dots{animation:flow var(--fl,1.2s) linear infinite}
 @keyframes flow{to{transform:translateX(30px)}}
-.lum{transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease-in-out}
-.wall{fill:#cfe8f7;transition:transform 1.4s ease-in-out}
-.needle{stroke:#fff;stroke-width:4;stroke-linecap:round;transform-origin:60px 84px;transition:transform 1.6s cubic-bezier(.3,1.3,.5,1)}
-.cap{grid-column:1/-1;text-align:center;font-size:15px;color:#9fc6df;margin:6px 0 0;min-height:1.5em}
-</style>
-<main class="wrap">
-  <div class="modes" id="modes"></div>
-  <div class="main">
-    <section class="stage" id="stage" aria-label="Animation du circuit">
-      <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><b>Volémie</b><span class="st" id="sV"></span></div>
-      <div class="el" id="eC"><span class="q">?</span><svg viewBox="0 0 120 120"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></svg><b>Contractilité</b><span class="st" id="sC"></span></div>
-      <div class="el" id="eF"><span class="q">?</span><svg viewBox="0 0 120 120"><polyline id="fcLine" fill="none" stroke="#7fd0ff" stroke-width="3" points=""/></svg><b>Fréquence cardiaque</b><span class="num" id="nF"></span><span class="st" id="sF"></span></div>
-      <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="4.5"/><circle cx="36" cy="60" r="4.5"/><circle cx="66" cy="60" r="4.5"/><circle cx="96" cy="60" r="4.5"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><b>Vaisseaux (RVS)</b><span class="st" id="sR"></span></div>
-      <div class="el pa" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><b>PA</b><span class="num" id="nP"></span><span class="st" id="sP"></span></div>
-      <p class="cap" id="cap"></p>
-    </section>
-    <aside id="panel"></aside>
-  </div>
-</main>
+.lum{transform-box:fill-box;transform-origin:center;transition:transform .35s linear}
+.wall{fill:#cfe8f7;transition:transform .35s linear}
+.needle{stroke:#fff;stroke-width:4;stroke-linecap:round;transform-origin:60px 84px;transition:transform .35s linear}
+.cap{text-align:center;font-size:17px;color:#cfe8f7;margin:10px 0 0;min-height:1.6em;font-weight:700}
 
-<style>
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+/* frise de temps */
+.tl{margin-top:10px;background:#11283a;border-radius:12px;padding:10px 12px}
+.tlbar{position:relative}
+.tlbar input{width:100%;height:34px;margin:0;accent-color:#ffd27a;cursor:pointer}
+.tlz{position:relative;height:8px;margin:0 9px}
+.tlz span{position:absolute;top:0;height:8px;border-radius:4px}
+.tlz .z0{background:#2f5f84}.tlz .z1{background:linear-gradient(90deg,#2f5f84,#d2302a)}.tlz .z2{background:#d2302a}
+.tll{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#9fc6df;margin-top:4px}
+.tll b{color:#fff}
+.tlb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.tlb button{min-height:42px;padding:6px 14px;border-radius:10px;border:1px solid #3a5a74;background:#0b1c2b;color:#fff;font-weight:700;font-size:15px}
+.tlb button.pl{background:#ffd27a;color:#0b1c2b;border-color:#ffd27a;min-width:118px}
+.tlb label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:15px;color:#fff;margin-left:auto;min-height:42px;cursor:pointer}
+.tlb label input{width:22px;height:22px;accent-color:#ffd27a}
+.tlb .tm{font-variant-numeric:tabular-nums;color:#9fc6df;font-size:14px}
+@media(max-width:620px){.cols{column-gap:16px}.t .lb{font-size:12px}.t[data-op]::after{right:-15px;font-size:18px}.el .q{font-size:40px}}
+
+/* solution + cas clinique */
+.solu{margin-top:16px;animation:rise .5s ease-out}
+.solu[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.solu h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:6px}
+.solu .ans{background:var(--okbg);border-radius:12px;padding:12px 16px;margin:8px 0 18px}
+.solu .ans p{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:10px}
+.cc{border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft)}
+.cc .tag{font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
+.cc h3{font-size:21px;margin:2px 0 6px}
+.cc p{margin:0 0 8px}
+.cc .mech{background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px;margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* colonne de droite */
+aside{display:grid;gap:14px}
+.case h2{font-size:clamp(21px,2.4vw,26px);margin-bottom:8px}
+.case .sit{margin:0 0 12px}
+.ask{background:var(--soft);border-left:4px solid var(--red);border-radius:4px 10px 10px 4px;padding:12px 14px;font-weight:700;margin:0 0 14px}
+.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kb{font-size:13px;color:var(--mut);margin:10px 0 0}
 .sl{margin:0 0 16px}
 .sl label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:16px}
 .sl label span{color:var(--mut);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sl input{width:100%;height:44px;accent-color:var(--red)}
 .sl small{display:block;color:var(--mut);font-size:14px;margin-top:-4px}
-.btn{min-height:46px;padding:10px 18px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.case h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:8px}
-.case .sit{margin:0 0 12px}
-.ask{background:var(--soft);border-left:4px solid var(--red);border-radius:4px 10px 10px 4px;padding:12px 14px;font-weight:700;margin:0 0 14px}
-.ans{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--okbg);animation:rise .45s ease-out}
-.ans p{margin:6px 0}.ans ul{margin:6px 0;padding-left:20px}
-.ans .lk{color:var(--blue);font-weight:700;text-decoration:underline;background:none;border:0;padding:0}
-:root[data-theme=dark] .ans .lk{color:#8ccaf2}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ans .lk{color:#8ccaf2}}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-</style>
 
-<style>
-.clin{max-width:1240px;margin:0 auto;padding:30px max(3vw,14px) 60px}
-.clin>h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
-.clin>p{color:var(--mut);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.cc{display:flex;flex-direction:column;gap:8px}
-.cc h3{font-size:19px}
-.cc p{margin:0;font-size:16px}
-.cc .tag{font-size:13px;font-weight:700;color:var(--mut)}
-.cc .mech{display:none;background:var(--okbg);border-radius:10px;padding:10px 12px;font-size:15px}
-.cc.open .mech{display:block;animation:rise .4s ease-out}
-.cc .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.cc .row button{min-height:42px;padding:6px 12px;border-radius:9px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
-.cc .row button.go{border-color:var(--blue);background:var(--blue);color:#fff}
-</style>
-<section class="clin">
-  <h2>Les cas cliniques de la formation</h2>
-  <p>Pour chaque patient : quel mécanisme fait chuter (ou tenir) la PA ? Révélez la réponse, puis ouvrez l’animation correspondante.</p>
-  <div class="grid" id="clin"></div>
-</section>
+.vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px}
+.vh h3{font-size:19px}
+.vs{font-size:14px;color:var(--mut)}.vs.ok{color:var(--ok);font-weight:700}
+.vq{margin:10px 0 4px;font-weight:700}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;align-items:center;gap:8px;margin:4px 0;font-size:15px}
+.bar .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fi{height:100%;background:#7d97ab;border-radius:6px;transition:width .5s}
+.bar.good .fi{background:var(--ok)}.bar.good{font-weight:700;color:var(--ok)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.wait{color:var(--mut);margin:4px 0}
+.qrc{text-align:center}
+#qr{background:#fff;padding:8px;border-radius:12px;display:inline-block;line-height:0}
+#qr svg{width:min(200px,60vw);height:auto}
+.code{font-size:22px;font-weight:700;letter-spacing:.06em;margin:6px 0 2px}
+.url{font-size:12px;color:var(--mut);word-break:break-all}
+.qrw{font-size:13px;color:var(--red);margin:6px 0 0}
+.qrb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 
+.qrov{position:fixed;inset:0;z-index:100;background:#fff;color:#13212c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+.qrov[hidden]{display:none}
+.qrov h2{font-size:clamp(26px,4vw,46px)}
+.qrov .qbig svg{width:min(64vh,86vw);height:auto;display:block}
+.qrov .qcode{font-size:clamp(20px,2.6vw,30px);font-weight:700;letter-spacing:.06em}
+.qrov .qurl{font-size:14px;color:#5a6b78;word-break:break-all;max-width:90vw}
+.qrov button{font-size:17px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid #13212c;background:#13212c;color:#fff}
+
+.fm{position:relative;display:inline-block;z-index:60}
+.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;background:#fff;color:#0e3d61;border:1px solid #fff}
+.fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.fml[hidden]{display:none}
+.fmh{color:#8fb3cc;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px 2px}
+.fml a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:16px}
+.fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
+.fml a[aria-current=page]{background:#fff;color:#13212c}
+</style>
+</head>
+<body>
+<div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du quiz">
+ <h2>Scannez pour répondre</h2>
+ <div class="qbig" id="qbig"></div>
+ <div class="qcode" id="qcode"></div>
+ <div class="qurl" id="qurl"></div>
+ <button id="qclose">Fermer (Échap)</button>
+</div>
+
+<header class="top"><div class="in">
+ <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Quiz et animations</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Gaz du sang et volémie</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Gaz du sang (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie / UF</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
+ <h1>La pression artérielle : débit × résistances</h1>
+ <p>Résolvez l’équation : trouvez la donnée cachée derrière le « ? ». Ce n’est pas toujours la PA.</p>
+</div></header>
+
+<main class="wrap">
+ <div class="modes" id="modes"></div>
+ <div class="main">
+  <div>
+   <section class="scene" aria-label="Équation et animation">
+    <p class="eqT" id="eqT">L’équation à résoudre</p>
+    <div class="cols" id="eq">
+     <div class="t" id="q-v" data-op="×"><span class="lb">Volémie</span><span class="ar"></span></div>
+     <div class="t" id="q-c" data-op="×"><span class="lb">Contractilité</span><span class="ar"></span></div>
+     <div class="t" id="q-f" data-op="×"><span class="lb">Fréq. cardiaque</span><span class="ar"></span></div>
+     <div class="t" id="q-r" data-op="="><span class="lb">RVS</span><span class="ar"></span></div>
+     <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span></div>
+     <div class="brace"></div><div></div><div></div>
+     <div class="dlab">débit cardiaque <b id="q-d"></b></div>
+     <div class="side">PA = débit × RVS</div>
+    </div>
+    <div class="cols stage" id="stage">
+     <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><span class="st" id="sV"></span></div>
+     <div class="el" id="eC"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></svg><span class="st" id="sC"></span></div>
+     <div class="el" id="eF"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><polyline id="fcLine" fill="none" stroke="#7fd0ff" stroke-width="3" points=""/></svg><span class="num" id="nF"></span><span class="st" id="sF"></span></div>
+     <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="4.5"/><circle cx="36" cy="60" r="4.5"/><circle cx="66" cy="60" r="4.5"/><circle cx="96" cy="60" r="4.5"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><span class="st" id="sR"></span></div>
+     <div class="el" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><span class="num" id="nP"></span><span class="st" id="sP"></span></div>
+    </div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <div class="tl" id="tl" hidden>
+     <div class="tlbar">
+      <div class="tlz" aria-hidden="true"><span class="z0" id="z0"></span><span class="z1" id="z1"></span><span class="z2" id="z2"></span></div>
+      <input type="range" id="tlR" min="0" max="1000" value="0" aria-label="Chronologie de l’animation">
+      <div class="tll"><span><b>Début</b> · patient normal</span><span>la situation s’installe…</span><span><b>Fin</b> · la situation du cas</span></div>
+     </div>
+     <div class="tlb">
+      <button class="pl" id="tlP">⏸ Pause</button>
+      <button id="tlS">⏮ Début</button>
+      <button id="tlE">Fin ⏭</button>
+      <button id="tlRe">↻ Rejouer</button>
+      <span class="tm" id="tlT"></span>
+      <label><input type="checkbox" id="tlL" checked> En boucle</label>
+     </div>
+    </div>
+   </section>
+
+   <section class="solu card" id="solu" hidden aria-live="polite"></section>
+  </div>
+
+  <aside>
+   <div id="panel"></div>
+   <section class="card" id="votes" aria-labelledby="vT">
+    <div class="vh"><h3 id="vT">Réponses des participants</h3><span class="vs" id="vS"></span></div>
+    <div id="vB"></div>
+   </section>
+   <section class="card qrc" aria-labelledby="qT">
+    <h3 id="qT" style="font-size:19px;margin-bottom:8px">Scannez pour répondre</h3>
+    <div id="qr"></div>
+    <div class="code" id="qc"></div>
+    <div class="url" id="qu"></div>
+    <p class="qrw" id="qw" hidden>Le QR code ne fonctionnera qu’une fois la page en ligne (GitHub Pages).</p>
+    <div class="qrb"><button class="btn" id="qg">Afficher en grand</button><button class="btn ghost" id="qn">Nouvelle session</button></div>
+   </section>
+  </aside>
+ </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:#13212c;padding:20px;line-height:1.4\">QR code indisponible (pas d’internet).<br>Adresse ci-dessous.</p>";var q=qrcode(0,"M");q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
+</script>
+<script src="data-rvs.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
-const N={v:1,c:1,f:1,r:1};
-/* Cas : valeurs (1 = normal) et données cachées */
-const CASES=[
-{id:"uf",t:"UF trop importante, sans compensation",sit:"Patient sous bêtabloquant : son cœur ne peut pas accélérer, ses vaisseaux réagissent peu. L’UF retire trop vite.",ask:"Volémie basse, cœur et vaisseaux inchangés. Que fait la PA ?",val:{v:.6,c:1,f:1,r:1},hide:["pa"],
- ans:"<p><b>La PA baisse.</b> Le cœur se remplit moins, le débit baisse, et rien ne compense : <b>débit ↓ × RVS → = PA ↓</b>.</p><p>Les bêtabloquants empêchent la tachycardie de compensation : la chute arrive plus tôt et sans signe d’alerte.</p>"},
-{id:"comp",t:"Hémorragie compensée",sit:"Saignement au point de ponction. Le patient a perdu du sang, il est tachycarde… mais sa PA est normale.",ask:"La volémie a baissé, la PA tient. Quelle donnée cachée explique cela ?",val:{v:.6,c:1.05,f:1.3,r:1.3},hide:["r"],
- ans:"<p><b>La vasoconstriction</b> : les vaisseaux se resserrent (RVS ↗) et le cœur accélère. <b>Débit ↓ × RVS ↗ = PA stable.</b></p><p>C’est un piège : la PA est normale mais le patient est en danger. On cherche la vasoconstriction ailleurs : <b>pâleur, extrémités froides, marbrures, tachycardie, bâillements, crampes</b>. Quand elle s’épuise, la PA s’effondre d’un coup.</p>"},
-{id:"vaso",t:"Repas, dialysat chaud, antihypertenseurs",sit:"Le patient a mangé pendant la séance (ou le dialysat est à 38 °C, ou il a pris ses antihypertenseurs avant de venir). Volume et cœur sont normaux, mais la PA baisse.",ask:"Volémie et cœur normaux, PA basse. Qu’est-ce qui a changé ?",val:{v:1,c:1,f:1.15,r:.65},hide:["r"],
- ans:"<p><b>Les vaisseaux se dilatent</b> (RVS ↓) : le sang part vers l’intestin (repas) ou la peau (chaleur). <b>Débit → × RVS ↓ = PA ↓</b>.</p><p>Prévention : pas de repas pendant la séance chez les patients qui font des hypotensions, dialysat moins chaud, antihypertenseurs adaptés.</p>"},
-{id:"ana",t:"Choc anaphylactique",sit:"Prurit, visage rouge, angoisse, oppression. Vaisseaux très dilatés, cœur rapide. Mais une autre donnée a changé, qu’on ne voit pas à l’œil nu.",ask:"Vaisseaux dilatés et tachycardie, oui. Quelle autre donnée a baissé ?",val:{v:.7,c:1.1,f:1.6,r:.45},hide:["v"],
- ans:"<p><b>La volémie efficace</b> : les vaisseaux deviennent poreux, le plasma fuit dans les tissus (œdème, Quincke). Il y a donc <b>moins de sang dans les tuyaux</b>, même sans saignement.</p><p>D’où les deux traitements : <b>adrénaline</b> (resserre les vaisseaux, soutient le cœur) et <b>remplissage</b> au NaCl 0,9 %.</p>"},
-{id:"sep",t:"Sepsis",sit:"Frissons au branchement, fièvre, PA effondrée malgré un cœur rapide.",ask:"Deux données sont cachées. Lesquelles ont baissé ?",val:{v:.7,c:.9,f:1.5,r:.55},hide:["v","r"],
- ans:"<p><b>Volémie ↓ ET RVS ↓</b> : l’infection dilate les vaisseaux et les rend poreux (fuite capillaire). Deux facteurs baissent : <b>PA ↓↓</b>, et la tachycardie ne suffit pas.</p><p>Choc septique : <b>remplissage</b> (volémie) + <b>noradrénaline</b> (RVS) + <b>antibiotiques</b> (la cause).</p>"},
-{id:"card",t:"La pompe défaille",sit:"Douleur thoracique, sueurs, essoufflement, crépitants aux bases. Le volume est normal, les vaisseaux sont même serrés, le cœur bat vite… et pourtant la PA baisse.",ask:"Volume normal, vaisseaux serrés, cœur rapide. Quelle donnée cachée explique la chute ?",val:{v:1.15,c:.4,f:1.45,r:1.1},hide:["c"],
- ans:"<p><b>La contractilité</b> : le cœur ne pompe plus (infarctus, trouble du rythme, tamponnade). Le sang reste en amont et reflue vers les poumons : <b>crépitants, OAP</b>. Remplir aggrave.</p><p>Si le choc cardiogénique est confirmé : la dobutamine renforce la contraction. Elle n’est plus dans le chariot ATIR : elle sera débutée par le SMUR ou en réanimation.</p>"},
-{id:"brady",t:"Bradycardie",sit:"Lundi matin. Malaise, jambes faibles, séance manquée. Volume, vaisseaux et contractilité presque normaux.",ask:"Qu’est-ce qui fait chuter le débit ici ?",val:{v:1,c:.9,f:.47,r:1.15},hide:["f"],
- ans:"<p><b>La fréquence cardiaque</b> : à 35/min, même un cœur qui se remplit bien éjecte trop peu de sang par minute. <b>Débit = volume éjecté × FC</b>.</p><p>Chez le dialysé : penser <b>hyperkaliémie</b> → ECG, calcium, dialyse. Atropine sur prescription (seul médicament de la bradycardie dans le chariot ATIR).</p>"}
-];
-const CLIN=[
-{who:"Mme G, 80 ans",txt:"Diabétique, hypertendue. 2e heure de séance : PA 80/60, malaise sans perte de connaissance.",mech:"Hypovolémie par <b>UF trop importante</b> (refilling insuffisant). Souvent la vasoconstriction compense d’abord, puis lâche.",cases:["comp","uf"]},
-{who:"Mr B, sous Coumadine",txt:"Fin de séance : le point veineux de sa FAV saigne encore après 20 min de compression.",mech:"<b>Hémorragie</b> : volémie ↓. Au début, vasoconstriction et tachycardie maintiennent la PA. Si le saignement continue, la PA chute.",cases:["comp","uf"]},
-{who:"Mme B, 72 ans",txt:"1re heure de séance : frissons, PA 70/40.",mech:"<b>Sepsis</b> : vasodilatation (RVS ↓) et fuite capillaire (volémie ↓) en même temps.",cases:["sep"]},
-{who:"Mme M, 28 ans",txt:"1re heure : démangeaisons, visage rouge, angoisse, PA 60/40.",mech:"<b>Anaphylaxie</b> : vasodilatation massive + fuite capillaire. Adrénaline et remplissage.",cases:["ana"]},
-{who:"Mr P, 55 ans",txt:"Gêne au milieu du thorax. S’il se dégrade : sueurs, essoufflement, crépitants, PA basse.",mech:"<b>Défaillance de la pompe</b> (contractilité ↓) : penser infarctus, choc cardiogénique. Remplir aggrave.",cases:["card"]},
-{who:"Mr P, un lundi",txt:"Malaise, jambes faibles, séance manquée. ECG : T amples et pointues.",mech:"<b>Bradycardie hyperkaliémique</b> : la FC s’effondre, donc le débit aussi.",cases:["brady"]},
-{who:"Un patient qui mange",txt:"Plateau-repas pendant la séance, puis bâillements et hypotension.",mech:"<b>Vasodilatation digestive</b> (RVS ↓) : le sang part vers l’intestin.",cases:["vaso"]}
-];
+const cls=a=>a==="?"?"q":sens(a);
 
-const st=x=>x<.6?"↓↓":x<.9?"↓":x>1.4?"↗↗":x>1.1?"↗":"normale";
-function calc(p){let ves=p.v*p.c;if(p.f>1.5)ves*=Math.max(.55,1-(p.f-1.5)*.6);const d=ves*p.f;const pam=Math.max(20,Math.min(180,93*d*p.r));return{d,pam,pas:Math.round(pam*1.3),pad:Math.round(pam*.85),fc:Math.round(75*p.f)}}
+/* ---------- dessin ---------- */
 function fcPoints(f){const beats=Math.max(1,Math.round(3*f));let pts=[];const w=120/beats;for(let i=0;i<beats;i++){const o=i*w;pts.push(`${o},70 ${o+w*.35},70 ${o+w*.42},74 ${o+w*.5},30 ${o+w*.58},80 ${o+w*.65},70 ${o+w},70`)}return pts.join(" ")}
-let view=null;
-/* show: values used for the drawing; real: true values (for PA/débit) */
+let lastDur="",lastFl="",lastBeats=-1;
+/* show : valeurs dessinées ; real : vraies valeurs (PA, débit) ; hide : données masquées */
 function draw(show,real,hide){
- hide=hide||[];const R=calc(real);
- const H=k=>$("#e"+k).classList.toggle("hid",hide.includes(k==="P"?"pa":k.toLowerCase()));
- ["V","C","F","R","P"].forEach(H);
+ const R=calc(real);
+ [["V","v"],["C","c"],["F","f"],["R","r"],["P","pa"]].forEach(([e,k])=>$("#e"+e).classList.toggle("hid",hide.includes(k)));
  $("#lvl").style.transform=`scaleY(${Math.min(1,show.v/1.3)})`;
- const hr=$("#hrt");hr.style.setProperty("--dur",(60/(75*show.f)).toFixed(2)+"s");hr.style.setProperty("--sq",(1-.2*show.c).toFixed(2));
- $("#fcLine").setAttribute("points",fcPoints(show.f));
+ const hr=$("#hrt"),du=(60/(75*show.f)).toFixed(2)+"s";if(du!==lastDur){hr.style.setProperty("--dur",du);lastDur=du}
+ hr.style.setProperty("--sq",(1-.2*show.c).toFixed(2));
+ const b=Math.max(1,Math.round(3*show.f));if(b!==lastBeats){$("#fcLine").setAttribute("points",fcPoints(show.f));lastBeats=b}
  const lum=Math.max(.45,Math.min(1.8,1/show.r));$("#lum").style.transform=`scaleY(${lum})`;$("#w1").style.transform=`translateY(${22*(1-lum)}px)`;$("#w2").style.transform=`translateY(${-22*(1-lum)}px)`;
- $("#dots").style.setProperty("--fl",(1.1/Math.max(.25,R.d)).toFixed(2)+"s");
+ const fl=(1.1/Math.max(.25,R.d)).toFixed(1)+"s";if(fl!==lastFl){$("#dots").style.setProperty("--fl",fl);lastFl=fl}
  $("#ndl").style.transform=`rotate(${Math.max(-88,Math.min(88,(R.pam-80)/60*90))}deg)`;
- $("#sV").textContent=st(show.v);$("#sC").textContent=st(show.c);$("#nF").textContent=Math.round(75*show.f)+" /min";$("#sF").textContent=st(show.f);
- $("#sR").textContent=show.r>1.1?"serrés (RVS ↗)":show.r<.9?"dilatés (RVS ↓)":"normaux";
- $("#nP").textContent=R.pas+"/"+R.pad;$("#sP").textContent="PAM "+Math.round(R.pam)+" · débit ≈ "+(R.d*5).toFixed(1).replace(".",",")+" L/min";
+ const w=x=>x<.6?"très basse":x<.9?"basse":x>1.4?"très haute":x>1.1?"haute":"normale";
+ $("#sV").textContent=w(show.v);$("#sC").textContent=w(show.c);$("#nF").textContent=Math.round(75*show.f)+" /min";$("#sF").textContent=w(show.f);
+ $("#sR").textContent=show.r>1.1?"serrés":show.r<.9?"dilatés":"normaux";
+ $("#nP").textContent=R.pas+"/"+R.pad;$("#sP").textContent="débit ≈ "+(R.d*5).toFixed(1).replace(".",",")+" L/min";
+}
+/* équation au-dessus des dessins */
+function eqRender(p,hide,solved){
+ TERMS.forEach(([k])=>{const t=$("#q-"+k),h=hide.includes(k)&&!solved,a=h?"?":arrowOf(p,k);
+  t.classList.toggle("hid",h);t.classList.toggle("sol",solved&&hide.includes(k));
+  const s=t.querySelector(".ar");s.textContent=a;s.className="ar "+cls(a)});
+ const dh=!solved&&hide.some(k=>"vcf".includes(k)),a=dh?"?":arrowOf(p,"d");const d=$("#q-d");d.textContent=a;d.className=cls(a);
 }
 
-/* modes */
+/* ---------- chronologie ---------- */
+const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE; /* début (patient normal), transformation, fin (tenue) */
+const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+$("#z0").style.cssText=`left:0;width:${T0/TOT*100}%`;$("#z1").style.cssText=`left:${T0/TOT*100}%;width:${TM/TOT*100}%`;$("#z2").style.cssText=`left:${(T0+TM)/TOT*100}%;width:${TE/TOT*100}%`;
+let view=null,solved=false,pos=0,playing=false,lastTs=0,raf=0,loops=0;
+function frame(){if(!view)return;
+ const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM)));const p={};for(const k in N)p[k]=N[k]+(view.val[k]-N[k])*e;
+ const show={...p};if(!solved)view.hide.forEach(k=>{if(k!=="pa")show[k]=1});
+ draw(show,p,solved?[]:view.hide);eqRender(p,view.hide,solved);
+ $("#tlR").value=Math.round(pos/TOT*1000);$("#tlT").textContent=(pos/1000).toFixed(0)+" s / "+TOT/1000+" s";
+ $("#cap").textContent=pos<T0?(loops?"↻ On recommence : patient normal":"Début : patient normal"):pos<T0+TM?"La situation s’installe…":solved?"Fin : toutes les données sont visibles.":"Fin : voici la situation. Que cache le « ? » ?";
+}
+function tick(ts){if(!playing)return;const dt=lastTs?Math.min(100,ts-lastTs):0;lastTs=ts;pos+=dt;
+ if(pos>=TOT){if($("#tlL").checked){pos=0;loops++}else{pos=TOT;setPlay(false)}}
+ frame();raf=requestAnimationFrame(tick)}
+function setPlay(on){playing=on;$("#tlP").textContent=on?"⏸ Pause":"▶ Lecture";cancelAnimationFrame(raf);lastTs=0;if(on)raf=requestAnimationFrame(tick)}
+function seek(ms,play){pos=Math.max(0,Math.min(TOT,ms));frame();if(play!==undefined)setPlay(play)}
+$("#tlP").onclick=()=>{if(!playing&&pos>=TOT)pos=0;setPlay(!playing)};
+$("#tlS").onclick=()=>{loops=0;seek(0,false)};
+$("#tlE").onclick=()=>seek(TOT-1,false);
+$("#tlRe").onclick=()=>{loops=0;seek(0,true)};
+$("#tlR").addEventListener("input",e=>{setPlay(false);seek(+e.target.value/1000*TOT)});
+
+/* ---------- les cas ---------- */
 const modes=$("#modes");
 modes.innerHTML=`<button class="lib" data-m="libre">Simulateur libre</button>`+CASES.map((c,i)=>`<button data-m="${c.id}">${i+1}. ${c.t}</button>`).join("");
 modes.addEventListener("click",e=>{const b=e.target.closest("button");if(b)open(b.dataset.m)});
-let T1=null;
-function open(id,scroll){clearTimeout(T1);modes.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===id));
- if(id==="libre")return libre();
- const i=CASES.findIndex(c=>c.id===id),c=CASES[i];view=c;
- draw(N,N,c.hide);$("#cap").textContent="Patient normal…";
- T1=setTimeout(()=>{const show={...c.val};c.hide.forEach(k=>{if(k!=="pa")show[k]=1});draw(show,c.val,c.hide);$("#cap").textContent="… voici la situation. Que cache le « ? » ?"},1300);
- $("#panel").innerHTML=`<div class="card case"><p style="margin:0 0 6px;color:var(--mut);font-weight:700;font-size:14px">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p class="sit">${c.sit}</p><p class="ask">${c.ask}</p><button class="btn" id="rev">Révéler</button><button class="btn ghost" id="replay" style="margin-left:8px">Rejouer</button><div id="ans"></div>
- <div class="nav">${i>0?`<button class="btn ghost" data-n="${CASES[i-1].id}">← Cas précédent</button>`:""}${i<CASES.length-1?`<button class="btn ghost" data-n="${CASES[i+1].id}">Cas suivant →</button>`:`<button class="btn ghost" id="toClin">Vers les cas cliniques ↓</button>`}</div></div>`;
- $("#rev").onclick=()=>{clearTimeout(T1);draw(c.val,c.val,[]);$("#cap").textContent="Toutes les données sont visibles.";$("#ans").innerHTML=`<div class="ans">${c.ans}<p><button class="lk" id="toClin2">Voir les cas cliniques correspondants ↓</button></p></div>`;$("#rev").disabled=true;$("#toClin2").onclick=()=>$(".clin").scrollIntoView({behavior:"smooth"})};
- $("#replay").onclick=()=>open(id);
+function open(id){modes.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.m===id));
+ $("#solu").hidden=true;solved=false;
+ if(id==="libre"){view=null;setPlay(false);pub({k:"case",c:null});return libre()}
+ const i=CASES.findIndex(c=>c.id===id),c=CASES[i];view=c;loops=0;
+ $("#tl").hidden=false;$("#eqT").textContent="L’équation à résoudre : que cache le « ? » ?";
+ $("#panel").innerHTML=`<div class="card case"><p style="margin:0 0 6px;color:var(--mut);font-weight:700;font-size:14px">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p class="sit">${c.sit}</p><p class="ask">${c.ask}</p><button class="btn" id="rev">Résoudre l’équation</button><div class="nav">${i>0?`<button class="btn ghost" data-n="${CASES[i-1].id}">← Précédent</button>`:""}${i<CASES.length-1?`<button class="btn ghost" data-n="${CASES[i+1].id}">Suivant →</button>`:""}</div><p class="kb">Clavier : ← → changer de cas · Entrée résoudre · Espace pause</p></div>`;
+ $("#rev").onclick=reveal;
  $("#panel").querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>open(b.dataset.n));
- const tc=$("#toClin");if(tc)tc.onclick=()=>$(".clin").scrollIntoView({behavior:"smooth"});
- if(scroll)$("#modes").scrollIntoView({behavior:"smooth"});
+ seek(0,true);pub({k:"case",c:id});renderVotes();
 }
+function reveal(){if(!view||solved)return;solved=true;$("#rev").disabled=true;
+ if(pos<T0+TM)pos=T0+TM; /* on saute à la fin pour montrer la situation complète */
+ frame();
+ const c=view,cl=clinOf(c.id);
+ $("#solu").innerHTML=`<h2>Équation résolue</h2><div class="ans">${c.ans}</div><h2>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h2><div class="grid">${cl.map(x=>`<article class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>`;
+ $("#solu").hidden=false;setTimeout(()=>$("#solu").scrollIntoView({behavior:"smooth",block:"nearest"}),500);
+ pub({k:"rev",c:c.id});renderVotes();
+}
+
+/* simulateur libre */
 const SL=[["v","Volémie","le volume de sang dans les vaisseaux",.3,1.3],["c","Contractilité","la force de la pompe",.3,1.5],["f","Fréquence cardiaque","",.4,2],["r","RVS","le calibre des vaisseaux : haut = serrés",.4,1.8]];
 let P={...N};
-function libre(){view=null;$("#cap").textContent="Bougez les curseurs : tout se recalcule en direct.";
+function libre(){$("#tl").hidden=true;$("#eqT").textContent="L’équation en direct";$("#cap").textContent="Bougez les curseurs : tout se recalcule en direct.";
  $("#panel").innerHTML=`<div class="card"><h2 style="font-size:24px;margin-bottom:14px">Simulateur libre</h2>${SL.map(([k,l,h,a,b])=>`<div class="sl"><label for="s${k}">${l} <span id="l${k}"></span></label><input type="range" id="s${k}" min="${a}" max="${b}" step=".05" value="${P[k]}">${h?`<small>${h}</small>`:""}</div>`).join("")}<button class="btn ghost" id="reset">Patient normal</button></div>`;
- const upd=()=>{SL.forEach(([k])=>{P[k]=+$("#s"+k).value;$("#l"+k).textContent=k==="f"?Math.round(75*P[k])+" /min":Math.round(P[k]*100)+" %"});draw(P,P,[])};
- SL.forEach(([k])=>$("#s"+k).addEventListener("input",upd));$("#reset").onclick=()=>{P={...N};SL.forEach(([k])=>$("#s"+k).value=1);upd()};upd();
+ const upd=()=>{SL.forEach(([k])=>{P[k]=+$("#s"+k).value;$("#l"+k).textContent=k==="f"?Math.round(75*P[k])+" /min":Math.round(P[k]*100)+" %"});draw(P,P,[]);eqRender(P,[],false)};
+ SL.forEach(([k])=>$("#s"+k).addEventListener("input",upd));$("#reset").onclick=()=>{P={...N};SL.forEach(([k])=>$("#s"+k).value=1);upd()};upd();renderVotes();
 }
-/* cas cliniques */
-$("#clin").innerHTML=CLIN.map((c,i)=>`<div class="card cc" id="cc${i}"><span class="tag">Cas clinique</span><h3>${c.who}</h3><p>${c.txt}</p><div class="mech">${c.mech}</div><div class="row"><button data-x="${i}">Quel mécanisme ?</button>${c.cases.map(id=>`<button class="go" data-c="${id}">Animation : ${CASES.find(k=>k.id===id).t}</button>`).join("")}</div></div>`).join("");
-$("#clin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.x!==undefined)$("#cc"+b.dataset.x).classList.toggle("open");if(b.dataset.c)open(b.dataset.c,true)});
+
+/* clavier (projection) */
+addEventListener("keydown",e=>{if(!$("#qrov").hidden||e.target.closest("input,textarea,select"))return;if(!view)return;
+ const i=CASES.indexOf(view);
+ if(e.key==="ArrowRight"&&i<CASES.length-1){e.preventDefault();open(CASES[i+1].id)}
+ else if(e.key==="ArrowLeft"&&i>0){e.preventDefault();open(CASES[i-1].id)}
+ else if(e.key==="Enter"&&!e.target.closest("button")){e.preventDefault();reveal()}
+ else if(e.key===" "&&!e.target.closest("button")){e.preventDefault();$("#tlP").click()}});
+
+/* ---------- QR code et réponses en direct (ntfy.sh) ---------- */
+const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
+let SES="";try{SES=localStorage.getItem("rvs-ses")||""}catch(e){}
+if(!SES){SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}}
+const topic=()=>"rvs-dialyse-"+SES.toLowerCase();
+const gameUrl=()=>new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES;
+function pub(o){fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{})}
+const answers={},phones=new Set();let es=null;
+function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,200);$("#qc").textContent="Session "+SES;$("#qu").textContent=u;$("#qw").hidden=location.protocol==="https:"}
+function connect(){setQR();if(es)es.close();for(const k in answers)delete answers[k];phones.clear();renderVotes();
+ $("#vS").textContent="connexion…";$("#vS").className="vs";
+ try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){$("#vS").textContent="hors ligne";return}
+ es.onopen=()=>{$("#vS").className="vs ok";cnt()};
+ es.onerror=()=>{$("#vS").textContent="reconnexion…";$("#vS").className="vs"};
+ es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
+  if(!m||typeof m.id!=="string")return;const id=m.id.slice(0,16);
+  if(m.k==="hi"){phones.add(id);cnt();return}
+  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c||!m.a)return;
+  const a={};for(const k of c.hide){if(!["d","n","u"].includes(m.a[k]))return;a[k]=m.a[k]}
+  phones.add(id);(answers[c.id]=answers[c.id]||new Map()).set(id,a);cnt();if(view&&view.id===c.id)renderVotes()}}
+function cnt(){if($("#vS").classList.contains("ok"))$("#vS").textContent="● "+phones.size+" téléphone"+(phones.size>1?"s":"")}
+function renderVotes(){const B=$("#vB");
+ if(!view){B.innerHTML=`<p class="wait">Choisissez un cas : il s’affiche aussitôt sur les téléphones.</p>`;return}
+ const A=answers[view.id]||new Map(),n=A.size;
+ if(!n){B.innerHTML=`<p class="wait">En attente des réponses… Les participants scannent le QR code.</p>`;return}
+ let h=`<p class="wait" style="margin:0">${n} réponse${n>1?"s":""}</p>`;
+ for(const k of view.hide){const ct={d:0,n:0,u:0};for(const a of A.values())ct[a[k]]++;const good=dirOf(view,k);
+  h+=`<p class="vq">${TNAME[k]} ?</p>`+["d","n","u"].map(v=>`<div class="bar${solved&&v===good?" good":""}"><span>${DIRL[v]}${solved&&v===good?" ✓":""}</span><span class="tr"><span class="fi" style="display:block;width:${Math.round(ct[v]/n*100)}%"></span></span><b>${ct[v]}</b></div>`).join("")}
+ if(solved){let ok=0;for(const a of A.values())if(view.hide.every(k=>a[k]===dirOf(view,k)))ok++;h+=`<p style="margin:10px 0 0;font-weight:700;color:var(--ok)">${ok} / ${n} ont résolu l’équation</p>`}
+ B.innerHTML=h}
+let lastFocus=null;
+$("#qg").onclick=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u;$("#qrov").hidden=false;$("#qclose").focus()};
+const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
+$("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
+$("#qn").onclick=()=>{if(!confirmNew())return;SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();if(view)pub({k:"case",c:view.id})};
+let armed=0;function confirmNew(){const b=$("#qn");if(armed)return armed=0,b.textContent="Nouvelle session",true;armed=1;b.textContent="Confirmer : nouveau QR";setTimeout(()=>{armed=0;b.textContent="Nouvelle session"},4000);return false}
+
+/* menu */
+{const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
+
+connect();
 open("libre");
+if(location.hash==="#qr")$("#qg").click();
 }
 </script>
 </body>
