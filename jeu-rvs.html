@@ -84,6 +84,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 .res .tg{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ok);margin:0}
 .res .big{font:800 30px/1.08 Archivo,sans-serif;margin:2px 0 8px}
 .chips[hidden]{display:none}
+#main-cas[hidden]{display:none!important}
 .cc{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .cc .tag{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
 .cc h3{font:800 19px/1.15 Archivo,sans-serif;margin:2px 0 6px}.cc p{margin:0 0 6px}
@@ -128,6 +129,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
  <form id="wf"><label for="wn">Votre prénom (ou nom d’équipe)</label><div class="wr"><input id="wn" maxlength="20" autocomplete="off" required><button>OK</button></div></form>
  <p id="wd" hidden></p>
 </div>
+<div id="main-cas" style="display:contents">
 <div class="chips" id="chips"></div>
 <div id="top"></div>
 
@@ -159,6 +161,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 
 <div id="out"></div>
 <p class="score" id="score"></p>
+</div>
 </main>
 <script src="data-rvs.js"></script>
 <script>
@@ -224,6 +227,8 @@ $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!
 function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.done[c.id]?"ok":""}">${i+1}</button>`).join("");
  const n=CASES.filter(c=>S.done[c.id]).length;$("score").textContent=n+" / "+CASES.length+" équations résolues"+(n===CASES.length?" : bravo !":"")}
 function render(){chips();pkK=null;$("pk").hidden=true;
+ /* le cas n'apparaît qu'une fois le prénom entré */
+ const noName=!!TOPIC&&!S.n;$("main-cas").hidden=noName;if(noName)return;
  if(!cur){$("top").innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul.</p>`;$("scene").hidden=true;$("out").innerHTML="";return}
  const i=CASES.findIndex(c=>c.id===cur),c=CASES[i];
  $("top").innerHTML=isSolved(c.id)?`<div class="card"><p class="n" style="margin:0">Cas ${i+1} / ${CASES.length} · ${S.done[c.id]?"trouvé ✓":"solution"}</p></div>`:`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><p class="sx">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
@@ -241,9 +246,9 @@ function pub(o){return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.s
 function hello(){if(!TOPIC||!S.n)return;pub({k:"hi",id:S.id,n:S.n}).then(r=>{if(!r.ok)throw 0;st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")}).catch(()=>st("Pas de connexion avec l’écran du formateur. Jouez quand même : touchez le numéro du cas projeté.","bad"))}
 function send(c){if(!TOPIC||!S.n)return;pub({k:"ans",id:S.id,n:S.n,c:c.id,a:S.first[c.id]||{},ok:!!S.done[c.id],e:S.err[c.id]||0}).catch(()=>{})}
 function whoView(){if(!TOPIC)return;$("who").hidden=false;const has=!!S.n;$("wf").hidden=has;$("wd").hidden=!has;
- if(has){$("wd").innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$("wd").querySelector("b").textContent=S.n;$("wc").onclick=()=>{S.n="";save();whoView()}}
+ if(has){$("wd").innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$("wd").querySelector("b").textContent=S.n;$("wc").onclick=()=>{S.n="";save();whoView();render()}}
  else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")}
-$("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.trim().slice(0,20);if(!v)return;S.n=v;save();whoView();hello();
+$("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.trim().slice(0,20);if(!v)return;S.n=v;save();whoView();render();hello();
  CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})});
 if(TOPIC){whoView();
  try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let opened=false;
