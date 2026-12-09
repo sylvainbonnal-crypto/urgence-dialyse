@@ -227,17 +227,21 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .hemo .cont{fill:none;stroke:#5d7d96;stroke-width:3}
 .hemo .tick{stroke:#0b1c2b;stroke-width:1.5;opacity:.5}
 .hemo .blood{fill:#d2302a}
-.hemo .lvl{transform-box:fill-box;transform-origin:bottom;transition:transform 1.4s ease-in-out}
+.hemo .lvl{transform-box:fill-box;transform-origin:bottom}
 .hemo .pump{transform-box:fill-box;transform-origin:center;animation:beat .9s ease-in-out infinite}
 @keyframes beat{50%{transform:scale(.86)}}
-.hemo #hLum{transform-box:fill-box;transform-origin:center;transition:transform 1.4s ease-in-out}
-.hemo .wall{fill:#cfe8f7;transition:transform 1.4s ease-in-out}
+.hemo #hLum{transform-box:fill-box;transform-origin:center}
+.hemo .wall{fill:#cfe8f7}
 .hemo .flow circle{fill:#ff9b94}
 .hemo .flow{animation:flow 1.6s linear infinite}
 @keyframes flow{to{transform:translateX(36px)}}
-.hemo .needle{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.25;transform-origin:60px 84px;transition:transform 1.6s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+.hemo .needle{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.25;transform-origin:60px 84px;transition:opacity .4s}
 .hemo .needle.on{opacity:1}
 .hcap{margin:6px 0 0;text-align:center;font-size:14px;color:#9fc6df}
+.tlb{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:12px;color:#9fc6df;font-variant-numeric:tabular-nums}
+.tlt{flex:1;height:6px;background:#1f3a50;border-radius:99px;overflow:hidden}
+.tlt i{display:block;height:100%;width:0;background:#ffd27a;border-radius:99px}
+.tll{display:flex;justify-content:space-between;font-size:11px;color:#8fb3cc;padding:0 34px}
 .replay{display:block;margin:8px auto 0;min-height:40px;padding:6px 14px;border-radius:9px;border:1px solid #3c5a72;background:transparent;color:#cfe8f7;cursor:pointer;font-size:14px}
 @media(max-width:520px){.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* l'équation au-dessus de l'animation : ce qui change est surligné */
@@ -402,7 +406,7 @@ function viz(v,q){
   <div class="hc"><svg viewBox="0 0 120 120"><g class="pump" id="hPump"><path d="M60 98 C20 72 16 40 38 30 C50 25 58 33 60 40 C62 33 70 25 82 30 C104 40 100 72 60 98Z" class="blood"/></g></svg><b>Pompe (cœur)</b><span id="hS1">normale</span></div>
   <div class="hc"><svg viewBox="0 0 120 120"><rect x="6" y="42" width="108" height="36" class="blood" id="hLum"/><g class="flow" id="hFlow"><circle cx="10" cy="60" r="4"/><circle cx="46" cy="60" r="4"/><circle cx="82" cy="60" r="4"/></g><rect x="6" y="34" width="108" height="8" rx="3" class="wall" id="hW1"/><rect x="6" y="78" width="108" height="8" rx="3" class="wall" id="hW2"/></svg><b>Vaisseaux (RVS)</b><span id="hS2">normaux</span></div>
   <div class="hc"><svg viewBox="0 0 120 120"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".5" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="hNeedle"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><b>PA</b><span id="hS3" class="q">?</span></div>
- </div><p class="hcap" id="hCap">Patient normal…</p><button class="replay" id="hReplay">Rejouer l’animation</button></div>`;
+ </div><p class="hcap" id="hCap">Début : patient normal</p><div class="tlb"><span id="hT1">0:00</span><div class="tlt"><i id="hTl"></i></div><span id="hT2">0:08</span></div><div class="tll"><span>Patient normal</span><span>La situation</span></div><button class="replay" id="hReplay">↻ Rejouer depuis le début</button></div>`;
  return "";
 }
 /* bandeau d'équation : les flèches viennent de hv.lab (volémie, pompe, RVS) ; débit et PA restent « ? » jusqu'à la réponse */
@@ -413,19 +417,36 @@ function eqBar(q){const l=q.hv.lab;return `<div class="eqb"><p class="eqt">L’�
  <div class="eqd"><span></span><p id="eqDeb">débit <b>?</b></p></div></div>`}
 function eqReveal(q){const pa=["↗","=","↓","↓↓"][q.ans];const d=$("#eqDeb");if(d){const [ar]=AW(q.hv.d);d.innerHTML=`débit <b class="rvd">${ar}</b>`}
  [["eqPA",pa]].forEach(([id,a])=>{const e=$("#"+id);if(!e)return;const [ar,w]=AW(a);e.classList.remove("q");e.classList.add("rv");e.querySelector("b").textContent=ar;e.querySelector("small").textContent=a==="↓↓"?"s’effondre":id==="eqPA"&&a==="="?"stable":w})}
+/* animation pilotée image par image, en boucle :
+   pause au début (patient normal) → la situation s'installe → pause à la fin → retour INSTANTANÉ au début.
+   La barre de temps en bas avance comme pour une musique. */
+const HT0=2000,HTM=3000,HTE=3000,HTOT=HT0+HTM+HTE;
+let hemoR=0,lastP=0,HQ=null;
 function hemoSet(st){const r=st.r,lvl=$("#hLvl");if(!lvl)return;
  lvl.style.transform=`scaleY(${st.v})`;
- $("#hPump").style.animationDuration=(0.9/st.p)+"s";$("#hFlow").style.animationDuration=(1.6/st.p)+"s";
+ if(Math.abs(st.p-lastP)>.04){lastP=st.p;$("#hPump").style.animationDuration=(0.9/st.p)+"s";$("#hFlow").style.animationDuration=(1.6/st.p)+"s"}
  $("#hLum").style.transform=`scaleY(${r})`;$("#hW1").style.transform=`translateY(${18*(1-r)}px)`;$("#hW2").style.transform=`translateY(${-18*(1-r)}px)`;}
-function startHemo(q){const h=q.hv;clearTimeout(hemoT);hemoSet({v:1,r:1,p:1});["normale","normale","normaux"].forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="Patient normal…";
- hemoT=setTimeout(()=>{hemoSet(h);h.lab.forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="… puis la nouvelle situation. Que fait la PA ?"},1300);
- $("#hReplay").onclick=()=>startHemo(q);}
-function revealHemo(q){const n=$("#hNeedle");if(!n)return;hemoSet(q.hv);q.hv.lab.forEach((t,i)=>$("#hS"+i).textContent=t);$("#hCap").textContent="Regardez l’aiguille de la PA.";n.style.transform=`rotate(${q.hv.pa}deg)`;n.classList.add("on");const s=$("#hS3");s.classList.remove("q");s.textContent=["monte","stable","↓","↓↓"][q.ans];eqReveal(q)}
+const mmss=ms=>"0:"+String(Math.floor(ms/1000)).padStart(2,"0");
+function startHemo(q){cancelAnimationFrame(hemoR);lastP=0;HQ={q,t0:performance.now(),ph:-1,rev:false};
+ $("#hT2").textContent=mmss(HTOT);
+ const lerp=(a,b,e)=>a+(b-a)*e,ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,h=q.hv;
+ const fr=now=>{if(!$("#hLvl")||!HQ||HQ.q!==q)return;
+  const t=(now-HQ.t0)%HTOT,e=ease(Math.max(0,Math.min(1,(t-HT0)/HTM)));
+  hemoSet({v:lerp(1,h.v,e),r:lerp(1,h.r,e),p:lerp(1,h.p,e)});
+  const ph=t<HT0?0:t<HT0+HTM?1:2;
+  if(ph!==HQ.ph){HQ.ph=ph;(ph===0?["normale","normale","normaux"]:h.lab).forEach((x,i)=>$("#hS"+i).textContent=x);
+   $("#hCap").textContent=ph===0?"Début : patient normal":ph===1?"La situation s’installe…":HQ.rev?"Fin : regardez l’aiguille de la PA.":"Fin : la situation. Que fait la PA ?"}
+  if(HQ.rev)$("#hNeedle").style.transform=`rotate(${h.pa*e}deg)`;
+  $("#hTl").style.width=(t/HTOT*100)+"%";$("#hT1").textContent=mmss(t);
+  hemoR=requestAnimationFrame(fr)};
+ hemoR=requestAnimationFrame(fr);
+ $("#hReplay").onclick=()=>{if(HQ){HQ.t0=performance.now();HQ.ph=-1}};}
+function revealHemo(q){const n=$("#hNeedle");if(!n)return;if(HQ){HQ.rev=true;HQ.ph=-1}n.classList.add("on");const s=$("#hS3");s.classList.remove("q");s.textContent=["monte","stable","↓","↓↓"][q.ans];eqReveal(q)}
 let metro=null;
 function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
  metro=setInterval(()=>{if(n<30){n++;c.textContent=n;m.textContent=(n>1?"compressions":"compression")+" · rythme 110 / min";h.classList.add("b");setTimeout(()=>h.classList.remove("b"),140)}
  else{ins++;c.textContent=ins<=2?"2":"…";m.textContent="insufflations (1 seconde chacune)";if(ins>=4){n=0;ins=0}}},545)}
-function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT)}
+function stopMetro(){if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null}
 
 function hint(q){return q.hint||({qcu:"Une seule réponse.",qcm:"Plusieurs réponses possibles.",order:"Touchez les actions dans l’ordre. Touchez une action de votre séquence pour la retirer.",match:"Choisissez une réponse pour chaque ligne."})[q.type]}
 function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":"Pour tous"}</span>`:""}</div>`}
@@ -499,7 +520,7 @@ function score(q,sel){
  if(q.type==="order"){if(sel.join()===q.ans.join())return 1;return sameSet(sel,q.ans)?.5:0}
 }
 function validate(){
- const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;stopMetro();$("#card").classList.add("done");
+ const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;if(metro){clearInterval(metro);metro=null}$("#card").classList.add("done");
  if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans,mine=q.type==="qcu"?[S.sel]:S.sel;
   document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.remove("sel");if(good.includes(k))b.classList.add(mine.includes(k)?"good":"miss");else if(mine.includes(k))b.classList.add("bad")})}
  if(q.viz==="hemo")revealHemo(q);
