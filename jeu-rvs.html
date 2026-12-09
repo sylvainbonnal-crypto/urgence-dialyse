@@ -8,61 +8,125 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: un quiz de formation, rapide et lisible au téléphone
-   IDEA: l'équation à trous, comme à l'écran, et trois boutons sous chaque « ? »
-   COLOUR and TYPE: blanc, bleu nuit, « ? » jaune, vert = juste ; Archivo + Atkinson Hyperlegible
-   LAYOUT: une colonne : statut, numéros des cas, cas, équation, envoi, correction + cas clinique */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--blue:#0e3d61;--red:light-dark(#d2302a,#ff6158);--ok:light-dark(#1f8a55,#5fd39a);--okbg:light-dark(#e3f4eb,#173527);--badbg:light-dark(#fde8e3,#3b1d17);--yel:light-dark(#9a6b00,#ffd27a);--yelbg:light-dark(#fff4d6,#3a2f12)}
+   IDEA: la même scène qu'à l'écran : l'équation à l'horizontale, les dessins en dessous ; on touche le « ? » pour le remplir
+   COLOUR and TYPE: scène nuit, « ? » jaune, vert = juste ; Archivo + Atkinson Hyperlegible
+   LAYOUT: prénom, numéros des cas, cas, scène (équation → choix → dessins), puis explication + cas clinique */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1820);--ink:light-dark(#13212c,#e6eef4);--mut:light-dark(#5a6b78,#9fb1be);--line:light-dark(#d9e1e7,#2a3a46);--panel:light-dark(#f3f6f8,#16232d);--blue:#0e3d61;--red:light-dark(#d2302a,#ff6158);--ok:light-dark(#1f8a55,#5fd39a);--okbg:light-dark(#e3f4eb,#173527)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
-main{max-width:560px;margin:auto;padding:14px max(4vw,14px) 40px}
-h1{font:800 26px/1.1 Archivo,sans-serif;margin:0 0 4px}
-h2{font:800 21px/1.15 Archivo,sans-serif;margin:0 0 6px}
-.st{font-size:14px;color:var(--mut);margin:0 0 10px}.st.ok{color:var(--ok);font-weight:700}
-button{font:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 10px}
-button:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+main{max-width:620px;margin:auto;padding:12px max(3vw,10px) 40px}
+h1{font:800 24px/1.1 Archivo,sans-serif;margin:0 0 4px}
+h2{font:800 20px/1.15 Archivo,sans-serif;margin:0 0 6px}
+.st{font-size:14px;color:var(--mut);margin:0 0 10px}.st.ok{color:var(--ok);font-weight:700}.st.bad{color:var(--red);font-weight:700}
+button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:8px 10px}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+.who{background:var(--panel);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.who label{font-weight:700}.wr{display:flex;gap:8px;margin-top:6px}
+.wr input{flex:1;font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:var(--bg);color:var(--ink)}
+.wr button{background:var(--red);color:#fff;border:0;font-weight:700;padding:8px 18px}
+.who p{margin:0}.who .lk{border:0;background:none;color:var(--blue);text-decoration:underline;min-height:32px;padding:0 4px}
 .chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .chips button{font-weight:700;font-size:18px;padding:4px}
 .chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-.chips button.ok::after{content:"✓";color:var(--ok);font-size:14px;margin-left:2px}
+.chips button.ok{border-color:var(--ok);color:var(--ok)}.chips button.ok[aria-pressed=true]{background:var(--ok);color:#fff}
 .card{background:var(--panel);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .n{font-size:14px;color:var(--mut);font-weight:700;margin:0 0 4px}
 .ask{border-left:4px solid var(--red);padding:6px 10px;font-weight:700;margin:10px 0 0;background:var(--bg);border-radius:4px 10px 10px 4px}
-.form{font:800 17px/1.4 Archivo,sans-serif;text-align:center;margin:0 0 10px;color:var(--mut)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row .l{font-weight:700}
-.row .a{font:800 28px/1 Archivo,sans-serif;min-width:54px;text-align:center}
-.a.d{color:#d2302a}.a.u{color:#2563c9}.a.q{color:var(--yel)}
-.row.hid{background:var(--yelbg);border-radius:12px;padding:10px;border:2px dashed var(--yel);margin:6px 0;grid-template-columns:minmax(0,1fr)}
-.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-.pick button{font-weight:700;font-size:16px;background:var(--bg)}
-.pick button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-.pick button.good,.pick button.good:disabled{background:var(--ok);color:#fff;border-color:var(--ok)}
-.pick button:disabled{opacity:1;cursor:default;color:inherit}
-.pick button.bad{background:var(--badbg);border-color:var(--red)}
-.send{width:100%;background:var(--red);color:#fff;border:0;font-weight:700;font-size:18px;min-height:52px;margin-top:10px}
-.send:disabled{opacity:.4}
-.msg{margin:10px 0 0;font-weight:700;text-align:center}.msg.ok{color:var(--ok)}
-.lk{border:0;background:none;color:var(--blue);text-decoration:underline;min-height:36px;display:block;margin:4px auto 0;font-weight:700}
-@media(prefers-color-scheme:dark){.lk{color:#8ccaf2}}
-.res{border-radius:14px;padding:12px 14px;margin-bottom:12px;animation:rise .4s ease-out}
-.res.good{background:var(--okbg)}.res.bad{background:var(--badbg)}
+.wait{color:var(--mut);text-align:center;padding:16px 8px}
+
+/* scène : la même qu'à l'écran, en petit */
+.scene{background:#0b1c2b;color:#cfe8f7;border-radius:16px;padding:12px 10px 10px;margin-bottom:12px}
+.eqT{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fb3cc;text-align:center;margin:0 0 6px}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:13px}
+.t{position:relative;background:#11283a;border:2px solid #2b4a63;border-radius:10px;padding:4px 2px 5px;text-align:center}
+.t .lb{display:block;font-size:11px;font-weight:700;line-height:1.15;color:#cfe8f7}
+.t .ar{display:block;font:800 24px/1.1 Archivo,sans-serif;color:#e4ecf2}
+.t .ar.d{color:#ff8a80}.t .ar.u{color:#7fd0ff}
+.t[data-op]::after{content:attr(data-op);position:absolute;right:-12px;top:50%;transform:translateY(-50%);font:800 15px Archivo,sans-serif;color:#9fc6df;width:11px;text-align:center}
+.t.pa{background:#1b3346;border-color:#4c7594}
+.t.hid{border-style:dashed;border-color:#ffd27a;cursor:pointer;animation:glow 1.6s ease-in-out infinite}.t.hid .ar{color:#ffd27a}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,210,122,.35)}}
+.t.on{background:#3a2f12}
+.t.sol{border-color:#53c78f;box-shadow:0 0 0 3px rgba(83,199,143,.35)}
+.t.bad{animation:shake .45s}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.brace{grid-column:1/4;margin-top:3px;height:9px;border:2px solid #5d7d96;border-top:0;border-radius:0 0 10px 10px}
+.dlab{grid-column:1/4;text-align:center;font-size:12px;color:#cfe8f7}
+.dlab b{font:800 15px Archivo,sans-serif;margin-left:4px}.dlab b.d{color:#ff8a80}.dlab b.u{color:#7fd0ff}.dlab b.q{color:#ffd27a}
+.hint{grid-column:4/6;text-align:center;font-size:11px;color:#8fb3cc;align-self:end}
+.pk{margin-top:10px;background:#11283a;border:2px solid #ffd27a;border-radius:12px;padding:10px}
+.pk[hidden]{display:none}
+.pk p{margin:0 0 8px;font-weight:700;color:#fff;font-size:16px;text-align:center}
+.pk .b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pk button{background:#0b1c2b;color:#fff;border:2px solid #3a5a74;font:800 16px Archivo,sans-serif;min-height:50px;padding:4px}
+.pk .fb{margin:8px 0 0;color:#ff8a80;font-size:15px;min-height:1.3em}
+.tap{margin:8px 0 0;text-align:center;font-weight:700;color:#ffd27a;font-size:15px}
+.stage{margin-top:10px;padding-top:8px;border-top:1px solid #1f3a50}
+.el{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.el svg{width:100%;height:auto;overflow:visible}
+.el .s{font-size:11px;color:#ffd27a;line-height:1.2;min-height:2.4em}
+.el .q{position:absolute;inset:0 0 2.4em;display:none;place-items:center;font:800 34px Archivo,sans-serif;color:#ffd27a}
+.el.hid .q{display:grid}.el.hid svg{opacity:.18}.el.hid .s{visibility:hidden}
+.tank{fill:none;stroke:#5d7d96;stroke-width:3}.blood{fill:#d2302a}
+.lvl{transform-box:fill-box;transform-origin:bottom;transition:transform .35s linear}
+.heart{transform-box:fill-box;transform-origin:center;animation:beat var(--dur,.8s) ease-in-out infinite}
+@keyframes beat{40%{transform:scale(var(--sq,.85))}}
+.dots circle{fill:#ff9b94}.dots{animation:flow var(--fl,1.2s) linear infinite}
+@keyframes flow{to{transform:translateX(30px)}}
+.lum{transform-box:fill-box;transform-origin:center;transition:transform .35s linear}
+.wall{fill:#cfe8f7;transition:transform .35s linear}
+.needle{stroke:#fff;stroke-width:5;stroke-linecap:round;transform-origin:60px 84px;transition:transform .35s linear}
+.cap{text-align:center;font-size:14px;font-weight:700;margin:6px 0 4px;min-height:1.4em;color:#cfe8f7}
+.prog{height:5px;background:#1f3a50;border-radius:3px;overflow:hidden}.prog span{display:block;height:100%;width:0;background:#ffd27a}
+.pl{display:flex;justify-content:space-between;font-size:11px;color:#8fb3cc;margin-top:3px}
+
+.res{background:var(--okbg);border-radius:14px;padding:12px 14px;margin-bottom:12px;animation:rise .45s ease-out}
 .res p{margin:6px 0}
 .cc{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .cc .tag{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
 .cc h3{font:800 19px/1.15 Archivo,sans-serif;margin:2px 0 6px}.cc p{margin:0 0 6px}
 .score{text-align:center;font-weight:700;margin-top:16px}
-.wait{color:var(--mut);text-align:center;padding:16px 0}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <h1>PA = débit × RVS</h1>
 <p class="st" id="st" aria-live="polite"></p>
+<div class="who" id="who" hidden>
+ <form id="wf"><label for="wn">Votre prénom (ou nom d’équipe)</label><div class="wr"><input id="wn" maxlength="20" autocomplete="off" required><button>OK</button></div></form>
+ <p id="wd" hidden></p>
+</div>
 <div class="chips" id="chips"></div>
-<div id="box"></div>
+<div id="top"></div>
+
+<section class="scene" id="scene" hidden aria-label="Équation et animation">
+ <p class="eqT">Touchez le « ? » pour le remplir</p>
+ <div class="cols" id="eq">
+  <div class="t" id="q-v" data-op="×"><span class="lb">Volémie</span><span class="ar"></span></div>
+  <div class="t" id="q-c" data-op="×"><span class="lb">Contrac&shy;tilité</span><span class="ar"></span></div>
+  <div class="t" id="q-f" data-op="×"><span class="lb">FC</span><span class="ar"></span></div>
+  <div class="t" id="q-r" data-op="="><span class="lb">RVS</span><span class="ar"></span></div>
+  <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span></div>
+  <div class="brace"></div><div></div><div></div>
+  <div class="dlab">débit <b id="q-d"></b></div>
+  <div class="hint">PA = débit × RVS</div>
+ </div>
+ <div class="pk" id="pk" hidden></div>
+ <p class="tap" id="tap"></p>
+ <div class="cols stage">
+  <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><span class="s" id="sV"></span></div>
+  <div class="el" id="eC"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></svg><span class="s" id="sC"></span></div>
+  <div class="el" id="eF"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><polyline id="fcLine" fill="none" stroke="#7fd0ff" stroke-width="5" points=""/></svg><span class="s" id="sF"></span></div>
+  <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="6"/><circle cx="36" cy="60" r="6"/><circle cx="66" cy="60" r="6"/><circle cx="96" cy="60" r="6"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><span class="s" id="sR"></span></div>
+  <div class="el" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="8" fill="#cfe8f7"/></svg><span class="s" id="sP"></span></div>
+ </div>
+ <p class="cap" id="cap"></p>
+ <div class="prog" aria-hidden="true"><span id="pg"></span></div>
+ <div class="pl"><span>Début · patient normal</span><span>Fin · la situation</span></div>
+</section>
+
+<div id="out"></div>
 <p class="score" id="score"></p>
 </main>
 <script src="data-rvs.js"></script>
@@ -71,51 +135,95 @@ button:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
 const $=id=>document.getElementById(id);
 const SES=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,12);
 const TOPIC=SES?"rvs-dialyse-"+SES.toLowerCase():null;
-const KEY="rvs-jeu-"+(SES||"local");
-let S={id:Math.random().toString(36).slice(2,10),picks:{},sent:{},rev:{}};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id)S=s}catch(e){}
+const KEY="rvs-jeu2-"+(SES||"local");
+/* found : termes trouvés ; first : 1re réponse par terme ; err : nb d'erreurs ; done : cas résolu ; given : solution donnée par le formateur */
+let S={id:Math.random().toString(36).slice(2,10),n:"",found:{},first:{},err:{},done:{},given:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let cur=null,follow=null;
-const isOk=c=>{const p=S.picks[c.id]||{};return c.hide.every(k=>p[k]===dirOf(c,k))};
-function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.rev[c.id]&&isOk(c)?"ok":""}">${i+1}</button>`).join("");
- const done=CASES.filter(c=>S.rev[c.id]&&isOk(c)).length;$("score").textContent=done+" / "+CASES.length+" équations résolues"+(done===CASES.length?" : bravo !":"")}
-function render(){chips();const B=$("box");
- if(!cur){B.innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul. Vous pouvez aussi choisir un numéro.</p>`;return}
- const i=CASES.findIndex(c=>c.id===cur),c=CASES[i],p=S.picks[c.id]||{},sent=S.sent[c.id],rev=S.rev[c.id];
- let h=`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p style="margin:0">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
- h+=`<div class="card"><p class="form">Volémie × Contractilité × FC × RVS = PA</p>`;
- for(const [k] of TERMS){const name=TNAME[k];
-  if(c.hide.includes(k)){const good=dirOf(c,k);
-   h+=`<div class="row hid"><div class="l">${name} : <span class="a q">?</span></div><div class="pick">${["d","n","u"].map(v=>{let cl="";if(rev){if(v===good)cl="good";else if(p[k]===v)cl="bad"}return `<button data-k="${k}" data-v="${v}" aria-pressed="${p[k]===v}" class="${cl}" ${sent||rev?"disabled":""}>${DIRL[v]}</button>`}).join("")}</div></div>`}
-  else{const a=arrowOf(c.val,k);h+=`<div class="row"><span class="l">${name}</span><span class="a ${sens(a)}">${a}</span></div>`}}
- const ready=c.hide.every(k=>p[k]);
- if(!sent&&!rev)h+=`<button class="send" id="send" ${ready?"":"disabled"}>Envoyer ma réponse</button>`;
- else if(!rev)h+=`<p class="msg ok">Réponse envoyée ✓ Regardez l’écran.</p><button class="lk" id="see">Voir la correction maintenant</button>`;
- h+=`</div>`;
- if(rev){const ok=isOk(c),cl=clinOf(c.id),none=!c.hide.some(k=>p[k]);
-  h+=`<div class="res ${none?"":ok?"good":"bad"}" style="${none?"background:var(--panel)":""}"><p style="font-weight:700;font-size:19px">${none?"La solution":ok?"Bravo, équation résolue !":"Pas tout à fait."}</p>${c.ans}</div>`;
-  h+=`<div class="card"><h2>${cl.length>1?"Les cas cliniques":"Le cas clinique"}</h2>${cl.map(x=>`<div class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p>${x.mech}</p></div>`).join("")}</div>`}
- B.innerHTML=h;
- B.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{(S.picks[c.id]=S.picks[c.id]||{})[b.dataset.k]=b.dataset.v;save();render()});
- const sd=$("send");if(sd)sd.onclick=()=>{S.sent[c.id]=1;save();send(c);render()};
- const se=$("see");if(se)se.onclick=()=>{S.rev[c.id]=1;save();render()};
-}
+let cur=null,follow=null,pkK=null;
+const isSolved=id=>!!(S.done[id]||S.given[id]);
+
+/* ---------- scène ---------- */
+function fcPoints(f){const beats=Math.max(1,Math.round(3*f));let pts=[];const w=120/beats;for(let i=0;i<beats;i++){const o=i*w;pts.push(`${o},70 ${o+w*.35},70 ${o+w*.42},74 ${o+w*.5},30 ${o+w*.58},80 ${o+w*.65},70 ${o+w},70`)}return pts.join(" ")}
+let lD="",lF="",lB=-1;
+const w=x=>x<.6?"très basse":x<.9?"basse":x>1.4?"très haute":x>1.1?"haute":"normale";
+function draw(show,real,hide){const R=calc(real);
+ [["V","v"],["C","c"],["F","f"],["R","r"],["P","pa"]].forEach(([e,k])=>$("e"+e).classList.toggle("hid",hide.includes(k)));
+ $("lvl").style.transform=`scaleY(${Math.min(1,show.v/1.3)})`;
+ const du=(60/(75*show.f)).toFixed(2)+"s";if(du!==lD){$("hrt").style.setProperty("--dur",du);lD=du}
+ $("hrt").style.setProperty("--sq",(1-.2*show.c).toFixed(2));
+ const b=Math.max(1,Math.round(3*show.f));if(b!==lB){$("fcLine").setAttribute("points",fcPoints(show.f));lB=b}
+ const lum=Math.max(.45,Math.min(1.8,1/show.r));$("lum").style.transform=`scaleY(${lum})`;$("w1").style.transform=`translateY(${22*(1-lum)}px)`;$("w2").style.transform=`translateY(${-22*(1-lum)}px)`;
+ const fl=(1.1/Math.max(.25,R.d)).toFixed(1)+"s";if(fl!==lF){$("dots").style.setProperty("--fl",fl);lF=fl}
+ $("ndl").style.transform=`rotate(${Math.max(-88,Math.min(88,(R.pam-80)/60*90))}deg)`;
+ $("sV").textContent=w(show.v);$("sC").textContent=w(show.c);$("sF").textContent=Math.round(75*show.f)+"/min";
+ $("sR").textContent=show.r>1.1?"serrés":show.r<.9?"dilatés":"normaux";$("sP").textContent=R.pas+"/"+R.pad}
+const cls=a=>a==="?"?"q":sens(a);
+function eqRender(c,p){const solved=isSolved(c.id),F=S.found[c.id]||{};
+ TERMS.forEach(([k])=>{const t=$("q-"+k),ok=solved||F[k],h=c.hide.includes(k)&&!ok,a=h?"?":arrowOf(p,k);
+  t.classList.toggle("hid",h);t.classList.toggle("sol",!!ok&&c.hide.includes(k));t.classList.toggle("on",pkK===k);
+  if(h){t.setAttribute("role","button");t.tabIndex=0;t.setAttribute("aria-label",TNAME[k]+" : toucher pour répondre")}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("aria-label")}
+  const s=t.querySelector(".ar");s.textContent=a;s.className="ar "+cls(a)});
+ const dh=!solved&&c.hide.some(k=>"vcf".includes(k)&&!F[k]),a=dh?"?":arrowOf(p,"d");$("q-d").textContent=a;$("q-d").className=cls(a)}
+/* même chronologie qu'à l'écran, en boucle */
+const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE,ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+let pos=0,last=0;
+function frame(){const c=CASES.find(x=>x.id===cur);if(!c)return;const solved=isSolved(c.id);
+ const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM))),p={};for(const k in N)p[k]=N[k]+(c.val[k]-N[k])*e;
+ const show={...p};if(!solved)c.hide.forEach(k=>{if(k!=="pa")show[k]=1});
+ draw(show,p,solved?[]:c.hide);eqRender(c,p);$("pg").style.width=(pos/TOT*100)+"%";
+ $("cap").textContent=pos<T0?"Patient normal…":pos<T0+TM?"La situation s’installe…":solved?"Toutes les données sont visibles.":"Voici la situation."}
+function tick(ts){const dt=last?Math.min(100,ts-last):0;last=ts;pos=(pos+dt)%TOT;frame();requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+
+/* ---------- remplir le « ? » ---------- */
+function askTerm(k){const c=CASES.find(x=>x.id===cur);if(!c||isSolved(c.id)||(S.found[c.id]||{})[k])return;pkK=k;
+ const P=$("pk");P.innerHTML=`<p>${TNAME[k]} : ?</p><div class="b">${["d","n","u"].map(v=>`<button data-v="${v}">${DIRL[v]}</button>`).join("")}</div><p class="fb" id="pkF" aria-live="polite"></p>`;P.hidden=false;frame();P.querySelector("button").focus()}
+$("eq").addEventListener("click",e=>{const t=e.target.closest(".t.hid");if(t)askTerm(t.id.slice(2))});
+$("eq").addEventListener("keydown",e=>{const t=e.target.closest(".t.hid");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();askTerm(t.id.slice(2))}});
+$("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!pkK)return;const c=CASES.find(x=>x.id===cur),k=pkK,v=b.dataset.v;
+ const F=(S.first[c.id]=S.first[c.id]||{});if(!F[k])F[k]=v;
+ if(v===dirOf(c,k)){(S.found[c.id]=S.found[c.id]||{})[k]=1;pkK=null;$("pk").hidden=true;
+  const left=c.hide.filter(x=>!S.found[c.id][x]);if(!left.length)S.done[c.id]=1;save();send(c);
+  if(left.length)askTerm(left[0]);else{render();setTimeout(()=>$("out").scrollIntoView({behavior:"smooth",block:"start"}),400)}}
+ else{S.err[c.id]=(S.err[c.id]||0)+1;save();send(c);const t=$("q-"+k);t.classList.remove("bad");void t.offsetWidth;t.classList.add("bad");$("pkF").textContent="Non. Regardez les autres données et réessayez."}
+ frame()});
+
+/* ---------- affichage du cas ---------- */
+function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.done[c.id]?"ok":""}">${i+1}</button>`).join("");
+ const n=CASES.filter(c=>S.done[c.id]).length;$("score").textContent=n+" / "+CASES.length+" équations résolues"+(n===CASES.length?" : bravo !":"")}
+function render(){chips();pkK=null;$("pk").hidden=true;
+ if(!cur){$("top").innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul.<br>Vous pouvez aussi toucher un numéro.</p>`;$("scene").hidden=true;$("out").innerHTML="";return}
+ const i=CASES.findIndex(c=>c.id===cur),c=CASES[i];
+ $("top").innerHTML=`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><h2>${c.t}</h2><p style="margin:0">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
+ $("scene").hidden=false;
+ const solved=isSolved(c.id);$("tap").textContent=solved?"":"👆 Touchez le « ? » jaune pour répondre";
+ if(solved){const cl=clinOf(c.id),e=S.err[c.id]||0;
+  $("out").innerHTML=`<div class="res"><p style="font-weight:700;font-size:19px">${S.done[c.id]?(e?"Trouvé ! (après "+e+" erreur"+(e>1?"s":"")+")":"Bravo, du premier coup !"):"La solution"}</p>${c.ans}</div><div class="card"><h2>${cl.length>1?"Les cas cliniques":"Le cas clinique"}</h2>${cl.map(x=>`<div class="cc"><span class="tag">Cas clinique</span><h3>${x.who}</h3><p>${x.txt}</p><p>${x.mech}</p></div>`).join("")}</div>`}
+ else $("out").innerHTML="";
+ pos=solved?T0+TM:0;frame()}
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.c;render();scrollTo({top:0,behavior:"smooth"})});
-const st=(t,ok)=>{$("st").textContent=t;$("st").className="st"+(ok?" ok":"")};
+
+/* ---------- prénom et liaison avec l'écran du formateur (ntfy.sh) ---------- */
+const st=(t,c)=>{$("st").textContent=t;$("st").className="st "+(c||"")};
 function pub(o){return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)})}
-function send(c){if(!TOPIC)return;const a={};c.hide.forEach(k=>a[k]=S.picks[c.id][k]);
- pub({k:"ans",id:S.id,c:c.id,a}).then(r=>{if(!r.ok)throw 0;st("Réponse reçue par l’écran du formateur ✓",true)}).catch(()=>st("Envoi impossible : montrez votre écran au formateur."))}
-/* suivre le cas projeté par le formateur */
-if(TOPIC){st("Connexion à l’écran du formateur…");
- try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");
-  es.onopen=()=>{st("Connecté · session "+SES,true);pub({k:"hi",id:S.id}).catch(()=>{})};
-  es.onerror=()=>st("Reconnexion…");
+function hello(){if(!TOPIC||!S.n)return;pub({k:"hi",id:S.id,n:S.n}).then(r=>{if(!r.ok)throw 0;st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")}).catch(()=>st("Pas de connexion avec l’écran du formateur. Jouez quand même : touchez le numéro du cas projeté.","bad"))}
+function send(c){if(!TOPIC||!S.n)return;pub({k:"ans",id:S.id,n:S.n,c:c.id,a:S.first[c.id]||{},ok:!!S.done[c.id],e:S.err[c.id]||0}).catch(()=>{})}
+function whoView(){if(!TOPIC)return;$("who").hidden=false;const has=!!S.n;$("wf").hidden=has;$("wd").hidden=!has;
+ if(has){$("wd").innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$("wd").querySelector("b").textContent=S.n;$("wc").onclick=()=>{S.n="";save();whoView()}}
+ else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")}
+$("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.trim().slice(0,20);if(!v)return;S.n=v;save();whoView();hello();
+ CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})});
+if(TOPIC){whoView();
+ try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let opened=false;
+  setTimeout(()=>{if(!opened)st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")},8000);
+  es.onopen=()=>{opened=true;if(S.n)hello()};
   es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
    if(!m)return;
-   if(m.k==="case"){if(m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}}
-   else if(m.k==="rev"&&CASES.some(x=>x.id===m.c)&&!S.rev[m.c]){S.rev[m.c]=1;save();if(cur===m.c||!cur){cur=m.c;}render()}}}
- catch(e){st("Pas de connexion : choisissez le numéro du cas projeté.")}}
-else st("Choisissez le numéro du cas projeté.");
+   if(m.k==="case"&&m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}
+   else if(m.k==="rev"&&CASES.some(x=>x.id===m.c)&&!S.given[m.c]){S.given[m.c]=1;save();if(cur===m.c)render()}}}
+ catch(e){st("Pas de connexion : touchez le numéro du cas projeté.","bad")}}
+else st("Touchez le numéro du cas projeté.");
 render();
 }
 </script>
