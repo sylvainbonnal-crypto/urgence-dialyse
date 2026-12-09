@@ -184,6 +184,7 @@ body.inq .bar{margin-bottom:10px}
 #seq .pi.ok{border-color:var(--ok)}#seq .pi.ok::before{background:var(--ok)}
 #seq .pi.ko{border-color:var(--red)}#seq .pi.ko::before{background:var(--red)}
 #seq .pi.mv{border-color:var(--warn)}#seq .pi.mv::before{background:var(--warn)}
+.pts{margin:-2px 0 10px;font-weight:700;color:var(--mut)}
 .fbx.mid .verdict{font-size:18px;line-height:1.3}
 @keyframes pop{from{transform:scale(.92);opacity:0}}
 .mrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -762,7 +763,7 @@ function showQ(){
 /* ---------- liste des questions à droite ---------- */
 const answered=()=>M[S.m].qs.map((_,i)=>S.res[i]!==undefined);
 function renderNav(){const qs=M[S.m].qs,a=answered(),n=a.filter(Boolean).length;
- $("#qns").innerHTML=qs.map((_,i)=>{const r=S.res[i],c=r===undefined?"":r>=1?"ok":r>0?"mid":"ko";return `<button data-q="${i}" class="${c}${i===S.i?" cur":""}" aria-label="Question ${i+1}${r===undefined?"":" (faite)"}"${i===S.i?' aria-current="step"':""}>${i+1}</button>`}).join("");
+ $("#qns").innerHTML=qs.map((_,i)=>{const r=S.res[i],c=r===undefined?"":r>=OKS?"ok":r>0?"mid":"ko";return `<button data-q="${i}" class="${c}${i===S.i?" cur":""}" aria-label="Question ${i+1}${r===undefined?"":" (faite)"}"${i===S.i?' aria-current="step"':""}>${i+1}</button>`}).join("");
  $("#qnc").textContent=n+" / "+qs.length+" faites";
  $("#prog").style.width=(n/qs.length*100)+"%";
  const e=$("#qend");e.classList.remove("warn");e.textContent=n===qs.length?"Voir mon score":"Terminer";e.dataset.c="";
@@ -823,10 +824,15 @@ const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function score(q,sel){
  if(q.type==="qcu")return sel===q.ans?1:0;
  /* any : une seule bonne réponse cochée suffit ; bonne + fausse = en partie juste */
- if(q.type==="qcm"){if(q.bonus)return sameSet(sel.filter(x=>!q.bonus.includes(x)),q.ans)?1:0;if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}return sameSet(sel,q.ans)?1:0}
+ if(q.type==="qcm"){if(q.bonus)sel=sel.filter(x=>!q.bonus.includes(x));if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}const g=sel.filter(x=>q.ans.includes(x)).length;return Math.max(0,(g-(sel.length-g))/q.ans.length)}
  if(q.type==="match"){const R=q.rows.map((_,i)=>i).filter(i=>!(q.free||[]).includes(i));return R.filter(i=>q.multi?sameSet(sel[i],q.ans[i]):sel[i]===q.ans[i]).length/R.length}
- if(q.type==="order"){if(sel.join()===q.ans.join()||orderOK(q,sel))return 1;return sameSet(sel,q.ans)?.5:0}
+ if(q.type==="order"){if(sel.join()===q.ans.join()||orderOK(q,sel))return 1;
+  /* notation progressive : 60 % pour les bonnes actions trouvées, 40 % pour leur ordre, - 10 % par action à éviter */
+  const ok=sel.filter(k=>q.ans.includes(k)),bad=sel.length-ok.length,p=ok.length/q.ans.length;
+  const P=orderPairs(q).filter(([a,b])=>ok.includes(a)&&ok.includes(b)),o=P.length?1-delayed(q,ok).length/P.length:1;
+  return Math.max(0,Math.min(.99,p*(.6+.4*o)-.1*bad))}
 }
+const OKS=.9; /* à partir de 90 %, la question compte comme réussie (verte) */
 function validate(again){
  const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;
  S.sv=S.sv||{};S.sv[S.i]={sel:JSON.parse(JSON.stringify(S.sel)),ord:S.ord};if(metro){clearInterval(metro);metro=null}$("#card").classList.add("done");
@@ -842,7 +848,7 @@ function validate(again){
   const elim=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));
   const nW=S.sel.filter(k=>!q.ans.includes(k)).length,nM=q.ans.filter(k=>!S.sel.includes(k)).length;
   if(sc<1){const parts=[];if(nM)parts.push(`il manque ${nM} action${nM>1?"s":""}`);if(nW)parts.push(`${nW} action${nW>1?"s":""} à éviter (en rouge)`);
-   txtO=!nW&&!nM?(()=>{const d=delayed(q,S.sel)[0];return d?`Les bonnes actions sont là, mais cet ordre retarde « ${q.items[d[0]]} » (placée après « ${q.items[d[1]]} »). Voici un ordre suggéré :`:"Les bonnes actions sont là ! Voici un ordre suggéré :"})():"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
+   txtO=!nW&&!nM?(()=>{const d=delayed(q,S.sel)[0];return d?`Les bonnes actions sont là, mais cet ordre retarde « ${q.items[d[0]]} » (placée après « ${q.items[d[1]]} »). Voici un ordre suggéré :`:"Les bonnes actions sont là ! Voici un ordre suggéré :"})():(sc>=OKS?"Très bien":"Bonne piste")+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
   const BL=blocsOf(q),bn=q.bnames||[];
   extra=`<p class="ordh">Ordre suggéré <span>(${BL?"dans un même bloc, l’ordre est libre":"d’autres ordres se discutent s’ils restent logiques"})</span></p><ol class="exp">${q.ans.map((k,p)=>{const bi=BL?BL.findIndex(b=>b.includes(k)):-1,first=BL&&bi>=0&&BL[bi][0]===q.ans.find(x=>BL[bi].includes(x))&&q.ans.find(x=>BL[bi].includes(x))===k;return (first?`<li class="bh">${bn[bi]||"Bloc "+(bi+1)}</li>`:"")+`<li style="animation-delay:${p*.08}s">${q.items[k]}</li>`}).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.08}s">${q.items[k]}</li>`).join("")}</ol><button class="mrep" id="mReplay" type="button">↻ Revoir mon ordre se transformer</button>`}
  if(q.type==="match"){q.rows.forEach((_,i)=>{
@@ -850,8 +856,8 @@ function validate(again){
   const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
   document.querySelectorAll(`.seg button[data-r="${i}"]`).forEach(b=>{const c=+b.dataset.c;b.classList.remove("sel");if(want.includes(c))b.classList.add(mine.includes(c)?"good":"miss");else if(mine.includes(c))b.classList.add("bad")});
   const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
- const cls=sc===1?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?(q.type==="order"&&S.sel.join()!==q.ans.join()?"Bonne réponse : votre ordre est valable. Comparez avec l’ordre suggéré :":"Bonne réponse"):txtO||(sc>0?"En partie juste":"À revoir"),ic=sc===1?"✓":sc>0||txtO?"~":"✕";
- $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
+ const cls=sc>=OKS?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?(q.type==="order"&&S.sel.join()!==q.ans.join()?"Bonne réponse : votre ordre est valable. Comparez avec l’ordre suggéré :":"Bonne réponse"):txtO||(sc>0?"En partie juste":"À revoir"),ic=sc>=OKS?"✓":sc>0||txtO?"~":"✕";
+ $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p><p class="pts">${Math.round(sc*100)} % des points</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
  if(q.type==="order")seqMorph(q,S.sel,!again);
  const v=$("#val");v.textContent=answered().every(Boolean)?"Voir mon score":"Question suivante →";v.disabled=false;renderNav();
  if(!again)setTimeout(()=>(q.type==="order"&&$("#seq")?$("#seq"):$("#fb")).scrollIntoView({behavior:"smooth",block:q.type==="order"?"center":"nearest"}),80);
@@ -899,7 +905,7 @@ const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h).repl
 function topo(full){
  const m=M[S.m],qs=m.qs,tot=S.res.reduce((a,b)=>a+(b||0),0),pct=Math.round(tot/qs.length*100);
  const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i]||0;th[q.th][1]++});
- const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=1));
+ const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=OKS));
  let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.p} (${ID.e})${ID.r?`\nProfil : ${ID.r==="agent"?"agent":"infirmier(e)"}`:""}\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
  t+=miss.length?`Questions à reprendre (${miss.length}) :\n`:"Aucune erreur : bravo !\n";
  miss.forEach(([q,i])=>{t+=`\n${i+1}. ${plain(T(q.q))}\n${plain(T(ansHTML(q)))}\n`;if(full)t+=`Explication : ${plain(T(q.expl))}\n`;if(q.key)t+=`À retenir : ${plain(q.key)}\n`});
@@ -926,7 +932,7 @@ function results(){
  $("#prog").style.width="100%";
  const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i]||0;th[q.th][1]++});
  const msg=pct>=85?"Excellent : vos réflexes sont solides.":pct>=65?"Bon niveau. Quelques points à revoir avec le groupe.":pct>=40?"Des bases, mais plusieurs réflexes à retravailler en mise en situation.":"On reprend ensemble les points clés : c’est fait pour ça.";
- const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=1));
+ const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=OKS));
  const C=2*Math.PI*84;
  let mailBody=topo(false);if(mailBody.length>1700)mailBody=mailBody.slice(0,1700)+"\n…\n(Topo complet : bouton « Copier le topo complet » dans le quiz.)";
  const to=[ID.e].concat(mails(ID.f));
