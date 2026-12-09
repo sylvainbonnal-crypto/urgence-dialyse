@@ -22,10 +22,11 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 
 ## Utiliser PA = débit × RVS
 
-1. Projeter `rvs.html`, cliquer **QR code en grand** : les participants scannent et entrent leur prénom.
+1. Projeter `rvs.html` (écran en paysage, tout tient sans défiler), cliquer **QR code** : les participants scannent et entrent leur prénom.
 2. Le formateur fait avancer les cas avec ◀ ▶ (ou le menu « Aller au cas »). Seul le numéro est affiché, pas le titre. Le cas s'affiche tout seul sur les téléphones.
 3. Chacun touche le « ? » de l'équation pour le remplir. Dès que c'est juste, le titre du cas, l'explication et le cas clinique apparaissent (à l'écran si on répond au tableau, sur le téléphone pour chacun).
-4. Le tableau « Participants » montre qui a trouvé (✓) et qui cherche (●), sans classement. « Donner la solution » affiche la réponse partout.
+4. Le tableau « Participants » montre qui a trouvé (✓) et qui cherche (●), sans classement. La solution s'affiche toute seule quand tout le monde a trouvé, ou avec « Donner la solution ».
+5. **↺ Réinitialiser le jeu** (deux clics) : nouveau QR code affiché en grand, tableau vidé, retour au cas 1. Les anciens téléphones affichent « rescannez le nouveau QR code ».
 
 Clavier : ← → changer de cas · Espace pause · S solution.
 

@@ -89,6 +89,34 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 .cc h3{font:800 19px/1.15 Archivo,sans-serif;margin:2px 0 6px}.cc p{margin:0 0 6px}
 .score{text-align:center;font-weight:700;margin-top:16px}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.rz{text-align:center;padding:24px 16px}.rz h2{margin-bottom:8px}
+.sx{margin:0}
+/* ===== portrait : tout sur un écran, seule la zone du bas défile ===== */
+@media (orientation:portrait) and (max-width:700px){
+ html,body{height:100%;overflow:hidden}
+ main{height:100dvh;display:flex;flex-direction:column;padding:8px 10px 6px;gap:6px}
+ main>*{margin:0!important}
+ h1{font-size:19px}
+ .st{font-size:12px;line-height:1.3}
+ .who{padding:6px 10px}.who label{font-size:14px}.wr input,.wr button{min-height:40px}
+ .chips button{min-height:36px;font-size:16px}
+ .card{padding:8px 12px;border-radius:12px}
+ .n{font-size:12px;margin:0 0 2px}
+ .sx{font-size:14px;line-height:1.35}
+ .ask{font-size:14px;line-height:1.3;margin-top:6px;padding:4px 8px}
+ .scene{padding:8px 8px 6px;flex:none}
+ .eqT{font-size:10px;margin-bottom:4px}
+ .t .ar{font-size:22px}
+ .pk{margin-top:6px;padding:6px 8px}.pk p{font-size:14px;margin-bottom:6px}.pk button{min-height:44px;font-size:15px}.pk .fb{font-size:13px;margin-top:4px;min-height:1.2em}
+ .tap{margin-top:4px;font-size:13px}
+ .stage{margin-top:6px;padding-top:4px}
+ .el svg{max-height:8.5vh}.el .s{font-size:10px;min-height:2.3em}.el .q{font-size:26px}
+ .cap{font-size:12px;margin:2px 0}.pl{display:none}
+ #out{flex:1 1 auto;min-height:0;overflow:auto;border-radius:14px}
+ #out:empty{display:none}
+ .res{margin-bottom:8px;padding:10px 12px}.res .big{font-size:26px}
+ .score{font-size:13px;flex:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -188,7 +216,7 @@ $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!
  const F=(S.first[c.id]=S.first[c.id]||{});if(!F[k])F[k]=v;
  if(v===dirOf(c,k)){(S.found[c.id]=S.found[c.id]||{})[k]=1;pkK=null;$("pk").hidden=true;
   const left=c.hide.filter(x=>!S.found[c.id][x]);if(!left.length)S.done[c.id]=1;save();send(c);
-  if(left.length)askTerm(left[0]);else{render();setTimeout(()=>$("out").scrollIntoView({behavior:"smooth",block:"start"}),400)}}
+  if(left.length)askTerm(left[0]);else{render();$("out").scrollTop=0}}
  else{S.err[c.id]=(S.err[c.id]||0)+1;save();send(c);const t=$("q-"+k);t.classList.remove("bad");void t.offsetWidth;t.classList.add("bad");$("pkF").textContent="Non. Regardez les autres données et réessayez."}
  frame()});
 
@@ -198,7 +226,7 @@ function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}"
 function render(){chips();pkK=null;$("pk").hidden=true;
  if(!cur){$("top").innerHTML=`<p class="wait">En attente du formateur…<br>Le cas projeté s’affichera ici tout seul.</p>`;$("scene").hidden=true;$("out").innerHTML="";return}
  const i=CASES.findIndex(c=>c.id===cur),c=CASES[i];
- $("top").innerHTML=`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><p style="margin:0">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
+ $("top").innerHTML=isSolved(c.id)?`<div class="card"><p class="n" style="margin:0">Cas ${i+1} / ${CASES.length} · ${S.done[c.id]?"trouvé ✓":"solution"}</p></div>`:`<div class="card"><p class="n">Cas ${i+1} / ${CASES.length}</p><p class="sx">${c.sit}</p><p class="ask">${c.ask}</p></div>`;
  $("scene").hidden=false;
  const solved=isSolved(c.id);$("tap").textContent=solved?"":"👆 Touchez le « ? » jaune pour répondre";
  if(solved){const cl=clinOf(c.id);
@@ -223,6 +251,7 @@ if(TOPIC){whoView();
   es.onopen=()=>{opened=true;$("chips").hidden=true;if(S.n)hello()};
   es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
    if(!m)return;
+   if(m.k==="reset"){es.close();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
    if(m.k==="case"&&m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}
    else if(m.k==="rev"&&CASES.some(x=>x.id===m.c)&&!S.given[m.c]){S.given[m.c]=1;save();if(cur===m.c)render()}}}
  catch(e){st("Pas de connexion : touchez le numéro du cas projeté.","bad")}}

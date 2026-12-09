@@ -148,8 +148,51 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .qrov .qurl{font-size:14px;color:#5a6b78;word-break:break-all;max-width:90vw}
 .qrov button{font-size:17px;font-weight:700;min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid #13212c;background:#13212c;color:#fff}
 
+/* ===== tout sur un écran ===== */
+.vh1{position:absolute;left:-9999px}
+.app{padding:10px max(1.5vw,10px)}
+.bar .fm{margin-right:4px}
+.bar .rs{border-color:var(--line)}.bar .rs.arm{background:var(--red);color:#fff;border-color:var(--red)}
+.board{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rgt{display:flex;flex-direction:column;gap:10px;min-height:0}
+.qrc{display:flex;gap:12px;align-items:center;text-align:left}
+.qrc .qtx h3{font-size:17px}
+#qr svg{width:120px}
+.solu{margin-top:0}
+.kb{margin:0}
+@media (min-width:900px) and (orientation:landscape){
+ html,body{height:100%;overflow:hidden}
+ .app{height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+ .bar{margin:0;gap:8px}.bar .nv,.bar select,.bar .qb,.bar .sol{min-height:44px}.bar .num{font-size:clamp(24px,4.4vh,36px)}
+ .board{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);min-height:0}
+ .lft{display:flex;flex-direction:column;gap:8px;min-height:0}
+ .sit{margin:0;padding:8px 14px;font-size:clamp(15px,2.2vh,19px);line-height:1.35}
+ .scene{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px}
+ .eqT{margin-bottom:4px}
+ .t .ar{font-size:clamp(24px,5.4vh,46px)}
+ .pk{margin-top:6px;padding:6px 10px}.pk p{margin-bottom:4px}.pk button{min-height:40px}.pk .fb{margin-top:4px;min-height:1.2em}
+ .stage{margin-top:6px;padding-top:6px}
+ .el svg{max-height:16vh}.el .q{font-size:7vh}
+ .cap{margin:4px 0 0;font-size:15px;min-height:1.3em}
+ .tl{margin-top:6px;padding:6px 10px;display:flex;align-items:center;gap:10px}
+ .tl .tlbar{flex:1;order:2}.tl .tlb{order:1;margin:0;flex-wrap:nowrap;gap:6px}
+ .tlb button{min-height:36px;padding:4px 10px;font-size:14px}.tlb button.pl{min-width:96px}
+ .tlb .tm{display:none}.tlb label{margin-left:0;order:9;font-size:14px;min-height:36px}
+ .tlbar input{height:24px}.tll{font-size:12px;margin-top:0}
+ .rgt{overflow:hidden}
+ .solu{flex:1 1 auto;min-height:0;overflow:auto;padding:14px}
+ .solu .big{font-size:clamp(28px,5vh,44px);margin-bottom:8px}
+ .solu .ans{font-size:16px;margin-bottom:10px}
+ .solu .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .cc{padding:10px 12px}.cc h4{font-size:19px}.cc p{margin-bottom:6px}
+ .pp{flex:0 1 auto;min-height:0;overflow:auto;padding:12px}
+ body.solved .pp{flex:0 1 32%}
+ body.solved .qrc{display:none}
+ .pt{font-size:15px}.pt th,.pt td{padding:4px 3px}
+ .qrc{flex:none;padding:10px}
+}
 .fm{position:relative;display:inline-block;z-index:60}
-.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:10px;background:#fff;color:#0e3d61;border:1px solid #fff}
+.fm>button{font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;background:var(--blue);color:#fff;border:2px solid var(--blue)}
 .fml{position:absolute;top:46px;left:0;display:flex;flex-direction:column;gap:2px;background:#13212c;border-radius:12px;padding:6px;min-width:250px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .fml[hidden]{display:none}
 .fmh{color:#8fb3cc;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:8px 12px 2px}
@@ -167,23 +210,23 @@ button,select{font:inherit;color:inherit;cursor:pointer}
  <button id="qclose">Fermer (Échap)</button>
 </div>
 
-<header class="top"><div class="in">
- <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
- <h1>La pression artérielle : débit × résistances</h1>
-</div></header>
-
-<main class="wrap">
+<main class="app">
+ <h1 class="vh1">PA = débit × RVS : page formateur</h1>
  <nav class="bar" aria-label="Navigation entre les cas">
+  <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
   <button class="nv" id="prev" aria-label="Cas précédent">◀</button>
   <span class="num" id="num" aria-live="polite"></span>
   <button class="nv" id="next" aria-label="Cas suivant">▶</button>
   <label class="sr" for="sel" style="position:absolute;left:-9999px">Aller au cas</label>
   <select id="sel"></select>
   <span class="sp"></span>
-  <button class="qb" id="qg2">QR code en grand</button>
+  <button class="qb" id="qg2">QR code</button>
+  <button class="qb rs" id="qn">↺ Réinitialiser le jeu</button>
   <button class="sol" id="rev">Donner la solution</button>
  </nav>
 
+ <div class="board">
+ <div class="lft">
  <p class="sit" id="sit"></p>
 
  <section class="scene" aria-label="Équation et animation">
@@ -225,24 +268,24 @@ button,select{font:inherit;color:inherit;cursor:pointer}
     </div>
    
  </section>
+ </div>
 
- <div class="row2">
-  <section class="card" aria-labelledby="pT">
+ <aside class="rgt">
+  <section class="solu card" id="solu" hidden aria-live="polite"></section>
+  <section class="card pp" aria-labelledby="pT">
    <div class="vh"><h3 id="pT">Participants</h3><span class="vs" id="vS"></span></div>
    <div id="pB"></div>
   </section>
   <section class="card qrc" aria-labelledby="qT">
-   <h3 id="qT" style="font-size:18px;margin-bottom:8px">Scannez pour répondre</h3>
    <div id="qr"></div>
+   <div class="qtx"><h3 id="qT">Scannez pour répondre</h3>
    <div class="code" id="qc"></div>
-   <div class="url" id="qu"></div>
+   <div class="url" id="qu"></div></div>
    <p class="qrw" id="qw" hidden>Le QR code ne fonctionnera qu’une fois la page en ligne (GitHub Pages).</p>
-   <button class="lk" id="qn">Nouvelle session (vider le tableau)</button>
   </section>
+  <p class="kb">← → changer de cas · Espace pause · S solution</p>
+ </aside>
  </div>
-
- <section class="solu card" id="solu" hidden aria-live="polite"></section>
- <p class="kb">Clavier : ← → changer de cas · Espace pause · S solution</p>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -314,7 +357,7 @@ $("#next").onclick=()=>{const i=CASES.indexOf(view);if(i<CASES.length-1)open(CAS
 function open(id){const i=CASES.findIndex(c=>c.id===id),c=CASES[i];view=c;loops=0;solved=false;found=new Set();
  $("#num").textContent=`Cas ${i+1} / ${CASES.length}`;$("#sel").value=id;$("#prev").disabled=i===0;$("#next").disabled=i===CASES.length-1;
  $("#sit").innerHTML=`${c.sit}<b>${c.ask}</b>`;
- $("#solu").hidden=true;$("#pk").hidden=true;$("#rev").disabled=false;
+ $("#solu").hidden=true;document.body.classList.remove("solved");$("#pk").hidden=true;$("#rev").disabled=false;
  seek(0,true);pub({k:"case",c:id});renderPeople();
  try{localStorage.setItem("rvs-cur",id)}catch(e){}
 }
@@ -323,7 +366,7 @@ function reveal(){if(!view||solved)return;solved=true;$("#rev").disabled=true;$(
  frame();
  const c=view,cl=clinOf(c.id);
  $("#solu").innerHTML=`<span class="tag">Équation résolue</span><h2 class="big">${c.t}</h2><div class="ans">${c.ans}</div><h3>${cl.length>1?"Les cas cliniques correspondants":"Le cas clinique correspondant"}</h3><div class="grid">${cl.map(x=>`<article class="cc"><span class="ct">Cas clinique</span><h4>${x.who}</h4><p>${x.txt}</p><p class="mech">${x.mech}</p></article>`).join("")}</div>`;
- $("#solu").hidden=false;setTimeout(()=>$("#solu").scrollIntoView({behavior:"smooth",block:"start"}),500);
+ $("#solu").hidden=false;document.body.classList.add("solved");$("#solu").scrollTop=0;
  pub({k:"rev",c:c.id});
 }
 $("#rev").onclick=reveal;
@@ -369,7 +412,9 @@ function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPe
   if(m.k==="hi"){const isNew=!people.has(id);const p=people.get(id)||{n,c:new Map()};p.n=n;people.set(id,p);if(isNew&&Date.now()/1000-(d.time||0)<60)rebroadcast();status();renderPeople();return}
   if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
   const p=people.get(id)||{n,c:new Map()};p.n=n;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
-  status();renderPeople()}}
+  status();renderPeople();checkAll()}}
+function checkAll(){if(!view||solved||!people.size)return;for(const p of people.values())if(p.c.get(view.id)!==true)return;
+ $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
 function renderPeople(){const B=$("#pB");
  if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et entrent leur prénom.</p>`;return}
@@ -378,16 +423,18 @@ function renderPeople(){const B=$("#pB");
  for(const p of people.values()){h+=`<tr><td>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
    if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓</td>`}
    if(r===false)return `<td class="an${k}" title="cherche">●</td>`;return `<td class="${k.trim()}"></td>`}).join("")+"</tr>";p.fresh=null}
- h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche</p>`;
+ h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
  B.innerHTML=h}
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u;$("#qrov").hidden=false;$("#qclose").focus()};
 $("#qg2").onclick=bigQR;
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
-let armed=0;
-$("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirmer : nouveau QR code, tableau vidé";setTimeout(()=>{armed=0;b.textContent="Nouvelle session (vider le tableau)"},4000);return}
- armed=0;b.textContent="Nouvelle session (vider le tableau)";SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();if(view)pub({k:"case",c:view.id})};
+let armed=0;const RS="↺ Réinitialiser le jeu";
+$("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirmer ?";b.classList.add("arm");setTimeout(()=>{armed=0;b.textContent=RS;b.classList.remove("arm")},4000);return}
+ armed=0;b.textContent=RS;b.classList.remove("arm");
+ pub({k:"reset"}); /* les téléphones de l'ancienne session affichent « rescannez » */
+ SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();open(CASES[0].id);bigQR()};
 
 /* menu */
 {const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
