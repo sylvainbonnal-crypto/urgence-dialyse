@@ -6,8 +6,8 @@
 <style>
 /* VOICE: portail de formation, clair, projetable
    IDEA: le sommaire du classeur : trois espaces, chacun avec sa couleur
-   PICTURE: trois bandes de tuiles : simulateur, quiz et animations, gaz du sang
-   COLOUR and TYPE: bleu blouse ; rouge = urgence, vert = quiz, violet = gaz du sang ; Archivo + Atkinson Hyperlegible
+   PICTURE: trois bandes de tuiles : quiz, supports pédagogiques, simulateur
+   COLOUR and TYPE: bleu blouse ; vert = quiz, violet = supports, rouge = simulateur ; Archivo + Atkinson Hyperlegible
    LAYOUT: titre, puis une section par espace ; un badge « QR » sur ce qui se joue au téléphone */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
@@ -26,35 +26,43 @@ a.t .k{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
 a.t .k span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
 a.t .k .qr{background:#11202d;color:#fff;border-radius:6px;padding:1px 7px}
 .big a.t{padding:22px 24px}.big a.t b{font-size:26px}
+.grp{font-weight:700;color:#fff;font-size:18px;margin:16px 0 8px}
 footer{margin-top:34px;color:#a9c7dc;font-size:14px}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
 <h1>Gestes d’urgence en dialyse</h1>
 <p class="sub">ATIR · Formation des équipes · tous les supports en un seul endroit</p>
 
-<section class="big" style="--c:#d2302a" aria-labelledby="s1">
-<h2 id="s1">Le simulateur</h2>
-<div class="g">
-<a class="t" href="https://sylvainbonnal-crypto.github.io/Simu-im60/"><span class="k"><span>Mise en situation</span><span class="qr">tablette + téléphone</span></span><b>Moniteur EDAN iM60</b><small>Scope plein écran sur la tablette, télécommande du formateur sur le téléphone. Bradycardie hyperkaliémique, OAP, chute sous AVK, choc anaphylactique.</small></a>
-</div>
-</section>
-
-<section style="--c:#1d7a4c" aria-labelledby="s2">
-<h2 id="s2">Quiz et animations</h2>
+<section class="big" style="--c:#1d7a4c" aria-labelledby="s1">
+<h2 id="s1">1 · Les quiz</h2>
 <div class="g">
 <a class="t" href="module-1.html"><span class="k"><span>Quiz · infirmiers</span></span><b>Module 1</b><small>Défaillances, pharmacologie, communication.</small></a>
 <a class="t" href="module-2.html"><span class="k"><span>Quiz · infirmiers et agents</span></span><b>Module 2</b><small>Organisation, communication, plan dur, RCP.</small></a>
+</div>
+</section>
+
+<section style="--c:#7b3fb3" aria-labelledby="s2">
+<h2 id="s2">2 · Les supports pédagogiques</h2>
+<p class="grp">Exercice analyseur sanguin</p>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html"><span class="k"><span>Exercice</span><span class="qr">QR</span></span><b>Analyseur sanguin (EDAN i15)</b><small>Le jeu des 5 tickets de gaz du sang sur téléphone, les réponses en direct et les tickets à présenter.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"><span class="k"><span>Pour comprendre</span></span><b>Équilibre acido-basique</b><small>La balance CO₂ / bicarbonate, les causes, la compensation, le potassium.</small></a>
+</div>
+<p class="grp">Volémie et mesure</p>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"><span class="k"><span>Animation</span></span><b>Volémie en dialyse</b><small>Ce que voit la machine pendant l’UF : VSR, refilling, régulation automatique, 4 cas cliniques.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html"><span class="k"><span>Mesure</span></span><b>Volémie : biais et limites</b><small>Ce que le capteur de volume sanguin ne dit pas.</small></a>
+</div>
+<p class="grp">Pression artérielle et RVS</p>
+<div class="g">
 <a class="t" href="rvs.html"><span class="k"><span>Animation + jeu</span><span class="qr">QR</span></span><b>PA = débit × RVS</b><small>L’équation à résoudre, l’animation, puis le cas clinique. Les participants répondent sur leur téléphone.</small></a>
 </div>
 </section>
 
-<section style="--c:#7b3fb3" aria-labelledby="s3">
-<h2 id="s3">Gaz du sang et volémie</h2>
+<section style="--c:#d2302a" aria-labelledby="s3">
+<h2 id="s3">3 · Le simulateur</h2>
 <div class="g">
-<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html"><span class="k"><span>Jeu</span><span class="qr">QR</span></span><b>Gaz du sang (EDAN i15)</b><small>Le jeu des 5 tickets sur téléphone, les réponses en direct et les tickets à présenter.</small></a>
-<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"><span class="k"><span>Animation</span></span><b>Équilibre acido-basique</b><small>La balance CO₂ / bicarbonate, les causes, la compensation, le potassium.</small></a>
-<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"><span class="k"><span>Animation</span></span><b>Volémie en dialyse</b><small>VSR, refilling, régulation automatique, 4 cas cliniques.</small></a>
-<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html"><span class="k"><span>Complément</span></span><b>Volémie : biais et limites</b><small>Ce que le capteur de volume sanguin ne dit pas.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/Simu-im60/"><span class="k"><span>Mise en situation</span><span class="qr">tablette + téléphone</span></span><b>Moniteur EDAN iM60</b><small>Scope plein écran sur la tablette, télécommande du formateur sur le téléphone. Bradycardie hyperkaliémique, OAP, chute sous AVK, choc anaphylactique.</small></a>
 </div>
 </section>
 
