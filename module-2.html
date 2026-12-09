@@ -212,6 +212,20 @@ select.good{border-color:var(--ok);background:var(--okbg)}select.bad{border-colo
 .ex{font-size:16px}.ex p{margin:8px 0}.ex ul{margin:6px 0;padding-left:20px}
 .key{margin:12px 0 0;padding:10px 14px;background:var(--card);border-radius:10px;font-size:15px}
 .key b{color:var(--red)}
+
+.ordh{margin:8px 0 4px;font-weight:700}.ordh span{font-weight:400;color:var(--mut);font-size:14px}
+.morph{margin:6px 0 4px;padding:0;list-style:none;display:grid;gap:6px}
+.morph li{display:flex;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:9px;padding:7px 10px;font-size:15px}
+.morph li .mn{flex:none;min-width:26px;height:24px;padding:0 6px;border-radius:12px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:12px}
+.morph li span{flex:1}.morph li .mt{font-style:normal;font-weight:800;width:18px;text-align:center}
+.morph li{max-height:140px;overflow:hidden}.morph li.hid{opacity:0;max-height:0;padding-top:0;padding-bottom:0;border-width:0;margin:-3px 0}
+.morph li.ok{border-color:var(--ok)}.morph li.ok .mn{background:var(--ok)}.morph li.ok .mt{color:var(--ok)}
+.morph li.mv{border-color:var(--warn)}.morph li.mv .mn{background:var(--warn)}.morph li.mv .mt{color:var(--warn)}
+.morph li.add{border-color:var(--ok);border-style:dashed;opacity:1}.morph li.add .mn{background:var(--ok)}.morph li.add .mt{color:var(--ok)}
+.morph li.x{border-color:var(--red);color:var(--mut);text-decoration:line-through;opacity:1}.morph li.x .mn{background:var(--red)}.morph li.x .mt{color:var(--red)}
+.morph li.x0{opacity:.55;text-decoration:line-through;color:var(--mut)}.morph li.x0 .mn{background:var(--mut)}
+.mlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:4px 0}.mlg .m-ok{color:var(--ok)}.mlg .m-mv{color:var(--warn)}.mlg .m-add{color:var(--ok)}.mlg .m-x{color:var(--red)}
+.mrep{min-height:38px;border-radius:9px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:14px;padding:4px 12px}
 .exp{margin:10px 0 4px;padding:0;list-style:none;display:grid;gap:6px;counter-reset:e}
 .exp li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:9px;padding:8px 12px;font-size:15px;animation:pop .35s both}
 .exp li::before{counter-increment:e;content:counter(e);flex:none;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
@@ -374,7 +388,14 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .psv.agl .agent{opacity:1;transform:translateX(-52px)}
 .psv.agl:not(.aid) .ide1{opacity:0}
 .psv.agl.seul .stf.agent{opacity:.25;transform:translateX(-120px)}
-.psv.samu .stf.agent{opacity:.3;transform:translateX(460px)}
+.psv .door rect{fill:#3e5a70}.psv .door text{fill:#8fb3cc;font:9px Archivo,sans-serif}
+.psv .amb{opacity:0;transform:translateX(150px);transition:transform 1.4s ease-out,opacity .3s}.psv.samu .amb{opacity:1;transform:none}
+.psv .ab{fill:#f4f7fa}.psv .ar{fill:#d2302a}.psv .ax{stroke:#d2302a;stroke-width:4}.psv .aw{fill:#3e5a70}
+.psv .gyro{fill:#4aa3ff}.psv.samu .gyro{animation:gyro .5s steps(2) infinite}@keyframes gyro{50%{fill:#ff6158}}
+.psv .smur circle,.psv .smur rect{fill:#ff9f43}.psv .smur{opacity:0}
+.psv.samu .smur{animation:smurIn 3.2s ease-in-out 2.4s both}@keyframes smurIn{0%{opacity:0;transform:none}12%{opacity:1;transform:none}100%{opacity:1;transform:translateX(-190px)}}
+.psv.samu .stf.agent{opacity:1;animation:guide 5.6s ease-in-out both}@keyframes guide{0%{transform:none}35%{transform:translateX(500px)}55%{transform:translateX(500px)}100%{transform:translateX(330px)}}
+.plg .k6{background:#ff9f43}
 .psv .bavu{opacity:0;transition:opacity .4s}.psv.bavu .bavu{opacity:1}.psv .bavu ellipse{fill:#ffd27a}.psv .bavu path{stroke:#ffd27a;stroke-width:3}
 .psv .scr{opacity:0;transition:opacity .5s}.psv.pat .scr{opacity:1}.psv .scr rect{fill:#5d7d96}.psv .scr path{stroke:#3e5a70;stroke-width:2}
 .pbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.pbtns .replay{margin:8px 0 0}
@@ -609,7 +630,7 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="bra"){f.add("tobra");f.add("flat");D("seat","floor","tobed","mass")}
   else if(x==="plsol")f.add("plank")}
  return f}
-const BUB={sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"Portes ouvertes, ascenseur bloqué : j’accueille le SAMU",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
+const BUB={sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"J’ouvre les portes, j’accueille le SAMU et je le guide jusqu’au patient",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
  aid:"« À l’aide ! » (sans quitter le patient)",frein:"Freins du fauteuil serrés, tête maintenue",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
  res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"Position latérale de sécurité",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
@@ -640,10 +661,10 @@ function posViz(sc){
  const scope=`<g class="scope"><rect x="222" y="6" width="50" height="30" rx="3" class="mscr"/><path d="M226 24 h9 l3 -9 l4 16 l3 -7 h23" class="ecgl"/><text x="247" y="46" class="sct">scope</text></g>`;
  const cart=`<g class="cart"><rect x="-66" y="108" width="50" height="52" rx="4" class="cbody"/><path d="M-66 125 h50 M-66 142 h50" class="cdr"/><circle cx="-58" cy="164" r="5" class="frame"/><circle cx="-24" cy="164" r="5" class="frame"/><rect x="-62" y="96" width="24" height="12" rx="2" class="cdsa"/><rect x="-14" y="70" width="7" height="94" rx="2" class="plank cplank"/></g>`;
  const bil=`<g class="bil"><rect x="296" y="2" width="154" height="46" rx="6"/><text x="303" y="16" id="bN" class="bl">N : ?</text><text x="303" y="30" id="bR" class="bl">R : ?</text><text x="303" y="44" id="bC" class="bl">C : ?</text></g>`;
- return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-112 0 564 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-112" y1="168" x2="452" y2="168" class="floor"/><g class="scr"><rect x="-108" y="70" width="34" height="98" rx="3"/><path d="M-100 70 v98 M-91 70 v98 M-82 70 v98"/></g>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
- <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span></div>
+ return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-112 0 672 186" class="psv sc-${sc}" id="psv" aria-hidden="true"><line x1="-112" y1="168" x2="560" y2="168" class="floor"/><g class="door"><rect x="456" y="40" width="6" height="128"/><text x="470" y="34">Entrée</text></g><g class="amb"><rect x="472" y="108" width="62" height="48" rx="4" class="ab"/><path d="M534 122 h16 l8 12 v22 h-24z" class="ab"/><rect x="472" y="124" width="62" height="6" class="ar"/><path d="M498 113 v12 M492 119 h12" class="ax"/><circle cx="488" cy="160" r="7" class="aw"/><circle cx="540" cy="160" r="7" class="aw"/><circle cx="500" cy="104" r="5" class="gyro"/></g><g class="smur"><g><circle cx="500" cy="62" r="9"/><rect x="491" y="73" width="18" height="36" rx="6"/><rect x="492" y="108" width="7" height="60" rx="3"/><rect x="501" y="108" width="7" height="60" rx="3"/></g><g><circle cx="524" cy="62" r="9"/><rect x="515" y="73" width="18" height="36" rx="6"/><rect x="516" y="108" width="7" height="60" rx="3"/><rect x="525" y="108" width="7" height="60" rx="3"/></g></g><g class="scr"><rect x="-108" y="70" width="34" height="98" rx="3"/><path d="M-100 70 v98 M-91 70 v98 M-82 70 v98"/></g>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
+ <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span><span><i class="k6"></i>SAMU</span></div>
  <p class="hcap" id="pCap"></p><div class="tlb" id="pTb" hidden><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div>
- <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Voir l’ordre conseillé</button><button class="replay" id="pMine">↺ Revoir mon ordre</button></div></div>`}
+ <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Voir l’ordre suggéré</button><button class="replay" id="pMine">↺ Revoir mon ordre</button></div></div>`}
 function posPlay(q,seq,label){cancelAnimationFrame(posR);const D=1700,END=3200,n=seq.length,TOT=D*n+END;PQ={t0:performance.now(),k:-2};
  $("#pTb").hidden=false;$("#pT2").textContent=mmss(TOT);
  const fr=now=>{if(!PQ||!$("#psv"))return;const t=(now-PQ.t0)%TOT,k=Math.min(n,Math.floor(t/D));
@@ -651,7 +672,7 @@ function posPlay(q,seq,label){cancelAnimationFrame(posR);const D=1700,END=3200,n
   $("#pTl").style.width=(t/TOT*100)+"%";$("#pT1").textContent=mmss(t);posR=requestAnimationFrame(fr)};
  posR=requestAnimationFrame(fr)}
 function posAfter(q){const b=$("#pBt");if(!b)return;b.hidden=false;
- $("#pPlay").onclick=()=>posPlay(q,q.ans,"Ordre conseillé");
+ $("#pPlay").onclick=()=>posPlay(q,q.ans,"Ordre suggéré");
  $("#pMine").onclick=()=>posPlay(q,S.sv&&S.sv[S.i]?S.sv[S.i].sel:S.sel,"Votre ordre")}
 let metro=null;
 function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
@@ -696,8 +717,8 @@ $("#whoF").addEventListener("submit",e=>{e.preventDefault();
  if(M[mm].roles&&!r){$("#wErr").textContent="Choisissez votre profil : infirmier(e) ou agent.";return}
  ID={p,e:mail,f,r};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
  delete $("#wPre").dataset.touched;
- /* profil : les agents ne voient pas les questions réservées aux IDE ; les IDE font tout */
- M[mm].all=M[mm].all||M[mm].qs;M[mm].qs=M[mm].all.filter(q=>!(r==="agent"&&q.pub==="IDE"));
+ /* profil : les agents ne voient pas les questions réservées aux IDE, et les IDE pas les cas agents */
+ M[mm].all=M[mm].all||M[mm].qs;M[mm].qs=M[mm].all.filter(q=>r==="agent"?q.pub!=="IDE":q.pub!=="Agent");
  S={m:mm,i:0,res:[],t0:new Date()};show("quiz");showQ()});
 
 function showQ(){
@@ -783,8 +804,8 @@ function validate(again){
   const elim=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));
   const nW=S.sel.filter(k=>!q.ans.includes(k)).length,nM=q.ans.filter(k=>!S.sel.includes(k)).length;
   if(sc<1){const parts=[];if(nM)parts.push(`il manque ${nM} action${nM>1?"s":""}`);if(nW)parts.push(`${nW} action${nW>1?"s":""} à éviter (en rouge)`);
-   txtO=!nW&&!nM?"Les bonnes actions sont là ! On peut gagner du temps avec cet ordre :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici l’ordre conseillé :"}
-  extra=`<p style="margin:6px 0 0;font-weight:700">Ordre conseillé</p><ol class="exp">${q.ans.map((k,p)=>`<li style="animation-delay:${p*.12}s">${q.items[k]}</li>`).join("")}${elim.map((k,p)=>`<li class="x" style="animation-delay:${(q.ans.length+p)*.12}s">${q.items[k]}</li>`).join("")}</ol>`}
+   txtO=!nW&&!nM?"Les bonnes actions sont là ! Voici un ordre suggéré, discutable s’il reste logique :":"Bonne piste"+(parts.length?" : "+parts.join(", "):"")+". Voici un ordre suggéré :"}
+  extra=`<p class="ordh">De votre ordre à l’ordre suggéré <span>(d’autres ordres se discutent s’ils restent logiques)</span></p><ol class="morph" id="morph"></ol><p class="mlg"><span class="m-ok">✓ à sa place</span><span class="m-mv">↕ déplacée</span><span class="m-add">+ oubliée</span><span class="m-x">✕ à éviter</span></p><button class="mrep" id="mReplay" type="button">↻ Revoir la transformation</button>`}
  if(q.type==="match"){q.rows.forEach((_,i)=>{
   if((q.free||[]).includes(i)){const bs=document.querySelectorAll(`.seg button[data-r="${i}"]`);bs.forEach(b=>{if(b.classList.contains("sel")){b.classList.remove("sel");b.classList.add("neu")}});if(bs[0])bs[0].closest(".mrow").insertAdjacentHTML("beforeend",`<span class="fix nf">Ni juste ni faux : voir l’explication</span>`);return}
   const want=q.multi?q.ans[i]:[q.ans[i]],mine=q.multi?S.sel[i]:[S.sel[i]];
@@ -792,9 +813,25 @@ function validate(again){
   const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
  const cls=sc===1?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?"Bonne réponse":txtO||(sc>0?"En partie juste":"À revoir"),ic=sc===1?"✓":sc>0||txtO?"~":"✕";
  $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
+ if(q.type==="order")morph(q,S.sel);
  const v=$("#val");v.textContent=answered().every(Boolean)?"Voir mon score":"Question suivante →";v.disabled=false;renderNav();
  if(!again)setTimeout(()=>$("#fb").scrollIntoView({behavior:"smooth",block:"nearest"}),80);
 }
+
+/* ---------- de votre ordre à l'ordre suggéré : chaque action glisse vers sa place (animation FLIP) ---------- */
+let morphT=0;
+function morph(q,sel){const box=$("#morph");if(!box)return;clearTimeout(morphT);
+ const others=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k)&&!sel.includes(k)),miss=q.ans.filter(k=>!sel.includes(k));
+ const start=sel.concat(miss,others),end=q.ans.concat(sel.filter(k=>!q.ans.includes(k)),others);
+ const tag=k=>{const a=q.ans.indexOf(k),m=sel.indexOf(k);if(a<0)return m<0?["x0","✕"]:["x","✕"];if(m<0)return["add","+"];return a===m?["ok","✓"]:["mv","↕"]};
+ box.innerHTML=start.map(k=>{const m=sel.indexOf(k);return `<li data-k="${k}" class="${m<0?"hid":"mine"}"><b class="mn">${m<0?"":m+1}</b><span>${T(q.items[k])}</span><i class="mt"></i></li>`}).join("");
+ $("#mReplay").onclick=()=>morph(q,sel);
+ morphT=setTimeout(()=>{const lis=[...box.children],first=new Map(lis.map(li=>[li,li.getBoundingClientRect().top]));
+  end.forEach(k=>box.appendChild(box.querySelector(`li[data-k="${k}"]`)));
+  [...box.children].forEach(li=>{const k=+li.dataset.k,[c,ic]=tag(k),a=q.ans.indexOf(k);li.className=c;li.querySelector(".mt").textContent=ic;
+   const mn=li.querySelector(".mn"),m=sel.indexOf(k);mn.textContent=a<0?"":(m>=0&&m!==a?`${m+1}→${a+1}`:a+1);
+   const dy=first.get(li)-li.getBoundingClientRect().top;li.style.transition="none";li.style.transform=`translateY(${dy}px)`});
+  box.offsetHeight;[...box.children].forEach((li,i)=>{li.style.transition=`transform .9s ease-in-out ${i*.06}s,opacity .6s,background .6s`;li.style.transform=""})},1100)}
 function next(){const a=answered(),n=a.length;
  for(let k=S.i+1;k<n;k++)if(!a[k]){S.i=k;return showQ()}
  const left=a.map((x,i)=>x?-1:i).filter(i=>i>=0);
@@ -805,7 +842,7 @@ function next(){const a=answered(),n=a.length;
 function ansHTML(q){
  if(q.type==="qcu")return `<b>Réponse :</b> ${q.opts[q.ans]}`;
  if(q.type==="qcm")return `<b>${q.any?"Bonnes réponses (une seule suffit) :":"Réponses :"}</b><ul>${q.ans.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`+(q.bonus?`<b>Conseillé aussi (sécurité, non obligatoire) :</b><ul>${q.bonus.map(k=>`<li>${q.opts[k]}</li>`).join("")}</ul>`:"");
- if(q.type==="order"){const el=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));return `<b>Ordre conseillé :</b><ol>${q.ans.map(k=>`<li>${q.items[k]}</li>`).join("")}</ol><b>À éliminer :</b><ul>${el.map(k=>`<li>${q.items[k]}</li>`).join("")}</ul>`}
+ if(q.type==="order"){const el=q.items.map((_,k)=>k).filter(k=>!q.ans.includes(k));return `<b>Ordre suggéré :</b><ol>${q.ans.map(k=>`<li>${q.items[k]}</li>`).join("")}</ol><b>À éliminer :</b><ul>${el.map(k=>`<li>${q.items[k]}</li>`).join("")}</ul>`}
  if(q.type==="match")return `<ul>${q.rows.map((r,i)=>`<li>${r} → <b>${(q.free||[]).includes(i)?"ni juste ni faux (ordre incomplet)":q.multi?q.ans[i].map(c=>q.cols[c]).join(" + "):q.cols[q.ans[i]]}</b></li>`).join("")}</ul>`;
 }
 const plain=h=>{const d=document.createElement("div");d.innerHTML=String(h).replace(/<br>|<\/li>|<\/p>|<\/b>(?=<p>)/g,"\n").replace(/<li>/g,"  - ");return d.textContent.replace(/\n{2,}/g,"\n").trim()};
