@@ -1,6 +1,6 @@
 # Gestes d'urgence en dialyse — portail de la formation
 
-Adresse : https://sylvainbonnal-crypto.github.io/quizz/
+Adresse : https://sylvainbonnal-crypto.github.io/urgence-dialyse/
 
 Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie vers les trois espaces :
 
