@@ -46,6 +46,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 </style></head><body><main>
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
+<p id="sy" class="m" style="color:#d3e6f3;margin:-8px 0 10px" hidden></p>
 <nav><button data-t="tf" aria-pressed="true">Formation</button><button data-t="th" aria-pressed="false">Historique</button><button data-t="ts" aria-pressed="false">Salariés</button><button data-t="tb" aria-pressed="false" id="nbk">Sauvegarde</button></nav>
 
 <div id="tf">
@@ -90,6 +91,10 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <button class="pri w" id="as">Ajouter un salarié</button><button class="w" id="cl">Coller une liste</button></section></div>
 
 <div id="tb" hidden>
+<section style="--c:#e09a1a"><h2>Liste commune (Google Sheets)</h2><p class="m">Tous les formateurs connectés partagent la même liste, rangée dans le tableau Google de l’ATIR.</p>
+<label>Adresse du programme Google<input id="su" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>Clé<input id="sk" type="password" autocomplete="off"></label>
+<button class="pri w" id="sc">Connecter cet appareil</button><div id="sco" hidden><button class="w" id="sn">Synchroniser maintenant</button><button class="w" id="sl">Copier le lien pour un autre formateur</button><p class="m">Ce lien contient la clé : envoyez-le seulement à un formateur, par message privé.</p><button class="ln del" id="sd">Déconnecter cet appareil</button></div></section>
 <section style="--c:#1d7a4c"><h2>Faire une sauvegarde</h2><p id="bi"></p><button class="go w" id="bs">Enregistrer la sauvegarde</button>
 <p class="m">Le fichier contient tout : salariés, formations, dates des quiz. Il contient des e-mails : gardez-le dans un endroit sûr.</p></section>
 <section style="--c:#7b3fb3"><h2>Reprendre une sauvegarde</h2><label>Choisir le fichier<input id="bf" type="file" accept=".json,application/json"></label>
@@ -1386,7 +1391,8 @@ const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt
 const label=(p,f)=>p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p;
 /* les noms des formations suivent la fiche du salarié */
 function miroir(){D.l.forEach(f=>f.p.forEach(x=>{const s=D.s.find(y=>y.id===x.id);if(s)Object.assign(x,{p:s.p,n:s.n,e:s.e,r:s.r})}))}
-function save(){miroir();D.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Cet appareil n’enregistre pas la liste (navigation privée ?).")}simu();draw()}
+function save(){miroir();D.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Cet appareil n’enregistre pas la liste (navigation privée ?).")}simu();draw();if(!SYNC_EN)planSync()}
+const retire=id=>{D.x=D.x||[];D.x.push({id,t:Date.now()})};
 const bouge=f=>{f.u=Date.now()};
 /* simulateur iM60 : liste « Présents aujourd'hui » de la télécommande ; on ne touche qu'aux noms venus d'ici */
 function simu(){try{const f=F(),day=Object.assign({date:"",title:"",learners:[],sessions:[],notes:"",evo:""},JSON.parse(localStorage.getItem("im60_day")||"null")||{}),L=f.p.map(p=>({name:(p.p+" "+(p.n||"")).trim(),pro:p.r==="agent"?"AS":"IDE"})),old=D.im||[];
@@ -1410,6 +1416,11 @@ function qst(x){if(vieux(x))return '<span class="tag">Avant les quiz</span>';con
  const e=x.p.filter(y=>y.qe).length;if(!x.qs&&e)return r>=n?'<span class="tag ok">Quiz tous reçus</span>':`<span class="tag wa">Quiz envoyé à ${e} / ${n} · reçus ${r} / ${n}</span>`;
  if(!x.qs)return qp(x)<=jour(t)?'<span class="tag ko">Quiz à envoyer</span>':`<span class="tag">Quiz prévu le ${qp(x).toLocaleDateString("fr-FR")}</span>`;
  return r>=n?`<span class="tag ok">Quiz envoyé le ${crt(x.qs)} · tous reçus</span>`:`<span class="tag wa">Quiz envoyé le ${crt(x.qs)} · reçus ${r} / ${n}</span>`}
+/* module d'une formation : celui noté, sinon « Formation complète » (avant les modules) */
+const modN=f=>f.m?"Module "+f.m:/module\s*([12])/i.test(f.t||"")?"Module "+f.t.match(/module\s*([12])/i)[1]:"Formation complète";
+/* dernière date par module, la plus récente en premier */
+function parMod(x){const t=iso(new Date()),V={};formsDe(x).filter(f=>f.d<=t).forEach(f=>{const k=modN(f);if(!V[k])V[k]=f.d});
+ return Object.entries(V).map(([k,d])=>`<b style="font-size:14px">${k}</b> : ${crt(d)} (${age(d)})`).join("<br>")}
 const formsDe=x=>D.l.filter(f=>f.p.some(y=>y.id===x.id)).sort((a,b)=>b.d.localeCompare(a.d)),dern=x=>{const t=iso(new Date());return (formsDe(x).find(f=>f.d<=t)||{}).d||""};
 function suivi(x){const A=D.l.map(f=>({f,y:f.p.find(y=>y.id===x.id)})).filter(o=>o.y).sort((a,b)=>b.f.d.localeCompare(a.f.d)),t=iso(new Date()),pa=A.find(o=>o.f.d<=t),av=A.filter(o=>o.f.d>t).pop(),q=m=>A.map(o=>o.y[m]||"").sort().pop(),r=[];
  r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d)+(av.f.t?" ("+esc(av.f.t)+")":""));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
@@ -1433,7 +1444,7 @@ function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Da
  let av=0;try{av=!!localStorage.getItem(KEY+"-avant")}catch(e){}$("ba").hidden=!av}
 function drawS(){const A=D.s.slice().sort(alpha),j=A.filter(x=>suivi(x).jamais).length,f=F();$("ns").textContent=A.length?A.length+" · "+j+" jamais formé"+(j>1?"s":""):"";
  const so=$("so").value,ro=$("sr").value,B=A.filter(x=>cherche(x,$("rs").value)&&(!ro||x.r===ro));if(so!=="n")B.sort((a,b)=>(dern(a)||(so==="j"?"0":"9")).localeCompare(dern(b)||(so==="j"?"0":"9"))||alpha(a,b));
- $("ls").innerHTML=B.map(x=>{const L=formsDe(x),d=dern(x);return `<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${d?"Dernière formation : "+crt(d)+" ("+age(d)+")":"Jamais formé(e)"}${L.some(f=>f.d>iso(new Date()))?" · prévu(e) le "+crt(L.filter(f=>f.d>iso(new Date())).pop().d):""}</small>${L.length?`<details><summary style="padding:4px 0;font-size:14px">${L.length} formation${L.length>1?"s":""}</summary><ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),q=vieux(f)?"":fait(f,y)?" · quiz reçu ✓":f.qs||y.qe?" · quiz envoyé, pas reçu":" · quiz pas encore envoyé";return `<li><b>${crt(f.d)}${f.t?" · "+esc(f.t):""}</b><br>${esc(f.fo||"formateurs non notés")}${q}</li>`}).join("")}</ul></details>`:""}</span><button class="ln" data-ed="${x.id}">Modifier</button></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
+ $("ls").innerHTML=B.map(x=>{const L=formsDe(x),d=dern(x);return `<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${d?parMod(x):"Jamais formé(e)"}${L.filter(f=>f.d>iso(new Date())).reverse().map(f=>`<br><b style="font-size:14px;color:#0e3d61">Prévu : ${modN(f)}</b> le ${crt(f.d)}`).join("")}</small>${L.length?`<details><summary style="padding:4px 0;font-size:14px">${L.length} formation${L.length>1?"s":""}</summary><ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),q=vieux(f)?"":fait(f,y)?" · quiz reçu ✓":f.qs||y.qe?" · quiz envoyé, pas reçu":" · quiz pas encore envoyé";return `<li><b>${crt(f.d)} · ${esc(f.t||modN(f))}</b><br>${esc(f.fo||"formateurs non notés")}${q}</li>`}).join("")}</ul></details>`:""}</span><button class="ln" data-ed="${x.id}">Modifier</button></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
  $("lc").innerHTML=A.filter(x=>cherche(x,$("rc").value)).map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} ${pro(x)}</span></label></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste des salariés est vide. Ajoutez une nouvelle personne.")+"</li>"}
 function copie(t){const ok=()=>toast("Copié. Collez-le où vous voulez.");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copie impossible")}a.remove()})}
 const setR=r=>{role=r;$("ro").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))};
@@ -1448,7 +1459,7 @@ $("fo").onsubmit=e=>{e.preventDefault();const f=F(),p=cap($("ip").value),n=cap($
  if(db){if(pour&&!edit){inscrit(f,db);if(m&&!db.e){db.e=m;db.u=Date.now()}$("dp").close();save();toast(db.p+" était déjà dans la liste des salariés : inscription faite.");return}return dit("Cette personne est déjà dans la liste. Ajoutez le nom pour les distinguer.","in")}
  let o=D.s.find(x=>x.id===edit);if(!o){o={id:edit||uid()};D.s.push(o)}Object.assign(o,{p,n,e:m,r:role,u:Date.now()});if(pour&&!edit)inscrit(f,o);$("dp").close();save()};
 function alert2(t){$("dt").textContent=t}
-$("sx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour retirer";return}D.s=D.s.filter(x=>x.id!==edit);$("dp").close();save();toast("Retiré des salariés. Ses formations passées sont gardées.")};
+$("sx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour retirer";return}D.s=D.s.filter(x=>x.id!==edit);retire(edit);$("dp").close();save();toast("Retiré des salariés. Ses formations passées sont gardées.")};
 $("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=$("so").onchange=$("sr").onchange=drawS;
 $("lc").onchange=e=>{const id=e.target.dataset.c,f=F();if(!id)return;if(e.target.checked)inscrit(f,D.s.find(x=>x.id===id));else f.p=f.p.filter(x=>x.id!==id);bouge(f);const y=$("dc").scrollTop;save();const c=document.querySelector('#lc [data-c="'+id+'"]');if(c)c.focus({preventScroll:true});$("dc").scrollTop=y};
 $("cl").onclick=()=>$("dl").showModal();
@@ -1470,8 +1481,8 @@ $("fa").onchange=e=>{const f=F();f.fo=e.target.value.trim().slice(0,60);bouge(f)
 $("ft").onchange=e=>{const f=F();f.t=e.target.value.trim().slice(0,40);bouge(f);save()};$("fm").onchange=e=>{const f=F();f.m=e.target.value;bouge(f);save()};
 $("qp").onchange=e=>{const f=F();f.q=okD(e.target.value);bouge(f);save()};$("qs").onchange=e=>{const f=F();f.qs=okD(e.target.value);bouge(f);save()};
 $("qz").onchange=e=>{const t=e.target,f=F(),x=f.p.find(y=>y.id===t.dataset.i);if(x){x[t.dataset.q]=okD(t.value);bouge(f);miroir();save()}};
-$("fn").onclick=()=>{if(!F().p.length){toast("La formation en cours est encore vide : changez sa date.");return}neuf();save();toast("Nouvelle formation créée.")};
-$("fx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="Effacer cette formation"},3500);return}const f=F();D.l=D.l.filter(x=>x!==f);D.cur="";F();D.cur=F().id;save()};
+$("fn").onclick=()=>{if(!F().p.length){toast("La formation en cours est encore vide : changez sa date.");return}bouge(neuf());save();toast("Nouvelle formation créée.")};
+$("fx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="Effacer cette formation"},3500);return}const f=F();D.l=D.l.filter(x=>x!==f);retire(f.id);D.cur="";F();D.cur=F().id;save()};
 const vide=()=>{if(F().p.length)return false;toast("Ajoutez d’abord des participants.");return true};
 $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(full({...f,p:f.p.map(({id,p,n,r})=>({id,p,n,r}))},true),600)}catch(e){toast("Liste trop longue pour un QR code : utilisez le rappel d’agenda.");return}$("qrov").hidden=false;$("qc").focus()};
 $("qc").onclick=()=>$("qrov").hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
@@ -1484,15 +1495,25 @@ $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDat
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="rappel-quiz.ics";a.click();toast("Ouvrez le fichier pour l’ajouter à l’agenda. Si la liste change, refaites le rappel.")};
 /* ---------- sauvegarde ---------- */
 /* tout fichier ou lien reçu est vérifié avant d'entrer dans la liste */
+/* ===== COMMUN : identique dans la page et dans le programme Google (Apps Script) ===== */
+/* tout ce qui arrive (fichier, lien, Google) est vérifié avant d'entrer dans la liste */
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
- return {cur:okI(o.cur),s:o.s.slice(0,2000).map(x=>({...pers(x),u:num(x&&x.u)})).filter(x=>x.p),l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>({...pers(x),q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
-function fusion(B){const M={};B.s.forEach(b=>{const a=D.s.find(x=>x.id===b.id)||D.s.find(x=>same(x,b));if(!a){D.s.push(b);M[b.id]=b.id;return}M[b.id]=a.id;const e=a.e;if(b.u>(a.u||0))Object.assign(a,b,{id:a.id,e:b.e||e});else if(!a.e)a.e=b.e});
- B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=D.l.find(x=>x.id===b.id);if(!a){D.l.push(b);return}const neuf=b.u>(a.u||0);if(neuf)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,fo:b.fo,u:b.u});
-  /* sauvegarde plus récente : sa liste de participants fait foi (les dates de quiz déjà notées sont gardées) */
-  if(neuf)a.p=a.p.filter(y=>b.p.some(x=>x.id===y.id));
-  b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2","qe"].forEach(k=>{y[k]=neuf?x[k]||y[k]||"":y[k]||x[k]})})});
- if(D.l.length>1)D.l=D.l.filter(f=>f.p.length||f.qs||f.q)}
+ return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
+  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u)})).filter(x=>x.p),
+  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
+/* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
+function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
+ (B.x||[]).forEach(z=>{const y=A.x.find(w=>w.id===z.id);if(!y)A.x.push(z);else if(z.t>y.t)y.t=z.t});
+ B.s.forEach(b=>{const a=A.s.find(x=>x.id===b.id)||A.s.find(x=>same(x,b));if(!a){A.s.push(b);M[b.id]=b.id;return}M[b.id]=a.id;const e=a.e;if(b.u>(a.u||0))Object.assign(a,b,{id:a.id,e:b.e||e});else if(!a.e)a.e=b.e});
+ B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=A.l.find(x=>x.id===b.id);if(!a){A.l.push(b);return}const au=a.u||0,bu=b.u||0;
+  if(bu>au)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,fo:b.fo,u:b.u,p:b.p});
+  else if(bu===au)b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2","qe"].forEach(k=>{y[k]=y[k]||x[k]||""})})});
+ const X={};A.x.forEach(z=>X[z.id]=z.t);
+ A.s=A.s.filter(s=>!(X[s.id]>=(s.u||0)));A.l=A.l.filter(f=>!(X[f.id]>=(f.u||0))&&(f.p.length||f.u||f.qs||f.q||f.t));return A}
+/* ===== fin COMMUN ===== */
+
+const fusion=B=>fusionner(D,B);
 const garde=()=>{try{localStorage.setItem(KEY+"-avant",JSON.stringify(D))}catch(e){}};
 $("bs").onclick=()=>{D.bk=Date.now();const o={type:"formation-urgence",v:1,date:iso(new Date()),cur:D.cur,s:D.s,l:D.l},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="sauvegarde-formation-urgence-"+iso(new Date())+".json";a.click();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}draw();toast("Sauvegarde créée : elle est dans vos téléchargements.")};
 $("bf").onchange=async e=>{const f=e.target.files[0];LU=null;$("bv").hidden=true;if(!f)return;try{const o=JSON.parse(await f.text());if(o.type!=="formation-urgence")throw 0;LU=propre(o);$("bt").textContent=`Sauvegarde du ${okD(o.date)?fr(jour(o.date)):"(date inconnue)"} : ${LU.s.length} salarié${LU.s.length>1?"s":""}, ${LU.l.length} formation${LU.l.length>1?"s":""}.`;$("br").dataset.ok="";$("br").textContent="Tout remplacer par la sauvegarde";$("bv").hidden=false}catch(x){toast("Ce fichier n’est pas une sauvegarde de l’espace formateur.")}};
@@ -1501,10 +1522,27 @@ $("bm").onclick=()=>{if(!LU)return;garde();fusion(LU);repris("Liste mise à jour
 $("br").onclick=e=>{if(!LU)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : la liste actuelle sera remplacée";return}garde();const{im,bk}=D;D={...LU,im,bk};repris("Liste remplacée par la sauvegarde.")};
 $("ba").onclick=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+"-avant"));if(o&&Array.isArray(o.l)){const im=D.im;D=o;D.im=im;localStorage.removeItem(KEY+"-avant");save();toast("Reprise annulée.")}}catch(e){}};
 /* arrivée par le QR ou le rappel d'agenda : on complète la liste */
-function recoit(){const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;try{const s=u64(m[1]),B=propre({s:s.p,l:[s]});if(!B.l.length)throw 0;fusion(B);D.cur=s.id;save();toast(B.s.length+" participants reçus sur cet appareil.")}catch(e){toast("Ce lien est incomplet : la liste n’a pas pu être lue.")}history.replaceState(null,"",location.pathname)}
+/* ---------- liste commune : programme Google Apps Script du tableau de l'ATIR ---------- */
+let SY={u:"",k:""},SYNC_EN=false,syT=0,syEn=false,syRe=false;try{SY=Object.assign(SY,JSON.parse(localStorage.getItem("atir-sync")||"{}"))}catch(e){}
+const okU=u=>/^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u||"");
+function syEtat(t,c){const e=$("sy");e.hidden=!SY.u;e.textContent=t;e.style.color=c==="ko"?"#ffd27a":"#d3e6f3";$("sco").hidden=!SY.u;$("sc").textContent=SY.u?"Enregistrer":"Connecter cet appareil";if(document.activeElement!==$("su"))$("su").value=SY.u;}
+function planSync(){if(!SY.u)return;clearTimeout(syT);syT=setTimeout(sync,1500)}
+async function sync(){if(!SY.u)return;if(syEn){syRe=true;return}syEn=true;syEtat("⟳ Liste commune : synchronisation…");
+ try{const r=await fetch(SY.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:SY.k,d:{s:D.s,l:D.l,x:D.x||[]}})}),j=await r.json();
+  if(!j||!j.ok)throw j&&j.err==="cle"?"cle":"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:F().id;SYNC_EN=true;save();SYNC_EN=false;
+  syEtat("✓ Liste commune à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}
+ catch(e){syEtat(e==="cle"?"⚠ Liste commune : la clé est refusée (onglet Sauvegarde).":"⚠ Liste commune injoignable : vos changements partiront à la prochaine connexion.","ko")}
+ syEn=false;if(syRe){syRe=false;planSync()}}
+function connecte(u,k){if(!okU(u))return toast("L’adresse doit commencer par https://script.google.com/");SY={u,k};try{localStorage.setItem("atir-sync",JSON.stringify(SY))}catch(e){}syEtat("");sync()}
+$("sc").onclick=()=>connecte($("su").value.trim(),$("sk").value);
+$("sn").onclick=sync;$("sd").onclick=()=>{SY={u:"",k:""};try{localStorage.removeItem("atir-sync")}catch(e){}$("sk").value="";syEtat("");toast("Cet appareil n’est plus relié à la liste commune. Sa copie reste ici.")};
+$("sl").onclick=()=>copie(SITE+"formateur.html#c="+b64(SY));
+setInterval(()=>{if(SY.u&&!document.hidden)sync()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);
+function recoit(){const c=location.hash.match(/^#c=([\w-]+)$/);if(c){try{const o=u64(c[1]);history.replaceState(null,"",location.pathname);connecte(String(o.u||""),String(o.k||""));toast("Appareil relié à la liste commune.")}catch(e){toast("Ce lien de connexion est incomplet.")}return}
+ const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;try{const s=u64(m[1]),B=propre({s:s.p,l:[s]});if(!B.l.length)throw 0;fusion(B);D.cur=s.id;save();toast(B.s.length+" participants reçus sur cet appareil.")}catch(e){toast("Ce lien est incomplet : la liste n’a pas pu être lue.")}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",recoit);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-D.cur=F().id;recoit();draw();
+D.cur=F().id;recoit();draw();syEtat("");sync();
 fetch("prenoms-liste.json").then(r=>r.ok?r.json():Promise.reject()).then(l=>{VOIX=new Set(l);draw()}).catch(()=>{});
 }
 </script></body></html>

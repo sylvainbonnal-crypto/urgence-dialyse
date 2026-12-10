@@ -1,0 +1,83 @@
+/**
+ * Liste commune de l'espace formateur — gestes d'urgence en dialyse (ATIR)
+ *
+ * INSTALLATION (une seule fois) :
+ * 1. Dans le tableau Google : Extensions > Apps Script.
+ * 2. Effacez tout, collez ce fichier, puis changez la CLÉ ci-dessous (un mot de passe à vous).
+ * 3. Enregistrez (disquette), puis Déployer > Nouveau déploiement > type « Application Web » :
+ *      Exécuter en tant que : Moi      Qui a accès : Tout le monde
+ *    Autorisez l'accès quand Google le demande.
+ * 4. Copiez l'adresse « URL de l'application Web » (elle finit par /exec).
+ * 5. Espace formateur > Sauvegarde > Liste commune : collez l'adresse et la clé, puis « Connecter ».
+ *
+ * Sans la clé, personne ne peut lire ni modifier la liste.
+ * Les onglets Salariés, Formations et Participants sont refaits à chaque changement : ne les modifiez pas à la main
+ * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
+ * Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ */
+const CLE = 'CHANGEZ-MOI';
+
+const uid=()=>Utilities.getUuid().replace(/-/g,'').slice(0,9);
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
+const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?s:"",okI=s=>/^\w{1,12}$/.test(s||"")?s:"";
+const same=(a,b)=>nrm(a.p)===nrm(b.p)&&nrm(a.n)===nrm(b.n);
+/* ===== COMMUN : identique dans la page et dans le programme Google (Apps Script) ===== */
+/* tout ce qui arrive (fichier, lien, Google) est vérifié avant d'entrer dans la liste */
+function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
+ if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
+ return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
+  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u)})).filter(x=>x.p),
+  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
+/* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
+function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
+ (B.x||[]).forEach(z=>{const y=A.x.find(w=>w.id===z.id);if(!y)A.x.push(z);else if(z.t>y.t)y.t=z.t});
+ B.s.forEach(b=>{const a=A.s.find(x=>x.id===b.id)||A.s.find(x=>same(x,b));if(!a){A.s.push(b);M[b.id]=b.id;return}M[b.id]=a.id;const e=a.e;if(b.u>(a.u||0))Object.assign(a,b,{id:a.id,e:b.e||e});else if(!a.e)a.e=b.e});
+ B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=A.l.find(x=>x.id===b.id);if(!a){A.l.push(b);return}const au=a.u||0,bu=b.u||0;
+  if(bu>au)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,fo:b.fo,u:b.u,p:b.p});
+  else if(bu===au)b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2","qe"].forEach(k=>{y[k]=y[k]||x[k]||""})})});
+ const X={};A.x.forEach(z=>X[z.id]=z.t);
+ A.s=A.s.filter(s=>!(X[s.id]>=(s.u||0)));A.l=A.l.filter(f=>!(X[f.id]>=(f.u||0))&&(f.p.length||f.u||f.qs||f.q||f.t));return A}
+/* ===== fin COMMUN ===== */
+
+
+function doGet(e){
+  if(!e||!e.parameter||e.parameter.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
+  return rep({ok:true,d:lire()});
+}
+function doPost(e){
+  let o;try{o=JSON.parse(e.postData.contents)}catch(_){return rep({ok:false,err:'json'})}
+  if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
+  const L=LockService.getScriptLock();L.waitLock(25000);
+  try{
+    const D=lire(),avant=JSON.stringify(D);
+    if(o.d)fusionner(D,propre(o.d));
+    if(JSON.stringify(D)!==avant)ecrire(D);
+    return rep({ok:true,d:D});
+  }finally{L.releaseLock()}
+}
+const rep=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const feuille=n=>{const ss=SpreadsheetApp.getActiveSpreadsheet();return ss.getSheetByName(n)||ss.insertSheet(n)};
+function lire(){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('_donnees');
+  if(!sh||sh.getLastRow()<1)return {s:[],l:[],x:[]};
+  try{const D=propre(JSON.parse(sh.getRange(1,1,sh.getLastRow(),1).getValues().map(r=>r[0]).join('')));delete D.cur;return D}catch(_){return {s:[],l:[],x:[]}}
+}
+function ecrire(D){
+  const j=JSON.stringify({s:D.s,l:D.l,x:D.x}),parts=[];for(let i=0;i<j.length;i+=40000)parts.push([j.slice(i,i+40000)]);
+  const sh=feuille('_donnees');sh.clear();sh.getRange(1,1,parts.length,1).setNumberFormat('@').setValues(parts);if(!sh.isSheetHidden())sh.hideSheet();
+  const fr=d=>d?d.split('-').reverse().join('/'):'',mod=f=>f.m?'Module '+f.m:'Formation complète',pro=r=>r==='agent'?'Agent':'Infirmier(e)';
+  const L=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),de=s=>L.filter(f=>f.p.some(p=>p.id===s.id));
+  tableau('Salariés',['Nom','Prénom','E-mail','Profil','Dernière formation','Toutes les formations'],
+    D.s.slice().sort((a,b)=>(a.n+a.p).localeCompare(b.n+b.p,'fr')).map(s=>{const F=de(s);return [s.n,s.p,s.e,pro(s.r),F[0]?fr(F[0].d)+' · '+mod(F[0]):'',F.map(f=>fr(f.d)+' '+mod(f)).join(' ; ')]}));
+  tableau('Formations',['Date','Nom','Module','Formateurs','Participants','Quiz envoyé le','Quiz reçus'],
+    L.map(f=>{const M=f.m?[f.m]:['1','2'],ok=f.p.filter(p=>(p.r==='agent'&&!f.m?['2']:M).every(m=>p['q'+m])).length;return [fr(f.d),f.t,mod(f),f.fo,String(f.p.length),fr(f.qs),ok+' / '+f.p.length]}));
+  tableau('Participants',['Date','Formation','Formateurs','Nom','Prénom','Profil','Quiz envoyé','Quiz module 1 reçu','Quiz module 2 reçu'],
+    [].concat(...L.map(f=>f.p.map(p=>[fr(f.d),f.t||mod(f),f.fo,p.n,p.p,pro(p.r),fr(p.qe||f.qs),fr(p.q1),fr(p.q2)]))));
+}
+function tableau(n,h,rows){
+  const sh=feuille(n),v=[h].concat(rows);sh.clear();
+  sh.getRange(1,1,v.length,h.length).setNumberFormat('@').setValues(v);
+  sh.setFrozenRows(1);sh.getRange(1,1,1,h.length).setFontWeight('bold').setBackground('#dbe8f2');
+  sh.getRange(1,1,v.length,h.length).setWrap(false);
+}
