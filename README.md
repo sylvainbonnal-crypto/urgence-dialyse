@@ -38,3 +38,7 @@ Les réponses passent par le service gratuit ntfy.sh : prénoms ou noms d'équip
 2. **Commit changes**. La page en ligne est à jour en une à deux minutes.
 
 Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques.
+
+## Voix des quiz
+
+Dossier `audio/` : voix de synthèse Piper, SIWIS (CC BY 4.0) et Tom (AGPL v3).

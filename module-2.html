@@ -155,10 +155,11 @@ body.inq .bar{margin-bottom:10px}
 .opt.bad{border-color:var(--red);background:var(--kobg)}.opt.bad .lt{background:var(--red);color:#fff}
 .opt.miss{border-color:var(--ok);border-style:dashed}
 .done .opt,.done .pi,.done .seg button,.done select{pointer-events:none}
+.ecout,.sonB{min-height:40px;padding:4px 12px;border-radius:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}.ecout.lit{border-color:var(--red)}.chips{align-items:center}.bdx{margin:10px 0 12px}.bdx .lbd{margin-bottom:6px}@media(max-width:700px){.bdx .bd{grid-template-columns:minmax(0,1fr)}.bdx .bc{min-height:0}.bdx .bc.act svg{min-height:80px;max-height:100px}.bdx .bc svg{max-height:64px}}@media(min-width:1000px){.bdx .bd.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}.chips .ecout{margin-left:auto}
 .act{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
 </style>
 <main id="quiz" hidden>
-  <div class="bar"><a href="#" class="toHome">← Accueil</a><div class="track"><i id="prog" style="width:0"></i></div><span id="qn"></span></div>
+  <div class="bar"><a href="#" class="toHome">← Accueil</a><div class="track"><i id="prog" style="width:0"></i></div><span id="qn"></span><button type="button" class="sonB">🔊 Son</button></div>
   <div class="qwrap">
     <section class="card" id="card" aria-live="polite"></section>
     <nav class="qnav" id="qnav" aria-label="Aller à une question"><p class="qnt">Questions</p><div class="qns" id="qns"></div><p class="qnc" id="qnc"></p><button class="qend" id="qend" type="button">Terminer</button></nav>
@@ -411,7 +412,13 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .plg .k6{background:#ff9f43}
 .psv .bavu{opacity:0;transition:opacity .4s}.psv.bavu .bavu{opacity:1}.psv .bavu ellipse{fill:#ffd27a}.psv .bavu path{stroke:#ffd27a;stroke-width:3}
 .psv .scr{opacity:0;transition:opacity .5s}.psv.pat .scr{opacity:1}.psv .scr rect{fill:#5d7d96}.psv .scr path{stroke:#3e5a70;stroke-width:2}
+/* qui fait quoi */
+.psv.neo .stf{display:none}.psv .pp2{transition:transform 1s ease-in-out,opacity .5s}.psv .pp2.mm .cp{display:none}
+.psv .pn2{fill:#fff;font:800 14px Archivo,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0b1c2b;stroke-width:3px}.psv .pp2.on .pn2{fill:#ffd27a}
+.staff{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}.staff:empty{display:none}
+.ch{padding:3px 9px;border-radius:99px;font-size:13px;line-height:1.3;color:#0b1c2b;background:#fff;border:2px solid #fff}.ch.ag{background:#4a90d9;border-color:#4a90d9;color:#06182b}.ch.on{border-color:#ffd27a;box-shadow:0 0 0 2px #ffd27a}.ch.ab{opacity:.5}
 /* matériel réaliste et décor */
+.psv.scp .scope,.psv.msk .mask{opacity:1}.psv.msk .obt{opacity:1!important;transform:none!important}
 .psv .wl{fill:#1b3346}.psv .pl{fill:#16293a}.psv .gr{fill:#0f1f2d}
 .psv .board{fill:#ffd21f!important}.psv .rack{transition:opacity .5s}.psv.board .rack{opacity:.12}
 .psv .mbody{fill:#f3f6f8!important}.psv .dbx{fill:#4caf50!important;stroke:#256b2a}.psv .dsa rect.el{fill:#fff}.psv .dsa rect[fill="#22384a"]{fill:#22384a}.psv .dsa rect[fill="#0b1c2b"]{fill:#0b1c2b}
@@ -429,22 +436,26 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .psv.respi:not(.mass) .up .shirt{transform-box:fill-box;transform-origin:50% 100%;animation:resp 2.6s ease-in-out infinite}@keyframes resp{50%{transform:scaleY(1.22)}}
 .vit .thx{transform-box:fill-box;transform-origin:50% 100%;animation:resp 2.4s ease-in-out infinite}.vit .vent{animation:vent 2.4s ease-in-out infinite}@keyframes vent{0%,100%{opacity:.1}50%{opacity:1}}
 /* film */
-#film{position:fixed;inset:0;z-index:60;background:#0b1c2b;color:#fff;display:flex;flex-direction:column;gap:8px;padding:8px max(8px,calc((100vw - 980px)/2));overflow:auto}
-#film button{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #3c5a72;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-#film button.on{background:#fff;color:#0b1c2b;border-color:#fff}
-.fh,.fc{display:flex;gap:6px;justify-content:center;flex:none}.fh .fx{margin-left:auto}.fc .pp{min-width:150px;background:#d2302a!important;border-color:#d2302a!important}
-#film .fs{margin:0;padding:0;border-radius:10px;overflow:hidden;flex:none;background:none}#film .psv{max-height:30vh}
-#film .fb{flex:1 1 auto;min-height:200px;display:grid;align-content:start;overflow:auto}
+#film{position:fixed;inset:0;z-index:60;background:#0b1c2b;color:#fff;overflow:auto;padding:0 max(8px,calc((100vw - 1180px)/2))}
+#film>*{margin-bottom:8px}
+#film .fh button,#film .fc button{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #3c5a72;background:#0b1c2b;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#film .fh button.on{background:#fff;color:#0b1c2b;border-color:#fff}
+.fh,.fc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#0b1c2b;padding:6px 0}.fh{position:sticky;top:0;z-index:4;justify-content:flex-start}.fh .fx{margin-left:auto}
+#film .fc{position:sticky;bottom:0;z-index:4;margin:0}.fc input{flex:1 0 100%;accent-color:#ffd27a;height:24px;margin:0}#film .fc .pp{min-width:112px;background:#d2302a;border-color:#d2302a}#film .fc .nx{margin-left:auto}
+#film .fs{margin-top:0;padding:0;border-radius:10px;overflow:hidden;background:none}#film .psv{max-height:20vh}
+#film .fb{display:grid}.fr li{cursor:pointer}
+.crt{font-size:20px}.crs{font:800 26px Archivo,sans-serif;margin:0 0 8px}.crl{border-left:5px solid var(--warn);padding:2px 0 2px 12px;margin:0 0 10px;font-size:15px}.crl.e{border-color:var(--red)}.crl ul{margin:2px 0 0;padding-left:18px}.crl small{color:var(--mut)}#film .bc{min-height:0}#film .bc.act svg{max-height:112px;min-height:88px}#film .bc svg{max-height:76px}#film .psv{max-height:34vh!important}@media(min-width:760px){#film .bd.n5,#film .bd.n6,#tst .bd.n5,#tst .bd.n6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#film .cr{color:var(--ink)}#film .cr .fbx{margin:0;animation:none;background:var(--card)}.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;align-items:start}
 @media(min-width:760px){#film .bd.n4{grid-template-columns:repeat(4,minmax(0,1fr))}#film .bd.n3{grid-template-columns:repeat(3,minmax(0,1fr))}#film .bd.n3 .bc{grid-column:auto!important}}
 #film .solo{margin:auto;padding:14px;font:700 20px/1.25 Archivo,sans-serif;text-align:center;color:#111}
-.fr{position:relative;flex:none;height:150px;overflow:hidden;border-radius:12px;background:linear-gradient(#06121c,#24425a 50%,#06121c);perspective:500px}
+.fr{position:relative;flex:none;height:108px;overflow:hidden;border-radius:12px;background:linear-gradient(#06121c,#24425a 50%,#06121c);perspective:500px}
 .fr::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#06121cee,transparent 34%,transparent 66%,#06121cee)}
 .fr ol{position:absolute;left:0;right:0;top:0;margin:0;padding:0 10px;list-style:none;transition:transform .7s cubic-bezier(.3,.9,.3,1)}
 .fr li{display:flex;gap:10px;align-items:center;min-height:44px;margin:4px 0;padding:5px 10px;border-radius:10px;font-size:15px;line-height:1.25;color:#b9cfe0;transform:rotateX(35deg) scale(.93);transition:.6s}
 .fr li span{flex:1}.fr li b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#33536c;color:#fff;font-size:13px}
 .fr li.fait b{background:#1d7a4c}.fr li.fait{transform:rotateX(-35deg) scale(.93)}
 .fr li.cur{background:#ffd27a;color:#0b1c2b;font-weight:700;transform:none}.fr li.cur b{background:#0b1c2b}.fr li.ko b{background:#d2302a}.fr li.cur.ko{background:#ffb3ad}
-@media(max-width:700px){#film{gap:6px;padding:6px}#film .fr{height:116px}#film .bc{min-height:0}#film .bc svg{max-height:68px}#film .bc.act svg{max-height:none;min-height:90px}#film .bl1{font-size:13px}#film .psv{max-height:24vh}}
+@media(max-width:700px){#film .fr{height:116px}#film .bc{min-height:0}#film .bc svg{max-height:68px}#film .bc.act svg{max-height:none;min-height:90px}#film .bl1{font-size:13px}#film .psv{max-height:24vh}#film .cg{grid-template-columns:minmax(0,1fr)}#film .psv{max-height:26vh!important}#film .fr{height:112px!important}#film .bc svg{max-height:56px!important}#film .bc.act svg{min-height:70px!important}#film .fc button{padding:6px 10px;font-size:14px}#film .fc .pp{min-width:92px}}
 .card.go .qL .qt,.card.go .qL>.hint{display:none}
 #pool .pas{display:block;margin-top:6px;color:var(--red);font-weight:700;font-size:14px}#pool .non{animation:non .35s;border-color:var(--red)}@keyframes non{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 #pool .neuf{animation:neuf 1.4s both}@keyframes neuf{0%{transform:translateY(-12px);opacity:0;border-color:var(--ok)}40%{transform:none;opacity:1;background:var(--okbg);border-color:var(--ok)}100%{border-color:var(--line)}}
@@ -453,7 +464,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .bc{position:relative;margin:0;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;border:3px solid #111;background:radial-gradient(#0e3d6122 1.5px,transparent 2px) 0 0/9px 9px,#dff0fb;color:#111;overflow:hidden;min-height:150px}
 .bc:nth-child(4n+2){background-color:#fdeccb}.bc:nth-child(4n+3){background-color:#ffd166}.bc:nth-child(4n){background-color:#d9f2dd}
 .bd.n3 .bc:last-child,.bd.n1 .bc{grid-column:1/-1}
-.bd.an .bc{animation:pop .4s both}
+.bd.an .bc{opacity:.12;transition:opacity .3s}.bd.an .bc.vu{opacity:1;animation:pop .4s}.plus{margin:8px 4px;color:#ffd27a;font:700 16px "Comic Neue","Comic Sans MS",cursive}.arrh{margin:0 0 10px;padding:8px 12px;border-radius:10px;border-left:4px solid var(--warn);background:var(--soft);font-weight:700;font-size:15px}
 .bc figcaption{align-self:flex-start;margin-bottom:auto;background:#111;color:#fff;font:800 12px/1 Archivo,sans-serif;padding:5px 8px}
 .bc svg{display:block;width:100%;max-height:92px}
 .bl1{position:relative;margin:0 6px 4px;padding:5px 9px;width:fit-content;max-width:calc(100% - 12px);background:#fff;border:2.5px solid #111;border-radius:15px;font:700 14px/1.2 "Comic Neue","Comic Sans MS","Chalkboard SE",cursive;text-align:left}
@@ -461,13 +472,38 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .bl1 b{display:block;font:800 11px Archivo,sans-serif;color:#0e3d61}
 .bl1::after,.bl1::before{content:"";position:absolute;top:100%;left:26px;border:7px solid transparent;border-top:10px solid #111;border-bottom:0}
 .bl1::after{border-top-color:#fff;margin-top:-4px}.bl1.g::after{border-top-color:#fff6d6}
-.bl1.d::after,.bl1.d::before{left:auto;right:30px}
+.bl1.dsa{background:#e3ffe0;font-family:ui-monospace,Menlo,monospace;font-size:13px}.bl1.dsa::after{border-top-color:#e3ffe0}.bl1.d::after,.bl1.d::before{left:auto;right:30px}
 .bc.act .cri{position:absolute;z-index:1;right:6px;top:34px;font:700 20px "Comic Neue","Comic Sans MS",cursive;color:#d2302a;transform:rotate(-5deg);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
 .bc.act svg{height:100%;max-height:none;flex:1;min-height:110px}
 .bdd{padding:6px 10px;margin:6px 0 0}.bdd summary{font-size:14px;color:var(--mut)}.exp li>div{flex:1}
-#tst{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;max-width:860px;max-height:78vh;overflow:auto;margin:auto;padding:6px;border-radius:12px;background:#111;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer}
-#tst>button{position:absolute;z-index:3;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font-size:17px;cursor:pointer}
-@media(min-width:760px){#tst .bd.n4{grid-template-columns:repeat(4,minmax(0,1fr))}#tst .bd.n3{grid-template-columns:repeat(3,minmax(0,1fr))}#tst .bd.n3 .bc{grid-column:auto!important}}
+#tst{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;max-width:900px;max-height:92vh;display:flex;flex-direction:column;gap:5px;margin:auto;padding:6px;border-radius:12px;background:#0b1c2b;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer}
+#tst[hidden]{display:none}
+#tst .ds:empty,#tst .dbd:empty{display:none}#tst .ds{flex:0 1 auto;min-height:0;border-radius:8px;overflow:hidden}#tst .psv{max-height:34vh}
+#tst .dbd{display:flex;align-items:stretch;gap:4px;overflow-x:auto;flex:none;scrollbar-width:none}
+/* BD compacte : toutes les cases sur une ligne */
+#tst .bd,#film .bd{display:flex!important;gap:5px;padding:5px;flex:1 0 auto;min-width:100%}
+#tst .bd{min-width:0}
+#tst .bc,#film .bc{flex:1 0 186px;min-height:0!important;gap:5px}
+#tst .bc svg,#film .bc svg{max-height:50px!important}#tst .bc.act svg,#film .bc.act svg{max-height:84px!important;min-height:60px!important}
+#tst .bl1,#film .bl1{font-size:13px}#tst .bc figcaption{font-size:11px;padding:4px 7px}.bc.act .cri{font-size:16px}
+#tst .plus{writing-mode:vertical-rl;transform:rotate(180deg);margin:0;text-align:center;font-size:13px;flex:none}
+#film .fb{overflow-x:auto;scrollbar-width:none}#film .fb .solo{font-size:17px;padding:8px}
+@media(min-width:900px){#film .bc{flex:1 1 0}}
+#tst .dx{display:none;position:absolute;z-index:3;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:#111;color:#fff;font-size:17px;cursor:pointer}#tst.ouv .dx{display:block}
+#tst .att{margin:0 2px;color:#ffd27a;font-weight:700;font-size:13px;line-height:1.3}
+/* la pile : dernière action en haut, les autres descendent et basculent ; on la déroule au doigt */
+.pile{margin:0;padding:0;list-style:none;max-height:118px;overflow-y:auto;overscroll-behavior:contain;flex:none;perspective:500px;-webkit-mask:linear-gradient(#000 70%,#0003);mask:linear-gradient(#000 70%,#0003)}
+#tst.ouv .pile{max-height:54px}
+.pile li{display:flex;gap:9px;align-items:center;min-height:40px;margin:0 0 4px;padding:4px 10px;border-radius:9px;font-size:14px;line-height:1.2;color:#cfe0ee;background:#16314a;transform-origin:top}
+.pile li span{flex:1}.pile li b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#1d7a4c;color:#fff;font-size:12px}
+.pile li.cur{background:#ffd27a;color:#0b1c2b;font-weight:700;font-size:15px;min-height:46px}.pile li.cur b{background:#0b1c2b}
+.pile .rj{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#0b1c2b;color:#ffd27a;cursor:pointer}
+/* ma séquence : cachée pendant le cas, ouverte en touchant la pile */
+.card.prog:not(.done) .seqbox{display:none}.seqbox .sqx{display:none}
+body.sqo .card.prog:not(.done) .seqbox{display:block;position:fixed;left:8px;right:8px;bottom:8px;z-index:55;max-width:900px;max-height:72vh;overflow:auto;margin:auto;padding:12px;border-radius:14px;background:var(--card);box-shadow:0 8px 40px rgba(0,0,0,.6)}
+body.sqo .seqbox .sqx{display:block;position:sticky;top:0;z-index:2;margin:0 0 8px auto;min-height:42px;padding:4px 16px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+body.sqo #tst{visibility:hidden}
+body.dk main#quiz{padding-bottom:180px!important}
 .opas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 12px;padding:0;list-style:none;counter-reset:o}
 .opas li{counter-increment:o;background:var(--blue);color:#fff;border-radius:8px;padding:6px 2px;text-align:center;font:800 13px Archivo,sans-serif}
 .psv.libre .mach{opacity:.4}
@@ -531,20 +567,42 @@ br:"Bilan respi : il respire ? (regarder, écouter, sentir : 10 secondes)",
 bnr:"Vérifier conscience et respiration (10 secondes maximum)",
 bc:"Bilan cardio : pouls, PA, couleur, sueurs",
 sec:"Sécuriser le patient",
+osec:"Consigne à Hugo (IDE) : « Sécurise le patient »",
+rlib:"Léa annonce : « Machine libérée »",
+rscp:"Moana annonce : « Scope branché »",
+rbav:"Léa annonce : « Prêtes pour l’insufflation »",
+ins:"Lancer l’insufflation : « Insufflation à 3 »",
+radr:"Hugo annonce : « Seringue d’adrénaline prête »",
+drel:"Consigne à Hugo (IDE) : « Relais au prochain choc ou à la prochaine insufflation »",
+rrel:"Hugo annonce : « Prêt pour le relais »",
+dsa2:"Le DSA refait une analyse : « Choc conseillé »",
+choc2:"Écarter tout le monde et délivrer le 2e choc",
+eqp:"Les équipiers arrivent et s’annoncent : « On est là, que veux-tu ? »",
 lead:"J’annonce : « Arrêt cardiaque ! Je prends le lead »",
 ores:"Consigne à Léa (IDE) : « Lance la restitution »",
 o15:"Consigne à Hugo (IDE) : « Appelle le SAMU (15) »",
-omed:"Consigne à Hugo (IDE) : « Appelle le médecin » (message SAED)",
+omed:"Consigne à Hugo (IDE) : « Appelle le médecin »",
 oagt:"Consigne à Moana (agent) : « Va chercher le chariot, le DSA et le plan dur »",
 ochar:"Consigne à Moana (agent) : « Va chercher le chariot, l’O₂ et le scope »",
-oag2:"Consigne à Tino (agent) : « Paravent, puis accueille le SAMU »",
+oag2:"Consigne à Tino (agent) : « Tire le paravent et rassure les autres patients »",
+rpar:"Tino annonce : « Paravent mis, je vais voir les autres patients, rappelle-moi »",
+acc:"Consigne à Tino (agent) : « Va accueillir le SAMU »",
 mas:"Commencer le massage cardiaque tout de suite",
 msol:"Masser au sol tout de suite : le sol sert de plan dur",
-agt:"Moana revient et annonce : « Je suis là avec le chariot, que veux-tu ? »",
+agt:"Moana annonce : « Le chariot est là, que veux-tu ? »",
 gli:"Glisser le plan dur en bloc, au signal, et reprendre aussitôt le massage (pause < 10 s)",
-dsa:"Poser le DSA dès qu’il est là",
-rfin:"Léa annonce « Restitution terminée » : libérer la machine",
-bavu:"Ventiler au BAVU dès que possible, à 1 ou 2 opérateurs",
+dsa:"Consigne à Moana (agent) : « Pose le DSA »",
+ecart:"Annoncer : « Écartez-vous, je vais choquer »",
+choc:"Appuyer sur le bouton CHOC",
+adr:"Consigne à Hugo (IDE) : « Prépare 1 mg d’adrénaline »",
+scp:"Brancher le scope",
+rfin:"Léa annonce : « Restitution terminée, que veux-tu ? »",
+lib:"Consigne à Léa (IDE) : « Libère la machine »",
+relm:"Faire le relais : « 3, 2, 1… relais ! »",
+rsam:"Hugo annonce : « SAMU joint. Adrénaline 1 mg si 3 chocs inefficaces »",
+rmed:"Hugo annonce : « Le médecin est en ligne »",
+saed:"Transmettre le bilan au médecin (SAED)",
+bavu:"Consigne à Léa et Moana : « Préparez la ventilation au BAVU »",
 solg:"Glisser le patient au sol, en équipe, au signal",
 plb:"Transférer sur le lit avec la planche de brancardage, en équipe, au signal",
 tren:"Position de Trendelenburg (jambes surélevées) : la PA est basse",
@@ -557,39 +615,62 @@ arr:"Arrêter le massage le temps d’aller chercher le plan dur",
 deb:"Débrancher le patient avant d’alerter",
 keep:"Le laisser assis dans le fauteuil roulant en attendant le médecin",
 eat:"Lui donner à boire ou du sucre par la bouche"};
-const WHO={L:"Vous, le leader",I2:"Léa, IDE",I3:"Hugo, IDE",A1:"Moana, agent",A2:"Tino, agent",E:"L’équipe"};
+const WHO={L:"Vous, le leader",I2:"Léa, IDE",I3:"Hugo, IDE",A1:"Moana, agent",A2:"Tino, agent",E:"L’équipe",M:"Le médecin",D:"Le DSA"};
 /* Une case de BD = [qui parle, texte, légende, réponse éventuelle du leader]. ["X", dessin, légende] = case d'action sans parole.
    {P} = prénom de l'infirmier qui répond au quiz : c'est lui le leader. */
 const O1="1. J’ordonne",R2="2. {N} répète",F3="3. {N} agit",A4="4. {N} annonce",MER="« Reçu, merci. »";
 const AG={L:"Infirmier leader",A1:"Vous, l’agent"};
 const DIA={
-aid:[["L","« À l’aide ! »","J’appelle"],["E","« On arrive ! »","L’équipe répond"]],
+aid:[["L","« Équipiers, j’ai besoin d’aide ! »","J’appelle"],["E","« On arrive ! »","L’équipe répond"]],
+eqp:[["I2","« Léa et Hugo pour leader : on est là. Que veux-tu ? »","Les infirmiers arrivent"],["A1","« Moana et Tino pour leader : on est là aussi. »","Les agents arrivent","« Reçu. »"]],
 lead:[["L","« Arrêt cardiaque ! Je prends le lead. »","Vous annoncez"],["E","« Reçu, on t’écoute. »","L’équipe confirme"]],
-ores:[["L","« Léa, lance la restitution et dis-moi quand c’est fini. »",O1],["I2","« Reçu, je lance la restitution et je te préviens. »",R2],["X","mach",F3],["I2","« {P}, restitution en cours. »",A4,MER]],
-o15:[["L","« Hugo, appelle le 15 : arrêt cardiaque. Dis-moi quand c’est fait. »",O1],["I3","« Reçu, j’appelle le 15 pour un arrêt cardiaque. »",R2],["X","tel",F3],["I3","« {P}, SAMU joint, ils arrivent. »",A4,MER]],
-omed:[["L","« Hugo, appelle le médecin et dis-moi quand tu l’as. »",O1],["I3","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3],["I3","« {P}, médecin joint. »",A4,MER]],
-oagt:[["L","« Moana, va chercher le chariot, le DSA et le plan dur. »",O1],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »",R2],["X","cart",F3],["A1","« {P}, je suis là avec le chariot. Que veux-tu ? »",A4,"« Donne le DSA à Hugo. »"]],
-ochar:[["L","« Moana, va chercher le chariot, l’O₂ et le scope. »",O1],["A1","« Reçu, chariot, O₂ et scope. »",R2],["X","cart",F3],["A1","« {P}, je suis là avec le chariot. Que veux-tu ? »",A4,"« Branche l’O₂ et le scope. »"]],
-oag2:[["L","« Tino, tire le paravent, puis accueille le SAMU. »",O1],["A2","« Reçu, paravent, puis j’accueille le SAMU. »",R2],["X","par",F3],["A2","« {P}, paravent en place. Je vais à l’entrée. »",A4,MER]],
+ores:[["L","« Léa, lance la restitution et dis-moi quand c’est fini. »",O1],["I2","« Reçu, je lance la restitution et je te préviens. »",R2],["X","mach",F3]],
+o15:[["L","« Hugo, appelle le 15 : arrêt cardiaque. Dis-moi quand c’est fait. »",O1],["I3","« Reçu, j’appelle le 15 pour un arrêt cardiaque. »",R2],["X","tel",F3]],
+omed:[["L","« Hugo, appelle le médecin et dis-moi quand tu l’as. »",O1],["I3","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3]],
+oagt:[["L","« Moana, va chercher le chariot, le DSA et le plan dur. »",O1],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »",R2],["X","cart",F3]],
+ochar:[["L","« Moana, va chercher le chariot, l’O₂ et le scope. »",O1],["A1","« Reçu, chariot, O₂ et scope. »",R2],["X","cart",F3]],
+oag2:[["L","« Tino, tire le paravent et rassure les autres patients. »",O1],["A2","« Reçu, paravent, puis je rassure les patients. »",R2],["X","par",F3]],
+rpar:[["X","par","Le paravent est mis"],["A2","« Tino pour leader : paravent mis. Je vais voir les autres patients, rappelle-moi. »","{N} annonce","« Reçu. »"]],
+acc:[["L","« Tino, le SAMU arrive. Va l’accueillir. »",O1],["A2","« Reçu, j’accueille le SAMU et je le guide. »",R2],["X","samu",F3]],
 mas:[["L","« Je masse. Relais dans 2 minutes ! »","Je masse et je dirige"],["E","« Reçu, relais dans 2 minutes. »","L’équipe répète"]],
-agt:[["A1","« {P}, je suis là avec le chariot. Que veux-tu ? »","1. {N} annonce"],["L","« Donne le DSA à Hugo. »","2. J’ordonne"],["A1","« Reçu, DSA pour Hugo. »","3. {N} répète"],["X","dsa","4. {N} agit"]],
+agt:[["X","cart","{N} revient"],["A1","« Moana pour leader : le chariot est là. Que veux-tu ? »","{N} annonce"]],
+scp:[["L","« Moana, branche le scope. »",O1],["A1","« Reçu, je branche le scope. »",R2],["X","scope",F3]],
+rscp:[["X","scope","Le scope est branché"],["A1","« Moana pour leader : scope branché, tu as un tracé. »","{N} annonce",MER]],
 gli:[["L","« On glisse le plan dur. Prêts ? »","Je prépare"],["E","« Prêts ! »","Ils confirment"],["X","plan","« Tournez ! »"],["A1","« {P}, plan dur en place. »","{N} annonce","« Reçu, je masse. »"]],
-dsa:[["L","« Hugo, pose le DSA. »",O1],["I3","« Reçu, je pose le DSA. »",R2],["X","dsa",F3],["I3","« {P}, DSA posé. Écartez-vous, il analyse. »",A4,"« Reçu, personne ne touche. »"]],
-rfin:[["I2","« {P}, restitution terminée. »","1. {N} annonce"],["L","« Léa, débranche et libère la machine. »","2. J’ordonne"],["I2","« Reçu, je débranche et je libère la machine. »","3. {N} répète"],["I2","« {P}, machine libérée. »","4. {N} annonce",MER]],
-bavu:[["L","« Hugo et Moana, ventilez au BAVU. »",O1],["I3","« Reçu, on ventile. Je tiens le masque, Moana presse. »",R2],["X","bavu",F3],["I3","« {P}, la poitrine se soulève. »",A4,MER]],
+dsa:[["L","« Moana, pose le DSA. »",O1],["A1","« Reçu, je pose le DSA. »",R2],["D","« Restez calme. Posez les électrodes. »","Le DSA parle"],["A1","« {P}, électrodes posées. »","{N} annonce"],["D","« Analyse en cours. Ne touchez pas la victime. »","Personne ne touche"],["D","« Choc conseillé. Appuyez sur le bouton. »","BIIIP !"]],
+ecart:[["L","« Écartez-vous, je vais choquer ! »","Ordre préparatoire"],["E","« Écartés ! »","L’équipe confirme"]],
+choc:[["L","« Je choque ! »","Ordre exécutoire"],["X","zap","J’appuie"],["D","« Choc délivré. Reprenez la réanimation. »","Le DSA parle"],["L","« Je reprends le massage ! »","Je masse"]],
+adr:[["L","« Hugo, prépare 1 mg d’adrénaline. »",O1],["I3","« Reçu, je prépare 1 mg d’adrénaline. »",R2],["X","ser",F3]],
+rfin:[["X","mach","{N} a terminé"],["I2","« Léa pour leader : restitution terminée. Que veux-tu ? »","{N} annonce"]],
+lib:[["L","« Léa, débranche et libère la machine. »",O1],["I2","« Reçu, je débranche et je libère la machine. »",R2],["X","mach",F3]],
+rlib:[["X","mach","La machine est libérée"],["I2","« Léa pour leader : machine libérée. Que veux-tu ? »","{N} annonce"]],
+osec:[["L","« Hugo, sécurise le patient, je masse. »",O1],["I3","« Reçu, je sécurise le patient. »",R2],["I3","« {P}, patient sécurisé. »","{N} annonce",MER]],
+ins:[["L","« Insufflation à 3 : 1, 2, 3. Insufflation ! »","Je stoppe le massage"],["X","bavu","2 insufflations"],["L","« Reprise du massage. Prochaine insufflation à 30 : 1, 2, 3… »","Je reprends"]],
+rbav:[["X","bavu","Le BAVU est prêt"],["I2","« Léa pour leader : prêtes pour l’insufflation quand tu arrêtes le massage. »","{N} annonce","« Reçu. »"]],
+drel:[["L","« Hugo, relais au prochain choc ou à la prochaine insufflation. »",O1],["I3","« Reçu, je me prépare. »",R2]],
+rrel:[["I3","« Hugo pour leader : prêt pour le relais. »","{N} annonce","« Reçu. »"]],
+radr:[["X","ser","La seringue est prête"],["I3","« Hugo pour leader : seringue d’adrénaline prête. »","{N} annonce","« Reçu. On attend 3 chocs inefficaces. »"]],
+dsa2:[["D","« Analyse en cours. Ne touchez pas la victime. »","2 minutes plus tard"],["D","« Choc conseillé. Appuyez sur le bouton. »","BIIIP !"]],
+choc2:[["L","« Écartez-vous, je vais choquer ! »","Ordre préparatoire"],["E","« Écartés ! »","L’équipe confirme"],["L","« Je choque ! »","Ordre exécutoire"],["D","« Choc délivré. Reprenez la réanimation. »","Le DSA parle"]],
+relm:[["L","« Relais dans 3, 2, 1… relais ! »","Ordre exécutoire"],["I3","« Je masse ! 1, 2, 3… »","{N} masse"]],
+rsam:[["X","tel","{N} a raccroché"],["I3","« Hugo pour leader : SAMU joint, ils arrivent. »","{N} annonce"],["I3","« Consigne : adrénaline 1 mg si 3 chocs inefficaces. »","{N} transmet","« Reçu, 1 mg si 3 chocs inefficaces. »"]],
+rmed:[["X","tel","{N} a joint le médecin"],["I3","« Hugo pour leader : le médecin est en ligne. »","{N} annonce","« Reçu, je le prends. »"]],
+saed:[["L","« Docteur, patient inconscient, il respire. Voici ses constantes. »","Je transmets (SAED)"],["M","« Reçu. Poursuivez, j’arrive. »","Le médecin décide"]],
+bavu:[["L","« Léa et Moana, préparez la ventilation au BAVU. »",O1],["I2","« Reçu, on prépare. Je tiens le masque, Moana presse. »",R2],["X","bavu",F3]],
 solg:[["L","« On glisse au sol. Équipiers, prêts ? »","Je prépare"],["E","« Prêts ! »","Ils confirment"],["L","« Glissez ! »","J’ordonne"]],
 plb:[["L","« Transfert sur le lit. Prêts ? »","Je prépare"],["E","« Prêts ! »","Ils confirment"],["L","« Levez ! »","J’ordonne"]]};
 DIA.msol=DIA.mas;
 DIA.sec=[["L","« Je sécurise le patient. »","Je protège"]];
 DIA.tren=[["L","« Tension basse : je surélève ses jambes. »","Je secours"]];
 DIA.pls=[["L","« Il vomit ? Il est encombré ? Je libère les voies aériennes, PLS si besoin. »","Je secours"]];
+const AGT2=[["X","cart","{N} revient"],["A1","« Moana pour leader : le chariot est là. Que veux-tu ? »","{N} annonce"]];
 DIA.o2=[["L","« O₂, scope, glycémie. Je surveille la respiration. »","Je secours"]];
 
 /* b = blocs dans l'ordre ; w = actions à éviter ; t = textes propres au cas ; libre = gestes faisables pendant les consignes */
-const OP=o=>{const g=o.b.flat(),keys=g.concat(o.w);return {...o,type:"order",viz:"pos",opas:!o.bnames,bnames:o.bnames||OPAS,items:keys.map(k=>(o.t&&o.t[k])||IT[k]),fx:keys,ans:g.map((_,i)=>i),blocsk:o.b,flexk:(o.flexk||[]).concat((o.libre||[]).flatMap(a=>o.b[2].map(x=>[a,x]))),
+const OP=o=>{if(o.pub==="IDE")o.b=[o.b[0],[...o.b[1],"eqp"],...o.b.slice(2)];const g=o.b.flat(),keys=g.concat(o.w);return {...o,type:"order",viz:"pos",opas:!o.bnames,bnames:o.bnames||o.bn||OPAS,items:keys.map(k=>(o.t&&o.t[k])||IT[k]),fx:keys,ans:g.map((_,i)=>i),blocsk:o.b,flexk:(o.flexk||[]).concat(o.pub==="IDE"&&o.b[2].some(x=>x==="mas"||x==="msol")?o.b[2].map(x=>["sec",x]):[]).concat((o.bnames?o.libre||[]:o.pub==="Agent"?[]:o.b[3]).flatMap(a=>o.b[2].map(x=>[a,x]))),
  q:o.q||"Classez les actions : observer, protéger, alerter, secourir. Toutes ne sont pas adaptées.",hint:"Touchez ce que vous faites. Si c’est trop tôt, le quiz vous dit quoi faire avant."}};
 const LOG="<p><b>La logique en 4 blocs :</b></p><ul><li><b>Observer</b> : il répond ? il respire ? <b>Nuance</b> : on appelle souvent les équipiers <b>avant</b> d’avoir fini l’analyse.</li><li><b>Protéger</b> : sécuriser le patient.</li><li><b>Alerter</b> : « Je prends le lead », puis <b>une consigne = une personne</b>. Chaque équipier répète, fait, puis annonce que c’est fait.</li><li><b>Secourir</b> : les gestes.</li></ul><p>On appelle toujours chacun par son <b>prénom</b>.</p>";
-const OBJ="<p><b>Le but des consignes</b> : restitution lancée très vite, <b>DSA posé dès que possible</b>, machine <b>libérée dès la fin de la restitution</b>, ventilation dès que possible à 1 ou 2 opérateurs.</p><p><b>Le massage n’attend pas</b> : on donne les consignes <b>en massant</b>. Le placer avant, pendant ou après les consignes est accepté. Dès qu’un équipier le relaie, le leader garde les mains libres.</p>";
+const OBJ="<p><b>L’ordre à retenir</b> : j’annonce l’arrêt et <b>je masse tout de suite</b> ; je donne les consignes <b>en massant</b> ; dès le retour du chariot, <b>DSA</b> et plan dur ; puis, restitution terminée et <b>machine libérée</b>, on <b>ventile</b> à 1 ou 2 opérateurs.</p><p><b>Adrénaline</b> : sur consigne du SAMU, 1 mg si 3 chocs sont inefficaces. La seringue est prête à l’avance. Dès qu’un équipier relaie le massage, le leader garde les mains libres.</p>";
 const Q2=[
 {th:"Organisation",pub:"Tous",type:"qcu",q:"Comment définir une situation d’urgence ?",opts:["Une situation qui surprend tout le monde","Une situation qui engage, ou risque d’engager à court terme, la vie du patient","Une situation qui demande un médecin spécialiste"],ans:1,
 expl:"<p>Urgence vitale : <b>faire vite et bien</b>. Repérer, alerter, agir. Rester calme, ne pas crier, prioriser.</p>"},
@@ -608,44 +689,44 @@ expl:"<p>Sur le plan dur, la force va au cœur. Lit à air : mettre le matelas e
 {th:"Plan dur",pub:"Tous",type:"qcu",q:"Dans notre centre, où se trouve la planche de massage (plan dur) ?",opts:["Derrière le chariot d’urgence","Dans le bureau du cadre","Dans la réserve, sous les cartons","Il n’y en a pas"],ans:0,
 expl:"<p>« Tous le même chariot, tous ATIR » : le chariot est toujours au même endroit, avec la <b>planche derrière</b> et la bouteille d’O<sub>2</sub> sur le côté. Celui qui va chercher le chariot rapporte aussi le DSA et le plan dur.</p>"},
 OP({th:"Bilan et PLS",pub:"IDE",pv:"lit",pn:"Madame T",cas:"<b>Cas 1/5 · Au lit, en séance.</b> Pendant la dialyse, Mme T ne parle plus. Elle a les yeux fermés."+EQ,
-b:[["bn","aid","br","bc"],["sec"],["lead","ores","omed","ochar"],["tren","pls","o2"]],w:["mas","eat"],libre:["tren","pls","o2"],
-t:{lead:"J’annonce : « Je prends le lead »"},dia:{lead:[["L","« Je prends le lead. Elle est inconsciente, elle respire. »","Vous annoncez"],["E","« Reçu, on t’écoute. »","L’équipe confirme"]],sec:[["L","« Je sécurise : lignes, aiguilles, barrières, voies aériennes. »"]]},
+b:[["bn","aid","br","bc"],["sec"],["lead","ochar","ores","omed"],["tren","agt","o2","rmed","saed","pls","rfin"]],w:["mas","eat"],mustk:[["agt","o2"],["rmed","saed"]],
+t:{lead:"J’annonce : « Je prends le lead »"},dia:{agt:AGT2,lead:[["L","« Je prends le lead. Elle est inconsciente, elle respire. »","Vous annoncez"],["E","« Reçu, on t’écoute. »","L’équipe confirme"]],sec:[["L","« Je sécurise : lignes, aiguilles, barrières, voies aériennes. »"]]},
 bil:{n:["ne répond pas","bad"],r:["respire, 16/min","ok"],c:["pouls 95, PA 85/50","ok"]},
 expl:"<p><b>Elle ne répond pas, mais elle respire</b> et elle a un pouls : ce n’est pas un arrêt cardiaque. On ne masse pas.</p><ul><li><b>Restitution</b> : la perte de connaissance est un signe de gravité, on rend le sang du circuit.</li><li><b>Trendelenburg</b> : sa PA est basse (85/50).</li><li><b>La PLS : au moins se poser la question.</b> Vomissements, encombrement, ronflement : on la fait. Au minimum, on libère les voies aériennes.</li><li>O₂, scope, <b>glycémie</b>, et on <b>réévalue la respiration</b> en continu : si elle s’arrête, c’est le cas 2.</li></ul>"+LOG,key:"Inconsciente qui respire = voies aériennes protégées, surveillance, pas de massage."}),
 OP({th:"Arrêt cardiaque",pub:"IDE",pv:"lit",pn:"Madame T",cas:"<b>Cas 2/5 · Suite du cas 1.</b> Mme T est en PLS, sous O₂. Léa est en train de restituer. Soudain, vous ne voyez plus sa poitrine se soulever."+EQ,
-b:[["bn","aid","br"],["sec"],["lead","ores","o15","oagt","oag2"],["mas","agt","dsa","gli","rfin","bavu"]],w:["pouls1","solg","arr"],libre:["mas"],mustk:[["oagt","agt"],["agt","dsa"],["agt","gli"],["dsa","bavu"],["ores","rfin"]],
-t:{ores:"Consigne à Léa (IDE) : « Termine la restitution »"},dia:{ores:[["L","« Léa, termine la restitution et dis-moi quand c’est fini. »","1. J’ordonne"],["I2","« Reçu, je termine la restitution et je te préviens. »","2. Il répète"],["X","mach","3. Il fait"],["I2","« {P}, restitution en cours. »","4. Il annonce","« Reçu, merci. »"]],sec:[["L","« Je sécurise : lit à plat, matelas en mode CPR, lignes protégées. »"]]},
-init:["pls","flat","restit","o2","aid","tren"],bil:{n:["ne répond pas","bad"],r:["ne respire pas (gasps)","bad"],c:["pas de signe de vie","bad"]},
-expl:"<p><b>Elle ne respire plus</b> (ou des gasps) : c’est un <b>arrêt cardiaque</b>. On ne cherche pas le pouls : on masse.</p><ul><li><b>Sécuriser, au lit</b> : lit à plat, matelas à air en mode CPR. Pas besoin de descendre au sol.</li><li>Plan dur glissé en bloc, au signal, en moins de 10 secondes.</li></ul>"+OBJ+LOG,key:"Lead, consignes nommées, massage tout de suite, DSA, machine libérée, BAVU."}),
+b:[["bn","aid","br"],["sec"],["lead","mas","oagt","ores","o15","oag2"],["agt","gli","dsa","ecart","choc","rpar","rfin","lib","rsam","adr","rlib","bavu","radr","scp","rbav","ins","rscp","acc","drel","dsa2","choc2","rrel","relm"]],w:["pouls1","solg","arr"],bn:["Observer","Protéger","Alerter et masser","Secourir"],mustk:[["mas","oagt"],["mas","o15"],["mas","oag2"],["mas","ores"],["dsa","ecart"],["ecart","choc"],["dsa","bavu"],["gli","bavu"],["rsam","adr"],["choc","choc2"],["bavu","ins"],["drel","relm"],["rfin","lib"],["lib","bavu"]],
+t:{ores:"Consigne à Léa (IDE) : « Termine la restitution »"},dia:{ores:[["L","« Léa, termine la restitution et dis-moi quand c’est fini. »","1. J’ordonne"],["I2","« Reçu, je termine la restitution et je te préviens. »","2. Léa répète"],["X","mach","3. Léa agit"]],sec:[["L","« Je sécurise : lit à plat, matelas en mode CPR, lignes protégées. »"]]},
+init:["pls","flat","restit","msk","aid","tren"],bil:{n:["ne répond pas","bad"],r:["ne respire pas (gasps)","bad"],c:["pas de signe de vie","bad"]},
+expl:"<p><b>Elle ne respire plus</b> (ou des gasps) : c’est un <b>arrêt cardiaque</b>. On ne cherche pas le pouls : on masse.</p><ul><li><b>Sécuriser, au lit</b> : lit à plat, matelas à air en mode CPR. Pas besoin de descendre au sol.</li><li>Plan dur glissé en bloc, au signal, en moins de 10 secondes.</li></ul>"+OBJ+LOG,key:"Je prends le lead, je masse, je donne les consignes. Puis DSA, machine libérée, BAVU."}),
 {th:"Organisation",pub:"Tous",type:"qcu",q:"Un patient est au sol. Il est conscient et respire. Que faire en premier ?",opts:["Le relever vite pour le remettre dans son fauteuil","Le laisser au sol, le sécuriser, l’évaluer, appeler de l’aide","Le tirer par les bras jusqu’au lit","Le relever seul pour ne pas déranger les collègues"],ans:1,
 expl:"<p>Un patient au sol <b>n’est pas en danger</b> : il ne peut pas tomber plus bas. On en profite pour sécuriser (pompe arrêtée, lignes), évaluer et stabiliser.</p><p>La manutention ne se fait pas <b>dans</b> l’urgence : elle s’organise <b>pendant</b> l’urgence. On relève seulement avec le matériel adapté et assez de personnes.</p>"},
 OP({th:"Arrêt cardiaque",pub:"IDE",pv:"sol",pn:"Monsieur R",cas:"<b>Cas 3/5 · Au sol, en séance.</b> Un bruit : M. R est au sol, à côté de son lit, encore branché. Il ne bouge pas."+EQ,
-b:[["bn","aid","br"],["sec"],["lead","ores","o15","oagt","oag2"],["msol","agt","dsa","rfin","bavu"]],w:["pouls1","relit","deb"],libre:["msol"],mustk:[["oagt","agt"],["agt","dsa"],["dsa","bavu"],["ores","rfin"]],
+b:[["bn","aid","br"],["sec"],["lead","msol","oagt","ores","o15","oag2"],["agt","dsa","ecart","choc","rpar","rfin","lib","rsam","adr","rlib","bavu","radr","scp","rbav","ins","rscp","acc","drel","dsa2","choc2","rrel","relm"]],w:["pouls1","relit","deb"],bn:["Observer","Protéger","Alerter et masser","Secourir"],mustk:[["msol","oagt"],["msol","o15"],["msol","oag2"],["msol","ores"],["dsa","ecart"],["ecart","choc"],["dsa","bavu"],["rsam","adr"],["choc","choc2"],["bavu","ins"],["drel","relm"],["rfin","lib"],["lib","bavu"]],
 dia:{sec:[["L","« Je sécurise : lignes et aiguilles protégées, on dégage l’espace. »"]]},
 bil:{n:["ne répond pas","bad"],r:["ne respire pas","bad"],c:["pas de signe de vie","bad"]},
 expl:"<p><b>Il ne respire pas</b> : arrêt cardiaque. <b>Il reste au sol</b> : le sol est un plan dur parfait.</p><ul><li><b>Sécuriser, au sol</b> : lignes et aiguilles protégées (arrachement, hémorragie), espace dégagé.</li><li>Si la restitution est impossible : pompe arrêtée, lignes clampées.</li></ul>"+OBJ+LOG,key:"Au sol = plan dur naturel. On masse là où il est."}),
 OP({th:"Arrêt cardiaque",pub:"IDE",pv:"sol",pn:"Petelo",tu:true,cas:"<b>Pour aller plus loin · Mr Petelo, 130 kg</b>, est en séance depuis 3 h. Un bruit vous alerte : il est au sol, côté machine. Il ne répond pas et ne respire pas normalement."+EQ,
-b:[["bnr","aid"],["sec"],["lead","ores","o15","oagt","oag2"],["msol","agt","dsa","rfin","bavu"]],w:["pouls1","relit","deb"],libre:["msol"],mustk:[["oagt","agt"],["agt","dsa"],["dsa","bavu"],["ores","rfin"]],
+b:[["bnr","aid"],["sec"],["lead","msol","oagt","ores","o15","oag2"],["agt","dsa","ecart","choc","rpar","rfin","lib","rsam","adr","rlib","bavu","radr","scp","rbav","ins","rscp","acc","drel","dsa2","choc2","rrel","relm"]],w:["pouls1","relit","deb"],bn:["Observer","Protéger","Alerter et masser","Secourir"],mustk:[["msol","oagt"],["msol","o15"],["msol","oag2"],["msol","ores"],["dsa","ecart"],["ecart","choc"],["dsa","bavu"],["rsam","adr"],["choc","choc2"],["bavu","ins"],["drel","relm"],["rfin","lib"],["lib","bavu"]],
 dia:{sec:[["L","« Je sécurise : lignes et aiguilles protégées, on dégage l’espace. »"]]},
 init:["big"],bil:{n:["ne répond pas","bad"],r:["respiration anormale","bad"],c:["pas de signe de vie","bad"]},
 expl:"<p>130 kg au sol : on <b>masse au sol</b>, on ne le remonte pas. Respiration absente ou anormale = arrêt cardiaque : on ne cherche pas le pouls.</p><ul><li><b>Sécuriser</b> : lignes et aiguilles protégées (arrachement, hémorragie).</li><li>Avec 130 kg, le massage fatigue plus vite : relais toutes les 2 minutes.</li></ul>"+OBJ+LOG,key:"Au sol = plan dur naturel. On masse là où il est."}),
 OP({th:"Bilan et PLS",pub:"IDE",pv:"fr",pn:"Monsieur K",cas:"<b>Cas 4/5 · En fauteuil roulant.</b> M. K attend son transport après la séance. Vous le trouvez avachi dans son fauteuil roulant, la tête penchée."+EQ,
-b:[["bn","aid","br","bc"],["sec"],["lead","omed","ochar"],["plb","pls","o2"]],w:["mas","solg","keep","eat"],libre:["plb","pls","o2"],mustk:[["plb","pls"]],
-t:{lead:"J’annonce : « Je prends le lead »"},dia:{lead:[["L","« Je prends le lead. Il est inconscient, il respire. »","Vous annoncez"],["E","« Reçu, on t’écoute. »","L’équipe confirme"]],sec:[["L","« Je sécurise : il ne peut plus glisser, et il respire bien. »"]]},
+b:[["bn","aid","br","bc"],["sec"],["lead","ochar","omed"],["plb","agt","pls","rmed","saed","o2"]],w:["mas","solg","keep","eat"],mustk:[["plb","pls"],["agt","o2"],["rmed","saed"]],
+t:{lead:"J’annonce : « Je prends le lead »"},dia:{agt:AGT2,lead:[["L","« Je prends le lead. Il est inconscient, il respire. »","Vous annoncez"],["E","« Reçu, on t’écoute. »","L’équipe confirme"]],sec:[["L","« Je sécurise : il ne peut plus glisser, et il respire bien. »"]]},
 bil:{n:["ne répond pas","bad"],r:["respire, 14/min","ok"],c:["pouls 88, PA 100/60","ok"]},
 expl:"<p><b>Il ne répond pas, mais il respire</b> : pas de massage. Avachi, sa tête tombe en avant et peut gêner la respiration : il faut l’allonger.</p><ul><li><b>Sécuriser, en fauteuil</b> : il ne doit ni glisser ni s’étouffer.</li><li>On a le temps d’une manutention <b>organisée</b> : planche de brancardage, en équipe, au signal.</li><li>Sur le lit : <b>PLS</b> si besoin, O₂, scope, glycémie.</li></ul>"+LOG,key:"Il respire : on a le temps de bien le transférer, puis PLS si besoin."}),
 OP({th:"Arrêt cardiaque",pub:"IDE",pv:"fr",pn:"Madame",cas:"<b>Cas 5/5 · En fauteuil roulant.</b> Une patiente vient d’arriver en fauteuil roulant pour sa séance. Elle n’est pas encore branchée. Vous la trouvez avachie, la tête penchée en avant."+EQ,
-b:[["bn","aid","br"],["sec"],["lead","o15","oagt","oag2"],["solg","msol","agt","dsa","bavu"]],w:["pouls1","pls","tlit"],libre:["solg","msol"],mustk:[["solg","msol"],["oagt","agt"],["agt","dsa"],["dsa","bavu"]],
+b:[["bn","aid","br"],["sec"],["lead","solg","msol","oagt","o15","oag2"],["agt","dsa","ecart","choc","rpar","bavu","rsam","rbav","ins","adr","scp","radr","acc","rscp","drel","dsa2","choc2","rrel","relm"]],w:["pouls1","pls","tlit"],bn:["Observer","Protéger","Alerter et masser","Secourir"],mustk:[["solg","msol"],["msol","oagt"],["msol","o15"],["msol","oag2"],["dsa","ecart"],["ecart","choc"],["dsa","bavu"],["rsam","adr"],["choc","choc2"],["bavu","ins"],["drel","relm"]],
 dia:{sec:[["L","« Je sécurise : elle ne peut plus glisser du fauteuil. »"]]},
 bil:{n:["ne répond pas","bad"],r:["ne respire pas","bad"],c:["pas de signe de vie","bad"]},
-expl:"<p><b>Elle ne respire pas</b> : arrêt cardiaque. Dans un fauteuil roulant, on ne peut pas masser.</p><ul><li><b>Le moins de manutention possible</b> : on la <b>glisse au sol</b>, en équipe, au signal, et on masse.</li><li>Le transfert sur le lit prendrait trop de temps.</li><li>Elle n’est pas branchée : pas de restitution ici. Léa est libre pour relayer le massage.</li></ul>"+OBJ.replace("restitution lancée très vite, ","").replace(", machine <b>libérée dès la fin de la restitution</b>","")+LOG,key:"Ne respire pas en fauteuil roulant : au sol, et on masse."}),
+expl:"<p><b>Elle ne respire pas</b> : arrêt cardiaque. Dans un fauteuil roulant, on ne peut pas masser.</p><ul><li><b>Le moins de manutention possible</b> : on la <b>glisse au sol</b>, en équipe, au signal, et on masse.</li><li>Le transfert sur le lit prendrait trop de temps.</li><li>Elle n’est pas branchée : pas de restitution ici. Léa est libre pour ventiler.</li></ul>"+OBJ.replace("restitution terminée et <b>machine libérée</b>, on","on").replace("","").replace(", machine <b>libérée dès la fin de la restitution</b>","")+LOG,key:"Ne respire pas en fauteuil roulant : au sol, et on masse."}),
 OP({th:"Cas agent",pub:"Agent",pv:"fr",pn:"Monsieur P",who:AG,cas:"<b>Agent · Cas 1/2 · En fauteuil roulant.</b> Lundi matin. Vous amenez M. P en fauteuil roulant jusqu’à son lit de dialyse. Il a manqué sa séance de vendredi. Au moment de l’installer, vous le trouvez avachi, la tête penchée.",
 b:[["bn","aid","br"],["sec"],["alr","bf"],["solg","agt","relais","samu"]],w:["seul","eat","tlit","keep"],mustk:[["br","alr"],["bf","agt"]],flexk:[["sec","alr"],["solg","bf"]],
 t:{bn:"Lui parler fort et lui toucher l’épaule : il répond ?",aid:"Appeler l’infirmier à voix forte, sans quitter le patient",br:"Regarder s’il respire (la poitrine se soulève ?) pendant 10 secondes",alr:"Crier « Il ne respire pas ! » pour que l’IDE fasse appeler le 15 tout de suite",bf:"L’IDE prend le lead et me donne une consigne : je la répète",solg:"Avec l’IDE, le glisser au sol, au signal",agt:"Je rapporte chariot, DSA et plan dur, et j’annonce : « Je suis là avec le chariot, que veux-tu ? »",relais:"Proposer le relais au massage",samu:"Préparer l’arrivée du SAMU : portes, ascenseur, accueil",seul:"Le laisser seul pour aller chercher l’infirmier au bureau",tlit:"Le porter seul jusqu’au lit",keep:"Attendre qu’il se réveille dans son fauteuil",eat:"Lui donner du sucre ou à boire"},
-dia:{aid:[["A1","« À l’aide ! J’ai besoin d’un infirmier ! »","J’appelle"],["L","« J’arrive ! »","L’infirmier répond"]],alr:[["A1","« Il ne respire pas ! »","J’annonce"],["L","« Arrêt cardiaque ! Je prends le lead. »","L’infirmier dirige"],["L","« Hugo, appelle le 15. »","Il ordonne"],["I3","« Reçu, j’appelle le 15. »","Hugo répète"]],bf:[["L","« Va chercher le chariot, le DSA et le plan dur. »","1. Il ordonne"],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »","2. Je répète"]],agt:[["X","cart","3. Je fais"],["A1","« Leader, je suis là avec le chariot. Que veux-tu ? »","4. J’annonce","« Donne le DSA à Hugo. »"],["A1","« Reçu, DSA pour Hugo. »","Je répète"]],relais:[["A1","« Leader, je prends le relais du massage ? »","Je propose"],["L","« Oui. Relais dans 3, 2, 1… relais ! »","Il ordonne"]],samu:[["L","« Va accueillir le SAMU. »","1. Il ordonne"],["A1","« Reçu, j’accueille le SAMU. »","2. Je répète"],["X","samu","3. Je fais"],["A1","« Leader, le SAMU est là. »","4. J’annonce","« Reçu, merci. »"]],sec:[["A1","« Je sécurise : il ne peut plus glisser. »","Je protège"]],solg:[["L","« On glisse au sol. Prêts ? »","Il prépare"],["A1","« Prêt ! »","Je confirme"],["L","« Glissez ! »","Il ordonne"]]},
+dia:{aid:[["A1","« Équipiers, j’ai besoin d’aide ! »","J’appelle"],["L","« J’arrive ! »","L’infirmier répond"]],alr:[["A1","« Il ne respire pas ! »","J’annonce"],["L","« Arrêt cardiaque ! Je prends le lead. »","L’infirmier dirige"],["L","« Hugo, appelle le 15. »","Il ordonne"],["I3","« Reçu, j’appelle le 15. »","Hugo répète"]],bf:[["L","« Va chercher le chariot, le DSA et le plan dur. »","1. Il ordonne"],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »","2. Je répète"]],agt:[["X","cart","3. Je fais"],["A1","« Leader, je suis là avec le chariot. Que veux-tu ? »","4. J’annonce","« Donne le DSA à Hugo. »"],["A1","« Reçu, DSA pour Hugo. »","Je répète"]],relais:[["A1","« Leader, je prends le relais du massage ? »","Je propose"],["L","« Oui. Relais dans 3, 2, 1… relais ! »","Il ordonne"]],samu:[["L","« Va accueillir le SAMU. »","1. Il ordonne"],["A1","« Reçu, j’accueille le SAMU. »","2. Je répète"],["X","samu","3. Je fais"],["A1","« Leader, le SAMU est là. »","4. J’annonce","« Reçu, merci. »"]],sec:[["A1","« Je sécurise : il ne peut plus glisser. »","Je protège"]],solg:[["L","« On glisse au sol. Prêts ? »","Il prépare"],["A1","« Prêt ! »","Je confirme"],["L","« Glissez ! »","Il ordonne"]]},
 init:["agl"],bil:{n:["ne répond pas","bad"],r:["ne respire pas","bad"]},aide:"Vous n’êtes pas seul : appelez l’infirmier <b>sans quitter</b> le patient. Pensez aux 4 mots : <b>observer, protéger, alerter, secourir</b>. Quand l’infirmier vous donne une consigne, <b>répétez-la</b> avant de partir.",
 expl:"<p><b>Il ne répond pas et ne respire pas</b> : c’est un arrêt cardiaque. Un lundi, après une séance manquée, l’infirmier pensera à l’<b>hyperkaliémie</b>.</p><ul><li><b>Observer</b> : il répond ? il respire ? Et on appelle l’infirmier sans attendre d’avoir fini.</li><li><b>Protéger</b> : sécuriser le patient.</li><li><b>Alerter</b> : « Il ne respire pas ! » : le 15 est appelé tout de suite. L’IDE prend le lead, vous <b>répétez</b> sa consigne.</li><li><b>Secourir</b> : au sol avec l’IDE (on ne peut pas masser dans un fauteuil), puis chariot, relais, SAMU. Au retour, vous l’<b>annoncez</b> : « Je suis là avec le chariot, que veux-tu ? »</li></ul><p><b>Ce dont l’infirmier a besoin de vous :</b> chariot, <b>DSA</b>, plan dur, <b>O₂</b> et <b>BAVU</b>, scope, <b>i-STAT</b> ; un <b>relais au massage</b> toutes les 2 minutes ; quelqu’un qui accueille le SAMU ; les autres patients rassurés.</p>",key:"J’entends, je répète, je fais, j’annonce."}),
-{th:"Cas agent",pub:"Agent",type:"order",viz:"pos",pv:"lit",who:AG,cas:"<b>Agent · Cas 2/2 · Au lit.</b> Vous êtes dans le couloir. Depuis la salle 2, l’infirmière crie : « À l’aide ! Arrêt cardiaque salle 2 ! » Elle masse Mme T dans son lit, seule.",q:"Classez vos actions dans l’ordre. Toutes ne sont pas adaptées.",hint:"Touchez ce que vous faites. Si c’est trop tôt, le quiz vous dit quoi faire avant.",items:["J’arrive tout de suite et je me signale : « Je suis là, je fais quoi ? »", "Je demande : « Le 15 est appelé ? » Sinon, je l’appelle tout de suite", "J’écoute la demande et je la répète avant de partir (boucle fermée)", "J’apporte chariot, DSA et plan dur, et j’annonce : « Je suis là avec le chariot, que veux-tu ? »", "Au signal de l’IDE, j’aide à tourner la patiente en bloc pour glisser le plan dur", "Je donne à l’IDE ce qu’elle demande : BAVU, O₂, scope, i-STAT", "Je propose le relais au massage : « Prête pour le relais ? »", "Je prépare l’arrivée du SAMU : portes, ascenseur, j’accueille l’équipe", "Je rassure les autres patients et je tire un paravent", "J’attends dans le couloir qu’on me dise quoi faire", "Je débranche la patiente de la machine", "J’appelle la famille de la patiente"],fx:["sig", "alr", "bf", "agt", "gli", "mat", "relais", "samu", "pat", "wait", "deb", "fam"],ans:[0, 1, 2, 3, 4, 5, 6, 7, 8],blocsk:[["sig", "alr", "bf"], ["agt"], ["gli", "mat", "relais", "samu", "pat"]],mustk:[["sig", "bf"]],bnames:["Arriver et se mettre à disposition", "Apporter le matériel", "Aider, relayer, accueillir"],init:["flat", "mass"],bil:{},dia:{sig:[["A1","« Je suis là, je fais quoi ? »","Je me signale"],["L","« Je prends le lead, je masse. Écoute-moi. »","Elle répond"]],alr:[["A1","« Leader, le 15 est appelé ? »","Je demande"],["L","« Non. Appelle-le et dis-moi quand c’est fait. »","1. Elle ordonne"],["A1","« Reçu, j’appelle le 15. »","2. Je répète"],["A1","« Leader, 15 appelé, ils arrivent. »","3. J’annonce","« Reçu, merci. »"]],bf:[["L","« Va chercher le chariot, le DSA et le plan dur. »","1. Elle ordonne"],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »","2. Je répète"]],agt:[["X","cart","3. Je fais"],["A1","« Leader, je suis là avec le chariot. Que veux-tu ? »","4. J’annonce","« Ouvre le DSA. »"],["A1","« Reçu, j’ouvre le DSA. »","Je répète"]],gli:[["L","« On glisse le plan dur. Prêt ? »","Elle prépare"],["A1","« Prêt ! »","Je confirme"],["X","plan","« Tournez ! »"]],mat:[["L","« Prépare le BAVU et l’O₂. »","1. Elle ordonne"],["A1","« Reçu, BAVU et O₂. »","2. Je répète"],["X","bavu","3. Je fais"],["A1","« Leader, BAVU branché sur l’O₂. »","4. J’annonce","« Reçu, merci. »"]],relais:[["A1","« Leader, prête pour le relais ? »","Je propose"],["L","« Prête. Relais dans 3, 2, 1… relais ! »","Elle ordonne"]]},aide:"L’infirmière a les mains prises par le massage : elle a besoin de <b>bras</b> et de <b>matériel</b>. Signalez-vous, apportez ce qu’il faut, proposez de l’aide pour le massage, et pensez à l’arrivée des secours.",
+{th:"Cas agent",pub:"Agent",type:"order",viz:"pos",pv:"lit",who:AG,cas:"<b>Agent · Cas 2/2 · Au lit.</b> Vous êtes dans le couloir. Depuis la salle 2, l’infirmière crie : « Équipiers, j’ai besoin d’aide ! Arrêt cardiaque salle 2 ! » Elle masse Mme T dans son lit, seule.",q:"Classez vos actions dans l’ordre. Toutes ne sont pas adaptées.",hint:"Touchez ce que vous faites. Si c’est trop tôt, le quiz vous dit quoi faire avant.",items:["J’arrive tout de suite et je me signale : « Je suis là, je fais quoi ? »", "Je demande : « Le 15 est appelé ? » Sinon, je l’appelle tout de suite", "J’écoute la demande et je la répète avant de partir (boucle fermée)", "J’apporte chariot, DSA et plan dur, et j’annonce : « Je suis là avec le chariot, que veux-tu ? »", "Au signal de l’IDE, j’aide à tourner la patiente en bloc pour glisser le plan dur", "Je donne à l’IDE ce qu’elle demande : BAVU, O₂, scope, i-STAT", "Je propose le relais au massage : « Prête pour le relais ? »", "Je prépare l’arrivée du SAMU : portes, ascenseur, j’accueille l’équipe", "Je rassure les autres patients et je tire un paravent", "J’attends dans le couloir qu’on me dise quoi faire", "Je débranche la patiente de la machine", "J’appelle la famille de la patiente"],fx:["sig", "alr", "bf", "agt", "gli", "mat", "relais", "samu", "pat", "wait", "deb", "fam"],ans:[0, 1, 2, 3, 4, 5, 6, 7, 8],blocsk:[["sig", "alr", "bf"], ["agt"], ["gli", "mat", "relais", "samu", "pat"]],mustk:[["sig", "bf"]],bnames:["Arriver et se mettre à disposition", "Apporter le matériel", "Aider, relayer, accueillir"],init:["flat", "mass"],bil:{},dia:{sig:[["A1","« Je suis là, je fais quoi ? »","Je me signale"],["L","« Je prends le lead, je masse. Écoute-moi. »","Elle répond"]],alr:[["A1","« Leader, le 15 est appelé ? »","Je demande"],["L","« Non. Appelle-le et dis-moi quand c’est fait. »","1. Elle ordonne"],["A1","« Reçu, j’appelle le 15. »","2. Je répète"],["A1","« Leader, 15 appelé, ils arrivent. »","3. J’annonce","« Reçu, merci. »"]],bf:[["L","« Va chercher le chariot, le DSA et le plan dur. »","1. Elle ordonne"],["A1","« Reçu, je vais chercher le chariot, le DSA et le plan dur. »","2. Je répète"]],agt:[["X","cart","3. Je fais"],["A1","« Leader, je suis là avec le chariot. Que veux-tu ? »","4. J’annonce","« Ouvre le DSA. »"],["A1","« Reçu, j’ouvre le DSA. »","Je répète"]],gli:[["L","« On glisse le plan dur. Prêt ? »","Elle prépare"],["A1","« Prêt ! »","Je confirme"],["X","plan","« Tournez ! »"]],mat:[["L","« Prépare le BAVU et l’O₂. »","1. Elle ordonne"],["A1","« Reçu, BAVU et O₂. »","2. Je répète"],["X","bavu","3. Je fais"],["A1","« Leader, BAVU branché sur l’O₂. »","4. J’annonce","« Reçu, merci. »"]],relais:[["A1","« Leader, prête pour le relais ? »","Je propose"],["L","« Prête. Relais dans 3, 2, 1… relais ! »","Elle ordonne"]]},aide:"L’infirmière a les mains prises par le massage : elle a besoin de <b>bras</b> et de <b>matériel</b>. Signalez-vous, apportez ce qu’il faut, proposez de l’aide pour le massage, et pensez à l’arrivée des secours.",
 expl:"<p><b>Vos bons réflexes</b> : venir tout de suite et vous signaler ; vérifier que <b>le 15 est appelé</b> (sinon, l’appeler) ; écouter la demande et la <b>répéter</b> (« Je vais chercher le chariot, le DSA et le plan dur »), puis l’annoncer au retour (« Leader, je suis là avec le chariot, que veux-tu ? »).</p><ul><li>La patiente est au lit : on met le lit à plat et on glisse le <b>plan dur</b>, en bloc, au signal de l’IDE.</li><li>Le massage fatigue en 2 minutes : <b>proposez le relais</b> (« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »).</li><li>Les débranchements, c’est l’IDE : elle lance la <b>restitution</b>, puis <b>elle</b> libère la machine une fois la restitution terminée.</li></ul><p><b>Ce que fait l’infirmier :</b> il masse, pose le DSA et suit ses consignes, ventile au <b>BAVU</b> (à 4 mains si vous êtes là), branche le <b>scope</b>, fait un <b>i-STAT</b> (kaliémie), met l’<b>O₂</b>, appelle le médecin et le 15, prépare les médicaments sur prescription.</p><p><b>Ce dont il a besoin de vous :</b> le <b>chariot d’urgence</b>, le <b>DSA</b> et le plan dur, la bouteille d’<b>O₂</b> et le <b>BAVU</b>, le <b>scope</b>, l’<b>i-STAT</b> ; un <b>relais au massage</b> toutes les 2 minutes ; quelqu’un qui <b>prépare l’arrivée du SAMU</b> (portes, ascenseur, accueil) ; les autres patients rassurés.</p>",key:"Se signaler, répéter la demande, apporter, aider, relayer, accueillir le SAMU."},
 {th:"Organisation",pub:"Tous",type:"qcm",q:"Manutention : quelles règles protègent le dos du soignant ?",hint:"Plusieurs réponses possibles.",opts:["Pieds écartés, bonne stabilité (3 appuis)","Pousser avec les jambes, pas avec le dos","Tenir le patient au plus près de soi","Travailler à hauteur de ceinture (régler le lit)","Soulever vite, dos rond, pour gagner du temps","Tirer le patient par les bras"],ans:[0,1,2,3],
 expl:"<p>On répartit le poids entre plusieurs personnes et on utilise le matériel (lève-personne, drap de glisse). Tirer par les bras peut luxer une épaule.</p>"},
@@ -680,6 +761,69 @@ expl:"<p>Le SMUR, c’est l’équipe mobile envoyée par le SAMU (centre 15). L
 {th:"Communication",pub:"Tous",type:"qcu",q:"L’urgence est terminée. Que fait l’équipe ?",opts:["Un débriefing à chaud, sans jugement : ressenti, faits, ce qui a marché, ce qu’on améliore","On n’en parle plus","On cherche qui a fait une erreur","On remplit seulement le dossier"],ans:0,
 expl:"<p>Le débriefing <b>réduit le stress post-traumatique</b>. On laisse parler chacun, on reconstitue la chronologie, on regarde les facteurs humains (information perdue, rôles, stress). Plus tard : un débriefing approfondi (type RMM) pour améliorer les protocoles.</p>",key:"Pédagogie de l’erreur : on apprend ensemble, on ne juge pas."}
 ];
+/* BD des 3 cas de priorisation du module 1 (rangées par la 1re action du cas) */
+const BDO={
+uf:{uf:[["L","« Léa, arrête l’UF. »",O1],["I2","« Reçu, j’arrête l’UF. »",R2],["X","mach",F3],["I2","« {P}, UF arrêtée. »",A4,MER]],
+ tren:[["L","« Hugo, jambes surélevées. »",O1],["I3","« Reçu, je surélève ses jambes. »",R2],["X","jambe",F3],["I3","« {P}, c’est fait. »",A4,MER]],
+ bol:[["L","« Léa, bolus on-line de 150 mL. »",O1],["I2","« Reçu, bolus de 150 mL. »",R2],["X","mach",F3],["I2","« {P}, bolus passé. »",A4,MER]],
+ surv:[["L","« Hugo, reprends la tension et parle-lui. »",O1],["I3","« Reçu, tension et conscience. »",R2],["X","tension",F3],["I3","« {P}, elle répond, PA 80/55. »",A4,MER]],
+ med:[["L","« PA non améliorée. Léa, appelle le médecin. »",O1],["I2","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3],["I2","« {P}, médecin joint. Il propose de restituer. »",A4,"« Reçu, restitue. »"]]},
+inst:{inst:[["L","« Hugo, assieds-le et arrête l’UF. »",O1],["I3","« Reçu, demi-assis et UF arrêtée. »",R2],["X","mach",F3],["I3","« {P}, c’est fait. »",A4,MER]],
+ cst:[["L","« Léa, constantes complètes, et note l’heure. »",O1],["I2","« Reçu, constantes et heure. »",R2],["X","tension",F3],["I2","« {P}, PA 150/90, saturation 95 %, début à 10 h 12. »",A4,MER]],
+ ecg:[["L","« Léa, pose l’ECG, 12 dérivations. »",O1],["I2","« Reçu, je pose l’ECG. »",R2],["X","scope",F3],["I2","« {P}, tracé obtenu. »",A4,MER]],
+ med:[["L","« Hugo, appelle le médecin : SAED. »",O1],["I3","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3],["I3","« {P}, médecin joint. Il prescrit une troponine. »",A4,MER]],
+ trop:[["L","« Léa, troponine H0, tube vert. »",O1],["I2","« Reçu, troponine H0, tube vert. »",R2],["X","tube",F3],["I2","« {P}, tube prélevé à 10 h 20. »",A4,MER]]},
+stop:{stop:[["L","« Léa, arrête la dialyse. On ne restitue pas ! »",O1],["I2","« Reçu, j’arrête, sans restituer. »",R2],["X","mach",F3],["I2","« {P}, pompe arrêtée, lignes clampées. »",A4,MER]],
+ med:[["L","« Hugo, appelle le médecin : choc anaphylactique ! »",O1],["I3","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3],["I3","« {P}, médecin joint. Il dit : Anapen 300. »",A4,MER]],
+ ana:[["L","« Léa, Anapen 300 µg, IM, dans la cuisse. »",O1],["I2","« Reçu, Anapen 300 µg, IM, dans la cuisse. »",R2],["X","piq",F3],["I2","« {P}, Anapen fait à 10 h 12. »",A4,MER]],
+ pos:[["L","« Moana, demi-assise. Apporte l’O₂ et le scope. »",O1],["A1","« Reçu, demi-assise, O₂ et scope. »",R2],["X","scope",F3],["A1","« {P}, O₂ et scope en place. »",A4,MER]],
+ rem:[["L","« Hugo, remplissage au NaCl 0,9 %. »",O1],["I3","« Reçu, remplissage au NaCl 0,9 %. »",R2],["X","perf",F3],["I3","« {P}, remplissage en cours. »",A4,MER]]}};
+/* ---------- BD des questions (affichées avec la correction) : numéro de question → cases ----------
+   M = le médecin. Mêmes règles que DIA. */
+const MED=(ordre,rep,dessin,fait,fin)=>[["M",ordre,"1. Le médecin prescrit"],["I2",rep,"2. {N} répète"],["X",dessin,"3. {N} agit"],["I2",fait.replace(/« (\S+)/,(m,w)=>"« Docteur, "+(/^(Cordarone|Anapen|G30)/.test(w)?w:w.toLowerCase())),"4. {N} annonce",fin||"« Reçu, je note l’heure. »"]];
+const bdSur=(Q,o)=>Object.entries(o).forEach(([n,d])=>{if(Q[n-1])Q[n-1].bdx=d});
+bdSur(Q1,{
+1:[["L","« 28, 29, 30 ! Insufflez ! »","Je compte"],["X","bavu","2 insufflations"],["L","« Je reprends : 1, 2, 3… »","Je masse"]],
+3:[["L","« Hugo et Moana, ventilez à quatre mains. »",O1],["I3","« Reçu, je tiens le masque, Moana presse. »",R2],["X","bavu",F3],["I3","« {P}, la poitrine se soulève. »",A4,MER]],
+4:MED("« Adrénaline, 1 mg, maintenant. »","« Reçu, adrénaline 1 mg, pure, IVD. »","ser","« Adrénaline 1 mg faite à 10 h 12. »","« Reçu, je note l’heure. »"),
+5:MED("« Cordarone, 300 mg. »","« Reçu, Cordarone 300 mg : 2 ampoules, pures. »","ser","« Cordarone 300 mg faite à 10 h 20. »"),
+6:[["L","« Je masse ! Léa, lance la restitution ! »",O1],["I2","« Reçu, je restitue. »",R2],["X","mach",F3],["I2","« {P}, restitution terminée. »",A4,"« Libère la machine. »"]],
+13:[["L","« Madame G ? Serrez-moi la main ! »","J’observe"],["X","muet","Aucune réponse"],["L","« Équipiers, j’ai besoin d’aide ! Léa, restitution immédiate ! »",O1],["I2","« Reçu, je restitue tout de suite. »","{N} répète"]],
+15:[["I2","« {P}, le bolus l’essouffle davantage ! »","{N} alerte"],["L","« Stop UF. On l’assoit, O₂, scope, ECG. Hugo, appelle le 15 ! »","J’ordonne"],["X","tel","Hugo agit"],["I3","« {P}, SAMU joint. »","Hugo annonce",MER]],
+16:[["I2","« {P}, elle frissonne, PA 70/40. »","{N} alerte"],["L","« Je pense au sepsis. Stop UF. Hugo, appelle le médecin. »","J’ordonne"],["X","tel","Hugo agit"],["I3","« {P}, médecin joint : hémocultures avant l’antibiotique. »","Hugo annonce",MER]],
+17:[["L","« Je comprime sans écraser la fistule. Léa, appelle le médecin. »",O1],["I2","« Reçu, j’appelle le médecin. »",R2],["X","tel",F3],["I2","« {P}, il demande un INR. »",A4,"« Reçu, on prélève. »"]],
+19:[["M","« Une bouffée de Natispray. »","Le médecin prescrit"],["L","« Reçu. Je prends d’abord la tension. »","Je répète et je vérifie"],["X","tension","Je vérifie"],["L","« PA 150/90, ECG fait. Je donne une bouffée. »","J’agis et j’annonce"]],
+21:MED("« Anapen 300 µg. »","« Reçu, Anapen 300 µg, dans la cuisse. »","piq","« Anapen fait à 10 h 12. »"),
+22:[["I2","« {P}, ondes T amples et pointues ! »","{N} alerte"],["L","« Hyperkaliémie ? Léa, i-STAT. J’appelle le médecin. »","J’ordonne"],["I2","« Reçu, je fais l’i-STAT. »","{N} répète"],["I2","« {P}, potassium à 7,3. »","{N} annonce","« Reçu, on branche vite. »"]],
+24:MED("« Gluconate de calcium, 1 g. »","« Reçu, 1 g en IV lente, sur 10 minutes. »","perf","« Gluconate en cours depuis 10 h 12. »"),
+25:[["L","« Léa, glycémie capillaire, à répéter. »",O1],["I2","« Reçu, glycémie maintenant, puis je répète. »",R2],["X","glyc",F3],["I2","« {P}, glycémie à 1,10. »",A4,MER]],
+26:MED("« Atropine 0,5 mg, IVD. »","« Reçu, atropine 0,5 mg, pure, IVD. »","ser","« Atropine faite à 10 h 12. »"),
+27:[["L","« On l’assoit. Hugo, O₂ et scope. »",O1],["I3","« Reçu, O₂ et scope. »",R2],["X","scope",F3],["I3","« {P}, saturation 94 %. »",A4,"« Reçu. J’appelle le médecin pour brancher. »"]],
+28:[["X","kof","Il tousse fort : l’air passe"],["L","« C’est bien, toussez fort ! Je reste avec vous. »","J’encourage"]],
+29:[["L","« Plus aucun son : il s’étouffe ! Équipiers, j’ai besoin d’aide ! »","J’observe, j’alerte"],["X","vlan","5 claques dans le dos"],["L","« Ça ne passe pas : 5 compressions ! »","Je continue"]],
+30:MED("« G30 % en IV, tout de suite. »","« Reçu, G30 % en IV. »","ser","« G30 % passé, je recontrôle la glycémie. »"),
+31:[["L","« Madame X, souriez ! Levez les deux bras. »","J’observe"],["X","bras","Un bras ne se lève pas"],["L","« AVC ? Il est 10 h 12. Hugo, appelle le 15. Pas d’héparine ! »",O1],["I3","« Reçu, 15, début 10 h 12, pas d’héparine. »","{N} répète"]],
+32:[["L","« Je suis infirmier à l’ATIR. Madame B : frissons, PA 70/40. »","Situation"],["L","« Cathéter, diabétique, vasculaire. »","Antécédents"],["L","« 38,9, saturation 94 %. Bolus sans effet. Je suis inquiet. »","Évaluation"],["L","« Pouvez-vous venir ? »","Demande"]],
+33:[["L","« Écartez-vous, je vais choquer ! »","Ordre préparatoire"],["E","« Écartés ! »","L’équipe confirme"],["L","« Je choque ! »","Ordre exécutoire"],["X","zap","Choc délivré"]],
+34:[["M","« Tu fais l’Anapen 300. »","1. Le médecin prescrit"],["L","« Je fais Anapen 300 µg, IM, dans la cuisse. »","2. Je répète"],["X","piq","3. Je fais"],["L","« Docteur, Anapen fait à 10 h 12. »","4. J’annonce"]],
+35:[["L","« On a une PA à 70. »","On a"],["L","« On fait remplissage et O₂. »","On fait"],["L","« On anticipe le chariot et le SAMU. »","On anticipe"],["E","« Reçu ! »","L’équipe confirme"]],
+36:[["I2","« Je vais y arriver… je vais y arriver… »","Léa est dans le tunnel"],["A1","« Léa, stop. Saturation 85 %. On met l’O₂ ? »","Prénom, fait, proposition"],["I2","« Merci. Oui, on met l’O₂. »","Léa en sort"]],
+37:[["L","« Madame, je suis là. C’est une réaction allergique. »","J’explique"],["X","piq","Je soigne"],["L","« Respirez avec moi. »","Je rassure"]]});
+bdSur(Q2,{
+4:[["L","« Moana, prête pour le relais ? »","Ordre préparatoire"],["A1","« Prête ! »","{N} confirme"],["L","« Relais dans 3, 2, 1… relais ! »","Ordre exécutoire"]],
+5:[["L","« Hugo, pose le DSA. Léa, restitution ! »","J’ordonne"],["I3","« Reçu, je pose le DSA. »","Hugo répète"],["I2","« Reçu, je restitue. »","Léa répète"],["X","dsa","Ils agissent"]],
+6:[["L","« Hugo et Moana, ventilez à quatre mains. »",O1],["I3","« Reçu, je tiens le masque, Moana presse. »",R2],["X","bavu",F3],["I3","« {P}, la poitrine se soulève. »",A4,MER]],
+7:[["L","« On glisse le plan dur. Prêts ? »","Je prépare"],["E","« Prêts ! »","Ils confirment"],["X","plan","« Tournez ! »"]],
+11:[["L","« Monsieur, ne bougez pas, je suis là. »","Je protège"],["L","« Moana, viens m’aider. On ne le relève pas. »","J’alerte"],["A1","« Reçu, j’arrive, on ne le relève pas. »","{N} répète"]],
+19:[["L","« Attention pour tourner vers moi. Prêts ? »","Ordre préparatoire"],["E","« Prêts ! »","L’équipe confirme"],["L","« Tournez ! »","Ordre exécutoire"]],
+20:[["L","« Attention pour tourner vers moi. Prêts ? »","Ordre préparatoire"],["E","« Prêts ! »","L’équipe confirme"],["L","« Tournez ! »","Ordre exécutoire"]],
+23:[["L","« Moana, ramène le chariot et dis-moi quand il est là. »",O1],["A1","« Reçu, je vais le chercher. »",R2],["X","cart",F3],["A1","« {P}, chariot arrivé. »",A4,MER]],
+25:[["L","« Pause, 10 secondes. Priorité : le massage. »","Je recadre"],["L","« Léa, tu masses. Hugo, tu appelles le 15. »","J’ordonne"],["I2","« Reçu, je masse. »","Léa répète"],["I3","« Reçu, j’appelle le 15. »","Hugo répète"]],
+26:[["I2","« Je vais y arriver… je vais y arriver… »","Léa est dans le tunnel"],["A1","« Léa, stop. Saturation 85 %. On met l’O₂ ? »","Prénom, fait, proposition"],["I2","« Merci. Oui, on met l’O₂. »","Léa en sort"]],
+28:[["L","« Tino, rassure les autres patients. »",O1],["A2","« Reçu, je reste avec eux. »",R2],["X","par",F3],["A2","« On s’occupe de lui. Je reste avec vous. »","{N} rassure"]]});
+Q1.forEach(q=>{if(q.fx)q.dia=BDO[q.fx[0]]});
+function lireBD(q){const box=document.querySelector("#fb .bdx");if(!box)return;const b=box.querySelector(".bd");b.classList.add("an");b.querySelectorAll(".bc").forEach(x=>x.classList.remove("vu"));jouer(q,box,()=>{})}
+document.addEventListener("click",e=>{const b=e.target.closest(".lbd");if(b&&S)lireBD(M[S.m].qs[S.i])});
 
 const M={1:{t:"Module 1 — Les défaillances en dialyse",s:"Public : infirmiers · Clinique, pharmacologie, communication",qs:Q1},
          2:{t:"Module 2 — Organisation, communication et plan dur",s:"Public : infirmiers et agents · Les infirmiers font tous les cas ; les agents ont leurs propres cas, avec des coups de pouce",qs:Q2,roles:true}};
@@ -693,7 +837,7 @@ $("#m1count").textContent=Q1.length+" questions · Commencer →";
 $("#m2count").textContent=Q2.length+" questions · Commencer →";
 const ONLY=2;
 if(ONLY){document.querySelectorAll("[data-go]").forEach(b=>{if(b.dataset.go!=="module-"+ONLY)b.remove()});$(".mods").classList.add("one");
- $(".cor-links").innerHTML=`Espace formateur : <a href="#corrige-${ONLY}">corrigé du module ${ONLY}</a>`;
+ $(".cor-links").innerHTML=`Espace formateur : <a href="#corrige-${ONLY}">corrigé du module ${ONLY}</a><br><small>Voix de synthèse Piper : SIWIS (CC BY 4.0) et Tom (AGPL v3).</small>`;
  $("#homeHead .lead").textContent="Chaque réponse est suivie d’une correction expliquée. Les exercices de priorisation se font en touchant les actions dans l’ordre. À la fin, votre topo est envoyé par mail.";
  $("#homeHead h1").innerHTML="Projet Quizz · Module "+ONLY}
 
@@ -773,9 +917,11 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="sec"){if(q.pv==="fr")f.add("frein");if(q.pv==="lit"){f.add("flat");D("tren","pls")}}
   else if(x==="ores"){f.add("aid");f.add("restit")}
   else if(x==="o15"||x==="omed"||x==="lead")f.add("aid");
-  else if(x==="ochar")f.add("cart");
+  else if(x==="ochar"||x==="oagt")f.add("parti");
   else if(x==="oag2")f.add("pat");
-  else if(x==="rfin"){f.delete("restit");f.add("deb");f.add("libre")}
+  else if(x==="acc")f.add("samu");
+  else if(x==="rfin")f.delete("restit");
+  else if(x==="rlib"){f.delete("restit");f.add("deb");f.add("libre")}
   else if(x==="bn")f.add("bN");else if(x==="br")f.add("bR");else if(x==="bc"||x==="pouls1")f.add("bC");
   else if(x==="aid")f.add("aid");else if(x==="frein")f.add("frein");
   else if(x==="lit"){f.add("flat");f.delete("tren")}
@@ -790,9 +936,12 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="relit"||x==="tlit"){f.add("tobed");f.add("flat");D("seat","floor","mass","tobra")}
   else if(x==="pls"){f.add("pls");f.add("flat");f.delete("mass")}
   else if(x==="o2")f.add("o2");
+  else if(x==="rscp"||x==="cst"||x==="ecg")f.add("scp");
+  else if(x==="pos")f.add("o2");
+  else if(x==="stop")f.add("deb");
   else if(x==="sig")f.add("sig");
-  else if(x==="mat"){f.add("o2");f.add("bavu")}
-  else if(x==="bavu"){f.add("o2");f.add("bavu")}
+  else if(x==="mat"){f.add("msk");f.add("bavu")}
+  else if(x==="rbav"||x==="ins"){f.add("msk");f.add("bavu")}
   else if(x==="relais"){f.add("mass");f.add("agmass");f.delete("samu")}
   else if(x==="samu"){f.add("samu");f.delete("agmass")}
   else if(x==="pat")f.add("pat");
@@ -803,11 +952,12 @@ function posFlags(q,seq){const f=new Set();if(q.pv==="sol")f.add("floor");if(q.p
   else if(x==="plsol")f.add("plank")}
  return f}
 const BUB={bavu:"BAVU : 2 insufflations après 30 compressions, sans retarder massage ni DSA",sig:"« Je suis là ! Qu’est-ce que je fais ? »",bf:"« Je vais chercher le chariot, le DSA et le plan dur, je reviens ! »",mat:"BAVU, O₂, scope, i-STAT : je les donne à l’IDE",relais:"« Prête pour le relais ? » … « Relais dans 3, 2, 1… relais ! »",samu:"J’ouvre les portes, j’accueille le SAMU et je le guide jusqu’au patient",pat:"Paravent tiré, je rassure les autres patients",seul:"Je cours chercher l’infirmier au bureau…",wait:"J’attends dans le couloir…",fam:"J’appelle la famille…",bn:"« Monsieur, vous m’entendez ? Serrez-moi la main ! »",br:"Regarder, écouter, sentir : 10 secondes",bc:"Pouls, PA, couleur, sueurs",pouls1:"Recherche du pouls… 1 minute",
- aid:"« À l’aide ! » (sans quitter le patient)",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
+ aid:"« Équipiers, j’ai besoin d’aide ! » (sans quitter le patient)",tou:"« Prêts ? » « Prêt ! » … « Tournez ! »",solg:"« Équipiers, prêts ? » « Prêt ! » … « Glissez ! »",
  plb:"« Prêts ? » « Prêt ! » … « Levez ! »",relit:"« Prêts ? » « Prêt ! » … « Levez ! »",tlit:"« Prêts ? » « Prêt ! » … « Levez ! »",bra:"« Prêts ? » « Prêt ! » … « Levez ! »",
  res:"Restitution lancée",bnr:"« Monsieur ? » … Regarder, écouter, sentir : 10 secondes",deb:"Débranchement complet en cours…",tren:"Jambes surélevées (Trendelenburg)",med:"Médecin appelé : situation, antécédents, bilan, demande",alr:"« Arrêt cardiaque ! Appelez le médecin et le 15 ! »",arr:"Je vais chercher le plan dur !",pls:"PLS si besoin : vomit ? encombré ? voies aériennes ?",o2:"O₂, scope, glycémie",eat:"« Buvez un peu d’eau… »",keep:"« On attend le médecin… »"};
 /* bulles de communication en boucle fermée ; sur téléphone, si la scène est hors écran, elles passent en bas */
-const dia=(q,x)=>(q.dia&&q.dia[x])||nrc(q,x)||DIA[x];
+function adapte(q,sel){if(!q.opas||q.pub!=="IDE")return;const k=q.fx.indexOf("sec"),m=sel.findIndex(i=>(q.fx[i]==="mas"||q.fx[i]==="msol")&&q.ans.includes(i)),p=sel.indexOf(k);q.secO=m>=0&&(p<0||p>m);q.items[k]=q.secO?IT.osec:IT.sec;const b=document.querySelector(`#pool .pi[data-p="${k}"]`);if(b&&b.firstChild&&b.firstChild.nodeValue!==q.items[k])b.firstChild.nodeValue=q.items[k]}
+const dia=(q,x)=>x==="sec"&&q.secO?DIA.osec:x==="_bd"?q.bdx:(q.dia&&q.dia[x])||nrc(q,x)||DIA[x];
 /* bilan Neuro / Respi / Cardio : fabriqué à partir de q.bil (résultats) et q.pn (nom du patient, pour l'appeler) */
 function nrc(q,x){const B=q.bil||{},P=q.pn||"Monsieur",w=q.pub==="Agent"?"A1":"L",tu=q.tu,il=/^(Mad|Mme)/.test(P)?"Elle":"Il";
  const ok=k=>B[k]&&B[k][1]==="ok",c=(B.c||[""])[0],N=()=>[[w,`« ${P}, est-ce que ${tu?"tu m’entends ? Serre":"vous m’entendez ? Serrez"}-moi la main ! »`,"Je lui parle, je prends sa main"],["X",ok("n")?"repond":"muet",ok("n")?"Le patient répond":"Aucune réponse"],[w,ok("n")?`« ${il} répond ! »`:`« ${il} ne répond pas ! »`,"J’annonce"]];
@@ -819,13 +969,15 @@ function nrc(q,x){const B=q.bil||{},P=q.pn||"Monsieur",w=q.pub==="Agent"?"A1":"L
 const nb=x=>T(x).replace(/« /g,"« ").replace(/ ([»!?:])/g," $1");
 const who=(q,w)=>(q.who&&q.who[w])||WHO[w];
 /* --- dessins de la BD --- */
-const HAIR={L:"#3b2417",I2:"#1c1c1c",I3:"#b5651d",A1:"#222",A2:"#5a3a22"},SKIN={L:"#f0c9a5",I2:"#c98d63",I3:"#f3d3b6",A1:"#9c6644",A2:"#e0ac80"};
+const HAIR={L:"#3b2417",I2:"#1c1c1c",I3:"#b5651d",A1:"#222",A2:"#5a3a22",M:"#8a8f94"},SKIN={L:"#f0c9a5",I2:"#c98d63",I3:"#f3d3b6",A1:"#9c6644",A2:"#e0ac80",M:"#eac0a0"};
 function buste(w,x,parle){const f=x>110?-1:1,ag=w[0]==="A",c=ag?"#4a90d9":"#fff";
- return `<g transform="translate(${x} 0) scale(${f} 1)" opacity="${parle?1:.45}" stroke="#111" stroke-width="2.5" stroke-linejoin="round">${w==="I2"||w==="A1"?`<path d="M-21 36 Q-28 14 0 14 Q28 14 21 36 L24 66 L-24 66Z" fill="${HAIR[w]}"/>`:""}<path d="M-30 92 Q-30 60 -8 58 L8 58 Q30 60 30 92Z" fill="${c}"/><path d="M-8 58 L0 70 L8 58" fill="${SKIN[w]}"/>${w==="L"?'<path d="M-29 78 L-15 76 L-15 86 L-30 88Z" fill="#ffc83d"/>':""}<circle cx="0" cy="38" r="20" fill="${SKIN[w]}"/><path d="M-20 38 Q-24 14 0 15 Q24 14 20 34 Q8 30 4 24 Q-8 34 -16 30Z" fill="${HAIR[w]}"/><circle cx="4" cy="38" r="2" fill="#111" stroke="none"/><circle cx="13" cy="38" r="2" fill="#111" stroke="none"/>${parle?'<ellipse cx="10" cy="49" rx="4.5" ry="5" fill="#8c1c1c"/>':'<path d="M6 49 q4 2 8 0" fill="none"/>'}</g>`}
+ return `<g transform="translate(${x} 0) scale(${f} 1)" stroke="#111" stroke-width="2.5" stroke-linejoin="round">${w==="I2"||w==="A1"?`<path d="M-21 36 Q-28 14 0 14 Q28 14 21 36 L24 66 L-24 66Z" fill="${HAIR[w]}"/>`:""}<path d="M-30 92 Q-30 60 -8 58 L8 58 Q30 60 30 92Z" fill="${c}"/><path d="M-8 58 L0 70 L8 58" fill="${SKIN[w]}"/>${w==="M"?'<path d="M-14 62 Q-16 84 0 86 Q14 84 12 70" fill="none" stroke="#2f6fb5"/><circle cx="12" cy="70" r="4" fill="#cfd8e0"/>':""}${w==="L"?'<path d="M-29 78 L-15 76 L-15 86 L-30 88Z" fill="#ffc83d"/>':""}<circle cx="0" cy="38" r="20" fill="${SKIN[w]}"/><path d="M-20 38 Q-24 14 0 15 Q24 14 20 34 Q8 30 4 24 Q-8 34 -16 30Z" fill="${HAIR[w]}"/><circle cx="4" cy="38" r="2" fill="#111" stroke="none"/><circle cx="13" cy="38" r="2" fill="#111" stroke="none"/>${parle?'<ellipse cx="10" cy="49" rx="4.5" ry="5" fill="#8c1c1c"/>':'<path d="M6 49 q4 2 8 0" fill="none"/>'}</g>`}
 const ray=`<g fill="#ffe28a">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<path d="M100 46 L90 -120 L110 -120Z" transform="rotate(${a} 100 46)"/>`).join("")}</g>`;
 const G=x=>`<g stroke="#111" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="#fff">${x}</g>`;
 const PAT=(oeil,bouche,plus)=>G('<rect x="10" y="70" width="180" height="20" fill="#cfe8f7"/><path d="M78 72 Q84 44 130 48 L190 54 L190 74 L78 74Z" fill="#8fbf9f" class="thx"/><circle cx="52" cy="54" r="21" fill="#f0c9a5"/><path d="M31 56 Q28 34 50 32 Q40 42 36 60Z" fill="#555"/>'+oeil+bouche+(plus||""));
 const YF='<path d="M46 42 v8 M58 42 v8" stroke-width="3"/>',YO='<circle cx="47" cy="46" r="2.5" fill="#111"/><circle cx="59" cy="46" r="2.5" fill="#111"/>',MAIN='<path d="M112 92 L112 74 Q124 64 138 70 L150 66" fill="none" stroke="#f0c9a5" stroke-width="11"/><path d="M112 92 L112 78" stroke="#eef3f7" stroke-width="12"/>';
+/* dessins sans équipier devant */
+const SEUL=["muet","repond","souffle","gasp","apnee","kof","vlan","bras","jambe","plan","pouls","zap"];
 const DES={
 muet:[". . .",PAT(YF,'<path d="M46 62 h10" fill="none"/>',MAIN)],
 repond:["« OUI ! »",PAT(YO,'<ellipse cx="53" cy="64" rx="6" ry="4" fill="#8c1c1c"/>',MAIN)],
@@ -833,6 +985,17 @@ souffle:["Fff… Fff…",'<g class="vit">'+PAT(YF,'<ellipse cx="52" cy="64" rx="
 gasp:["Hhh…!",PAT(YF,'<ellipse cx="52" cy="64" rx="7" ry="6" fill="#8c1c1c"/>')],
 apnee:["(silence)",PAT(YF,'<ellipse cx="52" cy="64" rx="4" ry="3" fill="#8c1c1c"/>','<path d="M112 52 l22 22 m0 -22 l-22 22" stroke="#d2302a" stroke-width="6"/>')],
 pouls:["TOC TOC",G('<path d="M0 62 L110 50 Q150 46 178 56 M0 84 L112 74 Q150 76 178 70" fill="none" stroke="#f0c9a5" stroke-width="22"/><path d="M96 0 L92 26 Q90 44 100 46 M110 0 L108 46 M124 0 L118 46" fill="none" stroke="#c98d63" stroke-width="11"/>')],
+scope:["BIP… BIP…",G('<rect x="46" y="12" width="108" height="70" rx="7" fill="#dfe5ea"/><rect x="53" y="18" width="94" height="54" fill="#0b1c2b"/><path d="M57 34 h14 l4 -11 l5 19 l4 -8 h16 l4 -11 l5 19 l4 -8 h14" fill="none" stroke="#53e08a"/><path d="M57 52 q9 -12 16 0 t16 0 t16 0" fill="none" stroke="#5fd0ff"/><path d="M57 64 h40" stroke="#ffd84a"/>')],
+ser:["HOP !",G('<g transform="rotate(-28 100 46)"><rect x="60" y="36" width="78" height="20" rx="4"/><rect x="64" y="40" width="46" height="12" fill="#ffd166" stroke="none"/><path d="M138 46 h34 M60 46 h-22 M38 34 v24 M80 36 v8 M95 36 v8 M110 36 v8"/></g>')],
+perf:["PLIC PLOC",G('<path d="M84 6 h32 q8 22 2 42 h-36 q-6 -20 2 -42z" fill="#dff0fb"/><path d="M88 26 h24 M88 34 h16"/><path d="M100 48 v10 M94 58 h12 v14 h-12z M100 72 q0 16 34 16 h30" fill="none"/>')],
+piq:["CLIC !",G('<path d="M0 66 Q70 44 200 58 V92 H0Z" fill="#8fbf9f"/><g transform="rotate(12 104 30)"><rect x="92" y="0" width="22" height="44" rx="6" fill="#f2c230"/><rect x="97" y="44" width="12" height="8" fill="#333"/></g><path d="M74 46 l-12 -8 M136 46 l12 -8" fill="none" stroke="#d2302a"/>')],
+glyc:["BIP !",G('<rect x="70" y="8" width="52" height="76" rx="12" fill="#4a90d9"/><rect x="77" y="18" width="38" height="28" fill="#eaf6ff"/><path d="M83 32 h26" /><path d="M122 70 q26 -20 26 -34 q0 14 14 24 q8 14 -8 20 q-20 4 -22 -10" fill="#d2302a"/>')],
+tube:["OK !",G('<rect x="86" y="6" width="28" height="16" rx="3" fill="#2f9e4f"/><path d="M89 22 v50 q0 14 11 14 q11 0 11 -14 v-50z" fill="#fff"/><path d="M89 46 v26 q0 14 11 14 q11 0 11 -14 v-26z" fill="#b3201a"/>')],
+kof:["KOF ! KOF !",G('<circle cx="80" cy="50" r="30" fill="#f0c9a5"/><path d="M52 46 Q50 18 82 20 Q106 22 108 40 Q84 32 72 42Z" fill="#555"/><path d="M84 46 l12 3 M104 42 l-2 6"/><ellipse cx="98" cy="64" rx="9" ry="8" fill="#8c1c1c"/><path d="M118 58 l26 -10 M120 66 h30 M118 74 l26 10" fill="none"/>')],
+vlan:["VLAN !",G('<path d="M60 92 Q58 40 92 34 Q120 32 122 92Z" fill="#8fbf9f"/><circle cx="104" cy="22" r="17" fill="#f0c9a5"/><path d="M16 70 Q34 50 58 56 L72 52 L74 64 L60 70 Q40 72 24 86Z" fill="#f0c9a5"/><path d="M46 36 l12 8 M40 46 l14 4 M54 28 l8 12" fill="none" stroke="#d2302a"/>')],
+bras:["!",G('<path d="M70 92 Q70 62 100 60 Q130 62 130 92Z" fill="#8fbf9f"/><circle cx="100" cy="40" r="20" fill="#f0c9a5"/><path d="M80 40 Q78 18 100 18 Q122 18 120 38 Q104 28 80 40Z" fill="#777"/><path d="M92 50 q8 -2 16 6" fill="none"/><path d="M74 70 L44 34" stroke="#f0c9a5" stroke-width="12"/><path d="M127 72 L146 90" stroke="#f0c9a5" stroke-width="12"/><path d="M152 66 l16 16 m0 -16 l-16 16" stroke="#d2302a" stroke-width="5"/>')],
+jambe:["HOP !",G('<rect x="10" y="76" width="180" height="12" fill="#cfe8f7"/><circle cx="34" cy="60" r="15" fill="#f0c9a5"/><rect x="50" y="52" width="62" height="20" rx="9" fill="#8fbf9f"/><rect x="106" y="42" width="70" height="16" rx="8" fill="#4f7a5e" transform="rotate(-32 108 54)"/><path d="M184 46 v-30 m-7 8 l7 -8 l7 8" fill="none" stroke="#d2302a"/>')],
+zap:["ZAP !",G('<path d="M112 0 L70 50 H98 L86 92 L140 36 H108 L124 0Z" fill="#ffd21f"/>')],
 tension:["PSCH… BIP !",G('<path d="M0 66 H112" stroke="#f0c9a5" stroke-width="26"/><rect x="30" y="46" width="46" height="40" rx="6" fill="#22384a"/><path d="M60 46 C60 20 100 20 116 34" fill="none"/><rect x="112" y="10" width="76" height="54" rx="5" fill="#dfe5ea"/><rect x="117" y="15" width="56" height="44" fill="#0b1c2b"/><path d="M120 26 h10 l3 -8 l4 14 l3 -6 h12" fill="none" stroke="#53e08a"/><path d="M120 42 q6 -9 11 0 t11 0 t11 0" fill="none" stroke="#5fd0ff"/><path d="M120 53 h26" stroke="#fff"/>')],
 tel:["DRIIING !",G('<rect x="80" y="12" width="40" height="72" rx="7" fill="#22384a"/><rect x="85" y="20" width="30" height="50" fill="#bfe6ff"/><text x="100" y="53" text-anchor="middle" font-size="22" font-weight="800" fill="#d2302a" stroke="none">15</text><path d="M66 30 q-10 18 0 36 M134 30 q10 18 0 36" fill="none"/>')],
 cart:["VROUM !",G('<rect x="70" y="30" width="66" height="46" rx="4" fill="#d2302a"/><path d="M70 45 h66 M70 60 h66"/><rect x="76" y="14" width="30" height="16" rx="3" fill="#53c78f"/><rect x="138" y="8" width="8" height="68" fill="#c98a45"/><circle cx="80" cy="83" r="6" fill="#444"/><circle cx="126" cy="83" r="6" fill="#444"/><path d="M30 36 h28 M22 52 h36 M34 68 h24" fill="none"/>')],
@@ -843,27 +1006,70 @@ bavu:["PSCHIT !",G('<ellipse cx="112" cy="44" rx="38" ry="22" fill="#ffd27a"/><p
 plan:["HOP !",G('<rect x="40" y="62" width="120" height="10" rx="4" fill="#c98a45"/><rect x="72" y="40" width="88" height="20" rx="9" fill="#8fbf9f"/><circle cx="58" cy="49" r="12" fill="#f0c9a5"/><path d="M20 67 h14 m-6 -6 l7 6 l-7 6" fill="none"/>')],
 samu:["PIN-PON !",G('<rect x="46" y="28" width="72" height="46" rx="4"/><path d="M118 40 h22 l14 18 v16 h-36z"/><path d="M82 38 v22 M71 49 h22" stroke="#d2302a" stroke-width="5"/><circle cx="68" cy="77" r="8" fill="#444"/><circle cx="134" cy="77" r="8" fill="#444"/><circle cx="104" cy="22" r="6" fill="#4aa3ff"/>')]};
 /* une planche : une case par réplique, équipier à droite, leader à gauche */
-function bd(q,x,anim){const d=dia(q,x),autre=(d.find(([w])=>w!=="L"&&w!=="X")||[""])[0],aL=d.some(([w,,,y])=>w==="L"||y);
- return `<div class="bd n${d.length}${anim?" an":""}">${d.map(([w,t,leg,y],i)=>{const nom=(WHO[w==="X"?autre:w]||"").split(",")[0];leg=(leg||"").replace("{N}",nom);const del=`style="animation-delay:${anim?i*1.7:0}s"`;
-  if(w==="X"){const [cri,svg]=DES[t];return `<figure class="bc act" ${del}><figcaption>${leg}</figcaption><b class="cri">${cri}</b><svg viewBox="0 0 200 92" aria-hidden="true">${ray}${svg}</svg></figure>`}
+function bd(q,x,anim){const d=dia(q,x),autre=(d.find(([w])=>!"LXD".includes(w))||[""])[0],aL=d.some(([w,,,y])=>w==="L"||y);
+ return `<div class="bd n${d.length}${anim?" an":""}">${d.map(([w,t,leg,y],i)=>{const eq=z=>z.find(([r])=>!"LXMD".includes(r)),nom=(WHO[w==="X"?(eq(d.slice(0,i).reverse())||eq(d)||[autre])[0]:w]||"").split(",")[0];leg=(leg||"").replace("{N}",nom);const del=`data-w="${w}" data-t="${esc(w==="X"?"":t).split("{P}").join("@P@")}" data-y="${esc(y||"").split("{P}").join("@P@")}"`;
+  if(w==="X"){const opX=(eq(d.slice(0,i).reverse())||eq(d)||[aL?"L":""])[0].replace("E","");const [cri,svg]=DES[t];return `<figure class="bc act" ${del}><figcaption>${leg}</figcaption><b class="cri">${cri}</b><svg viewBox="0 0 200 92" aria-hidden="true">${ray}${SEUL.includes(t)||!opX?svg:`<g transform="translate(52 12) scale(.78)">${svg}</g>${buste(opX,36,true)}`}</svg></figure>`}
+  if(w==="D")return `<figure class="bc act" ${del}><figcaption>${leg}</figcaption><p class="bl1 d dsa"><b>Le DSA</b>${nb(t)}</p><svg viewBox="0 0 200 92" aria-hidden="true">${DES.dsa[1]}</svg></figure>`
   const G1=w==="L",o=G1?autre:w,right=!o?"":o==="E"?buste("A1",176,!G1)+buste("I2",128,!G1):buste(o,152,!G1);
   return `<figure class="bc" ${del}><figcaption>${leg||""}</figcaption><p class="bl1 ${G1?"g":"d"}"><b>${who(q,w)}</b>${nb(t)}</p>${y?`<p class="bl1 g"><b>${who(q,"L")}</b>${nb(y)}</p>`:""}<svg viewBox="0 0 200 92" aria-hidden="true">${aL?buste("L",44,G1||!!y):""}${right}</svg></figure>`}).join("")}</div>`}
 /* planche ouverte quand l'apprenant touche une action ; une touche la referme */
 let tsT=0;
-function toastOff(){clearTimeout(tsT);const t=$("#tst");if(t)t.hidden=true}
+let NOB=false;
+/* range la scène à sa place dans la question */
+function rendScene(){const sv=$("#psv"),b=$("#pBub");if(sv&&b&&sv.closest("#tst")){b.after(sv);const v=b.closest(".viz");if(v)v.style.minHeight=""}}
+function toastOff(){clearTimeout(tsT);const t=$("#tst");if(!t)return;rendScene();const d=t.querySelector(".dbd");if(d.firstChild){d.innerHTML="";t.classList.remove("ouv");chut()}dockMaj()}
+/* le dock : scène et BD (quand un échange a lieu) et, dessous, la pile des actions : la dernière en haut, les anciennes descendent */
+function dockMaj(){const q=S&&M[S.m]&&M[S.m].qs[S.i],on=!!q&&Array.isArray(S.sel)&&!S.done&&progressif(q)&&!$("#quiz").hidden;let t=$("#tst");document.body.classList.toggle("dk",on);
+ if(!on){if(t){rendScene();t.hidden=true;t.querySelector(".dbd").innerHTML="";t.classList.remove("ouv")}return}
+ if(!t){t=document.createElement("div");t.id="tst";t.innerHTML='<button type="button" class="dx" aria-label="Fermer la BD">✕</button><div class="ds"></div><div class="dbd" aria-live="polite"></div><p class="att" hidden></p><ol class="pile" aria-label="Mes actions, la dernière en haut"></ol>';document.body.appendChild(t);
+  t.addEventListener("click",e=>{const q=S&&M[S.m].qs[S.i];if(!q)return;const rj=e.target.closest(".rj");if(rj)return montreBD(q,[rj.dataset.x]);if(e.target.closest(".pile")){toastOff();if(S.sel.length)document.body.classList.add("sqo");return}toastOff()})}
+ t.hidden=false;const n=S.sel.length,ol=t.querySelector("ol"),att=enCours(q),p=t.querySelector(".att");
+ p.hidden=!att.length;p.textContent="En cours : "+att.map(k=>RET[q.fx[k]].t).join(" · ");
+ ol.innerHTML=n?S.sel.map((k,i)=>`<li class="${i===n-1?"cur":""}"><b>${i+1}</b><span>${T(q.items[k])}</span>${i===n-1&&dia(q,q.fx[k])?`<button type="button" class="rj" data-x="${q.fx[k]}" aria-label="Revoir la BD">▶</button>`:""}</li>`).reverse().join(""):`<li class="cur"><b>1</b><span>Vos actions s’empileront ici</span></li>`;ol.scrollTop=0;
+ if(ol.animate&&n&&t.dataset.n!=String(n)){const h=ol.firstChild.offsetHeight+4;[...ol.children].slice(0,6).forEach((c,i)=>c.animate(i?[{transform:`translateY(${-h}px)`},{transform:"none"}]:[{transform:`translateY(${-h}px) rotateX(70deg)`,opacity:0},{transform:"none",opacity:1}],{duration:450,easing:"ease-out"}))}t.dataset.n=n}
+function montreBD(q,xs,seq){const t=$("#tst"),d=t.querySelector(".dbd"),sv=$("#psv"),ds=t.querySelector(".ds");clearTimeout(tsT);t.classList.add("ouv");
+ if(sv&&sv.parentNode!==ds){const v=sv.closest(".viz");if(v)v.style.minHeight=v.offsetHeight+"px";ds.appendChild(sv)}
+ /* on remontre le déplacement de l'équipe dans la scène */
+ if(seq&&sv){NOB=true;posRender(q,seq.slice(0,-xs.length));sv.getBoundingClientRect();posRender(q,seq);NOB=false}
+ d.innerHTML=xs.map((x,i)=>(i?'<p class="plus">Un peu plus tard…</p>':"")+bd(q,x,true)).join("");d.scrollLeft=0;jouer(q,d,()=>{tsT=setTimeout(toastOff,2500)})}
+const vr=(q,w)=>w==="L"&&q.pub==="Agent"&&q.fx.includes("sig")?"I2":w;
+function jouer(q,box,fin){chut();const n=VQ,fs=[...box.querySelectorAll(".bc")];let i=0;
+ const pas=()=>{if(n!==VQ)return;if(i>=fs.length){VT=setTimeout(()=>{if(n===VQ&&fin)fin()},350);return}
+  const f=fs[i++],d=f.dataset;f.classList.add("vu");if(box.scrollWidth>box.clientWidth+4){const a=f.getBoundingClientRect(),b=box.getBoundingClientRect();box.scrollTo({left:box.scrollLeft+a.left-b.left-(b.width-a.width)/2,behavior:"smooth"})}
+  if(!d.t){VT=setTimeout(pas,700);return}const dc=z=>z.split("@P@").join("{P}");dire(vr(q,d.w),dc(d.t),()=>d.y?dire(vr(q,"L"),dc(d.y),pas):pas())};pas()}
+function listeVoix(){const L=[];const a=(r,t)=>L.push([r,t,vid(r,t)]);Q1.concat(Q2).forEach(q=>{a("N",vQ(q));a("N",vE(q));(q.bdx||[]).forEach(([w,t,,y])=>{if(w!=="X")a(w,t);if(y)a("L",y)});if(q.viz==="pos")q.fx.forEach((x,k)=>{const d=dia(q,x);if(!d)return a("N",q.items[k]);d.forEach(([w,t,,y])=>{if(w!=="X")a(vr(q,w),t);if(y)a(vr(q,"L"),y)})})});if(Q2.length)DIA.osec.forEach(([w,t,,y])=>{a(w,t);if(y)a("L",y)});return L}
 function bulles(q,seq,last){const e=$("#pBub"),d=last&&dia(q,last);if(!e)return;
  e.textContent=BUB[last]&&!d?BUB[last]:"";
- const grew=S&&seq.length>(S.sl||0);if(S)S.sl=seq.length;toastOff();
+ if(NOB)return;const grew=S&&seq.length>(S.sl||0);if(S&&!CIN)S.sl=seq.length;if(CIN)return;toastOff();dockMaj();
  if(!d||!grew||!S||S.done)return;
- let t=$("#tst");if(!t){t=document.createElement("div");t.id="tst";t.setAttribute("aria-live","polite");t.onclick=toastOff;document.body.appendChild(t)}
- t.innerHTML=`<button type="button" aria-label="Fermer la BD">✕</button>${bd(q,last,true)}`;t.hidden=false;t.scrollTop=0;tsT=setTimeout(toastOff,d.length*1700+8000)}
+ let ev=[],c=seq.length-1;while(c>=0&&auto(q,seq[c]))ev.unshift(q.fx[seq[c--]]);const av=c>=0?q.fx[seq[c]]:"";ev=ev.slice(-1);
+ const xs=[...(av&&dia(q,av)?[av]:[]),...ev];if(xs.length&&progressif(q))montreBD(q,xs,seq)}
 const nbil=q=>!!(q.bil&&Object.keys(q.bil).length);
 function scopeVals(q){const c=((q.bil||{}).c||[""])[0],a=q.bil&&q.bil.r&&q.bil.r[1]==="ok";const fc=a&&(c.match(/pouls (\d+)/)||[])[1],pa=a&&(c.match(/PA (\d+\/\d+)/)||[])[1];
  $("#sFC").textContent=fc||"---";$("#sSp").textContent=a?"94":"--";$("#sPA").textContent=pa||"--/--";$("#sRe").textContent=a?((q.bil.r[0].match(/\d+/)||["16"])[0]):"--"}
+/* chaque action déplace quelqu'un : [qui, position x, ce qu'il fait, masse ?] */
+const QUI={rlib:[["I2",345,"libre"]],rscp:[["A1",245,"scope branché"]],rbav:[["I2",78,"prête à insuffler"],["A1",28,"prête à insuffler"]],ins:[["I2",78,"tient le masque"],["A1",28,"insuffle"]],radr:[["I3",295,"adrénaline prête"]],drel:[["I3",215,"se prépare au relais"]],rrel:[["I3",215,"prêt au relais"]],choc2:[["L",60,"choque"]],bn:[["L",75,"évalue"]],br:[["L",75,"évalue"]],bnr:[["L",75,"évalue"]],bc:[["L",100,"prend les constantes"]],sec:[["L",60,"sécurise"]],lead:[["L",60,"dirige"]],eqp:[["I2",345,"disponible"],["I3",295,"disponible"],["A1",-38,"disponible"],["A2",-84,"disponible"]],
+ mas:[["L",160,"masse et dirige",1]],msol:[["L",160,"masse et dirige",1]],relm:[["I3",160,"masse",1],["L",60,"dirige"]],
+ oagt:[["A1",-150,"va chercher le chariot"]],ochar:[["A1",-150,"va chercher le chariot"]],agt:[["A1",-30,"chariot là · libre"]],
+ ores:[["I2",372,"restitue"]],rfin:[["I2",345,"libre"]],lib:[["I2",372,"libère la machine"]],o15:[["I3",490,"appelle le 15"]],omed:[["I3",490,"appelle le médecin"]],rsam:[["I3",295,"libre"]],rmed:[["I3",295,"médecin en ligne"]],saed:[["L",60,"parle au médecin"]],
+ oag2:[["A2",-88,"tire le paravent"]],rpar:[["A2",-60,"rassure les patients"]],acc:[["A2",535,"accueille le SAMU"]],dsa:[["A1",230,"pose le DSA"]],gli:[["A1",215,"plan dur"]],scp:[["A1",245,"branche le scope"]],ecart:[["L",60,"fait écarter"]],choc:[["L",160,"choque puis masse",1]],adr:[["I3",295,"prépare l’adrénaline"]],bavu:[["I2",78,"tient le masque"],["A1",28,"presse le ballon"]],
+ solg:[["I2",250,"aide à glisser"],["I3",300,"aide à glisser"]],plb:[["I2",250,"transfert"],["I3",300,"transfert"]],tren:[["I3",300,"surélève les jambes"]],pls:[["L",75,"voies aériennes"]],o2:[["A1",40,"O₂ et scope"]],
+ uf:[["I2",372,"arrête l’UF"]],bol:[["I2",372,"bolus"]],surv:[["I3",100,"reprend la tension"]],inst:[["I3",100,"installe"]],cst:[["I2",250,"constantes"]],ecg:[["I2",215,"pose l’ECG"]],trop:[["I2",250,"prélève"]],stop:[["I2",372,"arrête la dialyse"]],ana:[["I2",250,"Anapen"]],pos:[["A1",40,"O₂ et scope"]],rem:[["I3",300,"remplissage"]],med:[["I3",490,"appelle le médecin"]]};
+const PERS=["L","I2","I3","A1","A2"],NOMC={L:"Vous",I2:"Léa",I3:"Hugo",A1:"Moana",A2:"Tino"};
+function equipe(q,seq){const ap=seq.some(k=>q.fx[k]==="aid"),la=!q.fx.includes("eqp")||seq.some(k=>q.fx[k]==="eqp"),E={L:{x:60,t:"leader"},I2:{x:345,t:"disponible"},I3:{x:295,t:"disponible"},A1:{x:-38,t:"disponible"},A2:{x:-84,t:"disponible"}};
+ let choque=null;seq.forEach((k,i)=>{const x=q.fx[k];(QUI[x]||[]).forEach(([w,px,t,m])=>{if(m)PERS.forEach(p=>{if(E[p].m&&p!==w)E[p].m=0});if(x==="choc"&&PERS.some(p=>p!=="L"&&E[p].m)){w="L"}if(w==="L"&&!m&&E.L.m&&!["relm"].includes(x)){E.L.n=t;return}E[w]={x:px,t,m:m||0}})});
+ PERS.forEach(p=>{if(p==="I2"&&(q.init||[]).includes("restit")&&!la){E[p].x=372;E[p].t="restitue"}else if(p!=="L"&&!la){E[p].h=1;E[p].t=ap?"arrive…":"pas encore prévenu"+(p==="I2"||p==="A1"?"e":"")}});
+ const der=seq.length?(QUI[q.fx[seq[seq.length-1]]]||[]).map(a=>a[0]):[];der.forEach(p=>E[p].on=1);return E}
+function staffRender(q,seq){const g=$("#team"),sv=$("#psv"),ch=document.querySelectorAll(".staff");if(!g)return;if(q.pub==="Agent"){ch.forEach(c=>c.innerHTML="");return}
+ sv.classList.add("neo");
+ if(!g.children.length)g.innerHTML=PERS.map(p=>`<g class="pp2" data-p="${p}"><g class="cp"><circle cx="0" cy="62" r="10" fill="${SKIN[p]}" stroke="#0b1c2b"/><path d="M-10 62 Q-11 50 0 50 Q11 50 10 60 Q2 56 -10 62Z" fill="${HAIR[p]}"/><rect x="-11" y="73" width="22" height="38" rx="7" fill="${p[0]==="A"?"#4a90d9":"#fff"}"/><rect x="-9" y="108" width="8" height="60" rx="3" fill="${p[0]==="A"?"#2f6fb5":"#dfe6ec"}"/><rect x="1" y="108" width="8" height="60" rx="3" fill="${p[0]==="A"?"#2f6fb5":"#dfe6ec"}"/>${p==="L"?'<rect x="-13" y="80" width="26" height="6" rx="2" fill="#ffc83d"/>':""}</g><text y="45" class="pn2">${NOMC[p]}</text></g>`).join("");
+ const E=equipe(q,seq),f=sv.classList,sol=f.contains("floor");f.toggle("agmass",PERS.some(p=>E[p].m&&p[0]==="A"));
+ [...g.children].forEach(el=>{const p=el.dataset.p,e=E[p],mx=sol?(q.pv==="sol"?160:q.pv==="fr"?130:85):160;el.style.transform=`translate(${e.m?mx:e.x}px,${e.m?(sol?20:-46):0}px)`;el.style.opacity=e.h?0:1;el.classList.toggle("mm",!!e.m);el.classList.toggle("on",!!e.on)});
+ const h=PERS.filter(p=>p!=="A2"||q.fx.includes("oag2")).map(p=>`<span class="ch ${p[0]==="A"?"ag":"id"}${E[p].on?" on":""}${E[p].h?" ab":""}"><b>${NOMC[p]}</b> ${E[p].t}</span>`).join("");ch.forEach(c=>c.innerHTML=h)}
 function posRender(q,seq,cap){const sv=$("#psv");if(!sv)return;const f=posFlags(q,seq),last=seq.length?q.fx[seq[seq.length-1]]:"";
  const nb=!q.bil||!Object.keys(q.bil).length;sv.setAttribute("class",`psv sc-${q.pv} ${/^(bn|br|bc|bnr)$/.test(last)?"on-"+(last==="bnr"?"br":last):""}${f.has("bR")&&q.bil&&q.bil.r&&q.bil.r[1]==="ok"?" respi":""}${q.bil&&q.bil.r&&q.bil.r[1]==="bad"||!nbil(q)?" acr":""} ${[...f].join(" ")}${BUB[last]?" bub":""}${nb?" nobil":""}`);bulles(q,seq,last);
  $("#pScr").textContent=f.has("libre")?"LIBÉRÉE":f.has("deb")?"ARRÊT":f.has("restit")?"RESTITUTION":"DIALYSE";
- scopeVals(q);const B=q.bil||{};[["N","bN","n"],["R","bR","r"],["C","bC","c"]].forEach(([L,fl,k])=>{const e=$("#b"+L),v=B[k];
+ scopeVals(q);staffRender(q,seq);const B=q.bil||{};[["N","bN","n"],["R","bR","r"],["C","bC","c"]].forEach(([L,fl,k])=>{const e=$("#b"+L),v=B[k];
   if(f.has(fl)&&v){const pc=k==="c"&&seq.some(i=>q.fx[i]==="pouls1")&&!seq.some(i=>q.fx[i]==="bc");e.textContent=`${L} : ${pc?"pouls cherché 1 min…":v[0]}`;e.setAttribute("class","bl "+(pc?"bad":v[1]))}
   else{e.textContent=v?`${L} : ?`:"";e.setAttribute("class","bl")}});
  $("#pCap").textContent=cap||(seq.length?`Étape ${seq.length} : ${q.items[seq[seq.length-1]]}`:"Touchez les actions : la scène suit vos choix, dans votre ordre.")}
@@ -889,30 +1095,39 @@ function posViz(sc){
  const obt=`<g class="obt"><rect x="23" y="96" width="20" height="70" rx="8" fill="#f7fafc" stroke="#9aa8b3"/><path d="M23 108 q0 -12 10 -12 q10 0 10 12z" fill="#dfe6ec" stroke="#9aa8b3"/><rect x="29" y="86" width="8" height="10" fill="#8795a1"/><path d="M26 86 q7 -14 14 0" fill="none" stroke="#333" stroke-width="3"/><circle cx="43" cy="89" r="5" fill="#fff" stroke="#333" stroke-width="1.5"/><path d="M43 89 l2 -3" stroke="#d2302a"/><text x="33" y="138" text-anchor="middle" style="font:800 10px Archivo,sans-serif" fill="#22384a">O₂</text></g>`;
  const cart=`<g class="cart"><rect x="-66" y="108" width="50" height="52" rx="4" class="cbody"/><path d="M-66 125 h50 M-66 142 h50" class="cdr"/><circle cx="-58" cy="164" r="5" class="frame"/><circle cx="-24" cy="164" r="5" class="frame"/><rect x="-62" y="96" width="24" height="12" rx="2" class="cdsa"/><rect x="-14" y="70" width="7" height="94" rx="2" class="plank cplank"/></g>`;
  const bil=`<g class="bil"><rect x="306" y="-36" width="154" height="46" rx="6"/><text x="313" y="-22" id="bN" class="bl">N : ?</text><text x="313" y="-8" id="bR" class="bl">R : ?</text><text x="313" y="6" id="bC" class="bl">C : ?</text></g>`;
- return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-112 -40 672 226" class="psv sc-${sc}" id="psv" aria-hidden="true">${wall}<line x1="-112" y1="168" x2="560" y2="168" class="floor"/><g class="door"><rect x="456" y="40" width="6" height="128"/><text x="470" y="34">Entrée</text></g><g class="amb"><rect x="472" y="108" width="62" height="48" rx="4" class="ab"/><path d="M534 122 h16 l8 12 v22 h-24z" class="ab"/><rect x="472" y="124" width="62" height="6" class="ar"/><path d="M498 113 v12 M492 119 h12" class="ax"/><circle cx="488" cy="160" r="7" class="aw"/><circle cx="540" cy="160" r="7" class="aw"/><circle cx="500" cy="104" r="5" class="gyro"/></g><g class="smur"><g><circle cx="500" cy="62" r="9"/><rect x="491" y="73" width="18" height="36" rx="6"/><rect x="492" y="108" width="7" height="60" rx="3"/><rect x="501" y="108" width="7" height="60" rx="3"/></g><g><circle cx="524" cy="62" r="9"/><rect x="515" y="73" width="18" height="36" rx="6"/><rect x="516" y="108" width="7" height="60" rx="3"/><rect x="525" y="108" width="7" height="60" rx="3"/></g></g><g class="scr"><rect x="-108" y="70" width="34" height="98" rx="3"/><path d="M-100 70 v98 M-91 70 v98 M-82 70 v98"/></g>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${obt}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}${pt}${bil}</svg>
- <div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span><span><i class="k6"></i>SAMU</span></div>
+ return `<div class="viz pos"><p class="pbub" id="pBub"></p><svg viewBox="-112 -40 672 226" class="psv sc-${sc}" id="psv" aria-hidden="true">${wall}<line x1="-112" y1="168" x2="560" y2="168" class="floor"/><g class="door"><rect x="456" y="40" width="6" height="128"/><text x="470" y="34">Entrée</text></g><g class="amb"><rect x="472" y="108" width="62" height="48" rx="4" class="ab"/><path d="M534 122 h16 l8 12 v22 h-24z" class="ab"/><rect x="472" y="124" width="62" height="6" class="ar"/><path d="M498 113 v12 M492 119 h12" class="ax"/><circle cx="488" cy="160" r="7" class="aw"/><circle cx="540" cy="160" r="7" class="aw"/><circle cx="500" cy="104" r="5" class="gyro"/></g><g class="smur"><g><circle cx="500" cy="62" r="9"/><rect x="491" y="73" width="18" height="36" rx="6"/><rect x="492" y="108" width="7" height="60" rx="3"/><rect x="501" y="108" width="7" height="60" rx="3"/></g><g><circle cx="524" cy="62" r="9"/><rect x="515" y="73" width="18" height="36" rx="6"/><rect x="516" y="108" width="7" height="60" rx="3"/><rect x="525" y="108" width="7" height="60" rx="3"/></g></g><g class="scr"><rect x="-108" y="70" width="34" height="98" rx="3"/><path d="M-100 70 v98 M-91 70 v98 M-82 70 v98"/></g>${mach}${scope}${sc==="lit"?lit:""}${sc==="fr"?wc:""}${bed}${bra}${obt}${cart}${man(-38,"agent")}${man(60,"ide1")}${man(362,"ide2")}<g id="team"></g>${pt}${bil}</svg>
+ <div class="staff"></div><div class="plg"><span><i class="k1"></i>IDE</span><span><i class="k2"></i>Agent</span><span><i class="k3"></i>Chariot d’urgence</span><span><i class="k4"></i>Machine de dialyse</span><span><i class="k5"></i>Bilan N · R · C</span><span><i class="k6"></i>SAMU</span></div>
  <p class="hcap" id="pCap"></p><div class="tlb" id="pTb" hidden><span id="pT1">0:00</span><div class="tlt"><i id="pTl"></i></div><span id="pT2">0:00</span></div>
  <div class="pbtns" id="pBt" hidden><button class="replay" id="pPlay">▶ Rejouer la scène</button><button class="replay" id="pMine">↺ Rejouer mon ordre</button></div></div>`}
 /* ---------- FILM : la salle en haut, la BD au milieu, le rouleau des actions en bas ---------- */
 let CIN=null;
 const maSeq=()=>(S.sv&&S.sv[S.i]?S.sv[S.i].sel:S.sel).slice();
-function filmClose(){if(!CIN)return;clearTimeout(CIN.t);const sv=$("#psv"),b=$("#pBub");CIN=null;if(sv&&b)b.after(sv);const f=$("#film");if(f)f.hidden=true;document.body.style.overflow=""}
+function filmClose(){if(!CIN)return;const sv=$("#psv"),b=$("#pBub");CIN=null;chut();if(sv&&b)b.after(sv);const f=$("#film");if(f)f.hidden=true;document.body.style.overflow=""}
 function film(q,mode){filmClose();let f=$("#film");
- if(!f){f=document.createElement("div");f.id="film";f.setAttribute("role","dialog");f.setAttribute("aria-label","La scène rejouée");document.body.appendChild(f);f.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||!CIN)return;const a=b.dataset.f;
-  if(a==="x")return filmClose();if(a==="m"||a==="s")return film(CIN.q,a);
-  if(a==="p"){CIN.on=!CIN.on;if(CIN.on&&CIN.k>=CIN.seq.length)CIN.k=0;return CIN.on?filmStep(CIN.k||1):(clearTimeout(CIN.t),filmUI())}
-  CIN.on=false;filmStep(Math.max(1,Math.min(CIN.seq.length,CIN.k+(a==="+"?1:-1))))});
+ if(!f){f=document.createElement("div");f.id="film";f.setAttribute("role","dialog");f.setAttribute("aria-label","La scène rejouée et le compte rendu");document.body.appendChild(f);
+  f.addEventListener("click",e=>{if(!CIN)return;const li=e.target.closest(".fr li");if(li)return filmStep([...li.parentNode.children].indexOf(li)+1);
+   const b=e.target.closest("[data-f]");if(!b)return;const a=b.dataset.f;
+   if(a==="x")return filmClose();if(a==="n"){filmClose();return next()}if(a==="m"||a==="s")return film(CIN.q,a);
+   if(a==="p"){CIN.on=!CIN.on;if(!CIN.on){chut();$("#film .fb").querySelectorAll(".bc").forEach(x=>x.classList.add("vu"));return filmUI()}if(CIN.fin)CIN.k=1;return filmStep(CIN.k||1)}
+   filmStep(Math.max(1,Math.min(CIN.seq.length,CIN.k+(a==="+"?1:-1))))});
+  f.addEventListener("input",e=>{if(CIN&&e.target.matches("input"))filmStep(+e.target.value)});
   f.addEventListener("keydown",e=>{if(e.key==="Escape")filmClose()})}
- const seq=mode==="m"?maSeq():q.ans;
- f.innerHTML=`<div class="fh"><button data-f="s" class="${mode==="s"?"on":""}">Ordre suggéré</button><button data-f="m" class="${mode==="m"?"on":""}">Mon ordre</button><button data-f="x" class="fx" aria-label="Fermer et voir la correction">✕ Correction</button></div><div class="fs viz"></div><div class="fb" aria-live="polite"></div><div class="fr"><ol>${seq.map((k,i)=>`<li class="${q.ans.includes(k)?"":"ko"}"><b>${i+1}</b><span>${T(q.items[k])}</span></li>`).join("")}</ol></div><div class="fc"><button data-f="-" aria-label="Action précédente">◀</button><button data-f="p" class="pp"></button><button data-f="+" aria-label="Action suivante">▶</button></div>`;
- f.hidden=false;document.body.style.overflow="hidden";f.querySelector(".fs").appendChild($("#psv"));CIN={q,seq,k:0,on:true,t:0};f.querySelector(".fx").focus({preventScroll:true});filmStep(1)}
-function filmUI(){const p=$("#film .pp");if(p)p.textContent=CIN.on?"❚❚ Pause":CIN.k>=CIN.seq.length?"↻ Revoir":"▶ Lecture"}
-function filmStep(k){if(!CIN||!$("#psv"))return;clearTimeout(CIN.t);const {q,seq}=CIN,n=seq.length;CIN.k=k;const x=q.fx[seq[k-1]],d=dia(q,x);
+ toastOff();const seq=mode==="m"?maSeq():q.ans;adapte(q,seq);
+ f.innerHTML=`<div class="fh"><button data-f="s" class="${mode==="s"?"on":""}">Ordre suggéré</button><button data-f="m" class="${mode==="m"?"on":""}">Mon ordre</button><button type="button" class="sonB">${SON?"🔊 Son":"🔇 Muet"}</button><button data-f="x" class="fx" aria-label="Fermer la scène">✕</button></div><div class="fs viz"></div><div class="staff"></div><div class="fb"></div><div class="fr"><ol>${seq.map((k,i)=>`<li class="${q.ans.includes(k)?"":"ko"}"><b>${i+1}</b><span>${T(q.items[k])}</span></li>`).join("")}</ol></div><h2 class="crt">Compte rendu</h2><div class="cr"></div><div class="fc"><input type="range" min="1" max="${seq.length}" value="1" aria-label="Avancer ou reculer dans la scène"><button data-f="-" aria-label="Action précédente">◀◀</button><button data-f="p" class="pp"></button><button data-f="+" aria-label="Action suivante">▶▶</button><button data-f="n" class="nx">${answered().every(Boolean)?"Score":"Suivante"}</button></div>`;
+ /* compte rendu : copie de la correction, résultat et ordre à gauche, explications à droite */
+ const src=$("#fb .fbx"),cr=f.querySelector(".cr"),me=maSeq(),li=(t,a,c)=>a.length?`<div class="crl ${c}"><b>${t}</b><ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:"";
+ if(src){const g=s=>src.querySelector(s),tard=[...new Map(delayed(q,me).filter(([a])=>!auto(q,a)).map(([a,b])=>[a,`${q.items[a]} <small>(placée après « ${q.items[b]} »)</small>`])).values()],
+  ss=secSaute(q,me),oub=q.ans.filter(k=>!me.includes(k)&&!auto(q,k)&&!(ss&&q.fx[k]==="sec")).map(k=>q.items[k]),ev=me.filter(k=>!q.ans.includes(k)).map(k=>q.items[k]);
+  cr.innerHTML=T(`<div class="${src.className}"><div class="cg"><div><p class="crs">${g(".pts").textContent}</p>${ss?li("À rappeler au débriefing",["Sécuriser le patient tôt, avant de lancer la restitution"],"o"):""}${li("Oubliées",oub,"o")}${li("Faites trop tard",tard,"t")}${li("À éviter",ev,"e")}${!oub.length&&!ev.length&&!tard.length?"<p><b>Toutes les actions sont là, dans un ordre logique.</b></p>":""}${g(".key")?g(".key").outerHTML:""}</div><div>${bEcout("e","Écouter l’explication",vE(q))}${g(".ex").outerHTML}</div></div></div>`)}
+ f.hidden=false;f.scrollTop=0;document.body.style.overflow="hidden";f.querySelector(".fs").appendChild($("#psv"));CIN={q,seq,k:0,on:true,fin:false,h:0};f.querySelector(".fx").focus({preventScroll:true});filmStep(1)}
+function filmUI(){const p=$("#film .pp");if(p)p.textContent=CIN.on?"❚❚ Pause":CIN.fin?"↻ Revoir":"▶ Lire"}
+function filmStep(k){if(!CIN||!$("#psv"))return;chut();const {q,seq}=CIN,n=seq.length,c=CIN;c.k=k;c.fin=false;const i=seq[k-1],x=q.fx[i],d=dia(q,x),fb=$("#film .fb");
  posRender(q,seq.slice(0,k));
- $("#film .fb").innerHTML=d?bd(q,x,CIN.on):`<div class="bd n1"><figure class="bc act"><figcaption>${q.ans.includes(seq[k-1])?"Action":"À éviter"}</figcaption><p class="solo">${T(q.items[seq[k-1]])}</p></figure></div>`;$("#film .fb").scrollTop=0;
- const ol=$("#film .fr ol"),li=ol.children[k-1];[...ol.children].forEach((e,i)=>{e.classList.toggle("cur",i===k-1);e.classList.toggle("fait",i<k-1)});
- ol.style.transform=`translateY(${$("#film .fr").clientHeight/2-li.offsetTop-li.offsetHeight/2}px)`;
- if(CIN.on){if(k<n)CIN.t=setTimeout(()=>filmStep(k+1),(d?d.length:1)*1700+1600);else CIN.t=setTimeout(()=>{if(CIN){CIN.on=false;filmUI()}},(d?d.length:1)*1700+800)}
+ fb.innerHTML=d?bd(q,x,c.on):`<div class="bd n1"><figure class="bc act" data-w="N" data-t="${esc(q.items[i])}" data-y=""><figcaption>${q.ans.includes(i)?"Action":"À éviter"}</figcaption><p class="solo">${T(q.items[i])}</p></figure></div>`;
+ c.h=Math.max(c.h,fb.firstChild.offsetHeight);fb.style.minHeight=c.h+"px";
+ const ol=$("#film .fr ol"),li=ol.children[k-1];[...ol.children].forEach((e,j)=>{e.classList.toggle("cur",j===k-1);e.classList.toggle("fait",j<k-1)});
+ ol.style.transform=`translateY(${$("#film .fr").clientHeight/2-li.offsetTop-li.offsetHeight/2}px)`;$("#film .fc input").value=k;
+ if(c.on)jouer(q,fb,()=>{if(CIN!==c)return;if(k<n)filmStep(k+1);else{c.on=false;c.fin=true;filmUI()}});
  filmUI()}
 function posAfter(q){const b=$("#pBt");if(!b)return;b.hidden=false;
  $("#pPlay").onclick=()=>film(q,"s");
@@ -921,7 +1136,7 @@ let metro=null;
 function startMetro(){const h=$("#heart"),c=$("#mc"),m=$("#ms");if(!h)return;let n=0,ins=0;
  metro=setInterval(()=>{if(n<30){n++;c.textContent=n;m.textContent=(n>1?"compressions":"compression")+" · rythme 110 / min";h.classList.add("b");setTimeout(()=>h.classList.remove("b"),140)}
  else{ins++;c.textContent=ins<=2?"2":"…";m.textContent="insufflations (1 seconde chacune)";if(ins>=4){n=0;ins=0}}},545)}
-function stopMetro(){toastOff();filmClose();if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null;cancelAnimationFrame(posR);PQ=null}
+function stopMetro(){chut();toastOff();filmClose();if(metro){clearInterval(metro);metro=null}clearTimeout(hemoT);cancelAnimationFrame(hemoR);HQ=null;cancelAnimationFrame(posR);PQ=null}
 
 function hint(q){return q.hint||({qcu:"Une seule réponse.",qcm:"Plusieurs réponses possibles.",order:"Touchez les actions dans l’ordre. Dans votre séquence : glissez ⠿ pour monter ou descendre une action, touchez-la pour la retirer.",match:"Choisissez une réponse pour chaque ligne."})[q.type]}
 function chips(q,mod){return `<div class="chips"><span class="chip t">${q.th}</span>${q.type==="order"?'<span class="chip p">Priorisation</span>':""}${mod===2?`<span class="chip">${q.pub==="IDE"?"Pour les IDE":q.pub==="Agent"?"Rôle de l’agent":"Pour tous"}</span>`:""}</div>`}
@@ -938,11 +1153,11 @@ function disp(q){const n=q.opts.length,id=[...Array(n).keys()],good=q.type==="qc
 const useSeg=q=>q.multi||(q.cols.length<=4&&q.cols.every(c=>c.length<16));
 function body(q){
  if(q.type==="qcu"||q.type==="qcm")return `<div class="opts">${disp(q).map((k,p)=>`<button class="opt" data-o="${k}"><span class="lt">${L[p]}</span><span>${q.opts[k]}</span></button>`).join("")}</div>`;
- if(q.type==="order")return `<div class="ord"><div><p class="lab">${progressif(q)?"Que pouvez-vous faire maintenant ?":"Propositions"}</p><div id="pool">${S.ord.map(k=>`<button class="pi" data-p="${k}"${!progressif(q)||affiche(q,S.sel||[]).includes(k)?"":" hidden"}>${q.items[k]}</button>`).join("")}</div>${progressif(q)?`<p class="hint" id="poolH" style="margin:8px 0 0">D’autres actions apparaîtront selon vos choix.</p>`:""}</div><div><p class="lab" id="seqLab">Ma séquence</p><ol id="seq"></ol></div></div>`;
+ if(q.type==="order")return `<div class="ord"><div><p class="arrh" id="arrH" hidden></p><p class="lab">${progressif(q)?"Que pouvez-vous faire maintenant ?":"Propositions"}</p><div id="pool">${S.ord.map(k=>`<button class="pi" data-p="${k}"${!progressif(q)||affiche(q,S.sel||[]).includes(k)?"":" hidden"}>${q.items[k]}</button>`).join("")}</div>${progressif(q)?`<p class="hint" id="poolH" style="margin:8px 0 0">D’autres actions apparaîtront selon vos choix.</p>`:""}</div><div class="seqbox"><button type="button" class="sqx">✓ Fermer</button><p class="lab" id="seqLab">Ma séquence</p><ol id="seq"></ol></div></div>`;
  if(q.type==="match")return q.rows.map((r,i)=>`<div class="mrow"><p>${r}</p>${useSeg(q)?`<div class="seg${q.multi?" multi":""}">${q.cols.map((c,j)=>`<button data-r="${i}" data-c="${j}">${c}</button>`).join("")}</div>`:`<div><select data-r="${i}"><option value="-1">Choisir…</option>${q.cols.map((c,j)=>`<option value="${j}">${c}</option>`).join("")}</select></div>`}</div>`).join("");
 }
 
-function show(id){for(const x of ["quiz","res","cor","who"])$("#"+x).hidden=x!==id}
+function show(id){if(id!=="quiz"){const t=$("#tst");if(t)t.hidden=true;document.body.classList.remove("dk")}for(const x of ["quiz","res","cor","who"])$("#"+x).hidden=x!==id}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function head(m,pre){document.body.classList.add("inq");$("#homeHead").hidden=true;$("#quizHead").hidden=false;$("#qhTitle").textContent=(pre||"")+M[m].t;$("#qhSub").textContent=M[m].s}
 
@@ -965,22 +1180,45 @@ $("#whoF").addEventListener("submit",e=>{e.preventDefault();
  S={m:mm,i:0,res:[],t0:new Date()};show("quiz");showQ()});
 
 function showQ(){
- stopMetro();S.sl=0;const m=M[S.m],q=m.qs[S.i],c=$("#card");
+ document.body.classList.remove("sqo");stopMetro();if(PAQUET)paquet().catch(()=>{});S.sl=0;const m=M[S.m],q=m.qs[S.i],c=$("#card");
  S.sv=S.sv||{};const sv=S.sv[S.i];
  S.sel=sv?JSON.parse(JSON.stringify(sv.sel)):q.type==="qcu"?null:q.type==="match"?q.rows.map(()=>q.multi?[]:-1):[];S.done=false;
  if(q.type==="order")S.ord=sv?sv.ord:shuffle(q.items.map((_,k)=>k));
  $("#qn").textContent=`${S.i+1} / ${m.qs.length}`;
  const nt=S.notice;S.notice="";
- c.className="card split"+(q.viz==="pos"?" stk":"");c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m)+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+(q.opas?`<ol class="opas">${OPAS.map(x=>`<li>${x}</li>`).join("")}</ol>`:"")+(ID.r==="agent"&&q.aide?`<details class="cdp"><summary>💡 Un coup de pouce</summary><p>${q.aide}</p></details>`:"")+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
+ c.className="card split"+(q.viz==="pos"?" stk":"")+(progressif(q)?" prog":"");c.innerHTML=T(`<div class="qL">`+(nt?`<p class="notice">${nt}</p>`:"")+chips(q,S.m).replace(/<\/div>$/,bEcout("q","Écouter",vQ(q))+"</div>")+(q.cas?`<div class="cas">${q.cas}</div>`:"")+`<h2 class="qt">${q.q}</h2><p class="hint">${hint(q)}</p>`+(q.opas?`<ol class="opas">${OPAS.map(x=>`<li>${x}</li>`).join("")}</ol>`:"")+(ID.r==="agent"&&q.aide?`<details class="cdp"><summary>💡 Un coup de pouce</summary><p>${q.aide}</p></details>`:"")+viz(q.viz,q)+`</div><div class="qR"><div id="ans">${body(q)}</div><div id="fb"></div><div class="act"><button class="btn" id="val" disabled>Valider</button></div></div>`);
  void c.offsetWidth;c.classList.add("in");
  if(q.viz==="metro")startMetro();
  if(q.viz==="hemo")startHemo(q);
  if(q.viz==="pos")posRender(q,S.sel);
  $("#val").onclick=()=>S.done?next():validate();
+ dockMaj();
  if(sv){replie(q);renderSel();validate(true)}
  renderNav();
  window.scrollTo({top:$("#quiz").offsetTop-10,behavior:"smooth"});
 }
+/* ---------- VOIX : fichiers audio/<id>.mp3 ; id calculé à partir de « rôle|texte ».
+   Si un texte change, sa voix disparaît (silence) jusqu'à la prochaine génération. ---------- */
+const AUD=new Set("10xla533sl 11ss8i2v5xl 11xht4m6083 1264l5vkmdv 127ma6x2b57 12ho78uwrgn 12uoha2qe6t 13tecv1oa1g 13vmvbliw9d 15nb9a0hbao 15qti6siwm9 160c4eq27v5 16cq47rzpnc 16d382x82lu 16jpw9pwdbr 16mj1uiensf 16o4ywkuoth 16uews9rctm 16zopvkfuww 170sox0u2p0 17ct3vid1kx 17xkj16x1yf 186snnbybfn 18gitvfazba 195wk48g3lm 19agstv5zm5 19pra70olj8 19t3rm4hr53 19u4bld7nmg 1a56uv5wwc1 1b7hf12nx0u 1b90boin8xj 1bi7j31ctps 1bp69ak07cg 1btp3rcmoqy 1c8dklbvgpv 1ca63mcdtsa 1cadwalj1ql 1cgm6zbluvk 1ct0v24z87n 1djta2pcojs 1ds0ugpg1b9 1dse2le5fkk 1e1sntxadap 1enppctblai 1f77a30wnz6 1fev573pmku 1fzpiq78f72 1g2ptx7qag4 1gelujpocpu 1gneyg4j7ug 1h87csu7f37 1hehyqmul3x 1hx0pcbhkhu 1i6jt46tq38 1ibsf8dm3ay 1is7dbf59lg 1j8ovb9d35c 1jign4s956 1jikf5po7u1 1jz5wwxo93k 1jzrg7dbkdt 1jzxhjn6m0p 1k4jeusmocv 1kudru1xf4n 1ldof5aa3fu 1lkbirmaif7 1lle1es1neu 1lq4sic5j8w 1maahzsabup 1mmrh33503z 1ne49os36o6 1ngdjwssjf6 1nkg9ym8qls 1o4zewbdega 1op5khmwh05 1pi4l1g7c49 1ppc5snmi0b 1pr7jku0vqj 1qsif5ehza5 1r3zfrzl7ej 1rg0oh3de4j 1rrqb039i47 1rskomk296y 1s2t630je6j 1s8x0h65t7q 1t2c6ic6c9s 1t2mszsealh 1td1l3gsj2t 1tgrx9l974r 1tiglco7v0i 1tvp832g4xs 1u860230t2b 1u8r2lnsywu 1uzrws28a3v 1vdf2831u3t 1vkgvlqo26a 1vy8anckc9a 1w1qtnui5x0 1wtx6btc4ug 1xejdnjaye8 1xvf0v0114s 1xvhjggf8ab 1xx6qes6f9l 1y0olkr3lma 1yeouv22jpq 1yfaqaocrwc 1z54h62mm0u 1za43ek6jex 203b0w300x6 20br5v4x19f 20ymol3p8kq 214skkyciv8 218pr2a6u5 222meqq7vqv 224bi9k3r81 22lc5ftiph0 22u9ewrypkd 23dq0eb3wp9 23fqh8qfazt 23fzh7753jw 23twerqy0a0 242njxyhncm 247csh9rv4l 249996oum4n 24ov80mzknp 25lutwdmn8i 25q6b3c4at1 26nayyk85n3 26qfe8x2qtg 27783b531f5 27bqqcywizz 27ckst6ica0 296zdwuqm9c 29n5frtbc27 2a3gjqkvbqw 2afo41dlygv 2aq6rzao3y1 2axjzdugwxm 2bslc6br6v 2c201hb2akm 2c3uu2lke67 2chwcj1x26o 2ci2u8iedjj 2cm2uqwdq7o 2czcglutw5h 2dgnmywkyxc 2e1wfkrj1hs 2ewj1nl799t 2flkb3spveh 2fpnzi6ea6e 2g3mihct1g6 2gh97qz6b6m 3dg8c8f4ke 3gsqjiratm 4bm7evm621 5100qvxgms 5bx9c3ke8z 5uaub8kx5f 649bcjfo6q 6fi885c0uv 6kuw2hk38a 7285jiklpj 79efedm3f4 79ny1kcufy 7tf70axvfy 7vm7gfqc0i 83njj42p8w 8vji2x83w5 8z8t20cutm 9ae0g5xk08 arypbptjhp bq3f5ogwg5 bub7jivk0g c79p80icz7 cd6rva4c1h cxgmatjgcm dcadieooj dibhbjb2u8 dndoepryc9 efw9fyu6ut enfbe916si esihgmc9e1 euqsg227h0 f6pkwsm0dd fauiaknpxe g675qn9smg gee5qolxq1 gkfwao562s gsmrcexfdm has61xcv1c hqhaig93su i3m4gsxrhy ic6wvr2if8 j1yivnnhju j5nmv1wii1 jpqoy0unpk js2gwimbj2 khj7tcyrba krl47ut98c ku7x4v3qch kxpjxkufo3 l2snee8lp3 lcs5hd7cb0 lxlqc2iuys m45zbvf0f1 mgbkk4hngz njjs3oj0uh nysyuebwcb o8ud9re2r3 ocfa9jwkxl ocqy8e76o3 ogoq3sklvp olg26s0psx orkeljrjo8 pissjnz7y0 pkeqymrtec q1ian3nre8 qw9gtg50tk r9hoefhj51 rz4w1gpp6g swjhcsw29d sxbw0dgn8o t214qw54dh u1jbteif0l u51n7tcpq uck6v4ftbi uizh6j1vuw uoycz6sp9c uwmbqtkrbz v8pouc60bh vdfih944p9 vr90cu4ik9 vwecebgord w0ejy8ej3f w87bvl7kkt wiuplysd9f wj64jmhzg9 wmbzamppgs womqua4v2o wsqzx929pw xkqkmmq9gv ymbncoa6h3 yyqrlhbmxc z4sbhtk17y zjjm8gquw8 zsjybs4xmw".split(" "));
+const vid=(r,t)=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of r+"|"+t){const x=c.codePointAt(0);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const brut=h=>{const d=document.createElement("div");d.innerHTML=String(h).replace(/<br>|<\/li>|<\/p>/g,". ").replace(/<li>/g," ");return d.textContent.replace(/([.!?:;…])(\s*\.)+/g,"$1").replace(/\s+/g," ").trim()};
+const vQ=q=>brut((q.cas?q.cas+". ":"")+q.q),vE=q=>brut(q.expl+(q.key?" <p>À retenir : "+q.key+"</p>":""));
+let SON=true;try{SON=localStorage.getItem("pq-son")!=="0"}catch(_){}
+/* vitesse : VD = dialogues d’urgence, VN = lecture des questions et explications (1 = normale) */
+const VD=1.4,VN=1.15;
+let VQ=0,VT=0,AU=null;
+function chut(){VQ++;clearTimeout(VT);if(AU)AU.pause();document.querySelectorAll(".ecout.lit").forEach(b=>{b.classList.remove("lit");b.textContent=b.dataset.t})}
+function dire(r,t,fin,force){const n=VQ,id=vid(r,t),ok=()=>{if(n===VQ&&fin)fin()},muet=()=>{if(n!==VQ)return;clearTimeout(VT);VT=setTimeout(ok,force?0:Math.max(900,t.length*38))};
+ if(!(SON||force)||!AUD.has(id))return muet();
+ AU=AU||new Audio();AU.onended=ok;AU.onerror=muet;const lire=u=>{if(n!==VQ)return;const v=r==="N"||r==="D"?VN:VD;AU.defaultPlaybackRate=v;AU.src=u;AU.playbackRate=v;const p=AU.play();if(p)p.catch(muet)};
+ if(!PAQUET)return lire("audio/"+id+".mp3");paquet().then(j=>lire("data:audio/mpeg;base64,"+j[id])).catch(muet)}
+/* site GitHub : un fichier mp3 par réplique ; aperçu Claude : toutes les voix dans voix.json */
+const PAQUET=!/github\.io$/.test(location.hostname)&&location.protocol!=="file:";let PQ1=null;const paquet=()=>PQ1=PQ1||fetch("voix.json").then(r=>r.json()).catch(e=>{PQ1=null;throw e});
+const bEcout=(v,t,txt)=>AUD.has(vid("N",txt))?`<button type="button" class="ecout" data-v="${v}" data-t="🔊 ${t}">🔊 ${t}</button>`:"";
+document.addEventListener("click",e=>{
+ if(e.target.closest(".sonB")){SON=!SON;try{localStorage.setItem("pq-son",SON?"1":"0")}catch(_){}if(!SON)chut();document.querySelectorAll(".sonB").forEach(b=>b.textContent=SON?"🔊 Son":"🔇 Muet");return}
+ const b=e.target.closest(".ecout");if(!b||!S||b.matches(".lbd"))return;const lit=b.classList.contains("lit");if(typeof CIN!=="undefined"&&CIN&&CIN.on){CIN.on=false;filmUI()}chut();if(lit)return;
+ const q=M[S.m].qs[S.i];document.querySelectorAll(".bdx .bc").forEach(x=>x.classList.add("vu"));b.classList.add("lit");b.textContent="■ Arrêter";dire("N",b.dataset.v==="q"?vQ(q):vE(q),chut,true)});
 /* ---------- liste des questions à droite ---------- */
 const answered=()=>M[S.m].qs.map((_,i)=>S.res[i]!==undefined);
 function renderNav(){const qs=M[S.m].qs,a=answered(),n=a.filter(Boolean).length;
@@ -996,25 +1234,39 @@ $("#qend").addEventListener("click",()=>{if(!S)return;const left=answered().filt
 function canVal(q){if(q.type==="qcu")return S.sel!==null;if(q.type==="match")return S.sel.every(v=>q.multi?v.length>0:v>=0);return S.sel.length>0}
 /* NEED : une action n'apparaît que si ces actions-là sont déjà dans la séquence
    (ex. pas de consigne sans équipiers appelés et lead pris ; pas de DSA tant que le chariot n'est pas arrivé) */
-const CONS=["aid","lead"],NEED={br:["bn"],bc:["bn"],sec:["bn"],lead:["aid","br"],ores:CONS,o15:CONS,omed:CONS,oagt:CONS,ochar:CONS,oag2:CONS,
- mas:["br"],msol:["br","solg"],solg:["br","aid"],agt:["oagt"],dsa:["agt"],gli:["agt"],bavu:["agt"],rfin:["ores"],plb:["br","aid"],tren:["br"],pls:["br","plb"],o2:["ochar"],
- pouls1:["bn"],relit:["br"],tlit:["br"],arr:["mas"],deb:["bn"],keep:["br"],eat:["bn"]};
+const CONS=["aid","eqp","lead"],NEED={br:["bn"],bc:["bn"],sec:["bn"],lead:["aid","br"],ores:CONS,o15:CONS,omed:CONS,oagt:CONS,ochar:CONS,oag2:CONS,
+ mas:["br"],msol:["br","solg"],solg:["br","aid","eqp"],dsa:["agt"],gli:["agt"],bavu:["agt","rlib"],ins:["rbav"],choc2:["dsa2"],drel:["rsam"],ecart:["dsa"],choc:["ecart"],adr:["rsam"],acc:["rpar","rsam"],lib:["rfin"],saed:["rmed","bc"],relm:["rrel"],plb:["br","aid","eqp"],tren:["bc"],med:["surv"],pls:["br","plb"],o2:["agt"],scp:["agt"],
+ pouls1:["bn"],relit:["br"],tlit:["br"],arr:["mas"],deb:["bn"],keep:["br"],eat:["bn"],ana:["med"],trop:["med"]};
 const NAG={br:["bn"],sec:["bn"],alr:["br"],bf:["alr","aid"],agt:["bf"],solg:["aid","br"],relais:["solg"],samu:["alr"],tlit:["bn"],eat:["bn"],keep:["bn"]},
  NAG2={alr:["sig"],bf:["sig"],agt:["bf"],gli:["agt"],mat:["agt"],relais:["sig"],samu:["alr"],pat:["sig"],deb:["sig"],fam:["sig"]};
 const progressif=q=>q.type==="order"&&q.viz==="pos";
 /* dès la première action touchée, le titre et la consigne disparaissent (la liste ne bouge pas sous le doigt) */
 function replie(q){const c=$("#card"),p=$("#pool");if(!progressif(q)||!p||c.classList.contains("go"))return;const y=p.getBoundingClientRect().top;c.classList.add("go");const d=p.getBoundingClientRect().top-y;if(d)window.scrollBy({top:d,behavior:"instant"})}
-const FAIRE={aid:"appeler à l’aide",lead:"prendre le lead",bn:"vérifier s’il répond",br:"vérifier s’il respire",bnr:"vérifier conscience et respiration",oagt:"envoyer Moana chercher le chariot",ochar:"envoyer Moana chercher le chariot",agt:"que le chariot soit arrivé",ores:"demander la restitution",plb:"transférer sur le lit",solg:"glisser au sol",mas:"commencer le massage",alr:"donner l’alerte",bf:"écouter et répéter la consigne",sig:"vous signaler"};
+const secSaute=(q,sel)=>{if(!q.opas||q.pub!=="IDE")return false;const k=q.fx.indexOf("sec"),r=q.fx.indexOf("ores");return k>=0&&r>=0&&q.ans.includes(r)&&sel.includes(r)&&!sel.includes(k)};
+const FAIRE={aid:"appeler à l’aide",lead:"prendre le lead",bn:"vérifier s’il répond",br:"vérifier s’il respire",bnr:"vérifier conscience et respiration",oagt:"envoyer Moana chercher le chariot",ochar:"envoyer Moana chercher le chariot",agt:"attendre le retour de Moana avec le chariot",ores:"demander la restitution",plb:"transférer sur le lit",solg:"glisser au sol",mas:"commencer le massage",alr:"donner l’alerte",bf:"écouter et répéter la consigne",sig:"vous signaler",med:"appeler le médecin",rfin:"attendre que Léa ait fini la restitution",rsam:"attendre que Hugo ait joint le SAMU",rmed:"attendre que Hugo ait joint le médecin",msol:"commencer le massage",bc:"prendre la tension (bilan cardio)",surv:"reprendre la tension",dsa:"poser le DSA",ecart:"faire écarter tout le monde",lib:"libérer la machine",eqp:"attendre que les équipiers arrivent",rpar:"attendre le retour de Tino",rlib:"attendre que la machine soit libérée",rbav:"attendre que le BAVU soit prêt",rrel:"attendre que Hugo soit prêt",dsa2:"attendre l’analyse du DSA"};
 const MINI=8; /* nombre minimum de propositions affichées */
 /* affichées : les actions possibles, complétées par les prochaines attendues jusqu'à MINI */
-function affiche(q,sel){const v=q.items.map((_,k)=>k).filter(k=>!sel.includes(k)&&dispo(q,k,sel));for(const k of q.ans){if(v.length>=MINI)break;if(!sel.includes(k)&&!v.includes(k))v.push(k)}return v}
+/* le chariot : une fois la consigne donnée, Moana revient toute seule ATTENTE actions plus tard (ou avant, s'il n'y a plus rien d'autre à faire) */
+/* n = nombre d'actions à faire avant que l'équipier revienne (il revient avant s'il n'y a plus rien d'autre à faire) */
+const RET={rlib:{de:["lib"],n:1,t:"Léa libère la machine"},rscp:{de:["scp"],n:1,t:"Moana branche le scope"},rbav:{de:["bavu"],n:1,t:"Léa et Moana préparent le BAVU"},radr:{de:["adr"],n:1,t:"Hugo prépare l’adrénaline"},rrel:{de:["drel"],n:1,t:"Hugo se prépare au relais"},dsa2:{de:["choc"],n:5,t:"2 minutes de RCP avant la prochaine analyse"},eqp:{de:["aid"],n:1,t:"Les équipiers arrivent"},agt:{de:["oagt","ochar"],n:2,t:"Moana va chercher le chariot"},rpar:{de:["oag2"],n:2,t:"Tino installe le paravent"},rsam:{de:["o15"],n:5,t:"Hugo appelle le 15"},rmed:{de:["omed"],n:2,t:"Hugo appelle le médecin"},rfin:{de:["ores"],n:4,t:"Léa restitue"}};
+const srcR=(q,k)=>RET[q.fx[k]]?q.fx.findIndex(x=>RET[q.fx[k]].de.includes(x)):-1;
+const auto=(q,k)=>q.pub!=="Agent"&&!!q.fx&&!!RET[q.fx[k]]&&srcR(q,k)>=0;
+const enCours=q=>q.fx.map((_,k)=>k).filter(k=>auto(q,k)&&S.sel.includes(srcR(q,k))&&!S.sel.includes(k));
+function arrivee(q){const faits=k=>S.sel.slice(S.sel.indexOf(srcR(q,k))+1).filter(i=>!auto(q,i)).length;
+ const parDate=()=>enCours(q).sort((a,b)=>S.sel.indexOf(srcR(q,a))-S.sel.indexOf(srcR(q,b)));
+ /* un seul retour à la fois */
+ const ag=q.fx.indexOf("agt"),tot=k=>q.fx[k]==="rfin"&&ag>=0&&q.ans.includes(ag)&&!S.sel.includes(ag);
+ const du=parDate().sort((a,b)=>(b===ag)-(a===ag)).find(k=>!tot(k)&&faits(k)>=RET[q.fx[k]].n);if(du!==undefined)S.sel.push(du);
+ while(parDate().length&&!q.ans.some(k=>!auto(q,k)&&!S.sel.includes(k)&&dispo(q,k,S.sel)))S.sel.push(parDate().sort((a,b)=>tot(a)-tot(b))[0])}
+const loin=(q,k,sel)=>k>=0&&manque(q,k,sel).some(d=>(RET[d]&&d!=="eqp")||loin(q,q.fx.indexOf(d),sel));
+function affiche(q,sel){const v=q.items.map((_,k)=>k).filter(k=>!sel.includes(k)&&!auto(q,k)&&dispo(q,k,sel));for(const k of q.ans){if(v.length>=MINI)break;if(!sel.includes(k)&&!v.includes(k)&&!auto(q,k)&&!loin(q,k,sel)&&!(q.fx[k]==="sec"&&secSaute(q,sel)))v.push(k)}return v}
 const dispo=(q,k,sel)=>!manque(q,k,sel).length;
-function manque(q,k,sel){if(!progressif(q))return [];const x=q.fx[k],tab=q.pub==="Agent"?(q.fx.includes("sig")?NAG2:NAG):NEED,fxs=sel.map(i=>q.fx[i]);
- return (tab[x]||[]).map(d=>q.fx.includes(d)?d:(d==="bn"||d==="br")&&q.fx.includes("bnr")?"bnr":null).filter(d=>d&&q.ans.includes(q.fx.indexOf(d))).filter(d=>!fxs.includes(d))}
+function manque(q,k,sel){if(!progressif(q))return [];if(q.fx[k]==="sec"&&secSaute(q,sel))return ["_"];const x=q.fx[k],tab=q.pub==="Agent"?(q.fx.includes("sig")?NAG2:NAG):NEED,fxs=sel.map(i=>q.fx[i]);
+ return (x==="sec"&&q.secO?["eqp"]:tab[x]||[]).map(d=>q.fx.includes(d)?d:(d==="bn"||d==="br")&&q.fx.includes("bnr")?"bnr":null).filter(d=>d&&q.ans.includes(q.fx.indexOf(d))).filter(d=>!fxs.includes(d))}
 function renderSel(){const q=M[S.m].qs[S.i];
- if(progressif(q)&&!S.done){let n;do{n=S.sel.length;S.sel=S.sel.filter(k=>dispo(q,k,S.sel))}while(S.sel.length<n)}
+ if(progressif(q)&&!S.done){adapte(q,S.sel);let n;do{n=S.sel.length;S.sel=S.sel.filter(k=>auto(q,k)?S.sel.includes(srcR(q,k)):dispo(q,k,S.sel))}while(S.sel.length<n);arrivee(q)}
  if(q.type==="qcu"||q.type==="qcm")document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.toggle("sel",q.type==="qcu"?S.sel===k:S.sel.includes(k))});
- if(q.type==="order"){const AF=progressif(q)&&affiche(q,S.sel);document.querySelectorAll("#pool .pi").forEach(b=>{const k=+b.dataset.p,u=S.sel.includes(k);b.classList.toggle("used",u);b.classList.remove("non");if(progressif(q)){const h=u||!AF.includes(k);const pm=b.querySelector(".pas");if(pm)pm.remove();if(b.hidden&&!h&&!u)b.classList.add("neuf");b.hidden=h}});if(progressif(q)){const e=$("#poolH");if(e)e.hidden=!document.querySelector("#pool .pi:not([hidden])")||AF.length+S.sel.length>=q.items.length};$("#seq").innerHTML=T(S.sel.map((k,p)=>`<li><button class="pi" data-s="${p}"><span class="pit">${q.items[k]}</span><span class="grip" role="button" tabindex="0" aria-label="Déplacer (flèches haut et bas)" title="Glisser pour déplacer">⠿</span></button></li>`).join(""))}
+ if(q.type==="order"){const AF=progressif(q)&&affiche(q,S.sel);document.querySelectorAll("#pool .pi").forEach(b=>{const k=+b.dataset.p,u=S.sel.includes(k);b.classList.toggle("used",u);b.classList.remove("non");if(progressif(q)){const h=u||!AF.includes(k);const pm=b.querySelector(".pas");if(pm)pm.remove();if(b.hidden&&!h&&!u)b.classList.add("neuf");b.hidden=h}});if(progressif(q)){const ah=$("#arrH"),oc=enCours(q);if(ah){ah.hidden=!oc.length;ah.textContent="En cours : "+oc.map(k=>RET[q.fx[k]].t).join(" · ")+". Continuez à diriger."}const e=$("#poolH");if(e)e.hidden=!document.querySelector("#pool .pi:not([hidden])")||AF.length+S.sel.length+1>=q.items.length};$("#seq").innerHTML=T(S.sel.map((k,p)=>`<li><button class="pi" data-s="${p}"><span class="pit">${q.items[k]}</span><span class="grip" role="button" tabindex="0" aria-label="Déplacer (flèches haut et bas)" title="Glisser pour déplacer">⠿</span></button></li>`).join(""))}
  if(q.type==="match")document.querySelectorAll(".seg button").forEach(b=>{const r=+b.dataset.r,c=+b.dataset.c;b.classList.toggle("sel",q.multi?S.sel[r].includes(c):S.sel[r]===c)});
  if(q.viz==="pos"&&!S.done)posRender(q,S.sel);
  $("#val").disabled=!canVal(q);
@@ -1025,9 +1277,10 @@ $("#card").addEventListener("click",e=>{if(!S||S.done||e.target.closest(".grip")
   /* trop tôt : on explique quoi faire d'abord, sans perdre de points */
   if(mq.length){const o=b.querySelector(".pas");if(o)o.remove();b.insertAdjacentHTML("beforeend",`<span class="pas" role="status">Pas encore possible. D’abord : ${mq.map(d=>FAIRE[d]||d).join(", puis ")}.</span>`);b.classList.remove("non");void b.offsetWidth;b.classList.add("non");return}
   S.sel=S.sel.includes(k)?S.sel.filter(x=>x!==k):[...S.sel,k]}
- else if(b.dataset.s!==undefined){S.sel.splice(+b.dataset.s,1)}
+ else if(b.dataset.s!==undefined){if(progressif(q)&&auto(q,S.sel[+b.dataset.s]))return;S.sel.splice(+b.dataset.s,1)}
  else if(b.dataset.r!==undefined){const r=+b.dataset.r,c=+b.dataset.c;if(q.multi)S.sel[r]=S.sel[r].includes(c)?S.sel[r].filter(x=>x!==c):[...S.sel[r],c];else S.sel[r]=c}
  else return;renderSel()});
+document.addEventListener("click",e=>{if(e.target.closest(".sqx"))document.body.classList.remove("sqo")});
 
 /* ---------- séquence : glisser ⠿ pour réordonner (souris, doigt, ou flèches du clavier) ---------- */
 let DR=null;
@@ -1057,26 +1310,29 @@ function blocsOf(q){const B=q.blocs||(q.blocsk?q.blocsk.map(b=>b.map(k=>kix(q,k)
 function mustOf(q){return(q.must||(q.mustk?q.mustk.map(([a,b])=>[kix(q,a),kix(q,b)]):[]))}
 function orderPairs(q){const B=blocsOf(q);if(!B){const F=flexPairs(q),free=(a,b)=>F.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)),P=[];
   for(let i=0;i<q.ans.length;i++)for(let j=i+1;j<q.ans.length;j++)if(!free(q.ans[i],q.ans[j]))P.push([q.ans[i],q.ans[j]]);return P}
- const P=[];B.forEach((b,i)=>B.slice(i+1).forEach(c=>b.forEach(a=>c.forEach(x=>P.push([a,x])))));const F=flexPairs(q);return P.filter(([a,x])=>!F.some(([m,n])=>(m===a&&n===x)||(m===x&&n===a))).concat(mustOf(q))}
+ const P=[];B.map(b=>b.filter(k=>!auto(q,k))).forEach((b,i,B)=>B.slice(i+1).forEach(c=>b.forEach(a=>c.forEach(x=>P.push([a,x])))));const F=flexPairs(q);return P.filter(([a,x])=>!F.some(([m,n])=>(m===a&&n===x)||(m===x&&n===a))).concat(mustOf(q))}
 function delayed(q,sel){return orderPairs(q).filter(([a,b])=>sel.includes(a)&&sel.includes(b)&&sel.indexOf(a)>sel.indexOf(b)).sort((x,y)=>q.ans.indexOf(x[0])-q.ans.indexOf(y[0]))}
 function orderOK(q,sel){if(!sameSet(sel,q.ans))return false;return !delayed(q,sel).length}
 function orderOK_old(q,sel){if(!sameSet(sel,q.ans))return false;const F=flexPairs(q),free=(a,b)=>F.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
  for(let i=0;i<q.ans.length;i++)for(let j=i+1;j<q.ans.length;j++){const a=q.ans[i],b=q.ans[j];if(!free(a,b)&&sel.indexOf(a)>sel.indexOf(b))return false}return true}
 const sameSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
 function score(q,sel){
+ if(q.type==="order"&&q.fx&&secSaute(q,sel)){const l=sel.indexOf(q.fx.indexOf("lead")),c=sel.slice();c.splice(l<0?0:l,0,q.fx.indexOf("sec"));return score(q,c)}
  if(q.type==="qcu")return sel===q.ans?1:0;
  /* any : une seule bonne réponse cochée suffit ; bonne + fausse = en partie juste */
  if(q.type==="qcm"){if(q.bonus)sel=sel.filter(x=>!q.bonus.includes(x));if(q.any){const g=sel.filter(x=>q.ans.includes(x)).length;return !g?0:g===sel.length?1:.5}const g=sel.filter(x=>q.ans.includes(x)).length;return Math.max(0,(g-(sel.length-g))/q.ans.length)}
  if(q.type==="match"){const R=q.rows.map((_,i)=>i).filter(i=>!(q.free||[]).includes(i));return R.filter(i=>q.multi?sameSet(sel[i],q.ans[i]):sel[i]===q.ans[i]).length/R.length}
  if(q.type==="order"){if(sel.join()===q.ans.join()||orderOK(q,sel))return 1;
   /* notation progressive : 60 % pour les bonnes actions trouvées, 40 % pour leur ordre, - 10 % par action à éviter */
-  const ok=sel.filter(k=>q.ans.includes(k)),bad=sel.length-ok.length,p=ok.length/q.ans.length;
+  const mes=k=>!(q.fx&&auto(q,k)),but=q.ans.filter(mes),ok=sel.filter(k=>but.includes(k)),bad=sel.filter(mes).length-ok.length,p=ok.length/but.length;
   const P=orderPairs(q).filter(([a,b])=>ok.includes(a)&&ok.includes(b)),o=P.length?1-delayed(q,ok).length/P.length:1;
-  return Math.max(0,Math.min(.99,p*(.6+.4*o)-.1*bad))}
+  return Math.max(0,Math.min(.99,p*(.6+.4*o)-.1*bad-(tardif(q,ok)?.1:0)))}
 }
+/* massage loin de l'annonce de l'arrêt (plus d'une consigne entre les deux) : - 10 % */
+function tardif(q,ok){if(!q.fx||q.pub==="Agent")return false;const i=q.fx.findIndex(x=>x==="mas"||x==="msol"),l=q.fx.indexOf("lead");if(i<0||l<0||!q.ans.includes(i))return false;const a=ok.indexOf(i),b=ok.indexOf(l);return a>=0&&b>=0&&ok.slice(b+1,a).filter(k=>q.fx[k]!=="solg").length>1}
 const OKS=.9; /* à partir de 90 %, la question compte comme réussie (verte) */
 function validate(again){
- toastOff();const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;
+ toastOff();const q=M[S.m].qs[S.i],sc=score(q,S.sel);S.res[S.i]=sc;S.done=true;document.body.classList.remove("sqo");dockMaj();
  S.sv=S.sv||{};S.sv[S.i]={sel:JSON.parse(JSON.stringify(S.sel)),ord:S.ord};if(metro){clearInterval(metro);metro=null}$("#card").classList.add("done");
  if(q.type==="qcu"||q.type==="qcm"){const good=q.type==="qcu"?[q.ans]:q.ans.concat(q.bonus||[]),mine=q.type==="qcu"?[S.sel]:S.sel;
   document.querySelectorAll(".opt").forEach(b=>{const k=+b.dataset.o;b.classList.remove("sel");if(good.includes(k))b.classList.add(mine.includes(k)?"good":"miss");else if(mine.includes(k))b.classList.add("bad")})}
@@ -1099,7 +1355,8 @@ function validate(again){
   document.querySelectorAll(`.seg button[data-r="${i}"]`).forEach(b=>{const c=+b.dataset.c;b.classList.remove("sel");if(want.includes(c))b.classList.add(mine.includes(c)?"good":"miss");else if(mine.includes(c))b.classList.add("bad")});
   const s=document.querySelector(`select[data-r="${i}"]`);if(s){const ok=S.sel[i]===q.ans[i];s.classList.add(ok?"good":"bad");if(!ok)s.insertAdjacentHTML("afterend",`<span class="fix">✓ ${q.cols[q.ans[i]]}</span>`)}})}
  const cls=sc>=OKS?"ok":sc>0||txtO?"mid":"ko",txt=sc===1?(q.type==="order"&&S.sel.join()!==q.ans.join()?"Bonne réponse : votre ordre est valable. Comparez avec l’ordre suggéré :":"Bonne réponse"):txtO||(sc>0?"En partie juste":"À revoir"),ic=sc>=OKS?"✓":sc>0||txtO?"~":"✕";
- $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p><p class="pts">${Math.round(sc*100)} % des points</p>${extra}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
+ $("#fb").innerHTML=T(`<div class="fbx ${cls}"><p class="verdict"><i>${ic}</i>${txt}</p><p class="pts">${Math.round(sc*100)} % des points</p>${extra}${q.bdx&&!progressif(q)?`<div class="bdx"><button type="button" class="ecout lbd">▶ Rejouer la BD</button>${bd(q,"_bd",false)}</div>`:""}${bEcout("e","Écouter l’explication",vE(q))}<div class="ex">${q.expl}</div>${q.key?`<p class="key"><b>À retenir ·</b> ${q.key}</p>`:""}</div>`);
+ if(q.bdx&&!progressif(q)&&!again)setTimeout(()=>{if(S&&S.done&&M[S.m].qs[S.i]===q)lireBD(q)},700);
  if(q.type==="order")seqMorph(q,S.sel,!again);
  if(q.viz==="pos"&&!again)setTimeout(()=>{if(S&&S.done&&M[S.m].qs[S.i]===q)film(q,"s")},1100);
  const v=$("#val");v.textContent=answered().every(Boolean)?"Voir mon score":"Question suivante →";v.disabled=false;renderNav();
@@ -1214,6 +1471,8 @@ function route(){let h=location.hash.slice(1);if(ONLY&&/^(module|corrige)-[12]$/
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(location.hash==="#"+b.dataset.go)route();else location.hash=b.dataset.go}));
 document.querySelectorAll(".toHome").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();history.replaceState(null,"",location.pathname+location.search);home()}));
 addEventListener("hashchange",route);
+if(!SON)document.querySelectorAll(".sonB").forEach(b=>b.textContent="🔇 Muet");
+if(location.hash==="#voix-liste")window.VOIX=listeVoix();
 route();
 }
 </script>
