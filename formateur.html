@@ -32,28 +32,36 @@ details{margin-bottom:10px}summary{cursor:pointer;font-weight:700;padding:10px 0
 #qrov svg{width:min(66vh,86vw);height:auto}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
 :focus-visible{outline:3px solid #e09a1a;outline-offset:2px}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}nav button{background:transparent;color:#fff;border-color:#7fa3bd;padding:6px 4px}nav button[aria-pressed=true]{background:#fff;color:#0e3d61;border-color:#fff}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}nav button{font-size:14px;background:transparent;color:#fff;border-color:#7fa3bd;padding:6px 4px}nav button[aria-pressed=true]{background:#fff;color:#0e3d61;border-color:#fff}
 dialog{border:0;border-radius:16px;padding:16px;width:min(94vw,520px);max-height:88vh;color:#11202d}dialog::backdrop{background:rgba(5,20,32,.65)}
 li label{display:flex;gap:10px;align-items:center;flex:1;margin:0;min-height:44px;font-size:17px}li input[type=checkbox]{width:24px;min-height:24px;margin:0;flex:none}
 .qz li{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.qz li b{grid-column:1/-1}.qz label{display:block;font-size:13px;min-height:0}.qz input{min-height:42px;padding:4px 6px;font-size:15px}
+.tag.ok{background:#d9f2e3;color:#14603a}.tag.ko{background:#fbe0dd;color:#9b1c14}.tag.wa{background:#fdeccb;color:#7a4a00}
+.fl{list-style:none;margin:6px 0 2px;padding:0;font-size:14px}.fl li{display:block;border:0;padding:3px 0 3px 10px;border-left:3px solid #cfdae3;margin-bottom:4px}.fl li b{font-size:14px}
+details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}details.h>summary::-webkit-details-marker{display:none}details.h{border-bottom:1px solid #e1e8ee;margin:0}details.h>summary b{font-size:17px}
+.yr{font:800 16px Archivo,sans-serif;color:#0e3d61;margin:14px 0 2px}.pp{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0 8px}.pp span{font-size:14px;background:#f1f5f8;border-radius:8px;padding:2px 8px}
+@media(min-width:760px){main{max-width:1040px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#li,#ls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}}
+.hs{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hs small{text-align:right;color:#4f6070;font-size:14px}
+.ck{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:2px 9px;border-radius:8px;border:2px solid #cfdae3;background:#fff;color:#4f6070;margin:4px 6px 0 0}.ck.on{background:#1d7a4c;border-color:#1d7a4c;color:#fff}
 </style></head><body><main>
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
-<nav><button data-t="tf" aria-pressed="true">Formations</button><button data-t="ts" aria-pressed="false">Salariés</button><button data-t="tb" aria-pressed="false" id="nbk">Sauvegarde</button></nav>
+<nav><button data-t="tf" aria-pressed="true">Formation</button><button data-t="th" aria-pressed="false">Historique</button><button data-t="ts" aria-pressed="false">Salariés</button><button data-t="tb" aria-pressed="false" id="nbk">Sauvegarde</button></nav>
 
 <div id="tf">
 <section><h2>1 · La formation</h2>
-<div class="r2"><label>Formation<select id="fs"></select></label><label>Date<input id="fd" type="date"></label></div>
+<label>Formation<select id="fs"></select></label>
+<div class="r2"><label>Date<input id="fd" type="date"></label><label>Formateurs<input id="fa" maxlength="60" placeholder="Laure, Emmanuel" autocomplete="off"></label></div>
 <div class="r2"><label>Nom<input id="ft" maxlength="40" placeholder="Module 2 matin" autocomplete="off"></label><label>Quiz à envoyer<select id="fm"><option value="">Modules 1 et 2</option><option value="1">Module 1</option><option value="2">Module 2</option></select></label></div>
 <div><button class="ln" id="fn">+ Nouvelle formation</button><button class="ln del" id="fx">Effacer cette formation</button></div>
-<details><summary>Toutes les formations</summary><ul id="hist"></ul></details></section>
+</section>
 
 <section style="--c:#0e3d61"><h2>2 · Les participants <small id="nb"></small></h2>
 <ul id="li"></ul><div id="vx"></div>
 <button class="pri w" id="ch">Choisir dans la liste des salariés</button>
 <button class="w" id="np">Ajouter une nouvelle personne</button></section>
 
-<section style="--c:#7b3fb3"><h2>3 · Pendant la formation</h2>
+<div class="duo"><section style="--c:#7b3fb3"><h2>3 · Pendant la formation</h2>
 <p class="m">Dans les jeux, chacun scanne le QR code et touche son prénom. Les réponses des jeux ne sont pas conservées.</p>
 <a class="b w" href="rvs.html#qr">Jeu PA = débit × RVS</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html#qr">Jeu analyseur sanguin</a>
@@ -70,11 +78,14 @@ li label{display:flex;gap:10px;align-items:center;flex:1;margin:0;min-height:44p
 <button class="w" id="cp">Copier le message</button>
 <div id="sm"></div>
 <details><summary>Quiz faits : noter les dates <span id="qn"></span></summary><p class="m">Vous recevez les résultats par mail. Notez ici la date pour chacun.</p><ul class="qz" id="qz"></ul></details>
-<details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section>
+<details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section></div>
 </div>
+
+<div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
 
 <div id="ts" hidden><section style="--c:#0e3d61"><h2>Les salariés <small id="ns"></small></h2>
 <input id="rs" type="search" placeholder="Rechercher" aria-label="Rechercher un salarié" style="margin-bottom:8px">
+<div class="r2"><label>Trier<select id="so"><option value="n">Par nom</option><option value="d">Dernière formation la plus ancienne</option><option value="j">Jamais formés d’abord</option></select></label><label>Profil<select id="sr"><option value="">Tous</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label></div>
 <ul id="ls"></ul>
 <button class="pri w" id="as">Ajouter un salarié</button><button class="w" id="cl">Coller une liste</button></section></div>
 
@@ -1369,7 +1380,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.l))D=s}c
 if(!Array.isArray(D.s)){D.s=[];D.l.forEach(f=>f.p.forEach(x=>{const o=D.s.find(y=>same(x,y));if(o)x.id=o.id;else D.s.push({id:x.id,p:x.p,n:x.n||"",e:x.e||"",r:x.r})}))}
 /* par défaut : la prochaine formation, sinon la dernière */
 const proche=()=>{const t=iso(new Date()),A=D.l.slice().sort((a,b)=>a.d.localeCompare(b.d));return A.find(x=>x.d>=t)||A.pop()};
-const neuf=()=>{const f={id:uid(),d:iso(new Date()),p:[]};D.l.push(f);D.cur=f.id;return f},F=()=>D.l.find(x=>x.id===D.cur)||proche()||neuf();
+const neuf=()=>{const z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],f={id:uid(),d:iso(new Date()),fo:z&&z.fo||"",p:[]};D.l.push(f);D.cur=f.id;return f},F=()=>D.l.find(x=>x.id===D.cur)||proche()||neuf();
 const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
 /* deux fois le même prénom : on ajoute l'initiale du nom */
 const label=(p,f)=>p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p;
@@ -1387,21 +1398,29 @@ const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toStr
 const mods=(f,r)=>f.m?[+f.m]:r==="agent"?[2]:[1,2];
 const gl=(m,f)=>SITE+"module-"+m+".html#g="+f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+enc(label(p,f))).join(",");
 const pl=(m,p)=>SITE+"module-"+m+".html#q="+b64({p:p.p,n:p.n||"",e:p.e||"",r:p.r});
-const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
+const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",fo:f.fo||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
 const SUJ="Quiz de la formation gestes d’urgence en dialyse";
 function corps(f,p){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),u=m=>p?pl(m,p):gl(m,f),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers) :\n",2:"Module 2 (infirmiers et agents) :\n"};
  return (p?"Bonjour "+p.p+",":"Bonjour à tous,")+"\n\nLa formation aux gestes d’urgence en dialyse a eu lieu le "+fr(jour(f.d))+". Pour voir ce que vous en avez retenu, voici le quiz."+(p?"":" Ouvrez le lien, puis touchez votre prénom.")+"\n\n"+L.map(m=>(L.length>1?nm[m]:"")+u(m)).join("\n\n")+"\n\nMettez le son : vos équipiers vous parlent. Vous recevrez vos résultats par mail, les formateurs aussi.\n\nMerci,\nLes formateurs urgence"}
 const mailto=(to,bcc,t)=>"mailto:"+to+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&":"")+"subject="+encodeURIComponent(SUJ)+"&body="+encodeURIComponent(t.replace(/\n/g,"\r\n"));
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr"),cherche=(x,t)=>nrm(x.p+x.n).includes(nrm(t))||nrm(x.n+x.p).includes(nrm(t)),pro=p=>`<span class="tag ${p.r==="agent"?"a":""}">${p.r==="agent"?"Agent":"Infirmier(e)"}</span>`,crt=s=>jour(s).toLocaleDateString("fr-FR");
 const fait=(f,x)=>mods(f,x.r).every(m=>!!x["q"+m]),nomF=x=>fr(jour(x.d))+(x.t?" · "+x.t:""),vieux=f=>f.d<"2026-11-01"&&!f.qs;
+const age=d=>{const n=Math.round((jour(iso(new Date()))-jour(d))/864e5);return n<0?"à venir":n<1?"aujourd’hui":n<60?"il y a "+n+" jour"+(n>1?"s":""):n<730?"il y a "+Math.round(n/30.4)+" mois":"il y a "+Math.floor(n/365)+" ans"};
+function qst(x){if(vieux(x))return '<span class="tag">Avant les quiz</span>';const n=x.p.length,r=x.p.filter(y=>fait(x,y)).length,t=iso(new Date());
+ const e=x.p.filter(y=>y.qe).length;if(!x.qs&&e)return r>=n?'<span class="tag ok">Quiz tous reçus</span>':`<span class="tag wa">Quiz envoyé à ${e} / ${n} · reçus ${r} / ${n}</span>`;
+ if(!x.qs)return qp(x)<=jour(t)?'<span class="tag ko">Quiz à envoyer</span>':`<span class="tag">Quiz prévu le ${qp(x).toLocaleDateString("fr-FR")}</span>`;
+ return r>=n?`<span class="tag ok">Quiz envoyé le ${crt(x.qs)} · tous reçus</span>`:`<span class="tag wa">Quiz envoyé le ${crt(x.qs)} · reçus ${r} / ${n}</span>`}
+const formsDe=x=>D.l.filter(f=>f.p.some(y=>y.id===x.id)).sort((a,b)=>b.d.localeCompare(a.d)),dern=x=>{const t=iso(new Date());return (formsDe(x).find(f=>f.d<=t)||{}).d||""};
 function suivi(x){const A=D.l.map(f=>({f,y:f.p.find(y=>y.id===x.id)})).filter(o=>o.y).sort((a,b)=>b.f.d.localeCompare(a.f.d)),t=iso(new Date()),pa=A.find(o=>o.f.d<=t),av=A.filter(o=>o.f.d>t).pop(),q=m=>A.map(o=>o.y[m]||"").sort().pop(),r=[];
  r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d)+(av.f.t?" ("+esc(av.f.t)+")":""));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
 function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Date())))/864e5),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d));
- $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
- $("hist").innerHTML=T.map(x=>`<li><span class="i"><b>${esc(nomF(x))}</b><small>${x.p.length} participant${x.p.length>1?"s":""}${vieux(x)?"":` · quiz ${x.qs?"envoyé le "+crt(x.qs):"prévu le "+qp(x).toLocaleDateString("fr-FR")} · ${x.p.filter(y=>fait(x,y)).length} fait${x.p.filter(y=>fait(x,y)).length>1?"s":""}`}</small></span><button class="ln" data-o="${x.id}">Ouvrir</button></li>`).join("");
+ $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))}${x.fo?" · "+esc(x.fo):""} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";if(document.activeElement!==$("fa"))$("fa").value=f.fo||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
+ let an="";$("hn").textContent=T.length?T.length+" formation"+(T.length>1?"s":""):"";
+ $("hist").innerHTML=T.map(x=>{const y=x.d.slice(0,4),h=y!==an?`<p class="yr">${y}</p>`:"";an=y;const P=x.p.slice().sort(alpha);
+  return h+`<details class="h"><summary><span class="hs"><b>${crt(x.d)}${x.t?" · "+esc(x.t):""}</b><small>${esc(x.fo||"formateurs ?")}</small></span><small class="m">${x.p.length} participant${x.p.length>1?"s":""}</small> ${qst(x)}</summary><div class="pp">${P.map(y=>`<span>${esc(y.p)} ${esc(y.n)}${vieux(x)?"":fait(x,y)?" ✓":""}</span>`).join("")||"<span>Personne</span>"}</div><button class="ln" data-o="${x.id}">Ouvrir cette formation</button></details>`}).join("")||'<p class="m">Aucune formation.</p>';
  $("nb").textContent=n?n+" inscrit"+(n>1?"s":""):"";
  const sans=VOIX?f.p.filter(p=>!VOIX.has(nrm(p.p))):[];
- $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small></span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
+ $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small>${vieux(f)?"":`<button class="ck${f.qs||p.qe?" on":""}" data-qe="${p.id}">${f.qs||p.qe?"✓ Quiz envoyé":"Quiz envoyé ?"}</button><button class="ck${fait(f,p)?" on":""}" data-qr="${p.id}">${fait(f,p)?"✓ Reçu":"Reçu ?"}</button>`}</span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
  const sv=[...new Set(sans.map(p=>p.p))];$("vx").innerHTML=sv.length?`<p class="al">Voix à créer avant le quiz : <b>${sv.map(esc).join(", ")}</b>. Sans elle, les équipiers disent « leader ».<br><button class="ln" id="vc">Copier la demande pour Claude</button></p>`:"";
  if(sv.length)$("vc").onclick=()=>copie("Crée la voix des prénoms pour le quiz : "+sv.join(", "));
  $("qd").innerHTML=vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}.</b>`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
@@ -1413,7 +1432,8 @@ function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Da
  const sale=(D.maj||0)>(D.bk||0);$("bi").innerHTML=D.bk?`Dernière sauvegarde : <b>${fr(new Date(D.bk))}</b>.${sale?" <b>Des changements ne sont pas encore sauvegardés.</b>":" Tout est à jour."}`:"<b>Aucune sauvegarde pour l’instant.</b>";$("nbk").textContent="Sauvegarde"+(sale?" •":"");
  let av=0;try{av=!!localStorage.getItem(KEY+"-avant")}catch(e){}$("ba").hidden=!av}
 function drawS(){const A=D.s.slice().sort(alpha),j=A.filter(x=>suivi(x).jamais).length,f=F();$("ns").textContent=A.length?A.length+" · "+j+" jamais formé"+(j>1?"s":""):"";
- $("ls").innerHTML=A.filter(x=>cherche(x,$("rs").value)).map(x=>`<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${suivi(x).t}</small></span><button class="ln" data-ed="${x.id}">Modifier</button></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
+ const so=$("so").value,ro=$("sr").value,B=A.filter(x=>cherche(x,$("rs").value)&&(!ro||x.r===ro));if(so!=="n")B.sort((a,b)=>(dern(a)||(so==="j"?"0":"9")).localeCompare(dern(b)||(so==="j"?"0":"9"))||alpha(a,b));
+ $("ls").innerHTML=B.map(x=>{const L=formsDe(x),d=dern(x);return `<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${d?"Dernière formation : "+crt(d)+" ("+age(d)+")":"Jamais formé(e)"}${L.some(f=>f.d>iso(new Date()))?" · prévu(e) le "+crt(L.filter(f=>f.d>iso(new Date())).pop().d):""}</small>${L.length?`<details><summary style="padding:4px 0;font-size:14px">${L.length} formation${L.length>1?"s":""}</summary><ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),q=vieux(f)?"":fait(f,y)?" · quiz reçu ✓":f.qs||y.qe?" · quiz envoyé, pas reçu":" · quiz pas encore envoyé";return `<li><b>${crt(f.d)}${f.t?" · "+esc(f.t):""}</b><br>${esc(f.fo||"formateurs non notés")}${q}</li>`}).join("")}</ul></details>`:""}</span><button class="ln" data-ed="${x.id}">Modifier</button></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
  $("lc").innerHTML=A.filter(x=>cherche(x,$("rc").value)).map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} ${pro(x)}</span></label></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste des salariés est vide. Ajoutez une nouvelle personne.")+"</li>"}
 function copie(t){const ok=()=>toast("Copié. Collez-le où vous voulez.");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copie impossible")}a.remove()})}
 const setR=r=>{role=r;$("ro").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))};
@@ -1429,7 +1449,7 @@ $("fo").onsubmit=e=>{e.preventDefault();const f=F(),p=cap($("ip").value),n=cap($
  let o=D.s.find(x=>x.id===edit);if(!o){o={id:edit||uid()};D.s.push(o)}Object.assign(o,{p,n,e:m,r:role,u:Date.now()});if(pour&&!edit)inscrit(f,o);$("dp").close();save()};
 function alert2(t){$("dt").textContent=t}
 $("sx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour retirer";return}D.s=D.s.filter(x=>x.id!==edit);$("dp").close();save();toast("Retiré des salariés. Ses formations passées sont gardées.")};
-$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=drawS;
+$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=$("so").onchange=$("sr").onchange=drawS;
 $("lc").onchange=e=>{const id=e.target.dataset.c,f=F();if(!id)return;if(e.target.checked)inscrit(f,D.s.find(x=>x.id===id));else f.p=f.p.filter(x=>x.id!==id);bouge(f);const y=$("dc").scrollTop;save();const c=document.querySelector('#lc [data-c="'+id+'"]');if(c)c.focus({preventScroll:true});$("dc").scrollTop=y};
 $("cl").onclick=()=>$("dl").showModal();
 function lire(t){const out=[];t.split(/\r?\n/).forEach(s=>{const e=(s.match(/[^\s;,<>\t]+@[^\s;,<>\t]+/)||[""])[0],r=/\b(agents?|AS|ASH|aides?[\s-]soignante?s?)\b/i.test(s)?"agent":"ide";
@@ -1438,10 +1458,15 @@ function lire(t){const out=[];t.split(/\r?\n/).forEach(s=>{const e=(s.match(/[^\
  const maj=x=>x.length>1&&x===x.toUpperCase();if(n&&maj(p)&&!maj(n)){const w=(p+" "+n).split(/\s+/);n=w.filter(maj).join(" ");p=w.filter(x=>!maj(x)).join(" ")}
  out.push({id:uid(),p:cap(p).slice(0,20),n:cap(n||"").slice(0,30),e,r})});return out}
 $("im").onclick=()=>{let k=0;lire($("tx").value).forEach(p=>{if(!D.s.some(x=>same(x,p))){D.s.push({...p,u:Date.now()});k++}});$("tx").value="";$("dl").close();save();toast(k?k+" personne"+(k>1?"s ajoutées":" ajoutée")+". Vérifiez prénoms et profils.":"Aucun nouveau nom reconnu.")};
+$("li").addEventListener("click",e=>{const f=F(),a=e.target.closest("[data-qe]"),b=e.target.closest("[data-qr]"),t=iso(new Date());
+ if(a){const x=f.p.find(y=>y.id===a.dataset.qe);if(f.qs&&!x.qe)return toast("Le quiz a été envoyé à toute la formation le "+crt(f.qs)+".");x.qe=x.qe?"":t}
+ else if(b){const x=f.p.find(y=>y.id===b.dataset.qr),M=mods(f,x.r);if(fait(f,x))M.forEach(m=>x["q"+m]="");else M.forEach(m=>x["q"+m]=x["q"+m]||t)}else return;
+ bouge(f);save()});
 $("li").onclick=e=>{const f=F(),a=e.target.closest("[data-ed]"),b=e.target.closest("[data-de]");if(a)fiche(a.dataset.ed,true);
  if(b){if(b.dataset.ok){f.p=f.p.filter(x=>x.id!==b.dataset.de);bouge(f);save()}else{b.dataset.ok=1;b.textContent="Retirer ?";setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="✕"}},3000)}}};
-$("fs").onchange=e=>{D.cur=e.target.value;save()};$("hist").onclick=e=>{const b=e.target.closest("[data-o]");if(b){D.cur=b.dataset.o;save();scrollTo(0,0)}};
+$("fs").onchange=e=>{D.cur=e.target.value;save()};$("hist").onclick=e=>{const b=e.target.closest("[data-o]");if(b){D.cur=b.dataset.o;save();document.querySelector('nav [data-t="tf"]').click()}};
 $("fd").onchange=e=>{if(okD(e.target.value)){F().d=e.target.value;bouge(F());save()}};
+$("fa").onchange=e=>{const f=F();f.fo=e.target.value.trim().slice(0,60);bouge(f);save()};
 $("ft").onchange=e=>{const f=F();f.t=e.target.value.trim().slice(0,40);bouge(f);save()};$("fm").onchange=e=>{const f=F();f.m=e.target.value;bouge(f);save()};
 $("qp").onchange=e=>{const f=F();f.q=okD(e.target.value);bouge(f);save()};$("qs").onchange=e=>{const f=F();f.qs=okD(e.target.value);bouge(f);save()};
 $("qz").onchange=e=>{const t=e.target,f=F(),x=f.p.find(y=>y.id===t.dataset.i);if(x){x[t.dataset.q]=okD(t.value);bouge(f);miroir();save()}};
@@ -1452,7 +1477,7 @@ $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(f
 $("qc").onclick=()=>$("qrov").hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
 $("cp").onclick=()=>{if(!vide())copie(corps(F()))};
 $("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}if(!f.qs){f.qs=iso(new Date());bouge(f);save();toast("Date d’envoi notée. Corrigez-la si vous n’envoyez pas le mail.")}location.href=mailto("",m.join(","),corps(f))};
-$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a)location.href=mailto(encodeURIComponent(p.e),"",corps(f,p));else copie(corps(f,p))};
+$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a){if(!p.qe){p.qe=iso(new Date());bouge(f);save()}location.href=mailto(encodeURIComponent(p.e),"",corps(f,p))}else copie(corps(f,p))};
 $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDate(e.getDate()+1);const z=x=>iso(x).replace(/-/g,""),u=full(f,true);
  /* lignes d'agenda repliées à 60 caractères (norme iCalendar) */
  const pli=s=>s.replace(/(.{60})(?=.)/gu,"$1\r\n "),t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ATIR//Formation urgence//FR","BEGIN:VEVENT","UID:"+f.id+"@formation-urgence","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+z(d),"DTEND;VALUE=DATE:"+z(e),pli("SUMMARY:Envoyer le quiz gestes d’urgence en dialyse"),pli("DESCRIPTION:Ouvrir ce lien pour retrouver la liste et envoyer le quiz : "+u),pli("URL:"+u),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Envoyer le quiz","TRIGGER:PT8H","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
@@ -1461,10 +1486,12 @@ $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDat
 /* tout fichier ou lien reçu est vérifié avant d'entrer dans la liste */
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
- return {cur:okI(o.cur),s:o.s.slice(0,2000).map(x=>({...pers(x),u:num(x&&x.u)})).filter(x=>x.p),l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>({...pers(x),q1:okD(x&&x.q1),q2:okD(x&&x.q2)})).filter(x=>x.p)}))}}
+ return {cur:okI(o.cur),s:o.s.slice(0,2000).map(x=>({...pers(x),u:num(x&&x.u)})).filter(x=>x.p),l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>({...pers(x),q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
 function fusion(B){const M={};B.s.forEach(b=>{const a=D.s.find(x=>x.id===b.id)||D.s.find(x=>same(x,b));if(!a){D.s.push(b);M[b.id]=b.id;return}M[b.id]=a.id;const e=a.e;if(b.u>(a.u||0))Object.assign(a,b,{id:a.id,e:b.e||e});else if(!a.e)a.e=b.e});
- B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=D.l.find(x=>x.id===b.id);if(!a){D.l.push(b);return}const neuf=b.u>(a.u||0);if(neuf)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,u:b.u});
-  b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2"].forEach(k=>{y[k]=neuf?x[k]||y[k]||"":y[k]||x[k]})})});
+ B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=D.l.find(x=>x.id===b.id);if(!a){D.l.push(b);return}const neuf=b.u>(a.u||0);if(neuf)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,fo:b.fo,u:b.u});
+  /* sauvegarde plus récente : sa liste de participants fait foi (les dates de quiz déjà notées sont gardées) */
+  if(neuf)a.p=a.p.filter(y=>b.p.some(x=>x.id===y.id));
+  b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2","qe"].forEach(k=>{y[k]=neuf?x[k]||y[k]||"":y[k]||x[k]})})});
  if(D.l.length>1)D.l=D.l.filter(f=>f.p.length||f.qs||f.q)}
 const garde=()=>{try{localStorage.setItem(KEY+"-avant",JSON.stringify(D))}catch(e){}};
 $("bs").onclick=()=>{D.bk=Date.now();const o={type:"formation-urgence",v:1,date:iso(new Date()),cur:D.cur,s:D.s,l:D.l},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="sauvegarde-formation-urgence-"+iso(new Date())+".json";a.click();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}draw();toast("Sauvegarde créée : elle est dans vos téléchargements.")};
