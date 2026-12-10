@@ -44,6 +44,7 @@ li label{display:flex;gap:10px;align-items:center;flex:1;margin:0;min-height:44p
 <div id="tf">
 <section><h2>1 · La formation</h2>
 <div class="r2"><label>Formation<select id="fs"></select></label><label>Date<input id="fd" type="date"></label></div>
+<div class="r2"><label>Nom<input id="ft" maxlength="40" placeholder="Module 2 matin" autocomplete="off"></label><label>Quiz à envoyer<select id="fm"><option value="">Modules 1 et 2</option><option value="1">Module 1</option><option value="2">Module 2</option></select></label></div>
 <div><button class="ln" id="fn">+ Nouvelle formation</button><button class="ln del" id="fx">Effacer cette formation</button></div>
 <details><summary>Toutes les formations</summary><ul id="hist"></ul></details></section>
 
@@ -1366,7 +1367,9 @@ const qp=f=>f.q?jour(f.q):j15(f),same=(a,b)=>nrm(a.p)===nrm(b.p)&&nrm(a.n)===nrm
 let D={cur:"",l:[]},role="ide",edit=null,pour=false,VOIX=null,tt=0,LU=null;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.l))D=s}catch(e){}
 if(!Array.isArray(D.s)){D.s=[];D.l.forEach(f=>f.p.forEach(x=>{const o=D.s.find(y=>same(x,y));if(o)x.id=o.id;else D.s.push({id:x.id,p:x.p,n:x.n||"",e:x.e||"",r:x.r})}))}
-const neuf=()=>{const f={id:uid(),d:iso(new Date()),p:[]};D.l.push(f);D.cur=f.id;return f},F=()=>D.l.find(x=>x.id===D.cur)||D.l[0]||neuf();
+/* par défaut : la prochaine formation, sinon la dernière */
+const proche=()=>{const t=iso(new Date()),A=D.l.slice().sort((a,b)=>a.d.localeCompare(b.d));return A.find(x=>x.d>=t)||A.pop()};
+const neuf=()=>{const f={id:uid(),d:iso(new Date()),p:[]};D.l.push(f);D.cur=f.id;return f},F=()=>D.l.find(x=>x.id===D.cur)||proche()||neuf();
 const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
 /* deux fois le même prénom : on ajoute l'initiale du nom */
 const label=(p,f)=>p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p;
@@ -1380,30 +1383,32 @@ function simu(){try{const f=F(),day=Object.assign({date:"",title:"",learners:[],
  day.learners=L.map(y=>({id:(day.learners.find(x=>nrm(x.name)===nrm(y.name))||{}).id||uid(),...y})).concat(reste);if(!day.sessions.length)day.date=f.d;
  D.im=L.map(x=>x.name);localStorage.setItem("im60_day",JSON.stringify(day));localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16));
-const gl=(m,f)=>SITE+"module-"+m+".html#g="+f.p.filter(p=>m===2||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+enc(label(p,f))).join(",");
+/* quiz à envoyer : celui du module de la formation, sinon les deux (module 1 pour les infirmiers) */
+const mods=(f,r)=>f.m?[+f.m]:r==="agent"?[2]:[1,2];
+const gl=(m,f)=>SITE+"module-"+m+".html#g="+f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+enc(label(p,f))).join(",");
 const pl=(m,p)=>SITE+"module-"+m+".html#q="+b64({p:p.p,n:p.n||"",e:p.e||"",r:p.r});
-const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
+const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
 const SUJ="Quiz de la formation gestes d’urgence en dialyse";
-function corps(f,p){const a=x=>!p||p.r===x?f.p.some(y=>y.r===x):false,ide=p?p.r==="ide":a("ide"),u=m=>p?pl(m,p):gl(m,f);
- return (p?"Bonjour "+p.p+",":"Bonjour à tous,")+"\n\nLa formation aux gestes d’urgence en dialyse a eu lieu le "+fr(jour(f.d))+". Pour voir ce que vous en avez retenu, voici le quiz."+(p?"":" Ouvrez le lien, puis touchez votre prénom.")+"\n\n"+(ide?"Module 1 (infirmiers) :\n"+u(1)+"\n\nModule 2 (infirmiers et agents) :\n"+u(2):"Module 2 :\n"+u(2))+"\n\nMettez le son : vos équipiers vous parlent. Vous recevrez vos résultats par mail, les formateurs aussi.\n\nMerci,\nLes formateurs urgence"}
+function corps(f,p){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),u=m=>p?pl(m,p):gl(m,f),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers) :\n",2:"Module 2 (infirmiers et agents) :\n"};
+ return (p?"Bonjour "+p.p+",":"Bonjour à tous,")+"\n\nLa formation aux gestes d’urgence en dialyse a eu lieu le "+fr(jour(f.d))+". Pour voir ce que vous en avez retenu, voici le quiz."+(p?"":" Ouvrez le lien, puis touchez votre prénom.")+"\n\n"+L.map(m=>(L.length>1?nm[m]:"")+u(m)).join("\n\n")+"\n\nMettez le son : vos équipiers vous parlent. Vous recevrez vos résultats par mail, les formateurs aussi.\n\nMerci,\nLes formateurs urgence"}
 const mailto=(to,bcc,t)=>"mailto:"+to+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&":"")+"subject="+encodeURIComponent(SUJ)+"&body="+encodeURIComponent(t.replace(/\n/g,"\r\n"));
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr"),cherche=(x,t)=>nrm(x.p+x.n).includes(nrm(t))||nrm(x.n+x.p).includes(nrm(t)),pro=p=>`<span class="tag ${p.r==="agent"?"a":""}">${p.r==="agent"?"Agent":"Infirmier(e)"}</span>`,crt=s=>jour(s).toLocaleDateString("fr-FR");
-const fait=(f,x)=>!!x.q2&&(x.r==="agent"||!!x.q1);
+const fait=(f,x)=>mods(f,x.r).every(m=>!!x["q"+m]),nomF=x=>fr(jour(x.d))+(x.t?" · "+x.t:""),vieux=f=>f.d<"2026-12-01"&&!f.qs;
 function suivi(x){const A=D.l.map(f=>({f,y:f.p.find(y=>y.id===x.id)})).filter(o=>o.y).sort((a,b)=>b.f.d.localeCompare(a.f.d)),t=iso(new Date()),pa=A.find(o=>o.f.d<=t),av=A.filter(o=>o.f.d>t).pop(),q=m=>A.map(o=>o.y[m]||"").sort().pop(),r=[];
- r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
+ r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d)+(av.f.t?" ("+esc(av.f.t)+")":""));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
 function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Date())))/864e5),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d));
- $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${fr(jour(x.d))} (${x.p.length})</option>`).join("");$("fd").value=f.d;$("qp").value=iso(d);$("qs").value=f.qs||"";
- $("hist").innerHTML=T.map(x=>`<li><span class="i"><b>${fr(jour(x.d))}</b><small>${x.p.length} participant${x.p.length>1?"s":""} · quiz ${x.qs?"envoyé le "+crt(x.qs):"prévu le "+qp(x).toLocaleDateString("fr-FR")} · ${x.p.filter(y=>fait(x,y)).length} fait${x.p.filter(y=>fait(x,y)).length>1?"s":""}</small></span><button class="ln" data-o="${x.id}">Ouvrir</button></li>`).join("");
+ $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
+ $("hist").innerHTML=T.map(x=>`<li><span class="i"><b>${esc(nomF(x))}</b><small>${x.p.length} participant${x.p.length>1?"s":""}${vieux(x)?"":` · quiz ${x.qs?"envoyé le "+crt(x.qs):"prévu le "+qp(x).toLocaleDateString("fr-FR")} · ${x.p.filter(y=>fait(x,y)).length} fait${x.p.filter(y=>fait(x,y)).length>1?"s":""}`}</small></span><button class="ln" data-o="${x.id}">Ouvrir</button></li>`).join("");
  $("nb").textContent=n?n+" inscrit"+(n>1?"s":""):"";
  const sans=VOIX?f.p.filter(p=>!VOIX.has(nrm(p.p))):[];
  $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small></span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
  const sv=[...new Set(sans.map(p=>p.p))];$("vx").innerHTML=sv.length?`<p class="al">Voix à créer avant le quiz : <b>${sv.map(esc).join(", ")}</b>. Sans elle, les équipiers disent « leader ».<br><button class="ln" id="vc">Copier la demande pour Claude</button></p>`:"";
  if(sv.length)$("vc").onclick=()=>copie("Crée la voix des prénoms pour le quiz : "+sv.join(", "));
- $("qd").innerHTML=f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}.</b>`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
+ $("qd").innerHTML=vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}.</b>`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
  const sm=f.p.filter(p=>!okMail(p.e||""));$("sm").innerHTML=n&&sm.length?`<p class="al">Sans e-mail, donc pas dans le mail : ${sm.map(p=>esc(label(p,f))).join(", ")}.</p>`:"";
  $("lp").innerHTML=f.p.map(p=>`<li><span class="i">${esc(label(p,f))}</span>${okMail(p.e||"")?`<button class="ln" data-ma="${p.id}">Mail</button>`:""}<button class="ln" data-co="${p.id}">Copier</button></li>`).join("")
  $("qn").textContent=n?"("+f.p.filter(x=>fait(f,x)).length+" / "+n+")":"";
- $("qz").innerHTML=f.p.map(x=>`<li><b>${esc(label(x,f))}</b>${x.r==="ide"?`<label>Module 1<input type="date" data-q="q1" data-i="${x.id}" value="${x.q1||""}"></label>`:""}<label>Module 2<input type="date" data-q="q2" data-i="${x.id}" value="${x.q2||""}"></label></li>`).join("");
+ $("qz").innerHTML=f.p.map(x=>`<li><b>${esc(label(x,f))}</b>${mods(f,x.r).map(m=>`<label>Module ${m}<input type="date" data-q="q${m}" data-i="${x.id}" value="${x["q"+m]||""}"></label>`).join("")}</li>`).join("");
  drawS();
  const sale=(D.maj||0)>(D.bk||0);$("bi").innerHTML=D.bk?`Dernière sauvegarde : <b>${fr(new Date(D.bk))}</b>.${sale?" <b>Des changements ne sont pas encore sauvegardés.</b>":" Tout est à jour."}`:"<b>Aucune sauvegarde pour l’instant.</b>";$("nbk").textContent="Sauvegarde"+(sale?" •":"");
  let av=0;try{av=!!localStorage.getItem(KEY+"-avant")}catch(e){}$("ba").hidden=!av}
@@ -1437,6 +1442,7 @@ $("li").onclick=e=>{const f=F(),a=e.target.closest("[data-ed]"),b=e.target.close
  if(b){if(b.dataset.ok){f.p=f.p.filter(x=>x.id!==b.dataset.de);bouge(f);save()}else{b.dataset.ok=1;b.textContent="Retirer ?";setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="✕"}},3000)}}};
 $("fs").onchange=e=>{D.cur=e.target.value;save()};$("hist").onclick=e=>{const b=e.target.closest("[data-o]");if(b){D.cur=b.dataset.o;save();scrollTo(0,0)}};
 $("fd").onchange=e=>{if(okD(e.target.value)){F().d=e.target.value;bouge(F());save()}};
+$("ft").onchange=e=>{const f=F();f.t=e.target.value.trim().slice(0,40);bouge(f);save()};$("fm").onchange=e=>{const f=F();f.m=e.target.value;bouge(f);save()};
 $("qp").onchange=e=>{const f=F();f.q=okD(e.target.value);bouge(f);save()};$("qs").onchange=e=>{const f=F();f.qs=okD(e.target.value);bouge(f);save()};
 $("qz").onchange=e=>{const t=e.target,f=F(),x=f.p.find(y=>y.id===t.dataset.i);if(x){x[t.dataset.q]=okD(t.value);bouge(f);miroir();save()}};
 $("fn").onclick=()=>{if(!F().p.length){toast("La formation en cours est encore vide : changez sa date.");return}neuf();save();toast("Nouvelle formation créée.")};
@@ -1455,9 +1461,9 @@ $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDat
 /* tout fichier ou lien reçu est vérifié avant d'entrer dans la liste */
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
- return {cur:okI(o.cur),s:o.s.slice(0,2000).map(x=>({...pers(x),u:num(x&&x.u)})).filter(x=>x.p),l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),u:num(f.u),p:f.p.slice(0,200).map(x=>({...pers(x),q1:okD(x&&x.q1),q2:okD(x&&x.q2)})).filter(x=>x.p)}))}}
+ return {cur:okI(o.cur),s:o.s.slice(0,2000).map(x=>({...pers(x),u:num(x&&x.u)})).filter(x=>x.p),l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>({...pers(x),q1:okD(x&&x.q1),q2:okD(x&&x.q2)})).filter(x=>x.p)}))}}
 function fusion(B){const M={};B.s.forEach(b=>{const a=D.s.find(x=>x.id===b.id)||D.s.find(x=>same(x,b));if(!a){D.s.push(b);M[b.id]=b.id;return}M[b.id]=a.id;const e=a.e;if(b.u>(a.u||0))Object.assign(a,b,{id:a.id,e:b.e||e});else if(!a.e)a.e=b.e});
- B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=D.l.find(x=>x.id===b.id);if(!a){D.l.push(b);return}const neuf=b.u>(a.u||0);if(neuf)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,u:b.u});
+ B.l.forEach(b=>{b.p.forEach(x=>x.id=M[x.id]||x.id);const a=D.l.find(x=>x.id===b.id);if(!a){D.l.push(b);return}const neuf=b.u>(a.u||0);if(neuf)Object.assign(a,{d:b.d,q:b.q,qs:b.qs,t:b.t,m:b.m,u:b.u});
   b.p.forEach(x=>{const y=a.p.find(z=>z.id===x.id);if(!y)a.p.push(x);else["q1","q2"].forEach(k=>{y[k]=neuf?x[k]||y[k]||"":y[k]||x[k]})})});
  if(D.l.length>1)D.l=D.l.filter(f=>f.p.length||f.qs||f.q)}
 const garde=()=>{try{localStorage.setItem(KEY+"-avant",JSON.stringify(D))}catch(e){}};
