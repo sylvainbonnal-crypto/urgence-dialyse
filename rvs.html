@@ -160,7 +160,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .rgt{display:flex;flex-direction:column;gap:10px;min-height:0}
 .qrc{display:flex;gap:12px;align-items:center;text-align:left}
 .qrc .qtx h3{font-size:17px}
-#qr svg{width:120px}
+#qr svg{width:120px}#qr.nm svg{width:170px}
 .solu{margin-top:0}
 .kb{margin:0}
 @media (min-width:900px) and (orientation:landscape){
@@ -399,10 +399,12 @@ const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.len
 let SES="";try{SES=localStorage.getItem("rvs-ses")||""}catch(e){}
 if(!SES){SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}}
 const topic=()=>"rvs-dialyse-"+SES.toLowerCase();
-const gameUrl=()=>new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES;
+/* noms entrés dans l'espace formateur : mis dans le QR code du jeu */
+const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
+const gameUrl=()=>new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+nomsJeu();
 function pub(o){fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{})}
 const people=new Map();let es=null,opened=false,errT=0,rpT=0;
-function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,190);$("#qc").textContent="Session "+SES;$("#qu").textContent=u;$("#qw").hidden=location.protocol==="https:"}
+function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,190);$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
 function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
 function rebroadcast(){clearTimeout(rpT);rpT=setTimeout(()=>{if(view){pub({k:"case",c:view.id});if(solved)pub({k:"rev",c:view.id})}},1200)}
 function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPeople();
@@ -421,7 +423,7 @@ function checkAll(){if(!view||solved||!people.size)return;for(const p of people.
  $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
 function renderPeople(){const B=$("#pB");
- if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et entrent leur prénom.</p>`;return}
+ if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et choisissent leur prénom.</p>`;return}
  const cur=view?view.id:null;
  let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}</tr></thead><tbody>`;
  for(const p of people.values()){h+=`<tr><td>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
@@ -430,7 +432,7 @@ function renderPeople(){const B=$("#pB");
  h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
  B.innerHTML=h}
 let lastFocus=null;
-const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u;$("#qrov").hidden=false;$("#qclose").focus()};
+const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
 $("#qg2").onclick=bigQR;
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
@@ -443,6 +445,7 @@ $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirm
 /* menu */
 {const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
 
+addEventListener("storage",e=>{if(e.key==="atir-equipe")setQR()});
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);

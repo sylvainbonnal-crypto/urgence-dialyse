@@ -295,6 +295,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .fld small{color:var(--mut);font-size:13px}
 .fld input{font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 .fld input:focus{border-color:var(--blue)}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.noms button{min-height:48px;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}.noms button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .fld .lbl{font-weight:700;font-size:15px}
 .roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .roles label{display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
@@ -572,6 +573,7 @@ body.jeu{overflow:hidden}body.jeu main#quiz{zoom:1!important}
     <p style="color:var(--mut);margin:0 0 20px">Votre adresse sert à vous envoyer votre topo à la fin du quiz.</p>
     <form id="whoF" novalidate>
       <input type="hidden" id="wM">
+      <div class="fld" id="wNomsF" hidden><span class="lbl">Touchez votre prénom</span><div class="noms" id="wNoms"></div></div>
       <div class="fld"><label for="wMail">Votre adresse e-mail *</label><input id="wMail" type="email" autocomplete="email" inputmode="email" required placeholder="prenom.nom@exemple.nc"></div>
       <div class="fld"><label for="wPre">Votre prénom</label><input id="wPre" type="text" autocomplete="given-name"><small>Rempli à partir de votre e-mail. Il apparaîtra dans le message SAED.</small></div>
       <div class="fld"><label for="wForm">E-mails des formateurs urgence</label><input id="wForm" type="text" inputmode="email" autocomplete="off"><small>Ils recevront aussi votre topo. Séparez les adresses par une virgule.</small></div>
@@ -1271,16 +1273,26 @@ function head(m,pre){document.body.classList.add("inq");$("#homeHead").hidden=tr
 /* début : on demande l’e-mail à chaque nouveau quiz (tablette partagée) */
 function start(m){stopMetro();S=null;head(m);ID.p="";ID.e="";
  $("#wRoleF").hidden=!M[m].roles;document.querySelectorAll("input[name=wRole]").forEach(x=>x.checked=false);
- $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");if(PAQUET)paq("voix-d.json").catch(()=>{});window.scrollTo(0,0);setTimeout(()=>$("#wMail").focus(),50)}
+ $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");if(PAQUET)paq("voix-d.json").catch(()=>{});window.scrollTo(0,0);delete $("#wPre").dataset.touched;NOMF="";if(LISTE.length)listeNoms();else{$("#wNomsF").hidden=true;setTimeout(()=>$("#wMail").focus(),50)}}
+/* liens préparés dans l'espace formateur : #g=… (toute l'équipe, on touche son prénom) ou #q=… (lien personnel).
+   Ce qui suit le # reste dans le téléphone. Le prénom seul (sans initiale) sert à la voix. */
+let NOMF="";const LISTE=[];
+function lienEquipe(h){let m;try{
+  if(m=h.match(/^g=(.+)$/)){LISTE.length=0;m[1].split(",").slice(0,60).forEach(x=>{const n=decodeURIComponent(x.slice(1)).trim().slice(0,30);if(n)LISTE.push({n,p:n.replace(/ \p{L}$/u,""),r:x[0]==="a"?"agent":"ide",e:""})});return LISTE.length>0}
+  if(m=h.match(/^q=([\w-]+)$/)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))),s=(v,k)=>String(v||"").slice(0,k),p=s(o.p,20);if(!p)return false;LISTE.length=0;LISTE.push({n:(p+" "+s(o.n,30)).trim(),p,r:o.r==="agent"?"agent":"ide",e:okMail(s(o.e,90))?o.e:"",seul:true});return true}
+ }catch(_){}return false}
+function prendNom(x){NOMF=x.n;const w=$("#wPre");w.value=x.p;w.dataset.touched="1";if(x.e)$("#wMail").value=x.e;document.querySelectorAll("input[name=wRole]").forEach(i=>i.checked=i.value===x.r);document.querySelectorAll("#wNoms button").forEach((b,i)=>b.setAttribute("aria-pressed",LISTE[i]===x))}
+function listeNoms(){const b=$("#wNoms");b.innerHTML="";$("#wNomsF").hidden=!!LISTE[0].seul;LISTE.forEach(x=>{const k=document.createElement("button");k.type="button";k.textContent=x.n;k.onclick=()=>{prendNom(x);$("#wMail").focus()};b.appendChild(k)});if(LISTE[0].seul)prendNom(LISTE[0])}
 $("#wMail").addEventListener("input",e=>{const p=$("#wPre");if(!p.dataset.touched)p.value=prenomDe(e.target.value.trim())});
-$("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1"});
+$("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1";NOMF="";document.querySelectorAll("#wNoms button").forEach(b=>b.setAttribute("aria-pressed","false"))});
 $("#whoF").addEventListener("submit",e=>{e.preventDefault();
  const mail=$("#wMail").value.trim(),f=$("#wForm").value.trim(),p=$("#wPre").value.trim()||prenomDe(mail);
  if(!okMail(mail)){$("#wErr").textContent="Merci d’entrer une adresse e-mail valide.";$("#wMail").focus();return}
  if(f&&!mails(f).every(okMail)){$("#wErr").textContent="Une adresse de formateur n’est pas valide (séparez-les par une virgule).";$("#wForm").focus();return}
  const mm=+$("#wM").value,r=(document.querySelector("input[name=wRole]:checked")||{}).value||"";
+ if(LISTE.length&&!p){$("#wErr").textContent="Touchez votre prénom.";return}
  if(M[mm].roles&&!r){$("#wErr").textContent="Choisissez votre profil : infirmier(e) ou agent.";return}
- ID={p,e:mail,f,r};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
+ ID={p,n:NOMF||p,e:mail,f,r};try{localStorage.setItem("pq-formateurs-v2",f)}catch(_){}
  delete $("#wPre").dataset.touched;
  /* profil : les agents ne voient pas les questions réservées aux IDE, et les IDE pas les cas agents */
  M[mm].all=M[mm].all||M[mm].qs;M[mm].qs=M[mm].all.filter(q=>r==="agent"?q.pub!=="IDE":q.pub!=="Agent");
@@ -1558,7 +1570,7 @@ function topo(full){
  const m=M[S.m],qs=m.qs,tot=S.res.reduce((a,b)=>a+(b||0),0),pct=Math.round(tot/qs.length*100);
  const th={};qs.forEach((q,i)=>{th[q.th]=th[q.th]||[0,0];th[q.th][0]+=S.res[i]||0;th[q.th][1]++});
  const miss=qs.map((q,i)=>[q,i]).filter(([q,i])=>!(S.res[i]>=OKS));
- let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.p} (${ID.e})${ID.r?`\nProfil : ${ID.r==="agent"?"agent":"infirmier(e)"}`:""}\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
+ let t=`PROJET QUIZZ – Gestes d’urgence en dialyse (ATIR)\n${m.t}\n\nStagiaire : ${ID.n||ID.p} (${ID.e})${ID.r?`\nProfil : ${ID.r==="agent"?"agent":"infirmier(e)"}`:""}\nDate : ${S.t0.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}\nScore : ${pct} % (${String(Math.round(tot*10)/10).replace(".",",")} / ${qs.length})\n\nPar thème :\n${Object.entries(th).map(([k,[a,n]])=>`- ${k} : ${Math.round(a/n*100)} %`).join("\n")}\n\n`;
  t+=miss.length?`Questions à reprendre (${miss.length}) :\n`:"Aucune erreur : bravo !\n";
  miss.forEach(([q,i])=>{t+=`\n${i+1}. ${plain(T(q.q))}\n${plain(T(ansHTML(q)))}\n`;if(full)t+=`Explication : ${plain(T(q.expl))}\n`;if(q.key)t+=`À retenir : ${plain(q.key)}\n`});
  return t;
@@ -1573,7 +1585,7 @@ function autoSend(m,pct,tot){
  const f=mails(ID.f),to=f[0]||ID.e,cc=[...f.slice(1),ID.e].filter((x,i,a)=>x&&x!==to&&a.indexOf(x)===i);
  fetch("https://formsubmit.co/ajax/"+encodeURIComponent(to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
   body:JSON.stringify({_subject:"Projet Quizz – "+m.t+" – "+ID.p+" – "+pct+" %",_cc:cc.join(","),_replyto:ID.e,_captcha:"false",_template:"box",
-   Stagiaire:ID.p,"E-mail":ID.e,Score:pct+" % ("+String(Math.round(tot*10)/10).replace(".",",")+" / "+m.qs.length+")",Topo:topo(true)})})
+   Stagiaire:ID.n||ID.p,"E-mail":ID.e,Score:pct+" % ("+String(Math.round(tot*10)/10).replace(".",",")+" / "+m.qs.length+")",Topo:topo(true)})})
  .then(r=>r.json()).then(j=>{
   if(j.success===true||j.success==="true")st("<b class=\"okt\">✓ Topo envoyé automatiquement</b> à vous et aux formateurs. Pensez à regarder vos courriers indésirables.");
   else if(/activ/i.test(j.message||""))st("<span class=\"warn\">L’envoi automatique n’est pas encore activé.</span> Le formateur ("+esc(to)+") a reçu un mail « Activate form » : il doit cliquer sur le lien une seule fois. En attendant, utilisez « Renvoyer avec ma messagerie ».");
@@ -1613,6 +1625,7 @@ function corrige(m){
 }
 function home(){stopMetro();S=null;document.body.classList.remove("inq");$("#homeHead").hidden=false;$("#quizHead").hidden=true;show("none");window.scrollTo(0,0)}
 function route(){let h=location.hash.slice(1);if(ONLY&&/^(module|corrige)-[12]$/.test(h)&&+h.slice(-1)!==ONLY)h="";
+ if(lienEquipe(h)){start(ONLY||1);return}
  const qm=h.match(/^question-(\d+)$/);
  /* aperçu formateur : #question-8 ouvre directement la question 8, sans formulaire ni envoi de mail */
  if(qm&&M[ONLY||1].all)M[ONLY||1].qs=M[ONLY||1].all;

@@ -119,6 +119,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
  .score{font-size:13px;flex:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 8px;max-height:38vh;overflow:auto}.noms button{font-weight:700;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;cursor:pointer;font:inherit}
 </style>
 </head>
 <body>
@@ -250,6 +251,9 @@ function whoView(){if(!TOPIC)return;$("who").hidden=false;const has=!!S.n;$("wf"
  else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")}
 $("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.trim().slice(0,20);if(!v)return;S.n=v;save();whoView();render();hello();
  CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})});
+/* liste de l'espace formateur, reçue dans le QR code : on touche son prénom */
+const NOMS=(()=>{const m=location.hash.match(/^#p=(.+)$/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
+if(NOMS.length){const f=$("wf"),l=f.querySelector("label"),d=document.createElement("div");d.className="noms";NOMS.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{$("wn").value=n;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))};d.appendChild(b)});const t=document.createElement("b");t.textContent="Touchez votre prénom";l.textContent="Pas dans la liste ? Entrez votre prénom";f.prepend(t,d);if(S.n&&!NOMS.includes(S.n)&&!Object.keys(S.first).length)S.n=""}
 if(TOPIC){whoView();
  try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let opened=false;
   setTimeout(()=>{if(!opened)$("chips").hidden=false;if(!opened)st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")},8000);
