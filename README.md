@@ -8,7 +8,7 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 |---|---|---|
 | 1 · Quiz | ce dépôt | `module-1.html`, `module-2.html` |
 | 2 · Supports pédagogiques | dépôt `jeux-istat` + ce dépôt | analyseur sanguin (`istat.html` + `jeu-istat.html`, `equilibre.html`), volémie et mesure (`volemie.html`, `volemie-biais.html`), `rvs.html` + `jeu-rvs.html` |
-| 3 · Simulateur | dépôt `Simu-im60` | moniteur EDAN iM60 (tablette + télécommande téléphone) |
+| 3 · Simulateur | dépôt `Simu-im60` | moniteur EDAN iM60 (tablette + télécommande téléphone), éditeur de scénarios (`editeur.html`) |
 
 ## Fichiers de ce dépôt
 
