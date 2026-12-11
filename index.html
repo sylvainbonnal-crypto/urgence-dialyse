@@ -31,7 +31,7 @@ a.t:hover,a.t:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 .t .go{margin-top:auto;padding-top:10px;font-weight:700;color:var(--c)}
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;background:#fff;color:#0e3d61;font-weight:700;text-decoration:none;margin-bottom:18px}
 .back:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-footer{margin-top:34px;color:#a9c7dc;font-size:14px}
+footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
 <h1>Gestes d’urgence en dialyse</h1>
@@ -78,4 +78,6 @@ footer{margin-top:34px;color:#a9c7dc;font-size:14px}
 const L=window.LIENS_COMMUNS||{};
 document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(L[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
-</script></body></html>
+</script>
+<script src="a-faire.js" data-liste="g" data-cote="gauche"></script>
+</body></html>

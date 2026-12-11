@@ -2,11 +2,11 @@
    Bouton flottant en bas à droite. Notes tapées ou dictées (micro), catégories, date « pour le », coches, copie et mail.
    Envoi du quiz programmé : une note par formation (id « q-<formation> »), avec le lien qui ouvre l'envoi dans l'espace formateur ;
    elle se coche toute seule quand le quiz est noté envoyé. Rappel possible dans l'agenda du téléphone.
-   Utilisation : <script src="a-faire.js" data-liste="1"></script>  (1, 2 ou g = générale)
+   Utilisation : <script src="a-faire.js" data-liste="1"></script>  (1, 2 ou g = générale) ; data-cote="gauche" : bouton et panneau à gauche (accueil)
    Stockage : atir-a-faire sur l'appareil ; partagé entre formateurs par la liste commune Google (programme version 5 et plus).
    Une note supprimée devient une « tombe » (del) pour que la suppression parte aussi chez les autres. */
 (()=>{
-const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire";
+const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire",GA=!!(ME&&ME.dataset.cote==="gauche");
 const LISTES={"1":"Module 1","2":"Module 2",g:"Générale"},ORDRE=DEF==="g"?["g","1","2"]:[DEF,"g",DEF==="1"?"2":"1"];
 const CATS={cor:["Corriger","#b3261e","#fbe0dd"],mod:["Modifier","#7a4a00","#fdeccb"],rec:["Rechercher","#0e5a8a","#dcecf8"],env:["Envoyer","#14603a","#d9f2e3"],aut:["Autre","#4f6070","#e8eef3"]};
 const SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
@@ -70,9 +70,10 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .af-ft{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dfe6ec}
 .af-ln{font:inherit;border:0;background:none;color:#b3261e;text-decoration:underline;min-height:44px;cursor:pointer}
 .af-p :focus-visible,.af-fab:focus-visible{outline:3px solid #e09a1a;outline-offset:2px}
+.af-g.af-fab{right:auto;left:max(16px,env(safe-area-inset-left))}.af-g.af-p{right:auto;left:0;box-shadow:10px 0 40px rgba(0,0,0,.35)}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fab" aria-haspopup="dialog" aria-controls="af-p">📝 À faire <b class="af-n"></b></button>
-<div class="af-p" id="af-p" role="dialog" aria-modal="false" aria-labelledby="af-t" hidden>
+document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fab${GA?" af-g":""}" aria-haspopup="dialog" aria-controls="af-p">📝 À faire <b class="af-n"></b></button>
+<div class="af-p${GA?" af-g":""}" id="af-p" role="dialog" aria-modal="false" aria-labelledby="af-t" hidden>
 <div class="af-hd"><h2 id="af-t">À faire<small class="af-sy"></small></h2><button type="button" class="af-x" aria-label="Fermer">✕</button></div>
 <div class="af-tb" role="tablist">${ORDRE.map(k=>`<button type="button" role="tab" data-l="${k}"></button>`).join("")}</div>
 <div class="af-ad"><textarea class="af-in" rows="2" placeholder="Une correction, une recherche, un envoi…" aria-label="Nouvelle note"></textarea>
