@@ -22,11 +22,13 @@ button:disabled{opacity:.45;cursor:default}
 .def b{font:800 1.1em Archivo,sans-serif;color:#ffd27a}
 .vs{font-size:14px;color:#d3e6f3}.vs.ok{color:#8fe3b5}.vs.bad{color:#ffb4ae}
 /* vue équipes */
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.teams{grid-template-columns:1fr}}
+.teams{display:grid;grid-template-columns:auto 1fr 1fr;gap:16px;align-items:start}@media(max-width:1000px){.teams{grid-template-columns:1fr}}
+.jq{background:#fff;color:#11202d;border-radius:18px;padding:14px;text-align:center;max-width:300px}.jq svg{width:clamp(180px,17vw,260px);height:auto;display:block;margin:0 auto}.jq b{display:block;font:800 22px Archivo,sans-serif;letter-spacing:.1em;margin-top:4px}.jq p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.who{grid-column:1/3;font-weight:700;font-size:clamp(15px,1.3vw,19px);color:#11202d;margin:0 0 4px}.who.v{color:var(--mut);font-weight:400}
 .team{background:#fff;color:#11202d;border-radius:18px;overflow:hidden;border:4px solid var(--c)}
 .team .h{background:var(--c);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;gap:10px}
 .team .h b{font:800 clamp(22px,2.2vw,32px)/1 Archivo,sans-serif}.team .h span{font-weight:700;font-size:16px}
-.team .bd{display:grid;grid-template-columns:auto 1fr;gap:16px;padding:14px 16px;align-items:center}
+.team .bd{padding:14px 16px}
 .qr{display:flex;flex-direction:column;align-items:center;gap:4px}.qr svg{width:clamp(150px,15vw,240px);height:auto;display:block}.qr small{color:var(--mut);font-size:13px}
 .team.mini .qr svg{width:90px}
 .mb{display:grid;gap:8px}
@@ -61,13 +63,13 @@ button:disabled{opacity:.45;cursor:default}
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
 <div class="top"><div><h1>Quel traitement pour quel choc ?</h1><p class="sub">Jeu à deux équipes · un téléphone par équipe · un formateur avec chaque équipe pour l’aider à réfléchir</p></div>
 <div class="ctl"><span class="clk" id="clk"></span><button class="go" id="bGo">▶ Top départ</button><button class="pri" id="bRev">Révéler la correction</button><button id="bVue" hidden>Voir les équipes</button><button id="bNew">↺ Nouvelle partie</button></div></div>
-<div class="def"><span>Un <b>choc</b>, c’est</span><span>un défaut de perfusion tissulaire</span><span>→</span><span>une insuffisance d’apport en O₂</span></div>
 
 <section id="live">
  <div class="teams" id="teams"></div>
  <div class="rule"><b>La règle :</b> sous chaque choc, posez les traitements que vous mettriez en place. Une carte peut servir sous plusieurs chocs. Il y a des cartes pièges. <b>+1</b> par bonne carte, <b>−1</b> par carte fausse. À égalité, l’équipe qui a fini la première gagne. <span class="vs" id="vS">connexion…</span></div>
 </section>
 <section id="rev" hidden>
+ <div class="def" id="def" hidden><span>Un <b>choc</b>, c’est</span><span>un défaut de perfusion tissulaire</span><span>→</span><span>une insuffisance d’apport en O₂</span></div>
  <div class="scores" id="scores"></div>
  <div class="cols" id="cols"></div>
 </section>
@@ -82,25 +84,26 @@ let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearT
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
 let SES="";try{SES=localStorage.getItem("chocs-ses")||""}catch(e){}if(!SES){SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(e){}}
 const topic=()=>"chocs-dialyse-"+SES.toLowerCase(),pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
-const url=e=>new URL("jeu-chocs-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+"&e="+e;
-const vide=()=>({P:Object.fromEntries(CHOCS.map(c=>[c.id,[]])),fin:0,tf:0,on:0});
+/* prénoms de la formation (espace formateur) : proposés sur les téléphones */
+const noms=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";return "#p="+f.p.map(p=>encodeURIComponent(p.p)).join(",")}catch(e){return ""}};
+const url=()=>new URL("jeu-chocs-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+noms();
+const vide=()=>({P:Object.fromEntries(CHOCS.map(c=>[c.id,[]])),fin:0,tf:0,on:0,id:"",noms:[]});
 let T={R:vide(),B:vide()},GO=0,REV=0,VUE="live",es=null,opened=false,errT=0,ecart=0;
 const mmss=s=>Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 const nb=t=>CHOCS.reduce((a,c)=>a+t.P[c.id].length,0);
 
 /* ---------- vue équipes ---------- */
-function teams(){$("teams").innerHTML=["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
- const s=t.fin?`✓ a fini${GO&&t.tf?" en "+mmss(Math.max(0,Math.round(t.tf-GO))):""}`:t.on?(GO?`en train de réfléchir… ${n} carte${n>1?"s":""} posée${n>1?"s":""}`:"connectée · prête"):"en attente : scannez le QR code";
- return `<div class="team${t.on&&GO?" mini":""}" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
- <div class="qr">${makeQR(url(e),240)}<small>Partie ${SES} · ${q.n.split(" ")[1]}</small></div>
- <div class="mb">${CHOCS.map(c=>{const k=t.P[c.id].length;return `<div class="mr"><span>${c.ic} ${esc(c.t)}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}<p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
+function teams(){$("teams").innerHTML=`<div class="jq">${makeQR(url(),260)}<b>${SES}</b><p>Un téléphone par équipe : scannez, touchez votre couleur, puis vos prénoms.</p></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
+ const s=t.fin?`✓ a fini${GO&&t.tf?" en "+mmss(Math.max(0,Math.round(t.tf-GO))):""}`:t.on?(GO?`en train de réfléchir… ${n} carte${n>1?"s":""} posée${n>1?"s":""}`:"connectée · prête"):"en attente : une équipe doit choisir cette couleur";
+ return `<div class="team" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
+ <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p>${CHOCS.map(c=>{const k=t.P[c.id].length;return `<div class="mr"><span>${c.ic} ${esc(c.t)}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}<p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
 
 /* ---------- vue correction (diapo 13) ---------- */
 const temps=e=>T[e].fin&&T[e].tf?T[e].tf-(GO||0):Infinity;
 function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0);
  let w="";if(REV===4){if(sR.s!==sB.s)w=`🏆 ${EQUIPES[sR.s>sB.s?"R":"B"].n} gagne !`;else if(temps("R")!==temps("B"))w=`Égalité de points : 🏆 ${EQUIPES[temps("R")<temps("B")?"R":"B"].n}, plus rapide`;else w="Égalité parfaite !"}
  else w=REV?`Après ${REV} choc${REV>1?"s":""} sur 4`:"Correction";
- const box=(e,r)=>`<div class="sco" style="--c:${EQUIPES[e].c}"><div><b>${EQUIPES[e].n}</b><br><small>${r.ok} juste${r.ok>1?"s":""} · ${r.non} fausse${r.non>1?"s":""}</small></div><span>${r.s}<small> / ${max}</small></span></div>`;
+ const box=(e,r)=>`<div class="sco" style="--c:${EQUIPES[e].c}"><div><b>${EQUIPES[e].n}</b><br><small>${T[e].noms.length?esc(T[e].noms.join(", "))+" · ":""}${r.ok} juste${r.ok>1?"s":""} · ${r.non} fausse${r.non>1?"s":""}</small></div><span>${r.s}<small> / ${max}</small></span></div>`;
  $("scores").innerHTML=box("R",sR)+`<div class="win">${w}</div>`+box("B",sB);
  $("cols").innerHTML=CHOCS.map((c,i)=>{if(i>=REV)return `<div class="col hid"><h3>${c.ic} ${esc(c.t)}<small>${esc(c.s)}</small></h3><div class="q">?</div></div>`;
   const dot=(e,y)=>`<span class="dot ${y?"y":"n"}" style="--c:${EQUIPES[e].c}" title="${EQUIPES[e].n} : ${y?"trouvé":"oublié"}">${y?"✓":""}</span>`;
@@ -111,7 +114,7 @@ function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.sl
   const rr=score({[c.id]:T.R.P[c.id]},4).s,rb=score({[c.id]:T.B.P[c.id]},4).s;
   return `<div class="col"><h3>${c.ic} ${esc(c.t)}<small>${esc(c.s)}</small></h3>${bons}${ids.length?`<p class="sep">Cartes posées en trop</p>${err}`:""}<p class="nb">rouge ${rr>0?"+":""}${rr} · bleue ${rb>0?"+":""}${rb}</p></div>`}).join("")}
 
-function draw(){$("live").hidden=VUE!=="live";$("rev").hidden=VUE!=="rev";$("bVue").hidden=!REV;$("bVue").textContent=VUE==="live"?"Voir la correction":"Voir les équipes";
+function draw(){$("def").hidden=REV<4;$("live").hidden=VUE!=="live";$("rev").hidden=VUE!=="rev";$("bVue").hidden=!REV;$("bVue").textContent=VUE==="live"?"Voir la correction":"Voir les équipes";
  $("bGo").textContent=GO?"✓ Partie lancée":"▶ Top départ";$("bGo").disabled=!!GO;
  $("bRev").textContent=REV===0?"Révéler la correction":REV<4?`Révéler : ${CHOCS[REV].t} →`:"✓ Tout est révélé";$("bRev").disabled=REV>=4;
  if(VUE==="live")teams();else correction()}
@@ -120,9 +123,11 @@ function draw(){$("live").hidden=VUE!=="live";$("rev").hidden=VUE!=="rev";$("bVu
 function msg(m,ts){
  if(m.k==="go"){GO=ts;ecart=Date.now()/1000-ts;if(ecart<0||ecart>20)ecart=0}
  else if(m.k==="rev"){REV=Math.max(0,Math.min(4,+m.n||0));if(REV)VUE="rev"}
- else if(m.k==="st"&&(m.e==="R"||m.e==="B")&&m.P&&typeof m.P==="object"){const t=T[m.e];
+ else if((m.k==="st"||m.k==="hi")&&(m.e==="R"||m.e==="B")){const id=String(m.id||"").slice(0,12);["R","B"].forEach(k=>{if(k!==m.e&&id&&T[k].id===id)T[k]=vide()});const t=T[m.e];t.id=id;t.on=1;
+  if(Array.isArray(m.n))t.noms=m.n.map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
+  if(m.P&&typeof m.P==="object"){
   CHOCS.forEach(c=>{t.P[c.id]=Array.isArray(m.P[c.id])?[...new Set(m.P[c.id].map(String))].filter(id=>CARTE[id]).slice(0,20):[]});
-  t.on=1;if(m.fin){if(!t.fin)t.tf=ts;t.fin=1}else{t.fin=0;t.tf=0}}
+  if(m.fin){if(!t.fin)t.tf=ts;t.fin=1}else{t.fin=0;t.tf=0}}}
  draw()}
 window.JC_msg=msg;
 function connect(){if(es)es.close();T={R:vide(),B:vide()};GO=0;REV=0;VUE="live";opened=false;draw();

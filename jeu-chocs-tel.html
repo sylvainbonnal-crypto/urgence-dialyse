@@ -11,7 +11,14 @@ html,body{margin:0;background:#eef3f7;color:#11202d;font:16px/1.4 "Atkinson Hype
 main{max-width:640px;margin:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;height:100dvh;overflow:hidden}
 #jeu{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
 .hd{display:flex;align-items:center;gap:8px;background:var(--eq);color:#fff;border-radius:12px;padding:6px 12px;flex:none}
-.hd h1{font:800 19px/1.1 Archivo,sans-serif;margin:0;flex:1}.hd .tm{font:800 17px ui-monospace,monospace}
+.hd h1{font:800 19px/1.1 Archivo,sans-serif;margin:0;flex:1}.hd h1 small{display:block;font:700 12px "Atkinson Hyperlegible",sans-serif;opacity:.9;margin-top:2px}
+#vJ{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.jc{background:#fff;border-radius:14px;padding:12px}.jc h2{font:800 18px/1.15 Archivo,sans-serif;margin:0 0 8px;color:var(--navy)}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cl button{min-height:72px;border-radius:14px;border:3px solid transparent;color:#fff;font:800 19px/1.1 Archivo,sans-serif;cursor:pointer}.cl [data-k=R]{background:#d2302a}.cl [data-k=B]{background:#2b7bbb}.cl button[aria-pressed=true]{border-color:#ffd27a;box-shadow:0 0 0 4px #ffd27a}.cl button:disabled{opacity:.3}.cl small{display:block;font:700 12px "Atkinson Hyperlegible",sans-serif;margin-top:3px}
+.nm{display:flex;flex-wrap:wrap;gap:6px}.nm button{font:inherit;font-weight:700;min-height:42px;border-radius:99px;border:2px solid var(--line);background:#fff;color:#11202d;padding:4px 14px;cursor:pointer}.nm button[aria-pressed=true]{background:var(--eq);border-color:var(--eq);color:#fff}
+#ja{display:flex;gap:6px;margin-top:8px}#ja input{flex:1;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:4px 10px}#ja button{font:800 20px Archivo,sans-serif;min-width:48px;border-radius:10px;border:0;background:var(--navy);color:#fff}
+.m{font-size:13px;color:var(--mut);margin:0 0 8px}#vJ .big{flex:none}
+.chg{border:0;background:none;color:var(--navy);text-decoration:underline;font:inherit;font-size:14px;min-height:40px;cursor:pointer}.hd .tm{font:800 17px ui-monospace,monospace}
 .st{font-size:13px;color:var(--mut);margin:0 2px}.st.ok{color:var(--ok);font-weight:700}.st.bad{color:var(--no);font-weight:700}
 .wait{background:#fff;border-radius:14px;padding:22px 16px;text-align:center}.wait h2{font:800 22px/1.15 Archivo,sans-serif;margin:0 0 6px;color:var(--navy)}.wait p{margin:4px 0}
 .zones{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
@@ -57,9 +64,14 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 :focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="hd"><h1 id="eqN">Équipe</h1><span class="tm" id="tm"></span></div>
+<div class="hd"><h1 id="eqN">Quel traitement pour quel choc ?</h1><span class="tm" id="tm"></span></div>
 <p class="st" id="st" aria-live="polite">connexion…</p>
-<div class="wait" id="wait" hidden><h2>Prêts ?</h2><p>Le formateur va donner le <b>top départ</b> sur l’écran.</p><p class="st">Votre mission : poser sous chaque choc les traitements de la diapo. Une même carte peut servir sous plusieurs chocs. Attention aux cartes pièges !</p></div>
+<div id="vJ" hidden>
+ <div class="jc"><h2>1 · Touchez votre couleur</h2><div class="cl" id="jc"><button type="button" data-k="R">Équipe rouge<small></small></button><button type="button" data-k="B">Équipe bleue<small></small></button></div></div>
+ <div class="jc"><h2>2 · Vos prénoms</h2><p class="m" id="jh">Touchez les prénoms des membres de votre équipe.</p><div class="nm" id="jn"></div><form id="ja"><input id="ji" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Ajouter un prénom" aria-label="Ajouter un prénom"><button aria-label="Ajouter">+</button></form></div>
+ <button class="big" id="bJ" type="button">Rejoindre la partie</button>
+</div>
+<div class="wait" id="wait" hidden><h2>Prêts ?</h2><p>Le formateur va donner le <b>top départ</b> sur l’écran.</p><p class="st">Votre mission : poser sous chaque choc les traitements de la diapo. Une même carte peut servir sous plusieurs chocs. Attention aux cartes pièges !</p><button class="chg" id="bChg" type="button">Changer de couleur ou de prénoms</button></div>
 <div id="jeu" hidden>
  <div class="zones" id="zones"></div>
  <div class="sc" id="sc" hidden></div>
@@ -74,13 +86,16 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const Q=new URLSearchParams(location.search);
-const SES=(Q.get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,12),E=Q.get("e")==="B"?"B":"R",EQ=EQUIPES[E];
-const TOPIC=SES?"chocs-dialyse-"+SES.toLowerCase():null,KEY="chocs-"+(SES||"local")+"-"+E;
-document.documentElement.style.setProperty("--eq",EQ.c);$("eqN").textContent=EQ.n;document.title=EQ.n+" — quel traitement pour quel choc ?";
+const SES=(Q.get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,12),E0=Q.get("e")==="B"?"B":Q.get("e")==="R"?"R":"";
+const TOPIC=SES?"chocs-dialyse-"+SES.toLowerCase():null,KEY="chocs-"+(SES||"local");
+/* prénoms de la formation (espace formateur), reçus dans le QR code */
+const NOMS=(()=>{const m=location.hash.match(/^#p=(.+)$/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
 const vide=()=>Object.fromEntries(CHOCS.map(c=>[c.id,[]]));
-let S={id:Math.random().toString(36).slice(2,10),P:vide(),fin:0,pis:{}};
+let S={id:Math.random().toString(36).slice(2,10),c:E0,noms:[],ok:0,P:vide(),fin:0,pis:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id&&s.P)S=Object.assign(S,s)}catch(e){}
-CHOCS.forEach(c=>{if(!Array.isArray(S.P[c.id]))S.P[c.id]=[]});
+CHOCS.forEach(c=>{if(!Array.isArray(S.P[c.id]))S.P[c.id]=[]});if(!Array.isArray(S.noms))S.noms=[];
+const E=()=>S.c==="B"?"B":"R",PRIS={};
+function teinte(){const q=EQUIPES[S.c];document.documentElement.style.setProperty("--eq",q?q.c:"#0e3d61");$("eqN").innerHTML=q&&S.ok?esc(q.n)+(S.noms.length?`<small>${esc(S.noms.join(", "))}</small>`:""):"Quel traitement pour quel choc ?";if(q)document.title=q.n+" — quel traitement pour quel choc ?"}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let NEW="",GO=0,REV=0,opened=false,offline=!TOPIC,sel=null,openWhy=null,ecart=0;
 let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,3500)};
@@ -105,7 +120,12 @@ function foot(){
 function scoreView(){const r=score(S.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0);
  $("sc").hidden=!REV;$("lg").hidden=!REV;$("pk").hidden=!!REV;
  if(REV)$("sc").innerHTML=`<b>${r.s} / ${max}</b><span>${REV<4?`après ${REV} choc${REV>1?"s":""} sur 4 · `:"score final · "}${r.ok} bonne${r.ok>1?"s":""} carte${r.ok>1?"s":""}, ${r.non} fausse${r.non>1?"s":""}</span>`}
-function render(){const attente=!offline&&opened&&!GO&&!REV&&!S.fin&&!CHOCS.some(c=>S.P[c.id].length);
+function rejoindre(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset.k,p=PRIS[k]&&PRIS[k]!==S.id;b.disabled=!!p;b.setAttribute("aria-pressed",S.c===k);b.querySelector("small").textContent=p?"déjà prise":""});
+ const tous=[...new Set([...NOMS,...S.noms])];$("jh").textContent=tous.length?"Touchez les prénoms des membres de votre équipe.":"Ajoutez les prénoms des membres de votre équipe.";
+ $("jn").innerHTML=tous.map(n=>`<button type="button" aria-pressed="${S.noms.includes(n)}">${esc(n)}</button>`).join("");
+ $("bJ").textContent=S.c?`Rejoindre : ${EQUIPES[S.c].n}${S.noms.length?" ("+S.noms.length+")":""}`:"Rejoindre la partie"}
+function render(){teinte();$("vJ").hidden=!!S.ok;if(!S.ok){$("wait").hidden=true;$("jeu").hidden=true;rejoindre();return}
+ const attente=!offline&&opened&&!GO&&!REV&&!S.fin&&!CHOCS.some(c=>S.P[c.id].length);
  $("wait").hidden=!attente;$("jeu").hidden=attente;zones();cards();foot();scoreView()}
 
 /* ---------- poser / retirer ---------- */
@@ -137,13 +157,20 @@ setInterval(()=>{if(!GO||REV){$("tm").textContent="";return}const s=Math.max(0,M
 
 /* ---------- liaison avec l'écran (ntfy.sh) ---------- */
 const pub=o=>fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)});
-let eT=0;function envoi(now){if(!TOPIC)return;clearTimeout(eT);eT=setTimeout(()=>pub({k:"st",e:E,id:S.id,P:S.P,fin:S.fin}).catch(()=>st("Envoi impossible pour l’instant : vos réponses restent sur ce téléphone.","bad")),now?0:700)}
+let eT=0;function envoi(now){if(!TOPIC||!S.ok)return;clearTimeout(eT);eT=setTimeout(()=>pub({k:"st",e:E(),id:S.id,n:S.noms,P:S.P,fin:S.fin}).catch(()=>st("Envoi impossible pour l’instant : vos réponses restent sur ce téléphone.","bad")),now?0:700)}
 function msg(m,ts){
  if(m.k==="reset"){try{localStorage.removeItem(KEY)}catch(x){}document.querySelector("main").innerHTML=`<div class="wait"><h2>Nouvelle partie</h2><p>Scannez le <b>nouveau QR code</b> de votre équipe à l’écran.</p></div>`;return true}
+ if((m.k==="st"||m.k==="hi")&&(m.e==="R"||m.e==="B")&&typeof m.id==="string"&&m.id!==S.id){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.e]=m.id;if(!S.ok)rejoindre()}
  if(m.k==="go"){GO=ts;render();if(Date.now()/1000-ts<30){buzz([60,60,60]);toast("C’est parti !")}}
  else if(m.k==="rev"){const n=Math.max(0,Math.min(4,+m.n||0));if(n!==REV){REV=n;openWhy=null;render();if(n)buzz(30)}}
 }
 window.JC_msg=msg;
+/* rejoindre : couleur puis prénoms */
+$("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;save();teinte();rejoindre()};
+$("jn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=b.textContent;S.noms=S.noms.includes(n)?S.noms.filter(x=>x!==n):[...S.noms,n].slice(0,10);save();rejoindre()};
+$("ja").onsubmit=e=>{e.preventDefault();const v=$("ji").value.trim().slice(0,20);if(v&&!S.noms.includes(v))S.noms=[...S.noms,v].slice(0,10);$("ji").value="";save();rejoindre()};
+$("bJ").onclick=()=>{if(!S.c){toast("Touchez d’abord votre couleur : rouge ou bleue.");return}if(PRIS[S.c]&&PRIS[S.c]!==S.id){toast("Cette couleur est déjà prise par l’autre équipe.");return}if(!S.noms.length){toast("Touchez ou ajoutez au moins un prénom.");return}S.ok=1;save();render();envoi(true)};
+$("bChg").onclick=()=>{S.ok=0;save();render()};
 /* démonstration : une carte monte toute seule jusqu'à un choc, avec un doigt */
 function montrer(){const c=document.querySelector('[data-c="remp"]'),z=document.querySelector('[data-z="hyp"]');if(!c||!z||$("jeu").hidden)return;
  c.scrollIntoView({inline:"start",block:"nearest"});const a=c.getBoundingClientRect(),b=z.getBoundingClientRect();

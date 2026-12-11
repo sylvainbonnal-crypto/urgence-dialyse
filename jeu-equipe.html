@@ -55,7 +55,7 @@ td.n{text-align:left;font-weight:700}td.n small{display:block;font-weight:400;co
 <div class="top"><div><h1>Du fauteuil au choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K : épuisé au fauteuil, hyperkaliémie, arrêt au branchement, calcium, reprise, départ avec le SAMU</p></div>
 <div><button class="go" id="bGo">▶ Lancer la partie</button> <button id="bFin">Classement final</button> <button id="bRp">🎬 Revoir la bonne séquence</button></div></div>
 <div class="lay">
-<div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><p class="m" style="margin:0">Une personne par équipe scanne, entre le nom de l’équipe et le prénom du leader.</p><p class="vs" id="vS">connexion…</p>
+<div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><p class="m" style="margin:0">Une personne par équipe scanne, touche sa couleur (rouge ou bleue), puis les prénoms.</p><p class="vs" id="vS">connexion…</p>
 <button class="w" id="bNew">↺ Nouvelle partie</button></div>
 <div>
 <div class="card"><h2 id="tT">Les équipes</h2><div id="tB"></div><ul class="feed" id="fd"></ul></div>
@@ -94,7 +94,7 @@ function connect(){$("qr").innerHTML=makeQR(url(),260);$("qc").textContent="Part
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;const ts=d.time||Date.now()/1000;
   if(m.k==="go"){go=ts;$("bGo").textContent="✓ Partie lancée";draw();return}
   if(typeof m.id!=="string")return;const id=m.id.slice(0,12),t=T.get(id)||{id,eq:"",l:"",ph:0,dn:0,tot:PHASES[0].items.length,err:0,errs:[],fin:false};
-  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);t.l=String(m.l||t.l||"").slice(0,20);if(m.n&&typeof m.n==="object"){t.n={};["I2","I3","A1","A2"].forEach(k=>{if(typeof m.n[k]==="string"&&m.n[k].trim())t.n[k]=m.n[k].trim().slice(0,20)})}
+  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);if(m.c==="R"||m.c==="B")t.c=m.c;t.l=String(m.l||t.l||"").slice(0,20);if(m.n&&typeof m.n==="object"){t.n={};["I2","I3","A1","A2"].forEach(k=>{if(typeof m.n[k]==="string"&&m.n[k].trim())t.n[k]=m.n[k].trim().slice(0,20)})}
   if(m.k==="st"){t.ph=Math.max(0,Math.min(PHASES.length,+m.ph||0));t.dn=+m.dn||0;t.tot=+m.tot||0;t.err=+m.err||0;t.errs=Array.isArray(m.errs)?m.errs.map(String).slice(-60):t.errs;
    if(!t.start)t.start=ts;if(m.fin&&!t.fin){t.fin=true;t.tf=ts}
    if(m.last){FEED.unshift({eq:t.eq,s:String(m.last).slice(0,120)});FEED=FEED.slice(0,30)}}
@@ -103,7 +103,7 @@ const temps=t=>t.fin?Math.max(0,Math.round(t.tf-(go||t.start))):null;
 const rang=()=>[...T.values()].sort((a,b)=>(b.fin-a.fin)||(a.fin&&b.fin?(a.err-b.err)||(temps(a)-temps(b)):(b.ph-a.ph)||(b.dn-a.dn)||(a.err-b.err)));
 function draw(){const L=rang();$("tT").textContent=FINAL?"Classement final":"Les équipes"+(L.length?" ("+L.length+")":"");
  if(!L.length){$("tB").innerHTML='<p class="m">Aucune équipe pour l’instant. Chaque équipe scanne le QR code avec un téléphone.</p>'}
- else $("tB").innerHTML=`<table><thead><tr><th>#</th><th style="text-align:left">Équipe</th>${PHASES.map((p,i)=>`<th>${i+1}<br>${esc(p.court)}</th>`).join("")}<th>Erreurs</th><th>Temps</th></tr></thead><tbody>${L.map((t,r)=>`<tr><td class="rk">${t.fin?(r===0?"🥇":r===1?"🥈":r===2?"🥉":r+1):""}</td><td class="n">${esc(t.eq)}<small>leader : ${esc(t.l)}</small></td>${PHASES.map((p,i)=>`<td>${i<t.ph||t.fin?'<span class="c ok">✓</span>':i===t.ph?`<span class="c cur">${t.dn}/${t.tot||p.items.length}</span>`:'<span class="c no">○</span>'}</td>`).join("")}<td class="e">${t.err}</td><td>${t.fin?mmss(temps(t)):go||t.start?"en cours":"attente"}</td></tr>`).join("")}</tbody></table>`;
+ else $("tB").innerHTML=`<table><thead><tr><th>#</th><th style="text-align:left">Équipe</th>${PHASES.map((p,i)=>`<th>${i+1}<br>${esc(p.court)}</th>`).join("")}<th>Erreurs</th><th>Temps</th></tr></thead><tbody>${L.map((t,r)=>`<tr><td class="rk">${t.fin?(r===0?"🥇":r===1?"🥈":r===2?"🥉":r+1):""}</td><td class="n"${t.c?` style="color:${t.c==="R"?"#d2302a":"#2b7bbb"}"`:""}>${t.c?"● ":""}${esc(t.eq)}<small>leader : ${esc(t.l)}</small></td>${PHASES.map((p,i)=>`<td>${i<t.ph||t.fin?'<span class="c ok">✓</span>':i===t.ph?`<span class="c cur">${t.dn}/${t.tot||p.items.length}</span>`:'<span class="c no">○</span>'}</td>`).join("")}<td class="e">${t.err}</td><td>${t.fin?mmss(temps(t)):go||t.start?"en cours":"attente"}</td></tr>`).join("")}</tbody></table>`;
  $("fd").innerHTML=FINAL?"":FEED.slice(0,8).map(f=>`<li class="${f.s[0]==="✗"||f.s[0]==="⏱"?"x":f.s[0]==="✓"?"v":""}"><b>${esc(f.eq)}</b> · ${esc(f.s)}</li>`).join("");
  /* pièges les plus fréquents (pour le débriefing) */
  const C={};L.forEach(t=>t.errs.forEach(x=>{C[x]=(C[x]||0)+1}));const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8);
