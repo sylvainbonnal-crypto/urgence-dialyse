@@ -79,5 +79,5 @@ const L=window.LIENS_COMMUNS||{};
 document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(L[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script>
-<script src="a-faire.js" data-liste="g" data-cote="gauche"></script>
+<script src="a-faire.js?v=3" data-liste="g" data-cote="gauche"></script>
 </body></html>
