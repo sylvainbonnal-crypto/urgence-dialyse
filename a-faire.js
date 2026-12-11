@@ -6,8 +6,8 @@
    Stockage : atir-a-faire sur l'appareil ; partagé entre formateurs par la liste commune Google (programme version 5 et plus).
    Une note supprimée devient une « tombe » (del) pour que la suppression parte aussi chez les autres. */
 (()=>{
-const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire",GA=!!(ME&&ME.dataset.cote==="gauche");
-const LISTES={"1":"Module 1","2":"Module 2",g:"Générale"},ORDRE=DEF==="g"?["g","1","2"]:[DEF,"g",DEF==="1"?"2":"1"];
+const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire",GA=!!(ME&&ME.dataset.cote==="gauche"),TOUT=!!(ME&&ME.dataset.tout==="1");
+const LISTES={"1":"Module 1","2":"Module 2",g:"Générale"},ORDRE=TOUT?["t","1","2","g"]:DEF==="g"?["g","1","2"]:[DEF,"g",DEF==="1"?"2":"1"],NOMS=Object.assign({t:"Tout"},LISTES);
 const CATS={cor:["Corriger","#b3261e","#fbe0dd"],mod:["Modifier","#7a4a00","#fdeccb"],rec:["Rechercher","#0e5a8a","#dcecf8"],env:["Envoyer","#14603a","#d9f2e3"],aut:["Autre","#4f6070","#e8eef3"]};
 const SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -16,7 +16,7 @@ const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?s:"",okI=s=>/^\w{1,12}$/.test(s||""
 /* même contrôle que le programme Google */
 const okAF=a=>(Array.isArray(a)?a:[]).slice(0,3000).filter(z=>z&&/^[\w-]{1,40}$/.test(z.id||"")).map(z=>({id:z.id,l:["1","2","g"].includes(z.l)?z.l:"g",x:z.del?"":String(z.x||"").slice(0,2000),c:CATS[z.c]?z.c:"",t:num(z.t),u:num(z.u)||num(z.t),f:num(z.f),d:!!z.d,del:!!z.del,e:okD(z.e),fid:okI(z.fid)}));
 const fusionAF=(A,B)=>{const M={};A.forEach(z=>M[z.id]=z);B.forEach(z=>{const a=M[z.id];if(!a||z.u>a.u)M[z.id]=z});const vx=Date.now()-90*864e5;return Object.values(M).filter(z=>!(z.del&&z.u<vx))};
-let L=[],cur=DEF,cat="",edit="";
+let L=[],cur=TOUT?"t":DEF,cat="",edit="";
 const lit=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"null");L=okAF(o&&o.i)}catch(e){L=[]}};
 const ecrit=quiet=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,i:L}))}catch(e){}if(!quiet)planSync()};
 const vis=()=>L.filter(x=>!x.del);
@@ -38,6 +38,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .af-x{font:inherit;font-size:22px;min-width:48px;min-height:48px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
 .af-tb{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px 0}
 .af-tb button{font:inherit;font-weight:700;font-size:15px;min-height:44px;border-radius:10px;border:2px solid #cfdae3;background:#fff;color:#0e3d61;cursor:pointer;padding:4px}
+.af-tb.af-4{grid-template-columns:repeat(4,1fr)}.af-tg.af-tl{background:#0e3d61;color:#fff}
 .af-tb button[aria-selected=true]{background:#0e3d61;border-color:#0e3d61;color:#fff}
 .af-ad{margin:10px 14px 0;background:#fff;border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .af-ad textarea{display:block;width:100%;box-sizing:border-box;font:inherit;min-height:64px;max-height:40vh;resize:vertical;border:0;outline:0;padding:4px;margin:0;color:#11202d;background:transparent}
@@ -75,7 +76,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fab${GA?" af-g":""}" aria-haspopup="dialog" aria-controls="af-p">📝 À faire <b class="af-n"></b></button>
 <div class="af-p${GA?" af-g":""}" id="af-p" role="dialog" aria-modal="false" aria-labelledby="af-t" hidden>
 <div class="af-hd"><h2 id="af-t">À faire<small class="af-sy"></small></h2><button type="button" class="af-x" aria-label="Fermer">✕</button></div>
-<div class="af-tb" role="tablist">${ORDRE.map(k=>`<button type="button" role="tab" data-l="${k}"></button>`).join("")}</div>
+<div class="af-tb${TOUT?" af-4":""}" role="tablist">${ORDRE.map(k=>`<button type="button" role="tab" data-l="${k}"></button>`).join("")}</div>
 <div class="af-ad"><textarea class="af-in" rows="2" placeholder="Une correction, une recherche, un envoi…" aria-label="Nouvelle note"></textarea>
 <div class="af-ct" aria-label="Catégorie">${Object.entries(CATS).map(([k,c])=>`<button type="button" data-c="${k}" aria-pressed="false" style="--f:${c[1]};--b:${c[2]}">${c[0]}</button>`).join("")}</div>
 <label class="af-dt">📅 Pour le <input type="date" class="af-de" aria-label="Pour le (facultatif)"></label>
@@ -86,29 +87,29 @@ document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fa
 </div>`);
 const P=document.getElementById("af-p"),q=s=>P.querySelector(s),fab=document.querySelector(".af-fab"),IN=q(".af-in");
 const quand=t=>{const d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")};
-const de=k=>vis().filter(x=>x.l===k);
+const de=k=>vis().filter(x=>k==="t"||x.l===k),dest=()=>cur==="t"?"g":cur;
 const retard=x=>{const e=echeance(x);return !x.d&&e&&e<=iso(new Date())};
 function ecTag(x){const e=echeance(x);if(!e||x.d)return "";const t=iso(new Date()),n=Math.round((jour(e)-jour(t))/864e5),d=jour(e).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
  return `<span class="af-ec${n<0?" r":n===0?" j":""}">📅 ${n<0?"en retard : prévu le "+d:n===0?"aujourd’hui":n===1?"demain":"le "+d}</span>`}
 function draw(){const A=de(cur),aF=A.filter(x=>!x.d).sort((a,b)=>(echeance(a)||"9").localeCompare(echeance(b)||"9")||b.t-a.t),F=A.filter(x=>x.d).sort((a,b)=>(b.f||0)-(a.f||0));
- const mine=de(DEF).filter(x=>!x.d),rt=vis().filter(retard).length,nb=fab.querySelector(".af-n");nb.textContent=mine.length+(rt?" · "+rt+" ⚠":"");nb.classList.toggle("r",!!rt);
- P.querySelectorAll(".af-tb button").forEach(b=>{const k=b.dataset.l,n=de(k).filter(x=>!x.d).length;b.textContent=LISTES[k]+(n?" ("+n+")":"");b.setAttribute("aria-selected",String(k===cur))});
+ const mine=de(TOUT?"t":DEF).filter(x=>!x.d),rt=vis().filter(retard).length,nb=fab.querySelector(".af-n");nb.textContent=mine.length+(rt?" · "+rt+" ⚠":"");nb.classList.toggle("r",!!rt);
+ P.querySelectorAll(".af-tb button").forEach(b=>{const k=b.dataset.l,n=de(k).filter(x=>!x.d).length;b.textContent=NOMS[k]+(n?" ("+n+")":"");b.setAttribute("aria-selected",String(k===cur))});
  const it=x=>{const c=CATS[x.c];return `<li class="af-it${x.d?" ok":""}" style="${c?`--b:${c[2]};--f:${c[1]}`:""}"><input type="checkbox" data-k="${x.id}"${x.d?" checked":""} aria-label="Fait"><div class="af-bd">`+
-  (edit===x.id?`<textarea data-e="${x.id}" aria-label="Modifier la note">${esc(x.x)}</textarea>`:`<div class="af-tx" data-m="${x.id}" tabindex="0" role="button" aria-label="Modifier : ${esc(x.x)}">${c?`<span class="af-tg">${c[0]}</span>`:""}${esc(x.x)}<small>${quand(x.t)}${x.d&&x.f?" · fait le "+quand(x.f):""}</small></div>`)+
+  (edit===x.id?`<textarea data-e="${x.id}" aria-label="Modifier la note">${esc(x.x)}</textarea>`:`<div class="af-tx" data-m="${x.id}" tabindex="0" role="button" aria-label="Modifier : ${esc(x.x)}">${cur==="t"?`<span class="af-tg af-tl">${LISTES[x.l]}</span>`:""}${c?`<span class="af-tg">${c[0]}</span>`:""}${esc(x.x)}<small>${quand(x.t)}${x.d&&x.f?" · fait le "+quand(x.f):""}</small></div>`)+
   ecTag(x)+(x.fid||echeance(x)&&!x.d?`<div class="af-lk">${x.fid?`<a href="${SITE}formateur.html#o=${x.fid}">Ouvrir l’envoi du quiz →</a>`:""}${echeance(x)&&!x.d?`<button type="button" data-ag="${x.id}">🔔 Rappel dans l’agenda</button>`:""}</div>`:"")+
   `</div><button type="button" class="af-dl" data-s="${x.id}" aria-label="Supprimer">✕</button></li>`};
- q(".af-ls").innerHTML=(aF.length?`<ul>${aF.map(it).join("")}</ul>`:`<p class="af-vd">Rien à faire dans la liste ${esc(LISTES[cur].toLowerCase())}.</p>`)+
+ q(".af-ls").innerHTML=(aF.length?`<ul>${aF.map(it).join("")}</ul>`:`<p class="af-vd">${cur==="t"?"Rien à faire.":"Rien à faire dans la liste "+esc(LISTES[cur].toLowerCase())+"."}</p>`)+
   (F.length?`<details${q(".af-ls details[open]")?" open":""}><summary>Faites (${F.length})</summary><ul>${F.map(it).join("")}</ul><button type="button" class="af-ln af-vf">Effacer les tâches faites</button></details>`:"");
  const e=q("[data-e]");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
-const ouvre=()=>{P.hidden=false;fab.hidden=true;auto();draw();IN.focus();sync()},ferme=()=>{stopMic();finEdit();P.hidden=true;fab.hidden=false;fab.focus()};
+const ouvre=()=>{if(cur==="t")IN.placeholder="Nouvelle note (liste générale)…";else IN.placeholder="Une correction, une recherche, un envoi…";P.hidden=false;fab.hidden=true;auto();draw();IN.focus();sync()},ferme=()=>{stopMic();finEdit();P.hidden=true;fab.hidden=false;fab.focus()};
 fab.onclick=ouvre;q(".af-x").onclick=ferme;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!P.hidden){if(edit){edit="";draw()}else ferme()}});
-q(".af-tb").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;finEdit();cur=b.dataset.l;draw()};
+q(".af-tb").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;finEdit();cur=b.dataset.l;IN.placeholder=cur==="t"?"Nouvelle note (liste générale)…":"Une correction, une recherche, un envoi…";draw()};
 const setCat=c=>{cat=c;q(".af-ct").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.c===cat)))};
 q(".af-ct").onclick=e=>{const b=e.target.closest("[data-c]");if(b)setCat(cat===b.dataset.c?"":b.dataset.c)};
 const st=t=>q(".af-st").textContent=t;
-function ajoute(){stopMic();const x=IN.value.trim();if(!x){IN.focus();return}lit();const t=Date.now();L.push({id:uid(),l:cur,x:x.slice(0,2000),c:cat,t,u:t,f:0,d:false,del:false,e:okD(q(".af-de").value),fid:""});ecrit();
- IN.value="";q(".af-de").value="";setCat("");st("Ajouté dans la liste "+LISTES[cur].toLowerCase()+".");draw();IN.focus()}
+function ajoute(){stopMic();const x=IN.value.trim();if(!x){IN.focus();return}lit();const t=Date.now();L.push({id:uid(),l:dest(),x:x.slice(0,2000),c:cat,t,u:t,f:0,d:false,del:false,e:okD(q(".af-de").value),fid:""});ecrit();
+ IN.value="";q(".af-de").value="";setCat("");st("Ajouté dans la liste "+LISTES[dest()].toLowerCase()+".");draw();IN.focus()}
 q(".af-go").onclick=ajoute;
 IN.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();ajoute()}});
 const maj=(id,fn)=>{lit();const y=L.find(z=>z.id===id);if(y){fn(y);y.u=Date.now();ecrit()}};
@@ -118,7 +119,7 @@ q(".af-ls").addEventListener("click",e=>{const m=e.target.closest("[data-m]"),s=
  if(m){finEdit();edit=m.dataset.m;draw();return}
  if(ag){const x=L.find(y=>y.id===ag.dataset.ag);if(x)agenda(x);return}
  if(s){if(!s.dataset.ok){s.dataset.ok=1;s.textContent="Supprimer ?";setTimeout(()=>{if(s.isConnected){s.dataset.ok="";s.textContent="✕"}},3000);return}maj(s.dataset.s,y=>{y.del=true;y.x=""});draw();return}
- const v=e.target.closest(".af-vf");if(v){if(!v.dataset.ok){v.dataset.ok=1;v.textContent="Toucher encore pour effacer";return}lit();const t=Date.now();L.forEach(y=>{if(y.l===cur&&y.d&&!y.del){y.del=true;y.x="";y.u=t}});ecrit();draw()}});
+ const v=e.target.closest(".af-vf");if(v){if(!v.dataset.ok){v.dataset.ok=1;v.textContent="Toucher encore pour effacer";return}lit();const t=Date.now();L.forEach(y=>{if((cur==="t"||y.l===cur)&&y.d&&!y.del){y.del=true;y.x="";y.u=t}});ecrit();draw()}});
 q(".af-ls").addEventListener("keydown",e=>{const m=e.target.closest("[data-m]");if(m&&(e.key==="Enter"||e.key===" ")){e.preventDefault();edit=m.dataset.m;draw();return}
  const t=e.target.closest("[data-e]");if(t&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();finEdit();draw()}});
 q(".af-ls").addEventListener("focusout",e=>{const t=e.target.closest("[data-e]");if(t)setTimeout(()=>{if(edit===t.dataset.e&&document.activeElement!==t){finEdit();draw()}},150)});
@@ -128,9 +129,9 @@ function agenda(x){const e=echeance(x);if(!e)return;const d=jour(e),f=new Date(d
  const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ATIR//Formation urgence//FR","BEGIN:VEVENT","UID:"+x.id+"@formation-urgence","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+z(d),"DTEND;VALUE=DATE:"+z(f),pli("SUMMARY:"+ic(x.x)),pli("DESCRIPTION:"+ic((x.fid?"Ouvrir l’envoi du quiz : ":"Formation urgence : ")+u)),pli("URL:"+u),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+ic(x.x.slice(0,60)),"TRIGGER:PT8H","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="rappel-"+(x.fid?"quiz":"a-faire")+".ics";a.click();st("Ouvrez le fichier téléchargé pour ajouter le rappel à l’agenda.")}
 /* texte de la liste (copie, mail) */
-const texte=()=>{const A=de(cur).filter(x=>!x.d).sort((a,b)=>a.t-b.t);return "À faire · liste "+LISTES[cur].toLowerCase()+" · formation gestes d’urgence en dialyse\n\n"+(A.map(x=>{const e=echeance(x);return "☐ "+(CATS[x.c]?"["+CATS[x.c][0]+"] ":"")+x.x+(e?" (pour le "+jour(e).toLocaleDateString("fr-FR")+")":"")+(x.fid?"\n   "+SITE+"formateur.html#o="+x.fid:"")}).join("\n")||"(rien)")};
+const texte=()=>{const A=de(cur).filter(x=>!x.d).sort((a,b)=>a.t-b.t);return (cur==="t"?"À faire · toutes les listes":"À faire · liste "+LISTES[cur].toLowerCase())+" · formation gestes d’urgence en dialyse\n\n"+(A.map(x=>{const e=echeance(x);return "☐ "+(cur==="t"?LISTES[x.l]+" · ":"")+(CATS[x.c]?"["+CATS[x.c][0]+"] ":"")+x.x+(e?" (pour le "+jour(e).toLocaleDateString("fr-FR")+")":"")+(x.fid?"\n   "+SITE+"formateur.html#o="+x.fid:"")}).join("\n")||"(rien)")};
 q(".af-cp").onclick=()=>{const t=texte(),ok=()=>st("Liste copiée : collez-la où vous voulez.");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){st("Copie impossible.")}a.remove()})};
-q(".af-ml").onclick=()=>{location.href="mailto:?subject="+encodeURIComponent("À faire · formation urgence · "+LISTES[cur])+"&body="+encodeURIComponent(texte().replace(/\n/g,"\r\n"))};
+q(".af-ml").onclick=()=>{location.href="mailto:?subject="+encodeURIComponent("À faire · formation urgence · "+NOMS[cur])+"&body="+encodeURIComponent(texte().replace(/\n/g,"\r\n"))};
 /* dictée : reconnaissance vocale du navigateur (Chrome, Edge, Safari) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,base="";
 function stopMic(){if(rec){try{rec.stop()}catch(e){}}}
