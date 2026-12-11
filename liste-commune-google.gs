@@ -13,7 +13,8 @@
  * Sans la clé, personne ne peut lire ni modifier la liste.
  * Les onglets Salariés, Formations et Participants sont refaits à chaque changement : ne les modifiez pas à la main
  * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
- * Version du 11/12/2026 (3, départs). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglet « Évaluations » : les évaluations de fin de formation remplies sur téléphone (une ligne par apprenant).
+ * Version du 11/12/2026 (4, évaluations). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -47,7 +48,10 @@ function doGet(e){
 }
 function doPost(e){
   let o;try{o=JSON.parse(e.postData.contents)}catch(_){return rep({ok:false,err:'json'})}
+  /* évaluation envoyée par le téléphone d'un apprenant : sans clé, elle ne peut qu'ajouter sa ligne */
+  if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
+  if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
   const L=LockService.getScriptLock();L.waitLock(25000);
   try{
     let D;try{D=lire()}catch(_){return rep({ok:false,err:'lecture'})}
@@ -86,4 +90,32 @@ function tableau(n,h,rows){
   sh.getRange(1,1,v.length,h.length).setNumberFormat('@').setValues(v);
   sh.setFrozenRows(1);sh.getRange(1,1,1,h.length).setFontWeight('bold').setBackground('#dbe8f2');
   sh.getRange(1,1,v.length,h.length).setWrap(false);
+}
+
+/* ===== Évaluations de fin de formation ===== */
+const QEV=10,TETE_EV=['Reçue le','Formation','Date de la formation','Module','Formateurs','Nom',
+ 'Conditions matérielles','Composition du groupe','Transposable à mon poste','Suffisant pour progresser','Supports utiles pour apprendre','Supports remis utiles',
+ 'Durée adaptée','Progression adaptée','Formateur transmet','Formateur mobilise','Moyenne /5','Points forts','Propositions d’amélioration'];
+function evaluation(e){
+  /* texte seul : jamais une formule */
+  const t=(v,k)=>{const s=String(v==null?'':v).replace(/[\u0000-\u0008\u000b-\u001f]/g,'').slice(0,k).trim();return /^[=+\-@']/.test(s)?"'"+s:s};
+  if(!e||!okI(e.f)||!okD(e.d)||!Array.isArray(e.r)||e.r.length!==QEV)return {ok:false,err:'json'};
+  const R=e.r.map(Number);if(R.some(x=>!(x>=1&&x<=5&&Math.round(x)===x)))return {ok:false,err:'json'};
+  const nom=t(e.nom,60);if(!nom)return {ok:false,err:'json'};
+  const moy=(Math.round(R.reduce((a,b)=>a+b,0)/QEV*10)/10).toFixed(1).replace('.',',');
+  const ligne=[Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm'),e.f,e.d.split('-').reverse().join('/'),
+    e.m==='1'||e.m==='2'?'Module '+e.m:'Modules 1 et 2',t(e.fo,60),nom].concat(R.map(String),[moy,t(e.pf,2000),t(e.am,2000)]);
+  const sh=feuille('Évaluations');
+  if(sh.getLastRow()<1){sh.getRange(1,1,1,TETE_EV.length).setValues([TETE_EV]).setFontWeight('bold').setBackground('#dbe8f2');sh.setFrozenRows(1)}
+  /* la même personne renvoie pour la même formation : on remplace sa ligne */
+  let r=sh.getLastRow()+1;
+  if(sh.getLastRow()>1){const v=sh.getRange(2,1,sh.getLastRow()-1,6).getValues();const i=v.findIndex(x=>String(x[1])===e.f&&nrm(String(x[5]).replace(/^'/,''))===nrm(nom.replace(/^'/,'')));if(i>=0)r=i+2}
+  sh.getRange(r,1,1,ligne.length).setNumberFormat('@').setValues([ligne]);
+  return {ok:true};
+}
+function lireEv(fid){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Évaluations');
+  if(!sh||sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,TETE_EV.length).getValues().filter(x=>String(x[1])===fid)
+    .map(x=>({le:String(x[0]),nom:String(x[5]).replace(/^'/,''),r:x.slice(6,16).map(Number),pf:String(x[17]).replace(/^'/,''),am:String(x[18]).replace(/^'/,'')}));
 }

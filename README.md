@@ -18,6 +18,8 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `portail-module-1.html` | Module 1 : présentation, jeux, supports, quiz, simulateur |
 | `portail-module-2.html` | Module 2 : présentation, Kahoot, quiz, simulateur |
 | `module-1.html`, `module-2.html` | Quiz |
+| `evaluation.html` | Évaluation de fin de formation : écran formateur (QR, réponses, PDF pour la direction) ; avec `#e=…` formulaire du téléphone de l'apprenant. Réponses dans l'onglet « Évaluations » du tableau Google |
+| `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
 | `relais-im60.js` | Envoi vers la télécommande du simulateur (code de salon) : utilisé par les jeux pour le topo de la journée |

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Évaluation de la formation — gestes d’urgence en dialyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: la fiche papier d'évaluation, passée sur téléphone
+   COLOUR and TYPE: bleu blouse, ambre = fin de formation ; Archivo + Atkinson Hyperlegible
+   LAYOUT: deux usages dans la même page : #e=… → formulaire de l'apprenant ; sinon → écran du formateur (QR, réponses, PDF) */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px max(4vw,14px) 70px}
+h1{font:800 clamp(26px,6vw,40px)/1.08 Archivo,sans-serif;margin:8px 0 6px}
+.sub{color:#d3e6f3;margin:0 0 16px}
+section{background:#fff;color:#11202d;border-radius:16px;padding:16px;margin-bottom:14px;border-top:6px solid var(--c,#e09a1a)}
+h2{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 10px}
+p{margin:0 0 10px}.m{color:#4f6070;font-size:15px}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
+input,select,textarea{display:block;width:100%;font:inherit;min-height:48px;border:2px solid #cfdae3;border-radius:10px;padding:8px 10px;background:#fff;color:#11202d;margin-top:3px}
+textarea{min-height:110px;resize:vertical}
+button,a.b{font:inherit;font-weight:700;min-height:50px;border-radius:12px;border:2px solid #0e3d61;background:#fff;color:#0e3d61;padding:8px 14px;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin-bottom:8px}
+.pri{background:#0e3d61;color:#fff}.go{background:#1d7a4c;border-color:#1d7a4c;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.back{display:inline-flex;width:auto;min-height:44px;padding:8px 16px;border-radius:10px;background:#fff;color:#0e3d61;font-weight:700;text-decoration:none}
+.al{background:#fdeccb;color:#5b3700;border-radius:10px;padding:10px 12px;font-size:15px}
+.ok{background:#d9f2e3;color:#14603a;border-radius:10px;padding:10px 12px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:15px;margin:0}.info dt{color:#4f6070}.info dd{margin:0;font-weight:700}
+/* noms */
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px}
+.noms button{margin:0;min-height:56px;font-size:16px}
+/* questions */
+.q{border-top:1px solid #e1e8ee;padding:12px 0 6px}.q:first-of-type{border-top:0}
+.q p{margin:0 0 8px;font-weight:700}.q p small{display:block;font-weight:400;color:#4f6070;font-size:14px}
+.note{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.note button{margin:0;min-height:52px;font-size:20px;border-color:#cfdae3;color:#11202d}
+.note button[aria-pressed=true]{background:#0e3d61;border-color:#0e3d61;color:#fff}
+.q.manque{background:#fff3d6;border-radius:10px;padding:10px 8px 6px}
+.leg{display:flex;justify-content:space-between;font-size:13px;color:#4f6070;margin-top:4px}
+h3{font:800 14px Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a4a00;margin:18px 0 0}
+/* formateur */
+.liste{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:2px 14px}
+.liste li{padding:5px 0;border-bottom:1px solid #e1e8ee;font-size:16px}.liste li.fait{color:#14603a;font-weight:700}
+#qrov{position:fixed;inset:0;z-index:9;background:#fff;color:#11202d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+#qrov svg{width:min(70vh,88vw);height:auto}#qrov h2{font-size:clamp(22px,4vw,38px);margin:0}
+#qrov button{width:auto;min-width:200px}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
+:focus-visible{outline:3px solid #e09a1a;outline-offset:2px}
+</style></head><body><main>
+
+<!-- ============ Écran du formateur ============ -->
+<div id="vF" hidden>
+<a class="back" id="ret" href="index.html">← Accueil de la formation</a>
+<h1>Évaluation de la formation</h1>
+<p class="sub">En fin de journée : les participants scannent le QR code, touchent leur nom et remplissent la fiche sur leur téléphone. Les réponses arrivent dans le tableau Google (onglet « Évaluations »).</p>
+<p class="al" id="pasG" hidden>Cet appareil n’est pas relié à la liste commune : les évaluations ne pourraient pas être reçues. Ouvrez l’<a href="formateur.html">espace formateur</a>, onglet Sauvegarde, puis revenez ici.</p>
+<section><h2>1 · La formation</h2>
+<label>Formation<select id="fs"></select></label>
+<label>Module évalué<select id="fm"><option value="1">Module 1</option><option value="2">Module 2</option><option value="">Modules 1 et 2</option></select></label>
+<label>Formateurs<input id="fa" maxlength="60" autocomplete="off" placeholder="Laure, Emmanuel"></label>
+<p class="m" id="fi"></p>
+<button class="pri" id="qr">Afficher le QR code pour les participants</button>
+<button id="cl">Copier le lien (à envoyer par message)</button>
+</section>
+<section style="--c:#1d7a4c"><h2>2 · Les réponses <span id="nr" style="font:400 15px 'Atkinson Hyperlegible'"></span></h2>
+<ul class="liste" id="lr"></ul><p class="m" id="lt"></p>
+<button id="ac">Actualiser</button>
+<button class="go" id="pdf">Télécharger le PDF pour la direction</button>
+<p class="m">Le PDF contient une page de synthèse (moyennes, points forts, améliorations), puis la fiche de chaque participant. Les réponses restent aussi dans le tableau Google, onglet « Évaluations ».</p>
+</section>
+</div>
+
+<!-- ============ Formulaire de l'apprenant ============ -->
+<div id="vA" hidden>
+<h1>Évaluation de la formation</h1>
+<section><dl class="info" id="ai"></dl></section>
+<section id="aN"><h2>Touchez votre nom</h2><div class="noms" id="an"></div>
+<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Mon nom n’est pas dans la liste</summary><label>Prénom et nom<input id="al" maxlength="60" autocomplete="name"></label><button class="pri" id="alok">Continuer</button></details></section>
+<div id="aF" hidden>
+<section><p style="margin:0">Nom : <b id="anom"></b> <button id="chg" style="display:inline;width:auto;min-height:36px;padding:2px 10px;margin:0 0 0 6px;font-size:14px">changer</button></p></section>
+<section><p class="m">Notez chaque affirmation de <b>1</b> (insatisfaisant) à <b>5</b> (satisfaisant). Vos réponses servent à améliorer les formations suivantes.</p><div id="aq"></div></section>
+<section><h2>Quels étaient les points forts de cette formation ?</h2><textarea id="pf" maxlength="2000" aria-label="Points forts"></textarea>
+<h2 style="margin-top:16px">Si vous deviez suivre à nouveau cette formation, que proposeriez-vous pour l’améliorer ?</h2><textarea id="am" maxlength="2000" aria-label="Propositions d’amélioration"></textarea></section>
+<p class="al" id="ae" hidden></p>
+<button class="go" id="env">Valider et envoyer</button>
+</div>
+<section id="aM" hidden style="--c:#1d7a4c"><h2>Merci !</h2><p class="ok" id="amt">Votre évaluation est transmise aux formateurs.</p><button id="mod">Modifier mon évaluation</button></section>
+</div>
+</main>
+<div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code de l’évaluation"><h2>Évaluation de la formation</h2><p style="margin:0;font-size:clamp(16px,2.4vw,22px)">Scannez, touchez votre nom, remplissez la fiche.</p><div id="qb"></div><button class="pri" id="qc">Fermer</button></div>
+<div id="toast" hidden role="status"></div>
+<script src="qr.js"></script>
+<script>
+{
+/* ---------- la fiche (identique à la fiche papier) ---------- */
+const QS=[["Organisation de la formation",["Les conditions matérielles de la formation sont satisfaisantes","La composition du groupe de formation est bien adaptée"]],
+ ["Contenu de la formation",["Le contenu de la formation est directement transposable à mon poste","Le contenu de la formation est suffisant pour que je puisse progresser"]],
+ ["Supports pédagogiques",["Les supports utilisés étaient utiles pour apprendre","Les supports remis me seront utiles pour utiliser ce que j’ai appris"]],
+ ["Structure de la formation",["La durée de la formation est adaptée","La progression pédagogique est adaptée|Rythme, difficulté progressive, équilibre théorie/pratique"]],
+ ["Animation de la formation",["Le formateur sait transmettre ses connaissances|Maîtrise son sujet, donne des exemples pratiques","Le(s) formateur(s) sait mobiliser les participants|Donne envie d’apprendre, fait participer"]]];
+const LIB="Gestes d’urgence en dialyse",libM=m=>LIB+" — "+(m?"Module "+m:"Modules 1 et 2");
+const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),jour=s=>{const[a,b,c]=s.split("-");return new Date(+a,b-1,+c)},fr=s=>jour(s).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),u64=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+const okU=u=>/^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u||""),okI=s=>/^\w{1,12}$/.test(s||""),okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"");
+let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
+const SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0].split("?")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
+const poste=(u,o)=>fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)}).then(r=>r.json());
+const qLib=s=>s.split("|");
+
+const H=location.hash.match(/^#e=([\w-]+)$/);
+if(H)apprenant(H[1]);else formateur();
+
+/* =================== APPRENANT =================== */
+function apprenant(code){let E;try{E=u64(code);if(!okU(E.u)||!okI(E.f)||!okD(E.d))throw 0}catch(e){document.body.innerHTML='<main><h1>Lien incomplet</h1><p>Rescannez le QR code affiché par le formateur.</p></main>';return}
+ $("vA").hidden=false;const CLEF="atir-eval-"+E.f,R=Array(10).fill(0);let nom="",st={};
+ try{st=JSON.parse(localStorage.getItem(CLEF)||"{}")}catch(e){}
+ const garde=()=>{try{localStorage.setItem(CLEF,JSON.stringify({nom,r:R,pf:$("pf").value,am:$("am").value,ok:st.ok||0}))}catch(e){}};
+ $("ai").innerHTML=`<dt>Formation</dt><dd>${esc(libM(E.m))}</dd><dt>Date</dt><dd>${esc(fr(E.d))}</dd><dt>Formateur${/[,&]| et /.test(E.fo||"")?"s":""}</dt><dd>${esc(E.fo||"—")}</dd>`;
+ const N=(Array.isArray(E.n)?E.n:[]).map(String).filter(Boolean).sort((a,b)=>a.localeCompare(b,"fr"));
+ $("an").innerHTML=N.map((n,i)=>`<button data-i="${i}">${esc(n)}</button>`).join("")||'<p class="m">Écrivez votre nom ci-dessous.</p>';
+ if(!N.length)$("aN").querySelector("details").open=true;
+ /* questions */
+ let k=0;$("aq").innerHTML=QS.map(([t,L])=>`<h3>${esc(t)}</h3>`+L.map(q=>{const[a,b]=qLib(q),i=k++;return `<div class="q" id="q${i}"><p>${esc(a)}${b?`<small>${esc(b)}</small>`:""}</p><div class="note" role="radiogroup" aria-label="${esc(a)}">${[1,2,3,4,5].map(v=>`<button type="button" role="radio" aria-pressed="false" aria-checked="false" data-q="${i}" data-v="${v}">${v}</button>`).join("")}</div><div class="leg"><span>Insatisfaisant</span><span>Satisfaisant</span></div></div>`}).join("")).join("");
+ const peint=()=>{document.querySelectorAll(".note button").forEach(b=>{const on=R[+b.dataset.q]===+b.dataset.v;b.setAttribute("aria-pressed",on);b.setAttribute("aria-checked",on)});document.querySelectorAll(".q").forEach((d,i)=>{if(R[i])d.classList.remove("manque")})};
+ $("aq").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;R[+b.dataset.q]=+b.dataset.v;peint();garde()};
+ $("pf").oninput=$("am").oninput=garde;
+ const choisir=n=>{nom=n.trim().replace(/\s+/g," ").slice(0,60);if(!nom)return;$("anom").textContent=nom;$("aN").hidden=true;$("aF").hidden=false;$("aM").hidden=true;garde();scrollTo(0,0)};
+ $("an").onclick=e=>{const b=e.target.closest("[data-i]");if(b)choisir(N[+b.dataset.i])};
+ $("alok").onclick=()=>{if($("al").value.trim().length<3)return toast("Écrivez votre prénom et votre nom.");choisir($("al").value)};
+ $("chg").onclick=()=>{$("aF").hidden=true;$("aN").hidden=false;scrollTo(0,0)};
+ $("mod").onclick=()=>{$("aM").hidden=true;$("aF").hidden=false;scrollTo(0,0)};
+ /* reprise : le téléphone a gardé le brouillon ou l'envoi */
+ if(st.nom){st.r&&st.r.forEach((v,i)=>R[i]=+v||0);$("pf").value=st.pf||"";$("am").value=st.am||"";choisir(st.nom);peint();if(st.ok){$("aF").hidden=true;$("aM").hidden=false;$("amt").textContent="Votre évaluation a déjà été transmise. Merci !"}}
+ let enCours=false;
+ async function envoie(){const m=R.map((v,i)=>v?-1:i).filter(i=>i>=0);
+  if(m.length){m.forEach(i=>$("q"+i).classList.add("manque"));$("q"+m[0]).scrollIntoView({behavior:"smooth",block:"center"});toast(m.length>1?"Il manque "+m.length+" notes (surlignées).":"Il manque une note (surlignée).");return}
+  if(enCours)return;enCours=true;$("env").disabled=true;$("env").textContent="Envoi…";$("ae").hidden=true;
+  try{const j=await poste(E.u,{ev:{f:E.f,d:E.d,m:E.m||"",fo:E.fo||"",nom,r:R,pf:$("pf").value,am:$("am").value}});
+   if(!j||!j.ok)throw j&&j.err;st.ok=Date.now();garde();$("aF").hidden=true;$("aM").hidden=false;$("amt").textContent="Votre évaluation est transmise aux formateurs.";scrollTo(0,0)}
+  catch(e){$("ae").hidden=false;$("ae").textContent=e==="cle"?"Le tableau des formateurs n’accepte pas encore les évaluations. Vos réponses restent sur ce téléphone : prévenez le formateur, puis touchez « Valider et envoyer » à nouveau.":"L’envoi n’a pas abouti (réseau ?). Vos réponses restent sur ce téléphone : touchez « Valider et envoyer » à nouveau dans un instant."}
+  enCours=false;$("env").disabled=false;$("env").textContent="Valider et envoyer"}
+ $("env").onclick=envoie;
+}
+
+/* =================== FORMATEUR =================== */
+function formateur(){$("vF").hidden=false;
+ let D={l:[]},SY={u:"",k:""},REP=[],tp=0;
+ try{const s=JSON.parse(localStorage.getItem("atir-equipe"));if(s&&Array.isArray(s.l))D=s}catch(e){}
+ try{SY=Object.assign(SY,JSON.parse(localStorage.getItem("atir-sync")||"{}"))}catch(e){}
+ const P=new URLSearchParams(location.search),MOD=["1","2"].includes(P.get("m"))?P.get("m"):null;
+ if(MOD)$("ret").href="portail-module-"+MOD+".html",$("ret").textContent="← Portail du module "+MOD;
+ $("pasG").hidden=okU(SY.u);
+ const L=D.l.filter(f=>f&&okI(f.id)&&okD(f.d)).sort((a,b)=>b.d.localeCompare(a.d)),t=iso(new Date());
+ /* par défaut : la formation du jour (du bon module), sinon la plus proche */
+ const duJour=L.filter(f=>f.d===t),pick=duJour.find(f=>!MOD||!f.m||f.m===MOD)||duJour[0]||L.filter(f=>f.d<=t)[0]||L[L.length-1];
+ const nomF=f=>fr(f.d)+(f.t?" · "+f.t:"")+(f.fo?" · "+f.fo:"")+" ("+(f.p||[]).length+")";
+ $("fs").innerHTML=L.map(f=>`<option value="${f.id}"${f===pick?" selected":""}>${esc(nomF(f))}</option>`).join("")||'<option value="">Aucune formation dans l’espace formateur</option>';
+ const F=()=>L.find(f=>f.id===$("fs").value);
+ const regle=()=>{const f=F();$("fm").value=MOD||(f&&f.m)||"";$("fa").value=f&&f.fo||"";$("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur, ou utilisez le lien sans liste.";REP=[];dessine();charge()};
+ $("fs").onchange=regle;$("fm").onchange=$("fa").oninput=()=>{};
+ const noms=f=>(f.p||[]).map(p=>(p.p+" "+(p.n||"")).trim());
+ const lien=()=>{const f=F();if(!okU(SY.u)){toast("Reliez d’abord cet appareil à la liste commune (espace formateur, onglet Sauvegarde).");return null}
+  const o={u:SY.u,f:f?f.id:"j"+t.replace(/-/g,""),d:f?f.d:t,m:$("fm").value,fo:$("fa").value.trim().slice(0,60),n:f?noms(f):[]};return SITE+"evaluation.html#e="+b64(o)};
+ $("qr").onclick=()=>{const u=lien();if(!u)return;try{$("qb").innerHTML=makeQR(u,700)}catch(e){toast("Trop de participants pour un seul QR code : utilisez « Copier le lien ».");return}$("qrov").hidden=false;$("qc").focus()};
+ $("qc").onclick=()=>{$("qrov").hidden=true;charge()};addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
+ $("cl").onclick=()=>{const u=lien();if(!u)return;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Lien copié.")).catch(()=>prompt("Copiez ce lien :",u))};
+ /* réponses reçues (lecture du tableau Google avec la clé) */
+ function dessine(){const f=F(),N=f?noms(f):[],fait=n=>REP.some(r=>nrm(r.nom)===nrm(n)),autres=REP.filter(r=>!N.some(n=>nrm(n)===nrm(r.nom)));
+  $("nr").textContent=N.length?"· "+REP.length+" / "+N.length:REP.length?"· "+REP.length:"";
+  $("lr").innerHTML=N.map(n=>`<li class="${fait(n)?"fait":""}">${fait(n)?"✓":"○"} ${esc(n)}</li>`).concat(autres.map(r=>`<li class="fait">✓ ${esc(r.nom)}</li>`)).join("")||'<li class="m">Aucune réponse pour l’instant.</li>'}
+ async function charge(){clearTimeout(tp);const f=F();if(!f||!okU(SY.u))return;$("lt").textContent="⟳ Lecture du tableau…";
+  try{const j=await poste(SY.u,{cle:SY.k,lireEv:f.id});if(!j||!j.ok)throw j&&j.err;if(!Array.isArray(j.ev))throw "vieux";REP=j.ev;dessine();$("lt").textContent="À jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+". Actualisation automatique toutes les 20 secondes."}
+  catch(e){$("lt").textContent=e==="vieux"?"Le programme Google n’est pas encore à jour : collez la nouvelle version (évaluations) avant la formation.":e==="cle"?"La clé de la liste commune est refusée.":"Tableau injoignable pour l’instant."}
+  if(!document.hidden)tp=setTimeout(charge,20000)}
+ $("ac").onclick=charge;document.addEventListener("visibilitychange",()=>{if(!document.hidden)charge()});
+ $("pdf").onclick=async()=>{const f=F();if(!f)return toast("Choisissez une formation.");await charge();if(!REP.length)return toast("Aucune évaluation reçue pour cette formation.");
+  $("pdf").disabled=true;$("pdf").textContent="Préparation du PDF…";
+  try{await chargePDF();faitPDF(f,$("fm").value,$("fa").value.trim(),REP,noms(f).length)}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
+  $("pdf").disabled=false;$("pdf").textContent="Télécharger le PDF pour la direction"};
+ regle();
+}
+
+/* =================== PDF =================== */
+function chargePDF(){return window.jspdf?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+/* polices standard du PDF : on remplace les rares signes qu'elles n'ont pas */
+const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/[^\n\x20-\x7e\xa0-\xff€]/g,"");
+function faitPDF(f,m,fo,REP,nInscrits){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=18,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
+ const Q=[];QS.forEach(([t,L])=>L.forEach(q=>{const[a,b]=qLib(q);Q.push({t,a,b})}));
+ const R=REP.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")),moy=i=>R.reduce((s,r)=>s+r.r[i],0)/R.length,f1=x=>x.toFixed(1).replace(".",",");
+ const tete=titre=>{doc.setFillColor(...BLEU);doc.rect(0,0,W,22,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT(titre),X,14);doc.setTextColor(20);return 32};
+ const pied=()=>{const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(pdfT("ATIR · Formation gestes d'urgence en dialyse · évaluations reçues par téléphone · édité le "+new Date().toLocaleDateString("fr-FR")),X,289);doc.text(i+" / "+n,W-X,289,{align:"right"})}};
+ const champs=(y,nom)=>{doc.setFontSize(10.5);const L=[["Libellé de la formation",libM(m)],["Date",fr(f.d)],["Formateur(s)",fo||f.fo||"-"]];if(nom)L.push(["Nom",nom]);L.forEach(([k,v])=>{doc.setFont("helvetica","normal");doc.setTextColor(...GRIS);doc.text(pdfT(k+" :"),X,y);doc.setFont("helvetica","bold");doc.setTextColor(20);doc.text(pdfT(v),X+45,y);y+=6});return y+2};
+ let y;
+ /* --- synthèse --- */
+ y=tete("ÉVALUATION DE LA FORMATION · SYNTHÈSE");y=champs(y);
+ doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(pdfT("Réponses : "+R.length+(nInscrits?" sur "+nInscrits+" participant"+(nInscrits>1?"s":""):"")+"   ·   Moyenne générale : "+f1(Q.reduce((s,_,i)=>s+moy(i),0)/Q.length)+" / 5"),X,y);y+=8;
+ doc.setFontSize(8.5);doc.setFont("helvetica","normal");doc.setTextColor(...GRIS);doc.text("Échelle : 1 = insatisfaisant, 5 = satisfaisant. Répartition = nombre de réponses 1 / 2 / 3 / 4 / 5.",X,y);y+=6;
+ let sec="";Q.forEach((q,i)=>{if(q.t!==sec){sec=q.t;doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(...BLEU);doc.text(pdfT(sec.toUpperCase()),X,y+1);y+=6}
+  doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);const l=doc.splitTextToSize(pdfT(q.a),92);doc.text(l,X,y);
+  const v=moy(i),bx=X+96;doc.setFillColor(225,232,238);doc.rect(bx,y-3.2,40,4,"F");doc.setFillColor(...BLEU);doc.rect(bx,y-3.2,40*v/5,4,"F");
+  doc.setFont("helvetica","bold");doc.text(f1(v),bx+43,y);doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...GRIS);
+  doc.text([1,2,3,4,5].map(n=>R.filter(r=>r.r[i]===n).length).join(" / "),W-X,y,{align:"right"});y+=Math.max(l.length*4.2,5)+2});
+ const bloc=(titre,cle)=>{y+=4;if(y>260){doc.addPage();y=20}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...BLEU);doc.text(pdfT(titre),X,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);
+  const T=R.map(r=>r[cle].trim()).filter(Boolean);if(!T.length){doc.setTextColor(...GRIS);doc.text("Aucune réponse écrite.",X,y);y+=6;return}
+  T.forEach(s=>{const l=doc.splitTextToSize(pdfT(s),LW-5);l.forEach((x,k)=>{if(y>280){doc.addPage();y=20}if(!k)doc.text("•",X,y);doc.text(x,X+4,y);y+=4.4});y+=1.5})};
+ bloc("Points forts de la formation","pf");bloc("Propositions d'amélioration","am");
+ /* --- une fiche par participant --- */
+ R.forEach(r=>{doc.addPage();y=tete("ÉVALUATION DE LA FORMATION");y=champs(y,r.nom);
+  doc.setFontSize(8.5);doc.setFont("helvetica","normal");doc.setTextColor(...GRIS);doc.text(pdfT("Rempli sur téléphone, reçu le "+(r.le||"")+". 1 = insatisfaisant, 5 = satisfaisant ; la note choisie est entourée."),X,y);y+=7;
+  let s="";Q.forEach((q,i)=>{if(q.t!==s){s=q.t;doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(...BLEU);doc.text(pdfT(s),X,y+1);y+=6}
+   doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(20);const l=doc.splitTextToSize(pdfT(q.a+(q.b?" ("+q.b+")":"")),110);doc.text(l,X,y);
+   for(let n=1;n<=5;n++){const cx=X+118+(n-1)*11,cy=y-1.2;if(r.r[i]===n){doc.setFillColor(...BLEU);doc.circle(cx,cy,3.6,"F");doc.setTextColor(255);doc.setFont("helvetica","bold")}else{doc.setDrawColor(190);doc.circle(cx,cy,3.6,"S");doc.setTextColor(120);doc.setFont("helvetica","normal")}doc.text(String(n),cx,cy+1.2,{align:"center"})}
+   doc.setTextColor(20);y+=Math.max(l.length*4.2,6)+2.5});
+  const txt=(titre,v)=>{y+=3;doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...BLEU);doc.text(pdfT(titre),X,y);y+=5.5;doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(v.trim()?20:150);
+   doc.splitTextToSize(pdfT(v.trim()||"(pas de réponse)"),LW).forEach(x=>{if(y>282){doc.addPage();y=20}doc.text(x,X,y);y+=4.4})};
+  txt("Quels étaient les points forts de cette formation ?",r.pf);txt("Si vous deviez suivre à nouveau cette formation, que proposeriez-vous pour l'améliorer ?",r.am)});
+ pied();doc.save("evaluation-formation-"+(m?"module-"+m:"modules-1-2")+"-"+f.d+".pdf")}
+}
+</script></body></html>
