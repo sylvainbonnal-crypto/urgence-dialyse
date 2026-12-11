@@ -19,7 +19,7 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .s-bt{font:inherit;font-weight:700;min-height:48px;border-radius:11px;border:2px solid #0e3d61;background:#fff;color:#0e3d61;padding:8px 14px;cursor:pointer;width:100%;margin:6px 0}
 .s-bt:disabled{opacity:.45;cursor:default}.s-pri{background:#0e3d61;color:#fff}
 .s-ln{font:inherit;border:0;background:none;color:#0e3d61;text-decoration:underline;padding:4px 0;min-height:44px;cursor:pointer;margin-bottom:6px}
-.s-pt{margin:8px 0 6px}.s-al{color:#9b1c14;font-weight:700}
+.s-pt{margin:8px 0 6px}.s-qz{border-top:1px solid #e1e8ee;margin-top:10px;padding-top:10px}.s-qi b{color:#14603a}.s-qi button{font:inherit;font-weight:700;color:#0e3d61;background:none;border:0;text-decoration:underline;cursor:pointer;padding:4px;min-height:40px}.s-al{color:#9b1c14;font-weight:700}
 .s-pp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .s-c{display:inline-flex;align-items:center;gap:2px;background:#e8f0f6;border-radius:999px;padding:2px 4px 2px 12px;font-size:15px}.s-c.a{background:#dceafa}
 .s-c button{font:inherit;font-size:13px;border:0;background:none;color:#9b1c14;min-width:34px;min-height:34px;cursor:pointer;border-radius:999px}
@@ -61,6 +61,7 @@ const fusion=B=>fusionner(D,B);
 const modN=f=>f.m?"Module "+f.m:/module\s*([12])/i.test(f.t||"")?"Module "+f.t.match(/module\s*([12])/i)[1]:"Modules 1 et 2";
 const nomF=f=>jour(f.d).toLocaleDateString("fr-FR")+" · "+(f.t||modN(f));
 const F=()=>D.l.find(x=>x.id===D.cur)||null;
+const j15=f=>{const d=jour(f.d);d.setDate(d.getDate()+15);return iso(d)},qp=f=>okD(f.q)||j15(f),AF=()=>window.AFaire;
 const bouge=f=>{f.u=Date.now()};
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr");
 function miroir(){D.l.forEach(f=>f.p.forEach(x=>{const s=D.s.find(y=>y.id===x.id);if(s)Object.assign(x,{p:s.p,n:s.n,e:s.e,r:s.r})}))}
@@ -97,6 +98,7 @@ R.innerHTML=`<details class="ses"><summary><span class="s-h">1 · La session du 
 <div class="s-ad" hidden><input class="s-rc" type="search" autocomplete="off" placeholder="Rechercher un salarié" aria-label="Rechercher un salarié"><ul class="s-lc"></ul>
 <details class="s-np"><summary>Personne absente de la liste</summary><div class="s-2"><label class="s-l">Prénom<input class="s-ip" maxlength="20" autocomplete="off" autocapitalize="words"></label><label class="s-l">Nom<input class="s-in" maxlength="30" autocomplete="off" autocapitalize="words"></label></div>
 <div class="s-2"><label class="s-l">Profil<select class="s-ro"><option value="ide">Infirmier(e)</option><option value="agent">Agent</option></select></label><button type="button" class="s-bt s-na">Ajouter</button></div><p class="s-m">L’e-mail se complète ensuite dans l’espace formateur.</p></details></div>
+<div class="s-qz"><div class="s-2"><label class="s-l">Quiz à envoyer le<input type="date" class="s-qp"></label><button type="button" class="s-bt s-pq">📅 Programmer l’envoi du quiz</button></div><p class="s-qi s-m"></p></div>
 <button type="button" class="s-bt s-pri s-ok">C’est bon pour aujourd’hui</button>
 <p class="s-m"><span class="s-sy"></span> <a href="formateur.html">Espace formateur</a> : e-mails, quiz, historique.</p>
 </div></details>`;
@@ -110,7 +112,11 @@ function draw(){const f=F(),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),t=
  [".s-fa",".s-ft",".s-ch"].forEach(s=>$(s).disabled=!f);
  $(".s-pt").innerHTML=f?(f.d!==t?`<span class="s-al">Cette formation est datée du ${esc(fr(jour(f.d)))}, pas d’aujourd’hui.</span> `:"")+`<b>${n} participant${n>1?"s":""}</b>`:'<span class="s-m">Choisissez la formation du jour, ou créez-la.</span>';
  $(".s-pp").innerHTML=f?f.p.slice().sort(alpha).map(p=>`<span class="s-c${p.r==="agent"?" a":""}">${esc(p.p)} ${esc(p.n)}<button type="button" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} ${esc(p.n)}">✕</button></span>`).join(""):"";
- drawL()}
+ drawQ();drawL()}
+function drawQ(){const f=F(),z=$(".s-qz");z.hidden=!f;if(!f)return;const d=qp(f),dd=jour(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+ if(document.activeElement!==$(".s-qp"))$(".s-qp").value=d;$(".s-qp").disabled=!!f.qs;
+ const prog=AF()&&AF().aQuiz(f.id);$(".s-pq").hidden=!!f.qs||!!prog;$(".s-pq").disabled=!AF();
+ $(".s-qi").innerHTML=f.qs?`<b>✓ Quiz envoyé le ${esc(jour(f.qs).toLocaleDateString("fr-FR"))}.</b>`:prog?`<b>✓ Envoi programmé</b> pour le ${esc(dd)}, dans la liste À faire. <button type="button" class="s-va">Voir la liste</button>`:`Pas encore programmé. Il le sera aussi en touchant « C’est bon pour aujourd’hui ».`}
 function drawL(){const f=F();if(!f||$(".s-ad").hidden)return;const q=nrm($(".s-rc").value);
  const A=D.s.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&(!q||nrm(x.p+x.n).includes(q)||nrm(x.n+x.p).includes(q))).sort(alpha);
  $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
@@ -126,12 +132,16 @@ $(".s-pp").onclick=e=>{const b=e.target.closest("[data-de]"),f=F();if(!b||!f)ret
 $(".s-na").onclick=()=>{const f=F();if(!f)return;const p=cap($(".s-ip").value).slice(0,20),n=cap($(".s-in").value).slice(0,30),r=$(".s-ro").value;if(!p){$(".s-ip").focus();return}
  let o=D.s.find(x=>same(x,{p,n}));if(!o){o={id:uid(),p,n,e:"",r,u:Date.now()};D.s.push(o)}
  if(!f.p.some(x=>x.id===o.id)){f.p.push({id:o.id,p:o.p,n:o.n,e:o.e,r:o.r});bouge(f)}$(".s-ip").value=$(".s-in").value="";save();$(".s-ip").focus()};
-$(".s-ok").onclick=()=>{if(!F()){$(".s-fs").focus();return}try{localStorage.setItem(JK,auj())}catch(e){}$(".s-ad").hidden=true;$(".s-ch").setAttribute("aria-expanded","false");ses.open=false;ses.querySelector("summary").focus()};
+$(".s-qp").onchange=e=>{const f=F(),v=okD(e.target.value);if(!f||!v)return;f.q=v;bouge(f);save()};
+const programme=()=>{const f=F();if(!f||f.qs||!AF())return false;AF().quiz(f);drawQ();return true};
+$(".s-pq").onclick=programme;
+$(".s-qi").onclick=e=>{if(e.target.closest(".s-va")&&AF()){const f=F();AF().ouvre(f&&f.m||MOD)}};
+$(".s-ok").onclick=()=>{if(!F()){$(".s-fs").focus();return}if(F().p.length)programme();try{localStorage.setItem(JK,auj())}catch(e){}$(".s-ad").hidden=true;$(".s-ch").setAttribute("aria-expanded","false");ses.open=false;ses.querySelector("summary").focus()};
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&Array.isArray(o.s)){const c=D.cur;fusion(propre(o));D.maj=o.maj;D.im=o.im;D.cur=D.l.some(f=>f.id===c)?c:o.cur;draw()}}catch(x){}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 /* ouverte tant que la session n'est pas validée aujourd'hui, repliée ensuite */
 const c0=D.cur;if(!valide())choixDuJour();
 if(D.cur!==c0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
-ses.open=!valide();draw();
+ses.open=!valide();draw();addEventListener("load",drawQ);
 etat(SY.u?"":"Cet appareil n’est pas relié à la liste commune.");sync();
 })();

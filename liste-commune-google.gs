@@ -14,7 +14,8 @@
  * Les onglets Salariés, Formations et Participants sont refaits à chaque changement : ne les modifiez pas à la main
  * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
  * Onglet « Évaluations » : les évaluations de fin de formation remplies sur téléphone (une ligne par apprenant).
- * Version du 11/12/2026 (4, évaluations). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglet « À faire » : les listes À faire des formateurs (module 1, module 2, générale), refait à chaque changement.
+ * Version du 12/12/2026 (5, À faire). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -52,6 +53,11 @@ function doPost(e){
   if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
+  if(o.af){const L=LockService.getScriptLock();L.waitLock(25000);try{
+    let A;try{A=lireAF()}catch(_){return rep({ok:false,err:'lecture'})}
+    const avant=JSON.stringify(A);A=fusionAF(A,okAF(o.af));if(JSON.stringify(A)!==avant)ecrireAF(A);
+    return rep({ok:true,af:A});
+  }finally{L.releaseLock()}}
   const L=LockService.getScriptLock();L.waitLock(25000);
   try{
     let D;try{D=lire()}catch(_){return rep({ok:false,err:'lecture'})}
@@ -118,4 +124,26 @@ function lireEv(fid){
   if(!sh||sh.getLastRow()<2)return [];
   return sh.getRange(2,1,sh.getLastRow()-1,TETE_EV.length).getValues().filter(x=>String(x[1])===fid)
     .map(x=>({le:String(x[0]),nom:String(x[5]).replace(/^'/,''),r:x.slice(6,16).map(Number),pf:String(x[17]).replace(/^'/,''),am:String(x[18]).replace(/^'/,'')}));
+}
+
+/* ===== Listes « À faire » des formateurs (5) : même contrôle et même fusion que a-faire.js ===== */
+const CATS_AF={cor:'Corriger',mod:'Modifier',rec:'Rechercher',env:'Envoyer',aut:'Autre'},LISTES_AF={'1':'Module 1','2':'Module 2',g:'Générale'};
+const okAF=a=>(Array.isArray(a)?a:[]).slice(0,3000).filter(z=>z&&/^[\w-]{1,40}$/.test(z.id||'')).map(z=>{const n=v=>Number.isFinite(v)?v:0;
+  return {id:z.id,l:['1','2','g'].includes(z.l)?z.l:'g',x:z.del?'':String(z.x||'').slice(0,2000),c:CATS_AF[z.c]?z.c:'',t:n(z.t),u:n(z.u)||n(z.t),f:n(z.f),d:!!z.d,del:!!z.del,e:okD(z.e),fid:okI(z.fid)}});
+function fusionAF(A,B){const M={};A.forEach(z=>M[z.id]=z);B.forEach(z=>{const a=M[z.id];if(!a||z.u>a.u)M[z.id]=z});const vx=Date.now()-90*864e5;
+  return Object.keys(M).map(k=>M[k]).filter(z=>!(z.del&&z.u<vx))}
+function lireAF(){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('_afaire');
+  if(!sh||sh.getLastRow()<1)return [];
+  const j=sh.getRange(1,1,sh.getLastRow(),1).getValues().map(r=>String(r[0])).map(x=>x.charAt(0)==='|'?x.slice(1):x).join('');
+  if(!j.trim())return [];
+  try{return okAF(JSON.parse(j))}catch(_){throw new Error('lecture')}
+}
+function ecrireAF(A){
+  const j=JSON.stringify(A),parts=[];for(let i=0;i<j.length;i+=40000)parts.push(['|'+j.slice(i,i+40000)]);
+  const sh=feuille('_afaire');sh.clear();sh.getRange(1,1,parts.length,1).setNumberFormat('@').setValues(parts);if(!sh.isSheetHidden())sh.hideSheet();
+  const t=v=>{const s=String(v||'');return /^[=+\-@']/.test(s)?"'"+s:s},tz=Session.getScriptTimeZone(),dt=v=>v?Utilities.formatDate(new Date(v),tz,'dd/MM/yyyy HH:mm'):'';
+  const V=A.filter(z=>!z.del).sort((a,b)=>a.l.localeCompare(b.l)||(a.d-b.d)||(a.e||'9').localeCompare(b.e||'9')||a.t-b.t);
+  tableau('À faire',['Liste','Fait','Catégorie','Note','Pour le','Écrite le','Faite le'],
+    V.map(z=>[LISTES_AF[z.l],z.d?'✓':'',CATS_AF[z.c]||'',t(z.x),z.e?z.e.split('-').reverse().join('/'):(z.fid?'15 j après la formation':''),dt(z.t),z.d?dt(z.f):'']));
 }

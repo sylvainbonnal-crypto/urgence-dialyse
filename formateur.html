@@ -1566,6 +1566,9 @@ $("sn").onclick=sync;$("sd").onclick=()=>{SY={u:"",k:""};try{localStorage.remove
 $("sl").onclick=()=>copie(SITE+"formateur.html#c="+b64(SY));
 setInterval(()=>{if(SY.u&&!document.hidden)sync()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);
 function recoit(){const c=location.hash.match(/^#c=([\w-]+)$/);if(c){try{const o=u64(c[1]);history.replaceState(null,"",location.pathname);connecte(String(o.u||""),String(o.k||""));toast("Appareil relié à la liste commune.")}catch(e){toast("Ce lien de connexion est incomplet.")}return}
+ const o=location.hash.match(/^#o=(\w{1,12})$/);if(o){history.replaceState(null,"",location.pathname);D.cur=o[1];document.querySelector('nav [data-t="tf"]').click();
+  if(D.l.some(f=>f.id===o[1]))save();else toast("Formation en cours de récupération dans la liste commune…");
+  setTimeout(()=>{draw();$("qp").closest("section").scrollIntoView({behavior:"smooth",block:"start"})},300);return}
  const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;try{const s=u64(m[1]),B=propre({s:s.p,l:[s]});if(!B.l.length)throw 0;fusion(B);D.cur=s.id;save();toast(B.s.length+" participants reçus sur cet appareil.")}catch(e){toast("Ce lien est incomplet : la liste n’a pas pu être lue.")}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",recoit);
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&Array.isArray(o.s)){const c=D.cur;fusion(propre(o));D.maj=o.maj;D.cur=D.l.some(f=>f.id===c)?c:F().id;draw()}}catch(x){}});
