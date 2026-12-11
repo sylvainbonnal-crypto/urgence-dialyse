@@ -13,7 +13,7 @@
  * Sans la clé, personne ne peut lire ni modifier la liste.
  * Les onglets Salariés, Formations et Participants sont refaits à chaque changement : ne les modifiez pas à la main
  * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
- * Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Version du 11/12/2026 (2). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -28,7 +28,7 @@ function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
   s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u)})).filter(x=>x.p),
-  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
+  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:/^https?:/i.test(f.t||"")?"":t(f.t,40),fo:/^https?:/i.test(f.fo||"")?"":t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
 /* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
 function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
  (B.x||[]).forEach(z=>{const y=A.x.find(w=>w.id===z.id);if(!y)A.x.push(z);else if(z.t>y.t)y.t=z.t});
@@ -43,14 +43,15 @@ function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
 
 function doGet(e){
   if(!e||!e.parameter||e.parameter.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
-  return rep({ok:true,d:lire()});
+  try{return rep({ok:true,d:lire()})}catch(_){return rep({ok:false,err:'lecture'})}
 }
 function doPost(e){
   let o;try{o=JSON.parse(e.postData.contents)}catch(_){return rep({ok:false,err:'json'})}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   const L=LockService.getScriptLock();L.waitLock(25000);
   try{
-    const D=lire(),avant=JSON.stringify(D);
+    let D;try{D=lire()}catch(_){return rep({ok:false,err:'lecture'})}
+    const avant=JSON.stringify(D);
     if(o.d)fusionner(D,propre(o.d));
     if(JSON.stringify(D)!==avant)ecrire(D);
     return rep({ok:true,d:D});
@@ -61,10 +62,15 @@ const feuille=n=>{const ss=SpreadsheetApp.getActiveSpreadsheet();return ss.getSh
 function lire(){
   const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('_donnees');
   if(!sh||sh.getLastRow()<1)return {s:[],l:[],x:[]};
-  try{const D=propre(JSON.parse(sh.getRange(1,1,sh.getLastRow(),1).getValues().map(r=>r[0]).join('')));delete D.cur;return D}catch(_){return {s:[],l:[],x:[]}}
+  /* chaque morceau commence par « | » pour que Google ne le prenne jamais pour une formule ou un nombre */
+  const v=sh.getRange(1,1,sh.getLastRow(),1).getValues().map(r=>String(r[0])),j=v.map(x=>x.charAt(0)==='|'?x.slice(1):x).join('');
+  if(!j.trim())return {s:[],l:[],x:[]};
+  /* si la liste ne se relit pas, on s'arrête : on n'écrit jamais par-dessus */
+  let D;try{D=propre(JSON.parse(j))}catch(_){throw new Error('lecture')}
+  delete D.cur;return D;
 }
 function ecrire(D){
-  const j=JSON.stringify({s:D.s,l:D.l,x:D.x}),parts=[];for(let i=0;i<j.length;i+=40000)parts.push([j.slice(i,i+40000)]);
+  const j=JSON.stringify({s:D.s,l:D.l,x:D.x}),parts=[];for(let i=0;i<j.length;i+=40000)parts.push(['|'+j.slice(i,i+40000)]);
   const sh=feuille('_donnees');sh.clear();sh.getRange(1,1,parts.length,1).setNumberFormat('@').setValues(parts);if(!sh.isSheetHidden())sh.hideSheet();
   const fr=d=>d?d.split('-').reverse().join('/'):'',mod=f=>f.m?'Module '+f.m:'Formation complète',pro=r=>r==='agent'?'Agent':'Infirmier(e)';
   const L=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),de=s=>L.filter(f=>f.p.some(p=>p.id===s.id));

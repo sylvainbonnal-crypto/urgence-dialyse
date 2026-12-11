@@ -43,6 +43,15 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 @media(min-width:760px){main{max-width:1040px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}#li,#ls{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}}
 .hs{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.hs small{text-align:right;color:#4f6070;font-size:14px}
 .ck{font:inherit;font-size:13px;font-weight:700;min-height:34px;padding:2px 9px;border-radius:8px;border:2px solid #cfdae3;background:#fff;color:#4f6070;margin:4px 6px 0 0}.ck.on{background:#1d7a4c;border-color:#1d7a4c;color:#fff}
+/* grand écran : toute la largeur, moins de défilement */
+@media(min-width:1180px){main{max-width:min(1800px,97vw);padding-top:10px}h1{font-size:30px;margin:4px 0 10px}
+ #tf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-areas:"a c" "b c";column-gap:14px;align-items:start}
+ #tf>section:nth-of-type(1){grid-area:a}#tf>section:nth-of-type(2){grid-area:b}#tf>.duo{grid-area:c;display:block}
+ #hist{columns:3;column-gap:28px}#hist details,#hist .yr{break-inside:avoid}#ls{grid-template-columns:repeat(3,minmax(0,1fr))}
+ section{padding:12px 16px}h2{margin-bottom:6px}p{margin-bottom:6px}label{margin-bottom:5px}
+ button,a.b{min-height:40px;padding:5px 12px}input,select{min-height:40px;padding:5px 10px}.w{margin-bottom:6px}
+ #tf .duo>section:first-child a.b{display:inline-flex;width:auto;margin:0 6px 6px 0}li{padding:3px 0}.ck{min-height:30px;margin-top:2px}.ln{min-height:36px}
+ #tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}section{margin-bottom:12px}}
 </style></head><body><main>
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
@@ -85,15 +94,15 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
 
 <div id="ts" hidden><section style="--c:#0e3d61"><h2>Les salariés <small id="ns"></small></h2>
-<input id="rs" type="search" placeholder="Rechercher" aria-label="Rechercher un salarié" style="margin-bottom:8px">
+<input id="rs" type="search" name="recherche-salarie" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher un salarié" style="margin-bottom:8px">
 <div class="r2"><label>Trier<select id="so"><option value="n">Par nom</option><option value="d">Dernière formation la plus ancienne</option><option value="j">Jamais formés d’abord</option></select></label><label>Profil<select id="sr"><option value="">Tous</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label></div>
 <ul id="ls"></ul>
 <button class="pri w" id="as">Ajouter un salarié</button><button class="w" id="cl">Coller une liste</button></section></div>
 
 <div id="tb" hidden>
 <section style="--c:#e09a1a"><h2>Liste commune (Google Sheets)</h2><p class="m">Tous les formateurs connectés partagent la même liste, rangée dans le tableau Google de l’ATIR.</p>
-<label>Adresse du programme Google<input id="su" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
-<label>Clé<input id="sk" type="password" autocomplete="off"></label>
+<label>Adresse du programme Google<input id="su" name="adresse-liste" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec"></label>
+<label>Clé<input id="sk" type="text" name="cle-liste" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></label>
 <button class="pri w" id="sc">Connecter cet appareil</button><div id="sco" hidden><button class="w" id="sn">Synchroniser maintenant</button><button class="w" id="sl">Copier le lien pour un autre formateur</button><p class="m">Ce lien contient la clé : envoyez-le seulement à un formateur, par message privé.</p><button class="ln del" id="sd">Déconnecter cet appareil</button></div></section>
 <section style="--c:#1d7a4c"><h2>Faire une sauvegarde</h2><p id="bi"></p><button class="go w" id="bs">Enregistrer la sauvegarde</button>
 <p class="m">Le fichier contient tout : salariés, formations, dates des quiz. Il contient des e-mails : gardez-le dans un endroit sûr.</p></section>
@@ -107,7 +116,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <label>E-mail (pour le quiz)<input id="ie" type="email" inputmode="email" autocomplete="off"></label>
 <div class="seg" id="ro"><button type="button" data-r="ide" aria-pressed="true">Infirmier(e)</button><button type="button" data-r="agent" aria-pressed="false">Agent</button></div>
 <button class="pri w" id="ad">Enregistrer</button><button type="button" class="w" data-x>Annuler</button><button type="button" class="ln del" id="sx">Retirer de la liste des salariés</button></form></dialog>
-<dialog id="dc"><h2>Qui participe ?</h2><input id="rc" type="search" placeholder="Rechercher" aria-label="Rechercher"><ul id="lc"></ul><button class="pri w" data-x>Terminé</button></dialog>
+<dialog id="dc"><h2>Qui participe ?</h2><input id="rc" type="search" name="recherche-participant" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher"><ul id="lc"></ul><button class="pri w" data-x>Terminé</button></dialog>
 <dialog id="dl"><h2>Coller une liste</h2><p class="m">Une personne par ligne. Exemple : Marie ; Dupont ; marie.dupont@exemple.nc ; IDE</p><textarea id="tx" rows="6" aria-label="Liste de salariés"></textarea><button class="pri w" id="im" style="margin-top:8px">Ajouter la liste</button><button class="w" data-x>Annuler</button></dialog>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code"><h2 style="margin:0">Scannez avec l’autre appareil</h2><div id="qb"></div><button class="pri" id="qc">Fermer</button></div>
 <div id="toast" hidden role="status"></div>
@@ -1391,7 +1400,9 @@ const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt
 const label=(p,f)=>p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p;
 /* les noms des formations suivent la fiche du salarié */
 function miroir(){D.l.forEach(f=>f.p.forEach(x=>{const s=D.s.find(y=>y.id===x.id);if(s)Object.assign(x,{p:s.p,n:s.n,e:s.e,r:s.r})}))}
-function save(){miroir();D.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Cet appareil n’enregistre pas la liste (navigation privée ?).")}simu();draw();if(!SYNC_EN)planSync()}
+/* plusieurs onglets ou fenêtres ouverts : avant d'écrire, on reprend ce qu'un autre onglet a enregistré (sinon il serait écrasé) */
+function save(remplace){if(!remplace)try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.s)&&o.maj!==D.maj)fusion(propre(o))}catch(e){}
+ miroir();D.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast("Cet appareil n’enregistre pas la liste (navigation privée ?).")}simu();draw();if(!SYNC_EN)planSync()}
 const retire=id=>{D.x=D.x||[];D.x.push({id,t:Date.now()})};
 const bouge=f=>{f.u=Date.now()};
 /* simulateur iM60 : liste « Présents aujourd'hui » de la télécommande ; on ne touche qu'aux noms venus d'ici */
@@ -1501,7 +1512,7 @@ function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
   s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u)})).filter(x=>x.p),
-  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:t(f.t,40),fo:t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
+  l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:/^https?:/i.test(f.t||"")?"":t(f.t,40),fo:/^https?:/i.test(f.fo||"")?"":t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
 /* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
 function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
  (B.x||[]).forEach(z=>{const y=A.x.find(w=>w.id===z.id);if(!y)A.x.push(z);else if(z.t>y.t)y.t=z.t});
@@ -1517,10 +1528,10 @@ const fusion=B=>fusionner(D,B);
 const garde=()=>{try{localStorage.setItem(KEY+"-avant",JSON.stringify(D))}catch(e){}};
 $("bs").onclick=()=>{D.bk=Date.now();const o={type:"formation-urgence",v:1,date:iso(new Date()),cur:D.cur,s:D.s,l:D.l},a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:"application/json"}));a.download="sauvegarde-formation-urgence-"+iso(new Date())+".json";a.click();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}draw();toast("Sauvegarde créée : elle est dans vos téléchargements.")};
 $("bf").onchange=async e=>{const f=e.target.files[0];LU=null;$("bv").hidden=true;if(!f)return;try{const o=JSON.parse(await f.text());if(o.type!=="formation-urgence")throw 0;LU=propre(o);$("bt").textContent=`Sauvegarde du ${okD(o.date)?fr(jour(o.date)):"(date inconnue)"} : ${LU.s.length} salarié${LU.s.length>1?"s":""}, ${LU.l.length} formation${LU.l.length>1?"s":""}.`;$("br").dataset.ok="";$("br").textContent="Tout remplacer par la sauvegarde";$("bv").hidden=false}catch(x){toast("Ce fichier n’est pas une sauvegarde de l’espace formateur.")}};
-const repris=t=>{$("bv").hidden=true;$("bf").value="";LU=null;D.cur=F().id;save();toast(t)};
+const repris=(t,rem)=>{$("bv").hidden=true;$("bf").value="";LU=null;D.cur=F().id;save(rem);toast(t)};
 $("bm").onclick=()=>{if(!LU)return;garde();fusion(LU);repris("Liste mise à jour.")};
-$("br").onclick=e=>{if(!LU)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : la liste actuelle sera remplacée";return}garde();const{im,bk}=D;D={...LU,im,bk};repris("Liste remplacée par la sauvegarde.")};
-$("ba").onclick=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+"-avant"));if(o&&Array.isArray(o.l)){const im=D.im;D=o;D.im=im;localStorage.removeItem(KEY+"-avant");save();toast("Reprise annulée.")}}catch(e){}};
+$("br").onclick=e=>{if(!LU)return;const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : la liste actuelle sera remplacée";return}garde();const{im,bk}=D;D={...LU,im,bk};repris("Liste remplacée par la sauvegarde.",true)};
+$("ba").onclick=()=>{try{const o=JSON.parse(localStorage.getItem(KEY+"-avant"));if(o&&Array.isArray(o.l)){const im=D.im;D=o;D.im=im;localStorage.removeItem(KEY+"-avant");save(true);toast("Reprise annulée.")}}catch(e){}};
 /* arrivée par le QR ou le rappel d'agenda : on complète la liste */
 /* ---------- liste commune : programme Google Apps Script du tableau de l'ATIR ---------- */
 let SY={u:"",k:""},SYNC_EN=false,syT=0,syEn=false,syRe=false;try{SY=Object.assign(SY,JSON.parse(localStorage.getItem("atir-sync")||"{}"))}catch(e){}
@@ -1529,9 +1540,9 @@ function syEtat(t,c){const e=$("sy");e.hidden=!SY.u;e.textContent=t;e.style.colo
 function planSync(){if(!SY.u)return;clearTimeout(syT);syT=setTimeout(sync,1500)}
 async function sync(){if(!SY.u)return;if(syEn){syRe=true;return}syEn=true;syEtat("⟳ Liste commune : synchronisation…");
  try{const r=await fetch(SY.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:SY.k,d:{s:D.s,l:D.l,x:D.x||[]}})}),j=await r.json();
-  if(!j||!j.ok)throw j&&j.err==="cle"?"cle":"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:F().id;SYNC_EN=true;save();SYNC_EN=false;
+  if(!j||!j.ok)throw j&&(j.err==="cle"||j.err==="lecture")?j.err:"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:F().id;SYNC_EN=true;save();SYNC_EN=false;
   syEtat("✓ Liste commune à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}
- catch(e){syEtat(e==="cle"?"⚠ Liste commune : la clé est refusée (onglet Sauvegarde).":"⚠ Liste commune injoignable : vos changements partiront à la prochaine connexion.","ko")}
+ catch(e){syEtat(e==="cle"?"⚠ Liste commune : la clé est refusée (onglet Sauvegarde).":e==="lecture"?"⚠ Le tableau Google n’a pas pu être relu : rien n’y a été écrit. Prévenez Claude.":"⚠ Liste commune injoignable : vos changements partiront à la prochaine connexion.","ko")}
  syEn=false;if(syRe){syRe=false;planSync()}}
 function connecte(u,k){if(!okU(u))return toast("L’adresse doit commencer par https://script.google.com/");SY={u,k};try{localStorage.setItem("atir-sync",JSON.stringify(SY))}catch(e){}syEtat("");sync()}
 $("sc").onclick=()=>connecte($("su").value.trim(),$("sk").value);
@@ -1541,8 +1552,12 @@ setInterval(()=>{if(SY.u&&!document.hidden)sync()},60000);document.addEventListe
 function recoit(){const c=location.hash.match(/^#c=([\w-]+)$/);if(c){try{const o=u64(c[1]);history.replaceState(null,"",location.pathname);connecte(String(o.u||""),String(o.k||""));toast("Appareil relié à la liste commune.")}catch(e){toast("Ce lien de connexion est incomplet.")}return}
  const m=location.hash.match(/^#s=([\w-]+)$/);if(!m)return;try{const s=u64(m[1]),B=propre({s:s.p,l:[s]});if(!B.l.length)throw 0;fusion(B);D.cur=s.id;save();toast(B.s.length+" participants reçus sur cet appareil.")}catch(e){toast("Ce lien est incomplet : la liste n’a pas pu être lue.")}history.replaceState(null,"",location.pathname)}
 addEventListener("hashchange",recoit);
+addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&Array.isArray(o.s)){const c=D.cur;fusion(propre(o));D.maj=o.maj;D.cur=D.l.some(f=>f.id===c)?c:F().id;draw()}}catch(x){}});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-D.cur=F().id;recoit();draw();syEtat("");sync();
+const nettoie=()=>{let k=0;["rs","rc","ft","fa","ip","in"].forEach(i=>{const e=$(i);if(e&&/^https?:\/\//i.test(e.value)){e.value="";k=1}});if(k)draw()};
+addEventListener("load",()=>{nettoie();setTimeout(nettoie,800);setTimeout(nettoie,2500)});["rs","rc"].forEach(i=>$(i).addEventListener("input",()=>{if(/^https?:\/\//i.test($(i).value)){$(i).value="";drawS()}}));
+let repare=0;D.l.forEach(f=>{["t","fo"].forEach(k=>{if(/^https?:/i.test(f[k]||"")){f[k]="";f.u=Date.now();repare=1}})});
+D.cur=F().id;recoit();if(repare)save(true);draw();syEtat("");sync();
 fetch("prenoms-liste.json").then(r=>r.ok?r.json():Promise.reject()).then(l=>{VOIX=new Set(l);draw()}).catch(()=>{});
 }
 </script></body></html>
