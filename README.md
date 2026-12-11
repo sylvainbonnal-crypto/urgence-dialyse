@@ -18,6 +18,7 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `module-1.html`, `module-2.html` | Quiz |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
+| `relais-im60.js` | Envoi vers la télécommande du simulateur (code de salon) : utilisé par les jeux pour le topo de la journée |
 | `data-rvs.js` | Les 7 cas et les cas cliniques, partagés par `rvs.html` et `jeu-rvs.html` : c'est ici qu'on modifie un cas |
 
 ## Utiliser PA = débit × RVS

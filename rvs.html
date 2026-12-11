@@ -107,7 +107,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:8px}
 .vh h3{font-size:20px}
-.vs{font-size:14px;color:var(--mut)}.vs.ok{color:var(--ok);font-weight:700}.vs.bad{color:var(--red);font-weight:700}
+.tp{margin-left:auto;font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:4px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}.vs{font-size:14px;color:var(--mut)}.vs.ok{color:var(--ok);font-weight:700}.vs.bad{color:var(--red);font-weight:700}
 .wait{color:var(--mut);margin:4px 0}
 .pt{width:100%;border-collapse:collapse;font-size:17px}
 .pt th,.pt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:center}
@@ -276,7 +276,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
  <aside class="rgt">
   <section class="solu card" id="solu" hidden aria-live="polite"></section>
   <section class="card pp" aria-labelledby="pT">
-   <div class="vh"><h3 id="pT">Participants</h3><span class="vs" id="vS"></span></div>
+   <div class="vh"><h3 id="pT">Participants</h3><span class="vs" id="vS"></span><button class="tp" id="tp" type="button" title="Ajoute qui a trouvé quel cas au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
    <div id="pB"></div>
   </section>
   <section class="card qrc" aria-labelledby="qT">
@@ -296,6 +296,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:#13212c;padding:20px;line-height:1.4\">QR code indisponible (pas d’internet).<br>Adresse ci-dessous.</p>";var q=qrcode(0,"M");q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+px+'" height="'+px+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
 </script>
 <script src="data-rvs.js"></script>
+<script src="relais-im60.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -446,6 +447,11 @@ $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirm
 {const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
 
 addEventListener("storage",e=>{if(e.key==="atir-equipe")setQR()});
+/* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a trouvé quel cas, sans classement */
+$("#tp").onclick=()=>{if(!people.size){$("#vS").textContent="Aucun participant à envoyer.";return}
+ const items=CASES.map((c,i)=>({k:c.id,l:"Cas "+(i+1),t:c.t}));
+ const pp=[...people.values()].map(p=>({n:p.n,ok:CASES.filter(c=>p.c.get(c.id)===true).map(c=>c.id),tr:CASES.filter(c=>p.c.get(c.id)===false).map(c=>c.id)}));
+ relaisIm60({type:"GAME_RES",game:"rvs",title:"PA = débit × RVS",items,people:pp},"GAME_ACK",(t,e)=>{const v=$("#vS");v.textContent=t;v.className="vs"+(e==="ok"?" ok":e==="err"?" bad":"")})};
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);
