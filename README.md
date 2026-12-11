@@ -14,7 +14,9 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 
 | Fichier | Contenu |
 |---|---|
-| `index.html` | Portail de la formation |
+| `index.html` | Accueil : module 1, module 2, simulateur, espace formateur |
+| `portail-module-1.html` | Module 1 : présentation, jeux, supports, quiz, simulateur |
+| `portail-module-2.html` | Module 2 : présentation, Kahoot, quiz, simulateur |
 | `module-1.html`, `module-2.html` | Quiz |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
@@ -43,3 +45,7 @@ Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et n
 ## Voix des quiz
 
 Dossier `audio/` : voix de synthèse Piper, SIWIS (CC BY 4.0) et Tom (AGPL v3).
+
+## Ajouter un lien PowerPoint ou Kahoot
+
+En bas de `portail-module-1.html` et `portail-module-2.html`, dans `const LIENS`, coller l'adresse (commençant par https://) entre les guillemets. Tant que c'est vide, la tuile est grisée avec « Lien à venir ».

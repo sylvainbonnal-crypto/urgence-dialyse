@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module 1 — Gestes d’urgence en dialyse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: portail de formation, clair, projetable
+   IDEA: le sommaire du classeur : un intercalaire par module
+   PICTURE: bandes de tuiles ; vert = module 1, violet = module 2, rouge = simulateur, ambre = formateurs
+   COLOUR and TYPE: bleu blouse ; Archivo + Atkinson Hyperlegible
+   LAYOUT: titre, puis une section par espace ; un badge « QR » sur ce qui se joue au téléphone */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:clamp(24px,5vw,52px) max(4vw,16px)}
+h1{font:800 clamp(30px,5vw,48px)/1.05 Archivo,sans-serif;margin:0 0 6px}
+.sub{color:#d3e6f3;margin:0 0 28px}
+section{margin-top:26px}
+h2{font:800 15px Archivo,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#bfe0f5;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.t{display:flex;flex-direction:column;gap:4px;background:#fff;color:#11202d;text-decoration:none;border-radius:16px;padding:18px 20px;border-top:6px solid var(--c);box-shadow:0 10px 30px rgba(0,0,0,.22);min-height:44px}
+a.t:hover,a.t:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+.t b{font:800 21px/1.15 Archivo,sans-serif}
+.t small{color:#4f6070;font-size:15px}
+.t .k{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.t .k span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c)}
+.t .k .qr{background:#11202d;color:#fff;border-radius:6px;padding:1px 7px}
+.t.off{background:#d9e4ec;box-shadow:none;border-top-style:dashed}.t.off .k .qr{background:#5d6f7d}
+.big .t{padding:24px 26px;min-height:200px}.big .t b{font-size:32px}
+.t ul{margin:8px 0 0;padding-left:20px;color:#2c3e4d;font-size:15px}
+.t .go{margin-top:auto;padding-top:10px;font-weight:700;color:var(--c)}
+.back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;background:#fff;color:#0e3d61;font-weight:700;text-decoration:none;margin-bottom:18px}
+.back:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+footer{margin-top:34px;color:#a9c7dc;font-size:14px}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+</style></head><body><main>
+<a class="back" href="index.html">← Accueil de la formation</a>
+<h1>Module 1</h1>
+<p class="sub">Infirmiers · Défaillances, pharmacologie, communication</p>
+
+<section style="--c:#e09a1a" aria-labelledby="s1">
+<h2 id="s1">1 · La présentation</h2>
+<div class="g">
+<a class="t" data-lien="presentation" target="_blank" rel="noopener"><span class="k"><span>PowerPoint</span></span><b>Présentation du module 1</b><small>Le diaporama de la formation.</small><small class="w" hidden>Lien à venir.</small></a>
+</div>
+</section>
+
+<section style="--c:#7b3fb3" aria-labelledby="s2">
+<h2 id="s2">2 · Les jeux</h2>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html"><span class="k"><span>Jeu</span><span class="qr">QR</span></span><b>Analyseur sanguin (EDAN i15)</b><small>Les 5 tickets de gaz du sang à interpréter sur téléphone, les réponses en direct et les tickets à présenter.</small></a>
+<a class="t" href="rvs.html"><span class="k"><span>Animation + jeu</span><span class="qr">QR</span></span><b>PA = débit × RVS</b><small>L’équation à résoudre, l’animation, puis le cas clinique. Les participants répondent sur leur téléphone.</small></a>
+</div>
+</section>
+
+<section style="--c:#2b7bbb" aria-labelledby="s3">
+<h2 id="s3">3 · Les supports pédagogiques</h2>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"><span class="k"><span>Pour comprendre</span></span><b>Équilibre acido-basique</b><small>La balance CO₂ / bicarbonate, les causes, la compensation, le potassium.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"><span class="k"><span>Animation</span></span><b>Volémie en dialyse</b><small>Ce que voit la machine pendant l’UF : VSR, refilling, régulation automatique, 4 cas cliniques.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html"><span class="k"><span>Mesure</span></span><b>Volémie : biais et limites</b><small>Ce que le capteur de volume sanguin ne dit pas.</small></a>
+</div>
+</section>
+
+<section style="--c:#1d7a4c" aria-labelledby="s4">
+<h2 id="s4">4 · Le quiz</h2>
+<div class="g">
+<a class="t" href="module-1.html"><span class="k"><span>Quiz · infirmiers</span></span><b>Quiz du module 1</b><small>Envoyé aux participants 15 jours après la formation, depuis l’espace formateur.</small></a>
+</div>
+</section>
+
+<section style="--c:#d2302a" aria-labelledby="sS">
+<h2 id="sS">5 · Le simulateur</h2>
+<div class="g">
+<a class="t" href="https://sylvainbonnal-crypto.github.io/Simu-im60/"><span class="k"><span>Mise en situation</span><span class="qr">tablette + téléphone</span></span><b>Moniteur EDAN iM60</b><small>Scope plein écran sur la tablette, télécommande du formateur sur le téléphone. Bradycardie hyperkaliémique, OAP, chute sous AVK, choc anaphylactique.</small></a>
+<a class="t" href="https://sylvainbonnal-crypto.github.io/Simu-im60/editeur.html"><span class="k"><span>Formateurs</span><span class="qr">ordinateur ou tablette</span></span><b>Éditeur de scénarios</b><small>Créer ou modifier un scénario : briefings, phases et constantes, rôles de l’équipe, interlocuteurs, documents, débriefing. Envoi direct à la télécommande avec le code de salon.</small></a>
+</div>
+</section>
+
+<footer>Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les protocoles du service priment.</footer>
+</main><script>
+/* ===== Liens à compléter : collez l'adresse entre les guillemets ===== */
+const LIENS={
+ presentation: ""   // PowerPoint du module 1
+};
+document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
+ if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
+</script></body></html>
