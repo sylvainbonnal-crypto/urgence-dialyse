@@ -52,6 +52,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
  button,a.b{min-height:40px;padding:5px 12px}input,select{min-height:40px;padding:5px 10px}.w{margin-bottom:6px}
  #tf .duo>section:first-child a.b{display:inline-flex;width:auto;margin:0 6px 6px 0}li{padding:3px 0}.ck{min-height:30px;margin-top:2px}.ln{min-height:36px}
  #tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}section{margin-bottom:12px}}
+.r4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:520px){.r4{grid-template-columns:1fr 1fr}}
 </style></head><body><main>
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
@@ -91,11 +92,11 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section></div>
 </div>
 
-<div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
+<div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><div class="r4"><label>Module<select id="hm"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option><option value="Formation complète">Formation complète</option></select></label><label>Année<select id="ha" class="ans"></select></label></div><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
 
 <div id="ts" hidden><section style="--c:#0e3d61"><h2>Les salariés <small id="ns"></small></h2>
 <input id="rs" type="search" name="recherche-salarie" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher un salarié" style="margin-bottom:8px">
-<div class="r2"><label>Trier<select id="so"><option value="n">Par nom</option><option value="d">Dernière formation la plus ancienne</option><option value="j">Jamais formés d’abord</option></select></label><label>Profil<select id="sr"><option value="">Tous</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label></div>
+<div class="r4"><label>Trier<select id="so"><option value="n">Par nom</option><option value="d">Dernière formation la plus ancienne</option><option value="j">Jamais formés d’abord</option></select></label><label>Profil<select id="sr"><option value="">Tous</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label><label>Module<select id="smo"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option><option value="Formation complète">Formation complète</option><option value="jamais">Jamais formés</option></select></label><label>Année<select id="san" class="ans"></select></label></div>
 <ul id="ls"></ul>
 <button class="pri w" id="as">Ajouter un salarié</button><button class="w" id="cl">Coller une liste</button></section></div>
 
@@ -1435,9 +1436,11 @@ function parMod(x){const t=iso(new Date()),V={};formsDe(x).filter(f=>f.d<=t).for
 const formsDe=x=>D.l.filter(f=>f.p.some(y=>y.id===x.id)).sort((a,b)=>b.d.localeCompare(a.d)),dern=x=>{const t=iso(new Date());return (formsDe(x).find(f=>f.d<=t)||{}).d||""};
 function suivi(x){const A=D.l.map(f=>({f,y:f.p.find(y=>y.id===x.id)})).filter(o=>o.y).sort((a,b)=>b.f.d.localeCompare(a.f.d)),t=iso(new Date()),pa=A.find(o=>o.f.d<=t),av=A.filter(o=>o.f.d>t).pop(),q=m=>A.map(o=>o.y[m]||"").sort().pop(),r=[];
  r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d)+(av.f.t?" ("+esc(av.f.t)+")":""));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
-function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Date())))/864e5),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d));
+function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Date())))/864e5);let T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d));
  $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))}${x.fo?" · "+esc(x.fo):""} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";if(document.activeElement!==$("fa"))$("fa").value=f.fo||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
- let an="";$("hn").textContent=T.length?T.length+" formation"+(T.length>1?"s":""):"";
+const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.querySelectorAll(".ans").forEach(e=>{const v=e.value;e.innerHTML='<option value="">Toutes</option>'+ys.map(y=>`<option${y===v?" selected":""}>${y}</option>`).join("")});
+ const hm=$("hm").value,ha=$("ha").value,T0=T;T=T.filter(x=>(!hm||modN(x)===hm)&&(!ha||x.d.startsWith(ha)));
+ let an="";$("hn").textContent=T.length!==T0.length?T.length+" / "+T0.length+" formations":T.length?T.length+" formation"+(T.length>1?"s":""):"";
  $("hist").innerHTML=T.map(x=>{const y=x.d.slice(0,4),h=y!==an?`<p class="yr">${y}</p>`:"";an=y;const P=x.p.slice().sort(alpha);
   return h+`<details class="h"><summary><span class="hs"><b>${crt(x.d)}${x.t?" · "+esc(x.t):""}</b><small>${esc(x.fo||"formateurs ?")}</small></span><small class="m">${x.p.length} participant${x.p.length>1?"s":""}</small> ${qst(x)}</summary><div class="pp">${P.map(y=>`<span>${esc(y.p)} ${esc(y.n)}${vieux(x)?"":fait(x,y)?" ✓":""}</span>`).join("")||"<span>Personne</span>"}</div><button class="ln" data-o="${x.id}">Ouvrir cette formation</button></details>`}).join("")||'<p class="m">Aucune formation.</p>';
  $("nb").textContent=n?n+" inscrit"+(n>1?"s":""):"";
@@ -1454,7 +1457,9 @@ function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Da
  const sale=(D.maj||0)>(D.bk||0);$("bi").innerHTML=D.bk?`Dernière sauvegarde : <b>${fr(new Date(D.bk))}</b>.${sale?" <b>Des changements ne sont pas encore sauvegardés.</b>":" Tout est à jour."}`:"<b>Aucune sauvegarde pour l’instant.</b>";$("nbk").textContent="Sauvegarde"+(sale?" •":"");
  let av=0;try{av=!!localStorage.getItem(KEY+"-avant")}catch(e){}$("ba").hidden=!av}
 function drawS(){const A=D.s.slice().sort(alpha),j=A.filter(x=>suivi(x).jamais).length,f=F();$("ns").textContent=A.length?A.length+" · "+j+" jamais formé"+(j>1?"s":""):"";
- const so=$("so").value,ro=$("sr").value,B=A.filter(x=>cherche(x,$("rs").value)&&(!ro||x.r===ro));if(so!=="n")B.sort((a,b)=>(dern(a)||(so==="j"?"0":"9")).localeCompare(dern(b)||(so==="j"?"0":"9"))||alpha(a,b));
+ const so=$("so").value,ro=$("sr").value,sm=$("smo").value,sa=$("san").value,t0=iso(new Date());
+ const pm=x=>{const L=formsDe(x).filter(f=>!sa||f.d.startsWith(sa));if(sm==="jamais")return !formsDe(x).some(f=>f.d<=t0);return (!sm&&!sa)||L.some(f=>!sm||modN(f)===sm)};
+ const B=A.filter(x=>cherche(x,$("rs").value)&&(!ro||x.r===ro)&&pm(x));if(B.length!==A.length)$("ns").textContent+=" · "+B.length+" affiché"+(B.length>1?"s":"");if(so!=="n")B.sort((a,b)=>(dern(a)||(so==="j"?"0":"9")).localeCompare(dern(b)||(so==="j"?"0":"9"))||alpha(a,b));
  $("ls").innerHTML=B.map(x=>{const L=formsDe(x),d=dern(x);return `<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${d?parMod(x):"Jamais formé(e)"}${L.filter(f=>f.d>iso(new Date())).reverse().map(f=>`<br><b style="font-size:14px;color:#0e3d61">Prévu : ${modN(f)}</b> le ${crt(f.d)}`).join("")}</small>${L.length?`<details><summary style="padding:4px 0;font-size:14px">${L.length} formation${L.length>1?"s":""}</summary><ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),q=vieux(f)?"":fait(f,y)?" · quiz reçu ✓":f.qs||y.qe?" · quiz envoyé, pas reçu":" · quiz pas encore envoyé";return `<li><b>${crt(f.d)} · ${esc(f.t||modN(f))}</b><br>${esc(f.fo||"formateurs non notés")}${q}</li>`}).join("")}</ul></details>`:""}</span><button class="ln" data-ed="${x.id}">Modifier</button></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
  $("lc").innerHTML=A.filter(x=>cherche(x,$("rc").value)).map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} ${pro(x)}</span></label></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste des salariés est vide. Ajoutez une nouvelle personne.")+"</li>"}
 function copie(t){const ok=()=>toast("Copié. Collez-le où vous voulez.");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copie impossible")}a.remove()})}
@@ -1471,7 +1476,7 @@ $("fo").onsubmit=e=>{e.preventDefault();const f=F(),p=cap($("ip").value),n=cap($
  let o=D.s.find(x=>x.id===edit);if(!o){o={id:edit||uid()};D.s.push(o)}Object.assign(o,{p,n,e:m,r:role,u:Date.now()});if(pour&&!edit)inscrit(f,o);$("dp").close();save()};
 function alert2(t){$("dt").textContent=t}
 $("sx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour retirer";return}D.s=D.s.filter(x=>x.id!==edit);retire(edit);$("dp").close();save();toast("Retiré des salariés. Ses formations passées sont gardées.")};
-$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=$("so").onchange=$("sr").onchange=drawS;
+$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=$("so").onchange=$("sr").onchange=$("smo").onchange=$("san").onchange=drawS;$("hm").onchange=$("ha").onchange=draw;
 $("lc").onchange=e=>{const id=e.target.dataset.c,f=F();if(!id)return;if(e.target.checked)inscrit(f,D.s.find(x=>x.id===id));else f.p=f.p.filter(x=>x.id!==id);bouge(f);const y=$("dc").scrollTop;save();const c=document.querySelector('#lc [data-c="'+id+'"]');if(c)c.focus({preventScroll:true});$("dc").scrollTop=y};
 $("cl").onclick=()=>$("dl").showModal();
 function lire(t){const out=[];t.split(/\r?\n/).forEach(s=>{const e=(s.match(/[^\s;,<>\t]+@[^\s;,<>\t]+/)||[""])[0],r=/\b(agents?|AS|ASH|aides?[\s-]soignante?s?)\b/i.test(s)?"agent":"ide";
