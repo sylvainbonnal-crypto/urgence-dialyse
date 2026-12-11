@@ -13,7 +13,7 @@
  * Sans la clé, personne ne peut lire ni modifier la liste.
  * Les onglets Salariés, Formations et Participants sont refaits à chaque changement : ne les modifiez pas à la main
  * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
- * Version du 11/12/2026 (2). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Version du 11/12/2026 (3, départs). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -27,7 +27,7 @@ const same=(a,b)=>nrm(a.p)===nrm(b.p)&&nrm(a.n)===nrm(b.n);
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
-  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u)})).filter(x=>x.p),
+  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u),dep:okD(x&&x.dep)})).filter(x=>x.p),
   l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:/^https?:/i.test(f.t||"")?"":t(f.t,40),fo:/^https?:/i.test(f.fo||"")?"":t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
 /* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
 function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
@@ -74,8 +74,8 @@ function ecrire(D){
   const sh=feuille('_donnees');sh.clear();sh.getRange(1,1,parts.length,1).setNumberFormat('@').setValues(parts);if(!sh.isSheetHidden())sh.hideSheet();
   const fr=d=>d?d.split('-').reverse().join('/'):'',mod=f=>f.m?'Module '+f.m:'Formation complète',pro=r=>r==='agent'?'Agent':'Infirmier(e)';
   const L=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),de=s=>L.filter(f=>f.p.some(p=>p.id===s.id));
-  tableau('Salariés',['Nom','Prénom','E-mail','Profil','Dernière formation','Toutes les formations'],
-    D.s.slice().sort((a,b)=>(a.n+a.p).localeCompare(b.n+b.p,'fr')).map(s=>{const F=de(s);return [s.n,s.p,s.e,pro(s.r),F[0]?fr(F[0].d)+' · '+mod(F[0]):'',F.map(f=>fr(f.d)+' '+mod(f)).join(' ; ')]}));
+  tableau('Salariés',['Nom','Prénom','E-mail','Profil','Statut','Dernière formation','Toutes les formations'],
+    D.s.slice().sort((a,b)=>(a.n+a.p).localeCompare(b.n+b.p,'fr')).map(s=>{const F=de(s);return [s.n,s.p,s.e,pro(s.r),s.dep?'Parti le '+fr(s.dep):'Présent',F[0]?fr(F[0].d)+' · '+mod(F[0]):'',F.map(f=>fr(f.d)+' '+mod(f)).join(' ; ')]}));
   tableau('Formations',['Date','Nom','Module','Formateurs','Participants','Quiz envoyé le','Quiz reçus'],
     L.map(f=>{const M=f.m?[f.m]:['1','2'],ok=f.p.filter(p=>(p.r==='agent'&&!f.m?['2']:M).every(m=>p['q'+m])).length;return [fr(f.d),f.t,mod(f),f.fo,String(f.p.length),fr(f.qs),ok+' / '+f.p.length]}));
   tableau('Participants',['Date','Formation','Formateurs','Nom','Prénom','Profil','Quiz envoyé','Quiz module 1 reçu','Quiz module 2 reçu'],
