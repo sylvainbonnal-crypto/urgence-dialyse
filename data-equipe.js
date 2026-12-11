@@ -36,7 +36,7 @@ const PHASES=[
   {k:"bc",t:"Bilan cardio : pouls, PA, couleur, sueurs",after:["o2"],dia:[["L","« Pouls, tension, couleur… »"],["N","Pouls 52, PA 100/60, il est gris et en sueur. HGT 1,10 g/L."]]},
   {k:"rmed",t:"Hugo annonce : « Le médecin est en ligne »",after:[],dia:[["X","tel","Hugo a joint le médecin"],["I3","« Hugo pour {P} : le médecin est en ligne. »"],["L","« Reçu, je le prends. »"]]},
   {k:"saed",t:"Transmettre le bilan au médecin (SAED)",after:["rmed","bc","ecg"],dia:[["L","« Docteur, M. K est inconscient, il respire. Pouls 52, PA 100/60. Il a manqué sa séance de vendredi. ECG : T pointues et QRS larges. »"],["M","« Il faut penser à une hyperkaliémie. Faites un i-STAT et branchez-le tout de suite, j’arrive. »"],["L","« Reçu : i-STAT et branchement. »"]]},
-  {k:"bra",t:"Consigne à Léa (IDE) : « Branche-le en urgence »",after:["saed"],dia:[["L","« Léa, branche M. K en urgence. »"],["I2","« Reçu, je le branche. »"],["X","mach","Léa ponctionne et lance la séance"],["I2","« Léa pour {P} : il est branché. »"]]},
+  {k:"brch",t:"Consigne à Léa (IDE) : « Branche-le en urgence »",after:["saed"],dia:[["L","« Léa, branche M. K en urgence. »"],["I2","« Reçu, je le branche. »"],["X","mach","Léa ponctionne et lance la séance"],["I2","« Léa pour {P} : il est branché. »"]]},
   {k:"ist",t:"Consigne à Hugo (IDE) : « Fais un i-STAT au branchement »",after:["saed"],dia:[["L","« Hugo, fais un i-STAT au branchement : je veux la kaliémie. »"],["I3","« Reçu, i-STAT au branchement. »"],["N","Hugo lance l’analyse : résultat dans 2 minutes."]]}],
  pieges:[
   {k:"zbav",t:"Consigne : « Ventile au BAVU »",y:"w",rep:"Non : la respiration est là, on ne ballonne pas."},
