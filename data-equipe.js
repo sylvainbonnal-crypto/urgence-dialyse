@@ -17,8 +17,8 @@ const PHASES=[
   {k:"bn",t:"Bilan neuro : il répond ? il est orienté ?",after:[],dia:[["L","« Monsieur K, vous m’entendez ? Vous savez où vous êtes ? »"],["N","Il répond, il est orienté, mais très fatigué : « Mes jambes ne me portent plus. »"]]},
   {k:"br",t:"Bilan respi : il respire normalement ?",after:["bn"],dia:[["L","« Je regarde sa respiration… »"],["N","Il respire calmement : 15 par minute."]]},
   {k:"sec",t:"Sécuriser : freins du fauteuil, il ne doit pas tomber",after:["bn"],dia:[["L","« Je mets les freins : il ne peut plus glisser du fauteuil. »"]]},
-  {k:"aid",t:"Appeler un équipier pour aider au transfert",after:[],dia:[["L","« {A1}, viens m’aider pour le transfert, s’il te plaît. »"],["A1","« J’arrive ! »"]]},
-  {k:"plb",t:"Le transférer sur le lit avec la planche de transfert, à deux, au signal",after:["aid","sec","br"],dia:[["L","« On le passe sur le lit avec la planche. {A1}, prêt ? »"],["A1","« Prêt ! »"],["L","« Un, deux, trois… on glisse ! »"],["X","plan","M. K est sur le lit"]]}],
+  {k:"aid",t:"Appeler les équipiers à l’aide, sans quitter le patient",after:[],dia:[["L","« Équipiers, j’ai besoin d’aide ! »"],["E","« On arrive ! »"]]},
+  {k:"plb",t:"Le transférer sur le lit avec la planche de transfert, en équipe, au signal",after:["aid","sec","br"],dia:[["L","« On le passe sur le lit avec la planche. Équipiers, êtes-vous prêts ? »"],["E","« Prêts ! »"],["L","« Prêts pour glisser… Glissez ! »"],["X","plan","M. K est sur le lit"]]}],
  pieges:[
   {k:"zpes",t:"Le remettre debout pour finir la pesée",y:"w",rep:"Non : ses jambes lâchent, il risque de tomber. La pesée attendra."},
   {k:"seul",t:"Le soulever seul pour le mettre au lit",y:"w",rep:"Jamais seul : on s’organise, avec la planche et au signal."},
@@ -47,7 +47,8 @@ const PHASES=[
  items:[
   {k:"brch",t:"Consigne à {I2} (IDE) : « Branche-le tout de suite »",after:[],dia:[["L","« {I2}, branche M. K tout de suite. »"],["I2","« Reçu, je le branche. »"],["X","mach","{I2} ponctionne et lance la séance"]]},
   {k:"bnr",t:"Il ne répond plus : vérifier conscience et respiration (10 secondes maximum)",after:["brch"],v:ARRET,dia:[["N","Pendant le branchement, M. K ne répond plus. L’alarme du scope sonne."],["L","« Monsieur K ! … »"],["N","Il ne répond pas. Il ne respire plus : quelques gasps. Au scope : fibrillation ventriculaire."]]},
-  {k:"lead",t:"J’annonce : « Arrêt cardiaque ! Je prends le lead »",after:["bnr"],dia:[["L","« Arrêt cardiaque ! Je prends le lead. »"],["E","« Reçu, on t’écoute. »"]]},
+  {k:"aid",t:"Appeler les équipiers à l’aide, sans quitter le patient",after:["brch"],dia:[["L","« Équipiers, j’ai besoin d’aide ! »"],["E","« On arrive ! »"]]},
+  {k:"lead",t:"J’annonce : « Arrêt cardiaque ! Je prends le lead »",after:["bnr","aid"],dia:[["L","« Arrêt cardiaque ! Je prends le lead. »"],["E","« Reçu, on t’écoute. »"]]},
   {k:"sec",t:"Sécuriser : lit à plat, matelas en mode CPR, lignes protégées",after:["lead"],dia:[["L","« Je sécurise : lit à plat, matelas en mode CPR, lignes protégées. »"]]},
   {k:"mas",t:"Commencer le massage cardiaque tout de suite",after:["lead"],dia:[["L","« Je masse. Relais dans 2 minutes ! »"],["E","« Reçu, relais dans 2 minutes. »"]]},
   {k:"o15",t:"Consigne à {I3} (IDE) : « Appelle le 15 »",after:["mas"],dia:[["L","« {I3}, appelle le 15 : arrêt cardiaque, potassium à 7,9. Dis-moi quand c’est fait. »"],["I3","« Reçu, j’appelle le 15 pour un arrêt cardiaque. »"],["X","tel","{I3} agit"]]},
