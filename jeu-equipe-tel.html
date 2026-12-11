@@ -40,9 +40,9 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0;color:#0e3d61}
 .fin td,.fin th{padding:4px 6px;border-bottom:1px solid #e1e8ee;text-align:left;font-size:15px}
 .noms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.noms button{width:auto;min-height:40px;font-size:15px;padding:4px 12px}
 </style></head><body><main>
+<p class="st" id="st"></p>
 <div id="vJ">
 <h1>Jeu d’équipe : du fauteuil au 4e choc</h1>
-<p class="st" id="st"></p>
 <form class="card" id="fj"><h2>Votre équipe</h2>
 <label>Nom de l’équipe<input id="je" maxlength="20" autocomplete="off" placeholder="Les Rouges"></label>
 <label>Prénom du leader (celui qui dirige)<input id="jl" maxlength="20" autocomplete="off" autocapitalize="words"></label>
@@ -50,7 +50,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0;color:#0e3d61}
 <button class="pri" type="submit">Rejoindre la partie</button>
 <p class="m" style="margin-top:8px">Un seul téléphone par équipe. Discutez ensemble avant de toucher une action : chaque erreur compte.</p></form>
 </div>
-<div id="vA" hidden><div class="card"><h2 id="aT"></h2><p id="aM">En attente du lancement par le formateur…</p><button id="aGo" hidden class="go">Commencer sans l’écran du formateur</button></div></div>
+<div id="vA" hidden><div class="card"><p style="margin:0 0 4px;color:#1d7a4c;font-weight:700">✓ Équipe inscrite</p><h2 id="aT"></h2><p id="aM">Votre équipe apparaît sur l’écran du formateur. <b>Le jeu démarre quand le formateur touche « ▶ Lancer la partie »</b> sur l’écran projeté.</p><p class="m">Pendant ce temps : qui lit les actions à voix haute ? qui touche l’écran ?</p><button id="aGo" hidden class="go">Commencer sans l’écran du formateur</button><button id="aCh" style="margin-top:8px">Changer le nom de l’équipe</button></div></div>
 <div id="vP" hidden>
 <div class="bar"><span><span class="ph" id="bPh"></span><br><span id="bEq"></span></span><span class="k"><span class="pill" id="bT">0:00</span><span class="pill e" id="bE">0 erreur</span></span></div>
 <div class="card"><h2 id="pT"></h2><p id="pS" style="margin:0"></p><div class="vit" id="pV"></div></div>
@@ -115,8 +115,8 @@ function fin(){clearInterval(tick);$("vP").hidden=$("vJ").hidden=$("vA").hidden=
 function demarre(){if(!S.t0){S.t0=Date.now();save()}clearInterval(tick);tick=setInterval(()=>{const t=Math.round((Date.now()-S.t0)/1000);$("bT").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")},1000);envoie("▶ départ");dessine()}
 /* ---------- rejoindre ---------- */
 function attente(){$("vJ").hidden=true;$("vA").hidden=false;$("aT").textContent=S.eq+" · leader : "+S.l;if(goSeen||S.t0)demarre()}
-$("fj").onsubmit=e=>{e.preventDefault();const q=$("je").value.trim().slice(0,20),l=$("jl").value.trim().slice(0,20);if(!q||!l)return st("Entrez le nom de l’équipe et le prénom du leader.","bad");S.eq=q;S.l=l;save();pub({k:"hi",id:S.id,eq:q,l});attente()};
-$("aGo").onclick=demarre;
+$("fj").onsubmit=e=>{e.preventDefault();const q=$("je").value.trim().slice(0,20),l=$("jl").value.trim().slice(0,20);if(!q||!l){st("⚠ Entrez le nom de l’équipe ET le prénom du leader.","bad");scrollTo(0,0);(q?$("jl"):$("je")).focus();return}S.eq=q;S.l=l;save();pub({k:"hi",id:S.id,eq:q,l});attente()};
+$("aGo").onclick=demarre;$("aCh").onclick=()=>{$("vA").hidden=true;$("vJ").hidden=false;$("je").value=S.eq||"";$("jl").value=S.l||""};
 /* prénoms de l'espace formateur, reçus dans le QR code */
 const NOMS=(()=>{const m=location.hash.match(/^#p=(.+)$/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
 $("jn").innerHTML=NOMS.map(n=>`<button type="button">${esc(n)}</button>`).join("");$("jn").onclick=e=>{const b=e.target.closest("button");if(b)$("jl").value=b.textContent};
