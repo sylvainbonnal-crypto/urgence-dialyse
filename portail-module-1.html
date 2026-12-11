@@ -39,9 +39,11 @@ footer{margin-top:34px;color:#a9c7dc;font-size:14px}
 <p class="sub">Infirmiers · Défaillances, pharmacologie, communication</p>
 
 <section style="--c:#e09a1a" aria-labelledby="s1">
-<h2 id="s1">1 · La présentation</h2>
+<h2 id="s1">1 · Les présentations</h2>
 <div class="g">
-<a class="t" data-lien="presentation" target="_blank" rel="noopener"><span class="k"><span>PowerPoint</span></span><b>Présentation du module 1</b><small>Le diaporama de la formation.</small><small class="w" hidden>Lien à venir.</small></a>
+<a class="t" data-lien="partie1" target="_blank" rel="noopener"><span class="k"><span>Diaporama · partie 1</span></span><b data-titre="partie1">Module 1 · partie 1</b><small>Ouvre la présentation Google Slides.</small><small class="w" hidden>Lien à venir.</small></a>
+<a class="t" data-lien="partie2" target="_blank" rel="noopener"><span class="k"><span>Diaporama · partie 2</span></span><b data-titre="partie2">Module 1 · partie 2</b><small>Ouvre la présentation Google Slides.</small><small class="w" hidden>Lien à venir.</small></a>
+<a class="t" data-lien="partie3" target="_blank" rel="noopener"><span class="k"><span>Diaporama · partie 3</span></span><b data-titre="partie3">Module 1 · partie 3</b><small>Ouvre la présentation Google Slides.</small><small class="w" hidden>Lien à venir.</small></a>
 </div>
 </section>
 
@@ -88,8 +90,17 @@ footer{margin-top:34px;color:#a9c7dc;font-size:14px}
 </main><script>
 /* ===== Liens à compléter : collez l'adresse entre les guillemets ===== */
 const LIENS={
- presentation: ""   // PowerPoint du module 1
+ partie1: "https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link",
+ partie2: "https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link",
+ partie3: "https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"
 };
+/* ===== Titres des tuiles : écrivez le titre de chaque diaporama entre les guillemets ===== */
+const TITRES={
+ partie1: "",
+ partie2: "",
+ partie3: ""
+};
+document.querySelectorAll("[data-titre]").forEach(b=>{const t=String(TITRES[b.dataset.titre]||"").trim();if(t)b.textContent=t});
 document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script></body></html>
