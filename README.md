@@ -19,6 +19,8 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `portail-module-2.html` | Module 2 : présentation, Kahoot, quiz, simulateur |
 | `module-1.html`, `module-2.html` | Quiz |
 | `evaluation.html` | Évaluation de fin de formation : écran formateur (QR, réponses, PDF pour la direction) ; avec `#e=…` formulaire du téléphone de l'apprenant. Réponses dans l'onglet « Évaluations » du tableau Google |
+| `jeu-equipe.html` + `jeu-equipe-tel.html` | Jeu d'équipe « Du fauteuil au 4e choc » : écran projeté (QR, équipes en direct, classement, pièges, replay en BD avec scope) et téléphone d'équipe |
+| `data-equipe.js` | Les 7 phases du jeu d'équipe (actions, ordre, pièges, dialogues) : c'est ici qu'on modifie le jeu |
 | `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
