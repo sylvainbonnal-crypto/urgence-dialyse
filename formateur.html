@@ -77,7 +77,9 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <a class="b w" href="rvs.html#qr">Jeu PA = débit × RVS</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html#qr">Jeu analyseur sanguin</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Simulateur iM60</a>
-<p class="m">Simulateur : les noms sont dans la télécommande, onglet Préparation, si elle est sur cet appareil.</p>
+<label>Code de salon du simulateur<input id="sp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres (PIN affiché sur la tablette)"></label>
+<button class="pri w" id="se">Envoyer les participants à la télécommande</button>
+<p class="m" id="ss">La télécommande doit être ouverte. Les noms arrivent dans l’onglet Préparation, « Présents aujourd’hui ».</p>
 <button class="w" id="tr">Envoyer les noms vers un autre appareil (QR)</button></section>
 
 <section style="--c:#1d7a4c"><h2>4 · Le quiz</h2>
@@ -1569,6 +1571,32 @@ const nettoie=()=>{let k=0;["rs","rc","ft","fa","ip","in"].forEach(i=>{const e=$
 addEventListener("load",()=>{nettoie();setTimeout(nettoie,800);setTimeout(nettoie,2500)});["rs","rc"].forEach(i=>$(i).addEventListener("input",()=>{if(/^https?:\/\//i.test($(i).value)){$(i).value="";drawS()}}));
 let repare=0;D.l.forEach(f=>{["t","fo"].forEach(k=>{if(/^https?:/i.test(f[k]||"")){f[k]="";f.u=Date.now();repare=1}})});
 D.cur=F().id;recoit();if(repare)save(true);draw();syEtat("");sync();
+/* ---------- envoi des participants à la télécommande du simulateur iM60 (même relais que l'éditeur de scénarios) ---------- */
+{const BR=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"],te=new TextEncoder(),
+ cat=a=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;a.forEach(x=>{o.set(x,i);i+=x.length});return o},
+ ms=s=>{const b=te.encode(s);return cat([new Uint8Array([b.length>>8&255,b.length&255]),b])},
+ rl=n=>{const o=[];do{let e=n%128;n=Math.floor(n/128);if(n>0)e|=128;o.push(e)}while(n>0);return new Uint8Array(o)},
+ pk=(h,b)=>cat([new Uint8Array([h]),rl(b.length),b]),
+ st=t=>$("ss").textContent=t;
+ try{$("sp").value=localStorage.getItem("atir-im60-pin")||""}catch(e){}
+ let ok=null;
+ const envoi=(pin,msg,bi)=>{st("Connexion au relais…");let ws,buf=new Uint8Array(0),co=false;const topic="im60dialysesim/v1/"+pin;
+  try{ws=new WebSocket(BR[bi],["mqtt"]);ws.binaryType="arraybuffer"}catch(e){return st("Pas de connexion internet.")}
+  const fin=setTimeout(()=>{if(!co){try{ws.close()}catch(e){}bi+1<BR.length?envoi(pin,msg,bi+1):st("Relais injoignable. Vérifiez internet.")}},8000);
+  ws.onopen=()=>ws.send(pk(16,cat([ms("MQTT"),new Uint8Array([4,2,0,30]),ms("atir_"+uid())])));
+  ws.onmessage=ev=>{buf=cat([buf,new Uint8Array(ev.data)]);
+   while(buf.length>=2){let m=1,len=0,i=1,bon=true;for(;;){if(i>=buf.length){bon=false;break}const b=buf[i++];len+=(b&127)*m;if(!(b&128))break;m*=128}
+    if(!bon||buf.length<i+len)break;const ty=buf[0]&240,pl=buf.slice(i,i+len);buf=buf.slice(i+len);
+    if(ty===32){co=true;clearTimeout(fin);ws.send(pk(130,cat([new Uint8Array([0,1]),ms(topic+"/#"),new Uint8Array([0])])));
+     setTimeout(()=>{try{ws.send(pk(48,cat([ms(topic+"/bus"),te.encode(JSON.stringify(msg))])))}catch(e){}st("Envoyé, en attente de la télécommande…")},300);
+     setTimeout(()=>{if(ok!==msg.xid)st("Pas de réponse : la télécommande est-elle ouverte, avec le code "+pin+" ?")},8000);
+     setTimeout(()=>{try{ws.close()}catch(e){}},20000)}
+    else if(ty===48&&pl.length>2){const tl=pl[0]<<8|pl[1];try{const r=JSON.parse(new TextDecoder().decode(pl.slice(2+tl)));
+     if(r&&r.type==="DAY_ACK"&&r.xid===msg.xid&&ok!==msg.xid){ok=msg.xid;st("✓ Reçu par la télécommande : "+r.n+" participant"+(r.n>1?"s":"")+".");toast("Participants reçus sur la télécommande.");try{ws.close()}catch(e){}}}catch(e){}}}}};
+ $("se").onclick=()=>{if(vide())return;const pin=$("sp").value.replace(/\D/g,"");if(!/^\d{4}$/.test(pin)){toast("Le code de salon fait 4 chiffres : il est affiché sur la tablette (PIN).");$("sp").focus();return}
+  try{localStorage.setItem("atir-im60-pin",pin)}catch(e){}
+  const f=F(),msg={type:"DAY_LIST",xid:"d"+uid(),date:f.d,title:f.t||modN(f),learners:f.p.map(p=>({name:(p.p+" "+(p.n||"")).trim(),pro:p.r==="agent"?"AS":"IDE"})),sender:"atir_"+uid(),ts:Date.now()};
+  envoi(pin,msg,0)}}
 fetch("prenoms-liste.json").then(r=>r.ok?r.json():Promise.reject()).then(l=>{VOIX=new Set(l);draw()}).catch(()=>{});
 }
 </script></body></html>
