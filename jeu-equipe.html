@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Jeu d’équipe — du fauteuil au 4e choc</title>
+<title>Jeu d’équipe — du fauteuil au choc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ td.n{text-align:left;font-weight:700}td.n small{display:block;font-weight:400;co
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
 <a class="back" href="portail-module-2.html">← Portail du module 2</a>
-<div class="top"><div><h1>Du fauteuil au 4e choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K, du malaise au fauteuil jusqu’à la reprise au 4e choc grâce au calcium (hyperkaliémie)</p></div>
+<div class="top"><div><h1>Du fauteuil au choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K : épuisé au fauteuil, hyperkaliémie, arrêt au branchement, calcium, reprise, départ avec le SAMU</p></div>
 <div><button class="go" id="bGo">▶ Lancer la partie</button> <button id="bFin">Classement final</button> <button id="bRp">🎬 Revoir la bonne séquence</button></div></div>
 <div class="lay">
 <div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><p class="m" style="margin:0">Une personne par équipe scanne, entre le nom de l’équipe et le prénom du leader.</p><p class="vs" id="vS">connexion…</p>
@@ -94,7 +94,7 @@ function connect(){$("qr").innerHTML=makeQR(url(),260);$("qc").textContent="Part
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;const ts=d.time||Date.now()/1000;
   if(m.k==="go"){go=ts;$("bGo").textContent="✓ Partie lancée";draw();return}
   if(typeof m.id!=="string")return;const id=m.id.slice(0,12),t=T.get(id)||{id,eq:"",l:"",ph:0,dn:0,tot:PHASES[0].items.length,err:0,errs:[],fin:false};
-  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);t.l=String(m.l||t.l||"").slice(0,20);
+  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);t.l=String(m.l||t.l||"").slice(0,20);if(m.n&&typeof m.n==="object"){t.n={};["I2","I3","A1","A2"].forEach(k=>{if(typeof m.n[k]==="string"&&m.n[k].trim())t.n[k]=m.n[k].trim().slice(0,20)})}
   if(m.k==="st"){t.ph=Math.max(0,Math.min(PHASES.length,+m.ph||0));t.dn=+m.dn||0;t.tot=+m.tot||0;t.err=+m.err||0;t.errs=Array.isArray(m.errs)?m.errs.map(String).slice(-60):t.errs;
    if(!t.start)t.start=ts;if(m.fin&&!t.fin){t.fin=true;t.tf=ts}
    if(m.last){FEED.unshift({eq:t.eq,s:String(m.last).slice(0,120)});FEED=FEED.slice(0,30)}}
@@ -108,14 +108,14 @@ function draw(){const L=rang();$("tT").textContent=FINAL?"Classement final":"Les
  /* pièges les plus fréquents (pour le débriefing) */
  const C={};L.forEach(t=>t.errs.forEach(x=>{C[x]=(C[x]||0)+1}));const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,8);
  $("pgC").hidden=!FINAL||!top.length;$("pg").innerHTML=top.map(([x,n])=>{const[a,b,c]=x.split(":"),p=PHASES.find(y=>y.id===a)||{items:[],pieges:[]};
-  const txt=b==="trop-tot"?"Trop tôt : "+((p.items.find(y=>y.k===c)||{}).t||""):(p.pieges.find(y=>y.k===b)||{}).t||x;const rep=b==="trop-tot"?"":(p.pieges.find(y=>y.k===b)||{}).rep||"";
+  const txt=fill(b==="trop-tot"?"Trop tôt : "+((p.items.find(y=>y.k===c)||{}).t||""):(p.pieges.find(y=>y.k===b)||{}).t||x);const rep=b==="trop-tot"?"":(p.pieges.find(y=>y.k===b)||{}).rep||"";
   return `<li><span>${esc(txt)}${rep?`<br><small class="m">${esc(rep)}</small>`:""}</span><b>${n} fois</b></li>`}).join("")}
 $("bGo").onclick=()=>{pub({k:"go"});toast("C’est parti ! Les équipes peuvent jouer.")};
 $("bFin").onclick=()=>{FINAL=!FINAL;$("bFin").textContent=FINAL?"Vue en direct":"Classement final";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  pub({k:"reset"});SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";FINAL=false;$("bGo").textContent="▶ Lancer la partie";$("bFin").textContent="Classement final";connect();toast("Nouvelle partie : les équipes scannent le nouveau QR code.")};
 /* =================== la bonne séquence, rejouée =================== */
-const fill=t=>String(t).replace("{P}, leader","Le leader").replace(/\{P\}/g,"le leader").replace(/« le leader/g,"« Leader");
+let RN={l:"",n:{}};const fill=t=>remplit(t,RN.l||"Leader",RN.n);
 function bulles(dia){return (dia||[]).map((d,i)=>{const w=d[0],del=`style="animation-delay:${i*.7}s"`;
  if(w==="X"){const g=DES[d[1]]||["",""];return `<div class="bl X" ${del}><i>${esc(g[0])}</i><svg viewBox="0 0 200 92" aria-hidden="true">${g[1]}</svg><span class="m">${esc(fill(d[2]||""))}</span></div>`}
  if(w==="DOC")return (DOCS[d[1]]||(()=>""))().replace('class="doc',`${del} class="doc`);
@@ -124,17 +124,18 @@ function bulles(dia){return (dia||[]).map((d,i)=>{const w=d[0],del=`style="anima
 const SEQ=[];PHASES.forEach((p,i)=>p.items.forEach(it=>SEQ.push({p,i,it})));
 let rI=0,rPlay=true,rT=0,VIT=null;
 /* la salle du quiz suit la séquence : mêmes noms d'actions ; quelques actions du jeu sont traduites */
-const ALIAS={aan4:"aan2",ecart4:"ecart2",choc4:"choc2",dsa4:"dsa2",rep4:"rep"};
+const ALIAS={};
 const QS={pv:"fr",pub:"IDE",init:[],fx:SEQ.map(x=>ALIAS[x.it.k]||x.it.k),ans:SEQ.map((_,i)=>i),
- qui:{brch:[["I2",372,"branche M. K"]],ist:[["I3",250,"fait l’i-STAT"]],rist:[["I3",295,"résultat i-STAT"]],ca:[["I2",190,"injecte le calcium"]],trans:[["L",60,"transmet au SAMU"]],rosc:[["L",75,"vérifie : il respire"]],surv:[["I3",100,"reprend la tension"]],ecg:[["I2",215,"ECG"]],bra:[]}};
+ qui:{aid:[["A1",250,"aide au transfert"]],plb:[["A1",250,"transfert"]],scp:[["A1",40,"branche le scope"]],ecg:[["L",100,"fait l’ECG"]],ist:[["I2",250,"gaz du sang"]],rist:[["I2",250,"lit le ticket"]],brch:[["I2",372,"branche M. K"]],ca:[["I3",190,"injecte le calcium"]],drel:[["A2",215,"se prépare au relais"]],relm:[["A2",160,"masse",1]],rmed2:[["L",60,"appelle le néphrologue"]],prot:[["I2",345,"protocole"]],insg:[["I2",190,"insuline + G30 %"]],aero:[["I3",100,"aérosol"]],trans:[["L",60,"transmet au SAMU"]],rosc:[["L",75,"vérifie : il respire"]],surv:[["L",100,"surveille"]],dep:[["A2",535,"accompagne le SAMU"]]}};
 const REPART={r:"Sinusal",fc:90,spo2:"94 %",pa:"108/66",fr:16,etat:"Reprise"};
-function rShow(){const s=SEQ[rI];if(!s)return;if(!$("rSa").firstChild)$("rSa").innerHTML=Salle.html("fr");const repris=s.p.id==="p7"&&["rosc","surv"].includes(s.it.k);VIT=repris?REPART:s.p.vit;
+function rShow(){const s=SEQ[rI];if(!s)return;if(!$("rSa").firstChild)$("rSa").innerHTML=Salle.html("fr");const t0=rang()[0];RN=t0?{l:t0.l,n:t0.n||{}}:{l:"",n:{}};
+ VIT=s.p.vit;SEQ.slice(0,rI+1).forEach(x=>{if(x.p===s.p&&x.it.v)VIT=x.it.v});const repris=VIT.etat==="Reprise";
  $("rTl").innerHTML=PHASES.map((p,i)=>`<span class="${i===s.i?"on":""}">${i+1}. ${esc(p.court)}</span>`).join("");
- $("rSit").innerHTML=`<b>${esc(s.p.titre)}</b>${esc(s.p.situation)}`;$("rR").textContent=VIT.r;
+ $("rSit").innerHTML=`<b>${esc(s.p.titre)}</b>${esc(fill(s.p.situation))}`;$("rR").textContent=VIT.r;
  $("nF").textContent=VIT.fc||"---";$("nS").textContent=VIT.spo2;$("nP").textContent=VIT.pa;$("nR").textContent=VIT.fr;$("nF").className=VIT.fv||!VIT.fc?"alarm":"";
  const sq=SEQ.slice(0,rI+1).map((_,i)=>i).filter(i=>!(SEQ[rI].it.k!=="rosc"&&SEQ[rI].it.k!=="surv"&&false));
- Salle.render($("rSa"),QS,sq,VIT,"Le leader");if(repris){const sv=$("rSa").querySelector("#psv");sv.classList.remove("mass","acr");sv.classList.add("respi")}
- $("rA").textContent="✓ "+s.it.t;$("rB").innerHTML=bulles(s.it.dia);$("rN").textContent=(rI+1)+" / "+SEQ.length;
+ Salle.render($("rSa"),QS,sq,VIT,RN.l||"Leader",Object.assign({},NOMS_DEF,RN.n));if(repris){const sv=$("rSa").querySelector("#psv");sv.classList.remove("mass","acr");sv.classList.add("respi")}
+ $("rA").textContent="✓ "+fill(s.it.t);$("rB").innerHTML=bulles(s.it.dia);$("rN").textContent=(rI+1)+" / "+SEQ.length;
  clearTimeout(rT);if(rPlay)rT=setTimeout(()=>{if(rI<SEQ.length-1){rI++;rShow()}else{rPlay=false;$("rPl").textContent="▶ Lecture"}},2600+(s.it.dia||[]).length*1500)}
 $("bRp").onclick=()=>{rI=0;rPlay=true;$("rPl").textContent="⏸ Pause";$("rp").hidden=false;rShow();anim()};
 $("r0").onclick=()=>{if(rI>0){rI--;rShow()}};$("r1").onclick=()=>{if(rI<SEQ.length-1){rI++;rShow()}};
