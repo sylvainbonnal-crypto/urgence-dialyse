@@ -62,6 +62,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0;color:#0e3d61}
 </main>
 <div id="ov" hidden><div class="sh"><h2 id="oT"></h2><div id="oW"></div><div class="bd" id="oB"></div><button class="pri" id="oC">Continuer</button></div></div>
 <script src="data-equipe.js"></script>
+<script>document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -76,6 +77,7 @@ let goSeen=false,tick=0;
 /* ---------- affichage d'une réplique ---------- */
 function bulles(dia){return (dia||[]).map((d,i)=>{const w=d[0],del=`style="animation-delay:${i*.45}s"`;
  if(w==="X"){const g=DES[d[1]]||["",""];return `<div class="bl X" ${del}><i>${esc(g[0])}</i><svg viewBox="0 0 200 92" aria-hidden="true">${g[1]}</svg><span class="m">${esc(fill(d[2]||""))}</span></div>`}
+ if(w==="DOC")return (DOCS[d[1]]||(()=>""))().replace('class="doc',`${del} class="doc`);
  if(w==="N")return `<div class="bl N" ${del}>${esc(fill(d[1]))}</div>`;
  const c=w==="L"?"L":w==="D"?"D":w==="M"?"M":w==="S"?"S":"eq";return `<div class="bl ${c}" ${del}><b>${esc(fill(WHO[w]||""))}</b>${esc(fill(d[1]))}</div>`}).join("")}
 function ouvre(titre,coul,why,dia,suite){$("ov").style.setProperty("--c",coul);$("oT").textContent=titre;$("oW").innerHTML=why||"";$("oB").innerHTML=bulles(dia);$("ov").hidden=false;$("oC").focus();$("oC").onclick=()=>{$("ov").hidden=true;if(suite)suite()}}

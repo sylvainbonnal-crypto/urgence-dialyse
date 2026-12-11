@@ -50,7 +50,7 @@ td.n{text-align:left;font-weight:700}td.n small{display:block;font-weight:400;co
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
 <a class="back" href="portail-module-2.html">← Portail du module 2</a>
-<div class="top"><div><h1>Du fauteuil au 4e choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K, du malaise au fauteuil jusqu’à la reprise au 4e choc</p></div>
+<div class="top"><div><h1>Du fauteuil au 4e choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K, du malaise au fauteuil jusqu’à la reprise au 4e choc grâce au calcium (hyperkaliémie)</p></div>
 <div><button class="go" id="bGo">▶ Lancer la partie</button> <button id="bFin">Classement final</button> <button id="bRp">🎬 Revoir la bonne séquence</button></div></div>
 <div class="lay">
 <div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><p class="m" style="margin:0">Une personne par équipe scanne, entre le nom de l’équipe et le prénom du leader.</p><p class="vs" id="vS">connexion…</p>
@@ -69,6 +69,7 @@ td.n{text-align:left;font-weight:700}td.n small{display:block;font-weight:400;co
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="data-equipe.js"></script>
+<script>document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -112,6 +113,7 @@ $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textCo
 const fill=t=>String(t).replace(/\{P\}/g,"Le leader").replace(/Le leader, leader/,"Le leader");
 function bulles(dia){return (dia||[]).map((d,i)=>{const w=d[0],del=`style="animation-delay:${i*.7}s"`;
  if(w==="X"){const g=DES[d[1]]||["",""];return `<div class="bl X" ${del}><i>${esc(g[0])}</i><svg viewBox="0 0 200 92" aria-hidden="true">${g[1]}</svg><span class="m">${esc(fill(d[2]||""))}</span></div>`}
+ if(w==="DOC")return (DOCS[d[1]]||(()=>""))().replace('class="doc',`${del} class="doc`);
  if(w==="N")return `<div class="bl N" ${del}>${esc(fill(d[1]))}</div>`;
  const c=w==="L"?"L":w==="D"?"D":w==="M"?"M":w==="S"?"S":"eq";return `<div class="bl ${c}" ${del}><b>${esc(fill(WHO[w]||""))}</b>${esc(fill(d[1]))}</div>`}).join("")}
 const SEQ=[];PHASES.forEach((p,i)=>p.items.forEach(it=>SEQ.push({p,i,it})));
