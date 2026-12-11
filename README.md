@@ -15,8 +15,10 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | Fichier | Contenu |
 |---|---|
 | `index.html` | Accueil : module 1, module 2, simulateur, espace formateur |
-| `portail-module-1.html` | Module 1 : présentation, jeux, supports, quiz, simulateur |
-| `portail-module-2.html` | Module 2 : présentation, Kahoot, quiz, simulateur |
+| `portail-module-1.html` | Module 1 : session du jour, présentation, jeux, supports, quiz, simulateur |
+| `portail-module-2.html` | Module 2 : session du jour, présentation, Kahoot, quiz, simulateur |
+| `session.js` | Section 1 des portails « La session du jour » (dépliante) : choix de la formation et des participants, ouverte tant qu'elle n'est pas validée dans la journée. Même liste que l'espace formateur (et liste commune Google). Le bloc COMMUN est une copie de celui de `formateur.html` |
+| `a-faire.js` | Bouton « 📝 À faire » (portails et espace formateur) : listes Module 1, Module 2 et Générale, notes tapées ou dictées, catégories, copie et mail. Notes gardées sur l'appareil |
 | `module-1.html`, `module-2.html` | Quiz |
 | `evaluation.html` | Évaluation de fin de formation : écran formateur (QR, réponses, PDF pour la direction) ; avec `#e=…` formulaire du téléphone de l'apprenant. Réponses dans l'onglet « Évaluations » du tableau Google |
 | `jeu-equipe.html` + `jeu-equipe-tel.html` | Jeu d'équipe « Du fauteuil au 4e choc » : écran projeté (QR, équipes en direct, classement, pièges, replay en BD avec scope) et téléphone d'équipe |
