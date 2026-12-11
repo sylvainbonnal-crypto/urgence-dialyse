@@ -50,4 +50,7 @@ Dossier `audio/` : voix de synthèse Piper, SIWIS (CC BY 4.0) et Tom (AGPL v3).
 
 ## Ajouter un lien PowerPoint ou Kahoot
 
-En bas de `portail-module-1.html` et `portail-module-2.html`, dans `const LIENS`, coller l'adresse (commençant par https://) entre les guillemets. Tant que c'est vide, la tuile est grisée avec « Lien à venir ».
+- Kahoot : dans `liens.js`, coller l'adresse (commençant par https://) entre les guillemets. Elle sert à l'accueil et au portail du module 2.
+- Diaporamas : en bas de `portail-module-1.html` et `portail-module-2.html`, dans `const LIENS`.
+
+Tant que c'est vide, la tuile est grisée avec « Lien à venir ».

@@ -75,11 +75,11 @@ footer{margin-top:34px;color:#a9c7dc;font-size:14px}
 </section>
 
 <footer>Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les protocoles du service priment.</footer>
-</main><script>
+</main><script src="liens.js"></script><script>
 /* ===== Liens à compléter : collez l'adresse entre les guillemets ===== */
 const LIENS={
  presentation: "https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link",  // diaporama du module 2
- kahoot: ""         // jeu Kahoot du module 2
+ kahoot: (window.LIENS_COMMUNS||{}).kahoot||""   // à coller dans liens.js (sert aussi à l’accueil)
 };
 document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
