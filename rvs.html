@@ -203,6 +203,8 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .fml a:hover,.fml a:focus-visible{background:#2a3a46;outline:none}
 .fml a[aria-current=page]{background:#fff;color:#13212c}
 </style>
+<style>/* 12/12 · barre du haut entre le bouton ⛶ (à gauche) et le logo (à droite) */
+main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){main.app>nav.bar{gap:6px}main.app>nav.bar button,main.app>nav.bar select{font-size:14px;padding-left:10px;padding-right:10px}}</style>
 </head>
 <body>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du quiz">
@@ -458,6 +460,6 @@ open(start);
 if(location.hash==="#qr")bigQR();
 }
 </script>
-<script src="commun.js?v=1"></script>
+<script src="commun.js?v=2"></script>
 </body>
 </html>

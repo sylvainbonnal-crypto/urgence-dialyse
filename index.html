@@ -33,7 +33,20 @@ a.t:hover,a.t:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
 .back:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-</style></head><body><main>
+</style>
+<style>
+/* 12/12 · grand écran : on utilise toute la largeur, tuiles et textes agrandis ; rien sous le bouton ⛶ ni sous le logo */
+@media(min-width:700px){main{max-width:1760px;padding-left:max(3vw,62px);padding-right:max(3vw,62px)}}
+@media(min-width:1300px){
+ h1{font-size:clamp(44px,3.4vw,68px)}.sub{font-size:clamp(17px,1.15vw,22px)}
+ h2{font-size:clamp(15px,.95vw,19px)}
+ .g{grid-template-columns:repeat(auto-fit,minmax(clamp(250px,17vw,340px),1fr));gap:clamp(14px,1.1vw,22px)}
+ .t{padding:clamp(18px,1.3vw,28px) clamp(20px,1.4vw,30px)}
+ .t b{font-size:clamp(21px,1.45vw,29px)}.t small,.t ul{font-size:clamp(15px,1vw,19px)}.t .k span{font-size:clamp(12px,.75vw,15px)}
+ .big .t b{font-size:clamp(32px,2.2vw,44px)}
+}
+</style>
+</head><body><main>
 <h1>Gestes d’urgence en dialyse</h1>
 <p class="sub">ATIR · Formation des équipes · tous les supports en un seul endroit</p>
 
@@ -98,5 +111,5 @@ document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(L[a.dataset.
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script>
 <script src="a-faire.js?v=4" data-liste="g" data-cote="gauche" data-tout="1"></script>
-<script src="commun.js?v=1"></script>
+<script src="commun.js?v=2"></script>
 </body></html>

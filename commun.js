@@ -3,9 +3,9 @@
        ⛶ = passer en plein écran · ✕ = quitter. Caché si l'appareil ne sait pas faire (iPhone).
        En plein écran, <body> reçoit la classe "fs".
    1 bis · Logo ATIR (logo-atir.png) : toujours en haut à droite, sur une pastille blanche.
-   2 · Fond ECG animé (comme le bandeau des quiz), derrière tout le contenu :
-       trait fin et pâle, ne passe jamais devant un texte ni une carte.
-   Pour une nouvelle page : <script src="commun.js?v=1"></script> juste avant </body>. */
+   2 · Bandeau ECG qui défile en haut de l'écran (comme les quiz), derrière tout le contenu :
+       il ne passe jamais devant un texte ni une carte.
+   Pour une nouvelle page : <script src="commun.js?v=2"></script> juste avant </body>. */
 (function () {
   var d = document, el = d.documentElement;
 
@@ -47,9 +47,8 @@
       /* le fond passe sous le contenu de la page, au-dessus de sa couleur */
       "body{isolation:isolate}" +
       "#fondEcg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}" +
-      "#fondEcg div{position:absolute;left:0;width:100%;height:clamp(90px,16vh,170px)}" +
-      "#fondEcg svg{display:block;width:200%;height:100%;animation:fondEcg 12s linear infinite}" +
-      "#fondEcg div+div svg{animation-duration:16s;animation-delay:-5s}" +
+      "#fondEcg div{position:absolute;left:0;top:10px;width:100%;height:clamp(70px,11vh,110px)}" +
+      "#fondEcg svg{display:block;width:200%;height:100%;animation:fondEcg 9s linear infinite}" +
       "@keyframes fondEcg{to{transform:translateX(-50%)}}" +
       "@media(prefers-reduced-motion:reduce){#fondEcg svg{animation:none}}" +
       "@media print{#fondEcg,#bFs.pe{display:none}}" +
@@ -65,15 +64,13 @@
       "@media print{#logoAtir{display:none}}";
     d.head.appendChild(st);
 
-    /* fond ECG : deux tracés, à 30 % et 72 % de la hauteur */
+    /* bandeau ECG : un seul tracé qui défile en haut de l'écran (comme le bandeau des quiz) */
     var f = d.createElement("div");
     f.id = "fondEcg"; f.setAttribute("aria-hidden", "true");
-    var sombre = fonce(), coul = sombre ? "#7fd0ff" : "#0e3d61", op = sombre ? ".17" : ".07";
+    var sombre = fonce(), coul = sombre ? "#7fd0ff" : "#0e3d61", op = sombre ? ".45" : ".14";
     var path = trace();
-    f.innerHTML = ["30%", "72%"].map(function (t) {
-      return '<div style="top:' + t + ';transform:translateY(-50%);opacity:' + op + '"><svg viewBox="0 0 1600 100" preserveAspectRatio="none">' +
-        '<path d="' + path + '" fill="none" stroke="' + coul + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>';
-    }).join("");
+    f.innerHTML = '<div style="opacity:' + op + '"><svg viewBox="0 0 1600 100" preserveAspectRatio="none">' +
+      '<path d="' + path + '" fill="none" stroke="' + coul + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>';
     d.body.insertBefore(f, d.body.firstChild);
 
     /* logo ATIR : en haut à droite, partout (pastille blanche, ne capte pas les clics) */

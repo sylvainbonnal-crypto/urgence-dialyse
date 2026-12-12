@@ -50,12 +50,47 @@ td.n{text-align:left;font-weight:700}td.n small{display:block;font-weight:400;co
 .sit{background:#fff;color:#11202d;border-radius:14px;padding:10px 14px;font-size:15px}.sit b{display:block;font:800 22px/1.15 Archivo,sans-serif;color:#0e3d61;margin-bottom:4px}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
-</style></head><body><main>
-<a class="back" href="portail-module-2.html">← Portail du module 2</a>
-<div class="top"><div><h1>Du fauteuil au choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K : épuisé au fauteuil, hyperkaliémie, arrêt au branchement, calcium, reprise, départ avec le SAMU</p></div>
+</style>
+<style>
+/* 12/12 · plein écran : tout tient dans l'écran, sans défiler ; bandeau entre le bouton ⛶ (à gauche) et le logo (à droite) */
+main{max-width:none;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:8px 2vw 1.6vh}
+.top{padding:0 52px;margin:0 0 1.4vh;align-items:center;flex-wrap:nowrap}.top>div:first-child{flex:1}.top>div:last-child{flex:none;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:55%}
+.top a.back{display:block;font-size:15px;margin-bottom:2px}
+h1{font-size:clamp(26px,4.4vh,48px)}
+.sub{font-size:clamp(14px,1.9vh,19px);max-width:95ch}
+.top button{min-height:clamp(42px,5.4vh,58px);font-size:clamp(15px,2vh,21px)}
+@media(max-height:900px){.sub{display:none}}
+body.fs .back,body.fs .sub{display:none}
+.lay{flex:1;grid-template-columns:minmax(260px,.62fr) minmax(0,2fr);gap:1.6vw;align-items:stretch;min-height:0}
+.lay>div{display:flex;flex-direction:column;gap:1.4vh;min-height:0}
+.lay>.card:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1vh;padding:2vh 1.4vw}
+.lay>.card:first-child h2{font-size:clamp(20px,3vh,32px);margin:0}
+#qr{width:100%;display:flex;justify-content:center}#qr svg{width:min(100%,46vh)!important}
+.code{font-size:clamp(18px,min(4vh,2vw),46px);margin:0;white-space:nowrap;letter-spacing:.08em}
+.stp{margin:0;padding-left:1.3em;text-align:left;font-size:clamp(15px,2.2vh,24px);line-height:1.35;color:#11202d}.stp b{color:#0e3d61}
+.vs{font-size:clamp(13px,1.7vh,18px)}
+.lay>.card:first-child .w{width:auto;padding:6px 22px;font-size:clamp(15px,1.9vh,20px)}
+.lay>div>.card:first-child{flex:1;display:flex;flex-direction:column;min-height:0;padding:2vh 1.4vw}
+#tT{font-size:clamp(20px,3.2vh,34px);margin:0 0 1vh}
+#tB{flex:none}
+#tB table th{font-size:clamp(12px,1.7vh,18px)}
+#tB table td{font-size:clamp(16px,2.4vh,28px);padding:clamp(8px,2vh,24px) 6px}
+td.n{font-size:clamp(18px,3vh,34px)!important}td.n small{font-size:clamp(13px,1.8vh,20px)}
+.c{font-size:clamp(14px,2.2vh,26px);min-width:clamp(46px,6vh,76px);padding:clamp(3px,.7vh,8px) 8px}
+.rk{font-size:clamp(22px,3.4vh,40px)}
+#tB .m{font-size:clamp(16px,2.4vh,26px)}
+.feed{flex:1;max-height:none;min-height:0;font-size:clamp(15px,2.1vh,24px)}.feed li{padding:.5vh 0}
+.pg{font-size:clamp(15px,2vh,22px)}
+/* séquence rejouée : rien sous le bouton ⛶ ni sous le logo */
+#rp{padding:8px 2vw 1.6vh}#rp .tl{padding-left:52px;min-height:44px;align-items:center}#rp .act{padding-right:48px}#rp .L{gap:1.2vh}
+#rp .scope{flex:1;display:flex;flex-direction:column;min-height:150px}#rp .scope canvas{flex:1;height:auto!important;min-height:90px}#pgC{flex:none;max-height:42vh;overflow:auto}
+@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 0 52px}.top>div:last-child{max-width:none;flex:1 1 100%;justify-content:flex-start}.lay{grid-template-columns:minmax(0,1fr)}#tB{overflow-x:auto}}
+</style>
+</head><body><main>
+<div class="top"><div><a class="back" href="portail-module-2.html">← Portail du module 2</a><h1>Du fauteuil au choc</h1><p class="sub">Jeu d’équipe · un téléphone par équipe · l’équipe joue l’infirmier leader de M. K : épuisé au fauteuil, hyperkaliémie, arrêt au branchement, calcium, reprise, départ avec le SAMU</p></div>
 <div><button class="go" id="bGo">▶ Lancer la partie</button> <button id="bFin">Classement final</button> <button id="bRp">🎬 Revoir la bonne séquence</button></div></div>
 <div class="lay">
-<div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><p class="m" style="margin:0">Une personne par équipe scanne, touche sa couleur (rouge ou bleue), puis les prénoms.</p><p class="vs" id="vS">connexion…</p>
+<div class="card"><h2>Rejoindre</h2><div id="qr"></div><p class="code" id="qc"></p><ol class="m stp"><li>Un téléphone par équipe : <b>scannez</b></li><li>Touchez votre <b>couleur</b></li><li>Choisissez les <b>prénoms</b></li></ol><p class="vs" id="vS">connexion…</p>
 <button class="w" id="bNew">↺ Nouvelle partie</button></div>
 <div>
 <div class="card"><h2 id="tT">Les équipes</h2><div id="tB"></div><ul class="feed" id="fd"></ul></div>
@@ -151,5 +186,5 @@ function anim(ts){if($("rp").hidden)return;requestAnimationFrame(anim);if(!ts)re
   const Y=H*.62-y*H*.45;cx.fillStyle="#05121c";cx.fillRect(x0,0,8,H);if(py!==null&&x0>0){cx.strokeStyle="#3ddc84";cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x0-1,py);cx.lineTo(x0,Y);cx.stroke()}py=Y;x0=(x0+1)%W}}
 connect();
 }
-</script><script src="commun.js?v=1"></script>
+</script><script src="commun.js?v=2"></script>
 </body></html>
