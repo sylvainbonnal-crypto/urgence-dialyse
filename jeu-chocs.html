@@ -72,10 +72,31 @@ button:disabled{opacity:.45;cursor:default}
 .def{font-size:clamp(16px,2.3vh,26px);margin-bottom:10px}
 .sco{padding:8px 18px}.scores{margin-bottom:10px}
 .top{margin:4px 0 10px}
+/* lisibilité (12/12) : QR code et cases des équipes remplis, textes à la taille de l'écran ; plein écran */
+#live .teams{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.jq{max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:2vh 1.4vw}
+.jq svg{width:min(100%,46vh)!important;height:auto}
+.jq>b{font:800 clamp(24px,4.4vh,52px) Archivo,sans-serif;letter-spacing:.12em;margin:0}
+.jq ol{margin:0;padding-left:1.4em;text-align:left;font-size:clamp(16px,2.5vh,28px);line-height:1.35;color:#11202d}.jq ol b{color:var(--navy)}
+.team .h{padding:1.2vh 1.2vw}.team .h b{font-size:clamp(24px,4.2vh,48px)}.team .h span{font-size:clamp(15px,2.2vh,24px)}
+#live .team .bd{padding:1.6vh 1.4vw;justify-content:stretch}
+#live .mb{flex:1;display:flex;flex-direction:column;gap:1.6vh}
+.who{font-size:clamp(18px,3.2vh,36px)!important;line-height:1.2;margin:0}
+.mrs{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:1vh}
+.mr{grid-template-columns:1fr auto;gap:.5vh 12px}
+.mr span{font-size:clamp(18px,3.3vh,38px)!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr i{font:800 clamp(24px,4.6vh,54px)/1 Archivo,sans-serif!important}
+.bar{height:clamp(10px,1.6vh,18px)!important;border-radius:9px}
+.stt{font-size:clamp(17px,2.8vh,32px)!important}
+.rule{font-size:clamp(15px,2vh,22px)}
+.jq ol b{display:inline;font:inherit;font-weight:800;letter-spacing:0;margin:0}
+.jq svg{width:min(100%,40vh)!important}
+@media(max-height:860px){.back,.sub{display:none}h1{font-size:clamp(22px,4vh,34px)}.top{margin:2px 0 6px;align-items:center}main{padding-top:6px}.rule{margin-top:8px;padding:6px 14px}}
+body.fs .back,body.fs .sub{display:none}body.fs .top{margin-top:0}body.fs h1{font-size:clamp(22px,3.4vh,40px)}
 </style></head><body><main>
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
 <div class="top"><div><h1>Quel traitement pour quel choc ?</h1><p class="sub">Jeu à deux équipes · un téléphone par équipe · un formateur avec chaque équipe pour l’aider à réfléchir</p></div>
-<div class="ctl"><span class="clk" id="clk"></span><button class="go" id="bGo">▶ Top départ</button><button class="pri" id="bRev">Révéler la correction</button><button id="bVue" hidden>Voir les équipes</button><button id="bNew">↺ Nouvelle partie</button></div></div>
+<div class="ctl"><span class="clk" id="clk"></span><button class="go" id="bGo">▶ Top départ</button><button class="pri" id="bRev">Révéler la correction</button><button id="bVue" hidden>Voir les équipes</button><button id="bNew">↺ Nouvelle partie</button><button id="bFs" title="Plein écran">⛶ Plein écran</button></div></div>
 
 <section id="live">
  <div class="teams" id="teams"></div>
@@ -88,6 +109,11 @@ button:disabled{opacity:.45;cursor:default}
 </section>
 </main>
 <div id="toast" hidden role="status"></div>
+<script>
+{const b=()=>document.getElementById("bFs"),maj=()=>{const on=!!document.fullscreenElement;document.body.classList.toggle("fs",on);if(b())b().textContent=on?"✕ Quitter le plein écran":"⛶ Plein écran"};
+document.addEventListener("click",e=>{if(e.target.id!=="bFs")return;try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}});
+document.addEventListener("fullscreenchange",maj);addEventListener("load",()=>{if(!document.documentElement.requestFullscreen&&b())b().hidden=true})}
+</script>
 <script src="qr.js"></script>
 <script src="data-chocs.js"></script>
 <script>
@@ -106,10 +132,10 @@ const mmss=s=>Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 const nb=t=>CHOCS.reduce((a,c)=>a+t.P[c.id].length,0);
 
 /* ---------- vue équipes ---------- */
-function teams(){$("teams").innerHTML=`<div class="jq">${makeQR(url(),260)}<b>${SES}</b><p>Un téléphone par équipe : scannez, touchez votre couleur, puis vos prénoms.</p></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
+function teams(){$("teams").innerHTML=`<div class="jq">${makeQR(url(),400)}<b>${SES}</b><ol><li>Un téléphone par équipe : <b>scannez</b></li><li>Touchez votre <b>couleur</b></li><li>Touchez vos <b>prénoms</b></li></ol></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
  const s=t.fin?`✓ a fini${GO&&t.tf?" en "+mmss(Math.max(0,Math.round(t.tf-GO))):""}`:t.on?(GO?`en train de réfléchir… ${n} carte${n>1?"s":""} posée${n>1?"s":""}`:"connectée · prête"):"en attente : une équipe doit choisir cette couleur";
  return `<div class="team" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
- <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p>${CHOCS.map(c=>{const k=t.P[c.id].length;return `<div class="mr"><span>${c.ic} ${esc(c.t)}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}<p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
+ <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p><div class="mrs">${CHOCS.map(c=>{const k=t.P[c.id].length,tc=c.t.replace(/^Choc /,"");return `<div class="mr"><span>${c.ic} ${esc(tc[0].toUpperCase()+tc.slice(1))}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}</div><p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
 
 /* ---------- vue correction (diapo 13) ---------- */
 const temps=e=>T[e].fin&&T[e].tf?T[e].tf-(GO||0):Infinity;
