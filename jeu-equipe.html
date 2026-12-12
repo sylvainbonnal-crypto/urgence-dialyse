@@ -35,10 +35,13 @@ button{font:inherit;font-weight:700;min-height:clamp(42px,5vh,56px);font-size:cl
 .salle{background:#0b1c2b;margin:.8vh 1vw 0;border-radius:12px;padding:4px}.salle .psv{max-height:26vh}.salle .staff{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;font-size:clamp(11px,1.4vh,15px)}.salle .plg,.salle .hcap,.salle .tlb,.salle .pbtns,.salle .pbub{display:none}
 .sco{margin:.6vh 1vw 0;background:#05121c;border-radius:10px;padding:5px 10px;font:700 clamp(13px,1.9vh,20px) ui-monospace,monospace;color:#3ddc84;display:flex;flex-wrap:wrap;gap:2px 14px}.sco .fv{color:#ff5252}.sco.no{color:#8fb3c9;font-weight:400}
 .esit{margin:.6vh 1vw 0;font-size:clamp(14px,1.9vh,20px);color:#22384a;font-style:italic}
-.feed{list-style:none;margin:.6vh 0 0;padding:0 1vw 1vh;flex:1;overflow:hidden;font-size:clamp(14px,2vh,22px)}
+.feed{list-style:none;margin:.6vh 0 0;padding:0 1vw 1vh;flex:1;min-height:0;overflow:hidden;font-size:clamp(14px,2vh,22px)}
 .feed li{padding:.45vh 0;border-bottom:1px solid #eef2f5;display:flex;gap:8px}.feed li:first-child{animation:fd .6s;font-weight:700}
 .feed li b{flex:none;width:1.4em;text-align:center}.feed .x{color:#9b1c14}.feed .v{color:#14603a}.feed .t{color:#7a5200}.feed .s{color:#0e3d61}.feed .p{color:#5a4300}
 @keyframes fd{from{background:#fff1c9;transform:translateY(-8px)}to{background:none;transform:none}}
+.win{flex:none;margin:.8vh 1vw 0;border-radius:14px;background:linear-gradient(90deg,#ffd21f,#ffe98a,#ffd21f);background-size:200% 100%;color:#0b1c2b;text-align:center;padding:1.2vh 1vw;animation:win 2.4s linear infinite,pop .6s;box-shadow:0 0 24px #ffd21f88}
+.win b{display:block;font:800 clamp(26px,5vh,58px)/1 Archivo,sans-serif;letter-spacing:.04em}.win span{font-size:clamp(15px,2.2vh,24px);font-weight:700}
+@keyframes win{to{background-position:-200% 0}}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .vide{flex:1;display:grid;place-items:center;text-align:center;color:#7a8c9a;font-size:clamp(16px,2.4vh,26px);padding:2vh}
 /* classement final */
 #cl{flex:1;display:flex;flex-direction:column;gap:1.4vh;min-height:0}
@@ -94,7 +97,7 @@ button{font:inherit;font-weight:700;min-height:clamp(42px,5vh,56px);font-size:cl
 <script src="qr.js"></script>
 <script src="salle.js?v=3"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+Salle.css+"</style>")</script>
-<script src="data-equipe.js?v=3"></script>
+<script src="data-equipe.js?v=4"></script>
 <script src="equipes.js?v=3"></script>
 <script>if(typeof DOC_CSS!=="undefined")document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
@@ -110,7 +113,7 @@ const T=new Map();let go=0,es=null,opened=false,errT=0,FINAL=false,QRV=true;
 const mmss=s=>s==null?"—":Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 /* ---------- la salle de chaque équipe (même dessin que le quiz du module 2) ---------- */
 const QUI={ist:[["I2",250,"prélève l’i-STAT"]],ecg:[["I3",215,"fait l’ECG"]],brch:[["I2",372,"branche M. K"]],rbr:[["I2",345,"séance lancée"]],ins_:[["I3",190,"passe l’insuline"]],rins:[["I3",295,"insuline lancée"]],aer:[["L",100,"pose l’aérosol"]],reste:[["A1",215,"surveille M. K"]],
- rsam0:[["I3",490,"en ligne avec le SAMU"]],ca:[["I3",190,"injecte le calcium"]],rca:[["I3",295,"calcium fait"]],aan2:[["L",60,"fait écarter"]],rosc:[["L",75,"vérifie : il respire"]],surv:[["A1",215,"reste près de lui"]],gly:[["I3",190,"glycémie"]],rgly:[["I3",295,"glycémie faite"]],neph:[["L",60,"appelle le néphrologue"]],trans:[["L",60,"transmet au SAMU"]],dep:[["A2",535,"accompagne le SAMU"]]};
+ rsam0:[["I3",490,"en ligne avec le SAMU"]],ca:[["I3",190,"injecte le calcium"]],rca:[["I3",295,"calcium fait"]],aan2:[["L",60,"fait écarter"]],rosc:[["L",75,"vérifie : il respire"]],surv:[["A1",215,"reste près de lui"]],gly:[["I3",190,"glycémie"]],rgly:[["I3",295,"glycémie faite"]],neph:[["L",60,"appelle le néphrologue"]],trans:[["L",60,"transmet au SAMU"]],dep:[["I3",535,"accompagne le SAMU"]],racc:[["I3",535,"guide le SAMU"]],acc:[["I3",535,"va accueillir le SAMU"]]};
 function scene(root,seq,vit,l,n){if(!root.firstChild)root.innerHTML=Salle.html("fr");const fx=seq.concat(["eqp"]);
  Salle.render(root,{pv:"fr",pub:"IDE",init:[],fx,ans:fx.map((_,i)=>i),qui:QUI},seq.map((_,i)=>i),vit||{fc:70,spo2:"—",pa:"—",fr:"—"},l||"Leader",Object.assign({},NOMS_DEF,n||{}));
  const sv=root.querySelector("#psv");if(sv&&seq.includes("rosc")){sv.classList.remove("mass","acr");sv.classList.add("respi")}}
@@ -135,11 +138,12 @@ const rang=()=>[...T.values()].sort((a,b)=>(b.fin-a.fin)||(b.pts-a.pts)||(a.fin&
 function montre(q){QRV=q;$("qrc").hidden=!q;$("lay").classList.toggle("jeu",!q);$("qm").hidden=q;if(window.EQUIPES_FORMATION)EQUIPES_FORMATION.etatBoutonQR(q)}
 function panneau(sec,t,c){const col=c==="R"?"#d2302a":"#2b7bbb";sec.style.setProperty("--c",col);
  if(!t){sec.dataset.id="";sec.innerHTML=`<div class="eh"><div class="nm">${c==="R"?"Équipe rouge":"Équipe bleue"}<small>en attente…</small></div></div><div class="vide">Scannez le QR code et touchez « ${c==="R"?"Équipe rouge":"Équipe bleue"} ».</div>`;return}
- if(sec.dataset.id!==t.id){sec.dataset.id=t.id;sec.innerHTML=`<div class="eh"><div class="nm"><span class="tn"></span><small class="tl2"></small></div><div class="k"><span class="pl lv"></span><span class="pl sc"></span><span class="pl tm"></span></div></div><div class="niv"></div><div class="salle"></div><div class="sco"></div><p class="esit"></p><ul class="feed"></ul>`}
+ if(sec.dataset.id!==t.id){sec.dataset.id=t.id;sec.innerHTML=`<div class="eh"><div class="nm"><span class="tn"></span><small class="tl2"></small></div><div class="k"><span class="pl lv"></span><span class="pl sc"></span><span class="pl tm"></span></div></div><div class="niv"></div><div class="salle"></div><div class="sco"></div><p class="esit"></p><div class="win" hidden><b>🏆 YOU WIN !</b><span>M. K repart vivant avec le SAMU</span></div><ul class="feed"></ul>`}
  const q=s=>sec.querySelector(s),fill=x=>remplit(x,t.l,t.n);
- q(".tn").textContent=t.eq;q(".tl2").textContent="leader : "+t.l;q(".lv").textContent=t.fin?"🏁 terminé":"Niveau "+Math.min(t.lv+1,NIVEAUX.length)+" / "+NIVEAUX.length;
+ q(".tn").textContent=t.eq;q(".tl2").textContent="leader : "+t.l+" · "+["I2","I3","A1","A2"].map(k=>(t.n||{})[k]||NOMS_DEF[k]).join(", ");q(".lv").textContent=t.fin?"🏁 terminé":"Niveau "+Math.min(t.lv+1,NIVEAUX.length)+" / "+NIVEAUX.length;
  q(".sc").textContent=t.pts+" %"+(t.bon?" "+"⭐".repeat(t.bon):"");q(".sc").className="pl sc"+(t.pts>=90?"":t.pts>=70?" mid":" bas");q(".tm").textContent=t.fin?mmss(temps(t)):"";q(".tm").hidden=!t.fin;
  q(".niv").innerHTML=NIVEAUX.map((_,i)=>`<i class="${i<t.lv||t.fin||(i===t.lv&&t.fini)?"on":i===t.lv?"cur":""}"></i>`).join("");
+ q(".win").hidden=!t.fin;if(t.fin)q(".win span").textContent="M. K repart vivant avec le SAMU · "+t.pts+" %"+(t.bon?" "+"⭐".repeat(t.bon):"");
  scene(q(".salle"),t.seq,t.vit,t.l,t.n);q(".sco").className="sco"+(t.vit?"":" no");q(".sco").innerHTML=vitTxt(t.vit);q(".esit").textContent=t.sit;
  const cle=t.feed.length+"|"+(t.feed[0]||"");if(q(".feed").dataset.k!==cle){q(".feed").dataset.k=cle;q(".feed").innerHTML=t.feed.slice(0,10).map(f=>{const c=f[0];const k=c==="✗"?"x":c==="✓"?"v":c==="⏱"?"t":c==="💊"||c==="🔎"?"s":c==="📖"?"p":"";return `<li class="${k}"><b>${esc([...f][0])}</b><span>${esc(fill(f.slice([...f][0].length).trim()))}</span></li>`}).join("")}}
 function draw(){const L=[...T.values()],R=L.filter(t=>t.c==="R").pop()||null,B=L.filter(t=>t.c==="B").pop()||null;
@@ -148,7 +152,7 @@ function draw(){const L=[...T.values()],R=L.filter(t=>t.c==="R").pop()||null,B=L
 function texte(k){const[a,b]=k.split(":");if(a==="med"){const o=MEDS[b]&&MEDS[b].o[+k.split(":")[2]];return o?"Mauvaise prescription : "+o.t:k}
  const n=NIVEAUX.find(x=>x.id===a);if(!n)return k;if(b==="mt")return "Massage commencé trop tard";if(/-tot$/.test(b))return "Choc sans avoir fait écarter";const p=n.pieges.find(x=>x.k===b);return p?p.t+" — "+p.rep:k}
 function classement(){const L=rang(),C={};L.forEach(t=>t.pen.forEach(x=>{C[x]=(C[x]||0)+1}));const top=Object.entries(C).sort((a,b)=>b[1]-a[1]).slice(0,6);
- $("cl").innerHTML=`<div class="card"><h2 class="big">Classement final</h2>${L.length?`<table><thead><tr><th>#</th><th style="text-align:left">Équipe</th><th>Score</th><th>Bonus TAZAR</th><th>Temps</th></tr></thead><tbody>${L.map((t,r)=>`<tr><td class="big">${t.fin?(r===0?"🥇":r===1?"🥈":r+1):"…"}</td><td class="n" style="color:${t.c==="B"?"#2b7bbb":"#d2302a"}">● ${esc(t.eq)}<br><small class="m">leader : ${esc(t.l)}</small></td><td class="big" style="color:${t.pts>=90?"#14603a":t.pts>=70?"#7a5200":"#9b1c14"}">${t.pts} %</td><td>${t.bon?"⭐".repeat(t.bon):"—"}</td><td>${t.fin?mmss(temps(t)):"niveau "+(t.lv+1)}</td></tr>`).join("")}</tbody></table>`:'<p class="m">Aucune équipe.</p>'}</div>
+ $("cl").innerHTML=`<div class="card"><h2 class="big">Classement final</h2>${L.length?`<table><thead><tr><th>#</th><th style="text-align:left">Équipe</th><th>Score</th><th>Bonus TAZAR</th><th>Temps</th></tr></thead><tbody>${L.map((t,r)=>`<tr><td class="big">${t.fin?(r===0?"🥇":r===1?"🥈":r+1):"…"}</td><td class="n" style="color:${t.c==="B"?"#2b7bbb":"#d2302a"}">● ${esc(t.eq)}<br><small class="m">leader : ${esc(t.l)} · ${esc(["I2","I3","A1","A2"].map(k=>(t.n||{})[k]||NOMS_DEF[k]).join(", "))}</small></td><td class="big" style="color:${t.pts>=90?"#14603a":t.pts>=70?"#7a5200":"#9b1c14"}">${t.pts} %</td><td>${t.bon?"⭐".repeat(t.bon):"—"}</td><td>${t.fin?mmss(temps(t)):"niveau "+(t.lv+1)}</td></tr>`).join("")}</tbody></table>`:'<p class="m">Aucune équipe.</p>'}</div>
  <div class="duo"><div class="card"><h2>Les pièges où l’on est tombé</h2>${top.length?`<ul class="pg">${top.map(([k,n])=>`<li><span>${esc(remplit(texte(k),"le leader"))}</span><b>${n} fois</b></li>`).join("")}</ul>`:'<p class="m">Aucun piège : bravo !</p>'}</div>
  <div class="card"><h2>Pour le débriefing</h2><ul class="deb">${DEBRIEF.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div></div>`}
 $("bGo").onclick=()=>{pub({k:"go"});montre(false);toast("C’est parti ! Les équipes peuvent jouer.")};

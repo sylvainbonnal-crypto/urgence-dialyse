@@ -23,20 +23,20 @@ const V_ORG={src:"Scope",r:"Tracé organisé sous les artefacts du massage ?",fc
 /* ===== médicaments : 4 choix, un seul juste ===== */
 const MEDS={
  ins:{q:"Quelle prescription donnez-vous à {I3} pour l’insuline ?",o:[
+  {t:"Apidra 20 UI dans 500 mL de NaCl 0,9 %, en IV lente sur 30 min",x:"Sans glucose, l’insuline fait chuter la glycémie : hypoglycémie grave. TAZAR : dans 500 mL de G5 %."},
+  {t:"Lantus 20 UI dans 500 mL de G5 %, en IV lente sur 30 min",x:"La Lantus est une insuline lente : elle ne fait pas entrer le potassium dans les cellules en urgence. TAZAR : Apidra, insuline rapide."},
   {t:"Apidra 20 UI dans 500 mL de G5 %, en IV lente sur 30 min",ok:1},
-  {t:"Apidra 20 UI en IV directe, sans glucosé",x:"Jamais d’insuline sans glucose : hypoglycémie grave. TAZAR : dans 500 mL de G5 %."},
-  {t:"Apidra 20 UI dans 500 mL de G5 %, en 5 minutes",x:"Trop vite : TAZAR dit IV lente sur 30 minutes."},
-  {t:"Lantus 20 UI en sous-cutané",x:"La Lantus est une insuline lente : elle ne fait pas baisser le potassium en urgence. Il faut l’insuline rapide (Apidra) en IV."}]},
+  {t:"Apidra 20 UI dans 500 mL de G5 %, en IV sur 5 min",x:"Trop vite : TAZAR dit IV lente sur 30 minutes, sinon risque d’hypoglycémie."}]},
  aer:{q:"Quel aérosol posez-vous à M. K ?",o:[
-  {t:"Salbutamol 20 mg (4 ampoules de 5 mg) au masque, sur 20 min",ok:1},
-  {t:"Salbutamol 5 mg (1 ampoule) au masque, sur 20 min",x:"C’est la dose de l’asthme. Pour faire baisser le potassium, TAZAR prévoit 20 mg, soit 4 ampoules."},
-  {t:"Ventoline en spray : 2 bouffées",x:"Le spray ne suffit pas pour le potassium : aérosol de 20 mg au masque (TAZAR)."},
-  {t:"Salbutamol en IV directe",x:"Non : le protocole est un aérosol au masque, pas une injection."}]},
+  {t:"Salbutamol 5 mg (1 ampoule de 5 mg) au masque, sur 20 min",x:"C’est la dose de l’asthme. Pour faire baisser le potassium, TAZAR prévoit 20 mg, soit 4 ampoules de 5 mg."},
+  {t:"Salbutamol 10 mg (4 ampoules de 2,5 mg) au masque, sur 20 min",x:"4 ampoules, mais de 2,5 mg : seulement 10 mg. TAZAR : 20 mg, soit 4 ampoules de 5 mg."},
+  {t:"Ipratropium (Atrovent) 0,5 mg au masque, sur 20 min",x:"L’ipratropium ne fait pas baisser le potassium. TAZAR : salbutamol 20 mg."},
+  {t:"Salbutamol 20 mg (4 ampoules de 5 mg) au masque, sur 20 min",ok:1}]},
  ca:{q:"Le SAMU demande le gluconate de calcium. Que dites-vous à {I3} ?",o:[
+  {t:"Gluconate de calcium 10 % : 1 ampoule de 10 mL (1 g) en IV lente sur 10 min",x:"C’est le protocole TAZAR quand il n’y a pas d’arrêt. Ici, M. K est en arrêt et le SAMU demande l’IV directe : on n’attend pas 10 minutes."},
   {t:"Gluconate de calcium 10 % : 1 ampoule de 10 mL (1 g) en IV directe",ok:1},
-  {t:"Gluconate de calcium 10 % : 1 g en IV lente sur 10 minutes",x:"C’est le protocole TAZAR quand il n’y a pas d’arrêt. Ici, M. K est en arrêt et le SAMU demande l’IV directe : on n’attend pas 10 minutes."},
-  {t:"Gluconate de calcium 10 % : 10 ampoules en IV directe",x:"Non : la dose est 1 g, soit 1 ampoule de 10 mL."},
-  {t:"Gluconate de calcium 10 % : 1 ampoule en intramusculaire",x:"Non : le calcium se donne en IV, jamais en intramusculaire."}]}
+  {t:"Gluconate de calcium 10 % : 1 mL (0,1 g) en IV directe",x:"Dose 10 fois trop faible : c’est 1 g, soit l’ampoule entière de 10 mL."},
+  {t:"Gluconate de calcium 10 % : 1 ampoule dans 500 mL de G5 %, sur 1 heure",x:"Trop lent pour un arrêt cardiaque : le SAMU demande l’IV directe."}]}
 };
 
 /* ===== les 7 niveaux ===== */
@@ -157,32 +157,42 @@ const NIVEAUX=[
  acts:[
  {k:"ca",t:"Consigne à {I3} : le calcium demandé par le SAMU",c:"{I3} injecte le calcium",fx:"ca",med:"ca",dia:[["L","« {I3}, gluconate de calcium 10 %, une ampoule de 10 mL en IV directe, sur l’aiguille veineuse. »"],["I3","« Calcium 10 %, une ampoule de 10 mL en IV directe. »"],["X","ser","{I3} injecte"]],
   ret:{k:"rca",n:1,fx:"rca",dia:[["I3","« {I3} pour {P} : calcium injecté à 10 h 14. »"],["L","« Merci, je note l’heure. »"]],
+   rets:[{k:"tsamu",n:6,cross:1,fn:"samu"}],
    ret:{k:"rdsa2",n:1,fx:"rdsa",dia:[["D","« Analyse en cours. Ne touchez pas le patient. »"]]}}},
+ {k:"acc",t:"Consigne à {I3} : « Va accueillir le SAMU à l’entrée »",c:"{I3} va accueillir le SAMU",fx:"acc",need:["rca"],dia:[["L","« {I3}, va accueillir le SAMU à l’entrée et guide-le jusqu’ici. »"],["I3","« J’y vais, je les guide jusqu’ici. »"],["X","samu","{I3} part à l’entrée"]],
+  ret:{k:"racc",n:1,cross:1,wait:["rosc"],fx:"racc",dia:[["X","samu","Le SAMU arrive"],["I3","« {I3} pour {P} : le SAMU est là. »"],["L","« Merci. »"]]}},
  {k:"aan2",t:"Annoncer : « Analyse en cours, on s’écarte ! Qui peut me relayer ? »",c:"2e analyse : relais prêt",fx:"aan2",need:["rdsa2"],dia:[["L","« Analyse en cours, on s’écarte ! Qui peut me relayer ? »"],["A2","« {A2} : écarté{e:A2}. Je me prépare pour le relais au massage. »"],["D","« Choc conseillé. »"]]},
  {k:"ecart2",t:"Annoncer : « Écartez-vous, je vais choquer ! »",c:"« Écartez-vous, je vais choquer ! »",fx:"ecart2",need:["rdsa2"],after:["aan2"],dia:[["L","« Écartez-vous, je vais choquer ! »"],["E","« Écartés ! »"]]},
  {k:"choc2",t:"Appuyer sur le bouton CHOC",c:"2e choc délivré",fx:"choc2",need:["rdsa2"],after:["ecart2"],afterPen:"Danger : personne n’a été écarté. On annonce toujours « Écartez-vous, je vais choquer ! » avant d’appuyer.",
-  sit:"2e choc délivré. {A2} masse. Au scope, un tracé différent apparaît au milieu des artefacts du massage.",v:V_ORG,
-  dia:[["L","« Je choque ! »"],["X","zap","J’appuie"],["D","« Choc délivré. Reprenez la réanimation. »"],["A2","« Je masse ! 1, 2, 3… »"],["N","Au scope, au milieu des artefacts du massage, un tracé différent apparaît : plus régulier, organisé. M. K ne bouge pas."],["I2","« {P}, regarde le scope : il y a un drôle de tracé ! »"]]},
- {k:"rosc",t:"Tracé organisé : arrêter le massage 10 secondes, vérifier respiration et pouls",c:"Reprise : il respire, pouls à 90",fx:"rosc",need:["choc2"],v:V_REP,sit:"M. K respire, faiblement. Pouls à 90. Il est reparti à 10 h 17.",
-  dia:[["L","« Stop massage ! Je vérifie : respiration… pouls… »"],["N","Il respire, faiblement. Pouls carotidien présent, 90 par minute. Au scope : rythme sinusal. Il est reparti à 10 h 17."],["L","« Il a un pouls ! Reprise à 10 h 17. »"]]}],
+  sit:"2e choc délivré. {A2} masse, {I2} ventile. Vous avez les mains libres.",
+  dia:[["L","« Je choque ! »"],["X","zap","J’appuie"],["D","« Choc délivré. Reprenez la réanimation. »"],["A2","« Je masse ! 1, 2, 3… »"]]},
+ {k:"pt2",t:"Faire le point avec l’équipe",c:"Point d’équipe",fx:"pt",need:["choc2"],
+  dia:[["L","« On fait le point : arrêt en fibrillation ventriculaire, 2 chocs, calcium à 10 h 14. {A2} masse, {I2} ventile, le SAMU arrive. On continue ! »"],["E","« Reçu ! »"]],
+  ret:{k:"rtrace",n:1,v:V_ORG,sit:"{A2} masse. Au scope, au milieu des artefacts du massage, un tracé organisé apparaît.",
+   dia:[["N","Au scope, au milieu des artefacts du massage, un tracé différent apparaît : plus régulier, organisé. M. K ne bouge pas."],["I2","« {P}, regarde le scope : il y a un drôle de tracé ! »"]]}},
+ {k:"sres",t:"Continuer le massage et surveiller : se réveille-t-il ? respire-t-il ?",c:"On masse, on surveille réveil et respiration",fx:"sres",need:["rtrace"],
+  dia:[["L","« On n’arrête pas le massage ! On continue et on surveille : s’il se réveille ou s’il respire, on s’arrête. »"],["A2","« Je continue : 1, 2, 3… »"]],
+  ret:{k:"rresp",n:1,sit:"M. K fait des mouvements respiratoires, il grimace.",
+   dia:[["N","Pendant le massage, M. K fait des mouvements respiratoires. Il grimace."],["A2","« {P}, il respire ! »"]]}},
+ {k:"rosc",t:"Il respire : arrêter le massage, regarder le scope, vérifier le pouls",c:"Reprise : il respire, pouls à 90",fx:"rosc",need:["rresp"],v:V_REP,sit:"M. K respire. Pouls à 90. Il est reparti à 10 h 17.",
+  dia:[["L","« Stop massage ! Je regarde le scope… je vérifie le pouls… »"],["N","Au scope : rythme sinusal, 90 par minute. Pouls carotidien présent. M. K respire. Il est reparti à 10 h 17."],["L","« Il a un pouls ! Reprise à 10 h 17. »"]]}],
  pieges:[
  {k:"adr",t:"Consigne : « Injecte 1 mg d’adrénaline »",y:"w",qui:"I3",rep:"Pas maintenant : la consigne du SAMU, c’est le calcium. L’adrénaline se discute après le 3e choc."},
- {k:"stp",t:"Arrêter le massage en attendant le SAMU",y:"w",qui:"A1",until:["choc2"],rep:"Non, on continue ! Sans massage, le cerveau ne reçoit plus de sang."},
- {k:"rosc0",t:"Arrêter le massage pour chercher le pouls",y:"w",qui:"A1",until:["choc2"],rep:"Non : on ne s’arrête pas pour chercher le pouls. Le DSA analyse toutes les 2 minutes."},
+ {k:"stp",t:"Arrêter le massage en attendant le SAMU",y:"w",qui:"A1",until:["rresp"],rep:"Non, on continue ! Sans massage, le cerveau ne reçoit plus de sang."},
+ {k:"rosc0",t:"Arrêter le massage pour chercher le pouls",y:"w",qui:"A1",until:["rtrace"],rep:"Non : on ne s’arrête pas pour chercher le pouls. Le DSA analyse toutes les 2 minutes."},
+ {k:"strc",t:"Arrêter le massage pour bien regarder le tracé",y:"w",qui:"A2",need:["rtrace"],until:["rresp"],rep:"Non, je continue ! On ne s’arrête que s’il se réveille ou s’il respire."},
  {k:"z15",t:"Consigne : « Rappelle le 15 : où sont-ils ? »",y:"u",qui:"I3",rep:"Ils sont en route. Je reste avec toi."},
- {k:"zpt2",t:"Faire le point avec l’équipe",y:"o",qui:"N",rep:"Bien : chacun sait où on en est."}]},
+ {k:"z15b",t:"Consigne : « Prends la tension »",y:"u",qui:"I2",need:["rtrace"],until:["rosc"],rep:"Pas pendant le massage : on regarde d’abord s’il respire."}]},
 
 {id:"n7",nom:"La reprise et le départ avec le SAMU",
- sit:"M. K respire, pouls à 90. Il est reparti à 10 h 17. Le SAMU arrive.",vit:V_REP,
+ sit:"M. K respire, pouls à 90. Il est reparti à 10 h 17.",vit:V_REP,
  acts:[
  {k:"surv",t:"Surveiller : O₂ selon la saturation, scope, tension ; {A1} reste près de lui",c:"Surveillance rapprochée",fx:"surv",v:Object.assign({},V_REP,{spo2:"96 %"}),dia:[["L","« {A1}, reste près de lui. Oxygène pour garder une saturation d’au moins 94 %. Je reprends la tension. »"],["A1","« Je reste près de lui. »"],["N","Tension 108/66, saturation 96 % sous oxygène."]]},
  {k:"gly",t:"Consigne à {I3} : « Contrôle la glycémie »",c:"{I3} contrôle la glycémie",fx:"gly",dia:[["L","« {I3}, contrôle sa glycémie : l’insuline passe encore. »"],["I3","« Je contrôle la glycémie. »"]],
   ret:{k:"rgly",n:1,fx:"rgly",dia:[["I3","« {I3} pour {P} : glycémie 0,95 g/L. Je la recontrôle dans 30 minutes. »"],["L","« Parfait. »"]]}},
  {k:"neph",t:"Rappeler le néphrologue : arrêt, 2 chocs, calcium, reprise",c:"Néphrologue informé",fx:"neph",dia:[["L","« Docteur, M. K a fait un arrêt en fibrillation ventriculaire à 10 h 05, pendant la séance. 2 chocs, calcium à 10 h 14, reprise à 10 h 17. Le SAMU arrive. »"],["M","« Reçu. Continuez la surveillance, je descends. »"]]},
- {k:"acc",t:"Consigne à {A2} : « Va accueillir le SAMU »",c:"{A2} accueille le SAMU",fx:"acc",dia:[["L","« {A2}, va accueillir le SAMU et guide-le jusqu’ici. »"],["A2","« J’accueille le SAMU. »"],["X","samu","{A2} part"]],
-  ret:{k:"racc",n:2,fx:"racc",dia:[["X","samu","Le SAMU arrive"],["A2","« {A2} pour {P} : le SAMU est là. »"]]}},
  {k:"trans",t:"Transmettre au SAMU ce qui s’est passé",c:"Transmission au SAMU",fx:"trans",need:["racc"],diaF:"trans",dia:[]},
- {k:"dep",t:"Remettre l’ECG, le ticket de l’i-STAT et la feuille des heures",c:"Documents remis au SAMU",fx:"dep",need:["trans"],dia:[["L","« Voici l’ECG, le ticket de l’i-STAT et la feuille des heures. »"],["X","samu","Le SAMU part avec M. K"],["S","« Merci à toute l’équipe. »"]]}],
+ {k:"dep",t:"Remettre l’ECG, le ticket de l’i-STAT et la feuille des heures",c:"Documents remis au SAMU",fx:"dep",need:["trans"],dia:[["L","« Voici l’ECG, le ticket de l’i-STAT et la feuille des heures. »"],["S","« Merci à toute l’équipe. »"],["X","samu","M. K repart vivant avec le SAMU"],["N","M. K est conscient. Il serre la main de {P} en partant."]]}],
  pieges:[
  {k:"stsu",t:"Arrêter la surveillance : il est reparti",y:"w",qui:"A1",rep:"Non : il peut refaire un arrêt. Scope, constantes et quelqu’un près de lui jusqu’au départ."},
  {k:"o15l",t:"Oxygène à 15 litres au masque",y:"u",qui:"I2",rep:"Il respire : l’oxygène se règle sur la saturation visée, pas à un débit fixe."},
@@ -191,8 +201,11 @@ const NIVEAUX=[
 ];
 
 /* transmission au SAMU : construite à partir de ce que l'équipe a fait (heures fictives, chocs, produits) */
-const HEURES={brch:"10 h 03",ins:"10 h 03",aer:"10 h 03",bil:"10 h 05",mas:"10 h 05",choc:"10 h 09",ca:"10 h 14",choc2:"10 h 16",rosc:"10 h 17",rgly:"10 h 20"};
-const DYN={trans(S){const d=k=>S.done.includes(k),h=k=>HEURES[k],ch=["choc","choc2"].filter(d).length,P=[];
+const HEURES={brch:"10 h 03",ins:"10 h 03",aer:"10 h 03",bil:"10 h 05",mas:"10 h 05",choc:"10 h 09",ca:"10 h 14",choc2:"10 h 16",pt2:"10 h 16",rosc:"10 h 17",rgly:"10 h 20"};
+const DYN={
+ samu(S){if(S.done.includes("acc"))return [];S.pen.push({k:"n6:acc",p:5,t:"Personne n’attendait le SAMU à l’entrée"});
+  return [["N","Le SAMU est à l’entrée du service : personne ne les attend. Ils perdent du temps à trouver la salle."],["!","u","Pensez à envoyer quelqu’un accueillir le SAMU avant son arrivée : − 5 %"]]},
+ trans(S){const d=k=>S.done.includes(k),h=k=>HEURES[k],ch=["choc","choc2"].filter(d).length,P=[];
  if(d("ins"))P.push("insuline Apidra 20 UI dans 500 mL de G5 % à "+h("ins"));if(d("aer"))P.push("aérosol de salbutamol 20 mg à "+h("aer"));if(d("ca"))P.push("gluconate de calcium 10 %, 1 g en IV directe à "+h("ca")+", sur consigne du SAMU");
  return [["N","Le SAMU écoute. Vous racontez ce qui s’est passé ; le jeu ajoute les heures, les chocs et les produits."],
   ["L","« M. K, 68 ans, hémodialysé. Il a manqué sa séance de vendredi. Ce matin, il était très fatigué, ses jambes lâchaient. FC 50, ECG d’hyperkaliémie, potassium à 7,9 à l’i-STAT. »"],
@@ -285,7 +298,7 @@ const Jeu=(()=>{
   const P=melange(n.pieges.filter(p=>!S.tap[p.k]&&okv(S,p)&&garde("!"+p.k)).map(p=>"!"+p.k),r).slice(0,Math.max(0,8-A.length));
   return melange(A.concat(P),r)}
  function libelle(S,k){const n=N(S);if(k[0]==="!"){const p=n.pieges.find(x=>"!"+x.k===k);return p?p.t:""}const a=n.acts.find(x=>x.k===k);return a?a.t:""}
- function livre(S,r,out){S.done.push(r.k);S.seq.push(r.fx||r.k);if(r.v)S.vit=r.v;if(r.sit)S.sit=r.sit;out.push(...r.dia);if(r.doc)S.wait={doc:r.doc,vu:[]};if(r.ret)S.q.push(Object.assign({lv:S.lv},r.ret))}
+ function livre(S,r,out){S.done.push(r.k);S.seq.push(r.fx||r.k);if(r.v)S.vit=r.v;if(r.sit)S.sit=r.sit;out.push(...(r.fn?DYN[r.fn](S):r.dia));if(r.doc)S.wait={doc:r.doc,vu:[]};(r.ret?[r.ret]:[]).concat(r.rets||[]).forEach(x=>S.q.push(Object.assign({lv:S.lv},x)))}
  const pret=(S,r)=>(r.wait||[]).every(w=>S.done.includes(w));
  /* le temps passe d'une action : les retours avancent ; un seul arrive à la fois */
  function temps(S,out,nr,k){
@@ -295,7 +308,7 @@ const Jeu=(()=>{
   coince(S,out);finNiv(S,out)}
  /* plus rien à faire tant qu'un équipier n'a pas répondu : on avance le temps */
  function coince(S,out){let g=0,dit=0;while(!S.wait&&S.q.length&&g++<20){const n=N(S);if(n.acts.every(a=>S.done.includes(a.k)))return;if(n.acts.some(a=>!S.done.includes(a.k)&&okv(S,a)&&(a.after||[]).every(x=>S.done.includes(x))))return;
-   const c=S.q.filter(r=>pret(S,r)).sort((a,b)=>a.n-b.n)[0];if(!c)return;S.q.splice(S.q.indexOf(c),1);if(!dit++)out.push(["N","Quelques instants plus tard…"]);livre(S,c,out)}}
+   const c=S.q.filter(r=>pret(S,r)).sort((a,b)=>(!!a.fn-!!b.fn)||a.n-b.n)[0];if(!c)return;S.q.splice(S.q.indexOf(c),1);if(!c.fn&&!dit++)out.push(["N","Quelques instants plus tard…"]);livre(S,c,out)}}
  function finNiv(S,out){const n=N(S);if(S.wait||S.fini||!n||!n.acts.every(a=>S.done.includes(a.k)))return;
   let dit=0;for(let g=0;g<20&&!S.wait;g++){const c=S.q.filter(r=>!r.cross&&pret(S,r)).sort((a,b)=>a.n-b.n)[0];if(!c)break;S.q.splice(S.q.indexOf(c),1);if(!dit++)out.push(["N","Pendant ce temps…"]);livre(S,c,out)}
   if(S.wait)return;S.fini=1;out.push(["FIN"])}

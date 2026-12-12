@@ -92,10 +92,10 @@ details.tout summary{cursor:pointer;font-size:14px;color:#0e3d61;font-weight:700
 <section class="bdw"><div class="bd" id="bd" aria-live="polite"></div><span class="tip">touchez pour avancer</span></section>
 <div id="zone"></div>
 </div>
-<div id="vF" hidden><div class="card fin"><h2>🏁 M. K est parti avec le SAMU</h2><p id="fR" style="margin:0"></p><p class="res" id="fS"></p><div id="fE"></div><h2 style="margin-top:12px">Pour le débriefing</h2><ul class="deb" id="fD"></ul><p class="m">Regardez l’écran : le classement et la bonne séquence y sont présentés.</p></div></div>
+<div id="vF" hidden><div class="card fin"><h2>🏆 Gagné ! M. K repart vivant avec le SAMU</h2><p id="fR" style="margin:0"></p><p class="res" id="fS"></p><div id="fE"></div><h2 style="margin-top:12px">Pour le débriefing</h2><ul class="deb" id="fD"></ul><p class="m">Regardez l’écran : le classement et la bonne séquence y sont présentés.</p></div></div>
 </main>
 <div id="tz" hidden><div class="h"><button data-i="tazar-hyperkaliemie.jpg" aria-pressed="true">Hyperkaliémie</button><button data-i="tazar-acr.jpg" aria-pressed="false">Arrêt cardiaque</button><button id="tzX" class="pri">Fermer</button></div><div class="im"><img id="tzI" src="tazar-hyperkaliemie.jpg" alt="Livret TAZAR"></div></div>
-<script src="data-equipe.js?v=3"></script>
+<script src="data-equipe.js?v=4"></script>
 <script>if(typeof DOC_CSS!=="undefined")document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
@@ -132,7 +132,7 @@ function clicDoc(z){const j=J(),d=z.closest(".doc");if(!j.wait||!j.wait.doc||!d|
  save();joue(out);dessine()}
 /* ---------- haut de l'écran : niveau, situation, constantes, 3 dernières actions ---------- */
 function dessine(){const j=J();if(j.fin)return fin();$("vJ").hidden=$("vA").hidden=true;$("vP").hidden=false;
- const n=NIVEAUX[j.lv],sc=Jeu.score(j);$("bPh").textContent="Niveau "+(j.lv+1)+" / "+NIVEAUX.length;$("bEq").textContent=S.eq+" · "+lead();
+ const n=NIVEAUX[j.lv],sc=Jeu.score(j);$("bPh").textContent="Niveau "+(j.lv+1)+" / "+NIVEAUX.length;$("bEq").textContent=S.eq+" · "+lead()+" · "+["I2","I3","A1","A2"].map(k=>(S.n||{})[k]||NOMS_DEF[k]).join(", ");
  $("bS").textContent=sc+" %"+(j.bon.length?" "+"⭐".repeat(j.bon.length):"");$("bS").className="pill sc"+(sc>=90?"":sc>=70?" mid":" bas");
  $("pT").textContent=j.fini?"✓ "+n.nom:"Niveau "+(j.lv+1);$("pN").textContent=j.fini?"réussi":"";$("pS").textContent=fill(j.sit||n.sit);
  const v=j.vit;$("pV").className="vit"+(v?"":" no");
@@ -148,7 +148,9 @@ function zone(){const j=J(),Z=$("zone");if(j.fin)return;
   setTimeout(()=>Z.scrollIntoView({behavior:"smooth",block:"end"}),80);
   $("zN").onclick=()=>{const out=Jeu.suivant(j);save();envoie(j.fin?"🏁 Terminé":"▶ Niveau "+(j.lv+1));scrollTo(0,0);Z.dataset.k="";dessine();joue(out)};return}
  if(j.wait&&j.wait.med){const M=MEDS[j.wait.med],kk="m"+j.wait.med+JSON.stringify(j.medX)+(j.tz[j.wait.med]||0);if(Z.dataset.k===kk)return;Z.dataset.k=kk;
-  Z.innerHTML=`<div class="card med"><h2>💊 ${esc(fill(M.q))}</h2>${M.o.map((o,i)=>`<button class="opt" data-i="${i}"${j.medX[j.wait.med+i]?" disabled":""}>${esc(o.t)}</button>`).join("")}<button class="tzb" id="zT">📖 Aide : livret TAZAR${j.tz[j.wait.med]?" (ouvert)":" · sans aide = ⭐ + 5 %"}</button></div>`;
+  /* ordre des choix mélangé, propre à chaque équipe */
+  let r=(j.seed*31+j.wait.med.charCodeAt(0)*7)%2147483647||1;const ord=[0,1,2,3];for(let a=3;a>0;a--){r=r*16807%2147483647;const b=r%(a+1);[ord[a],ord[b]]=[ord[b],ord[a]]}
+  Z.innerHTML=`<div class="card med"><h2>💊 ${esc(fill(M.q))}</h2>${ord.map(i=>{const o=M.o[i];return `<button class="opt" data-i="${i}"${j.medX[j.wait.med+i]?" disabled":""}>${esc(o.t)}</button>`}).join("")}<button class="tzb" id="zT">📖 Aide : livret TAZAR${j.tz[j.wait.med]?" (ouvert)":" · sans aide = ⭐ + 5 %"}</button></div>`;
   Z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=M.o[+b.dataset.i],b0=j.bon.length,out=Jeu.choix(j,+b.dataset.i);save();envoie((o.ok?"💊 ":"✗ ")+o.t+(j.bon.length>b0?" ⭐":""));Z.dataset.k="";dessine();joue(out)});
   $("zT").onclick=()=>{Jeu.tazar(j);save();envoie("📖 Ouvre le livret TAZAR");tzOuvre();Z.dataset.k="";zone()};return}
  $("bd").classList.toggle("grand",!!(j.wait&&j.wait.doc));
@@ -166,7 +168,7 @@ $("tzX").onclick=()=>{$("tz").hidden=true};
 $("tz").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{$("tzI").src=b.dataset.i;$("tz").querySelectorAll("[data-i]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
 /* ---------- fin ---------- */
 function fin(){clearInterval(tick);$("vP").hidden=$("vJ").hidden=$("vA").hidden=true;$("vF").hidden=false;const j=J(),sc=Jeu.score(j);
- const t=S.t0?Math.round(((S.tf||Date.now())-S.t0)/1000):0;$("fR").innerHTML=`<b>${esc(S.eq)}</b> · leader : ${esc(lead())} · environ ${Math.floor(t/60)} min ${String(t%60).padStart(2,"0")} s`;
+ const t=S.t0?Math.round(((S.tf||Date.now())-S.t0)/1000):0;$("fR").innerHTML=`<b>${esc(S.eq)}</b> · leader : ${esc(lead())} · ${esc(["I2","I3","A1","A2"].map(k=>(S.n||{})[k]||NOMS_DEF[k]).join(", "))} · environ ${Math.floor(t/60)} min ${String(t%60).padStart(2,"0")} s`;
  $("fS").textContent=sc+" %"+(j.bon.length?" "+"⭐".repeat(j.bon.length):"");$("fS").className="res "+(sc>=90?"ok":sc>=70?"mid":"bas");
  $("fE").innerHTML=j.pen.length?`<details open><summary><b>À revoir (${j.pen.length})</b></summary><table>${j.pen.map(p=>`<tr><td>${esc(fill(p.t))}</td><td>− ${p.p} %</td></tr>`).join("")}</table></details>`:"<p><b>Aucune erreur : parfait !</b></p>";
  $("fD").innerHTML=DEBRIEF.map(d=>`<li>${esc(d)}</li>`).join("")}
