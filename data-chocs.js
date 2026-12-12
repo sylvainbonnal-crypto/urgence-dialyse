@@ -3,7 +3,7 @@
    CARTES : t = texte de la carte, d = petite précision.
      non = explication si la carte est posée sous un choc où elle n'a rien à faire (−1 point)
      bof = { choc: explication } : pas sur la diapo mais pas faux non plus (0 point)
-   Score : +1 par bonne carte, −1 par carte fausse, 0 si « bof ». Maximum = 19. */
+   Score : +1 par bonne carte, −1 par carte fausse, 0 si « bof ». Maximum = 19, + 1 point de vitesse (écran, à la révélation finale) pour l’équipe qui termine la première. */
 window.CHOCS=[
  {id:"hyp",t:"Choc hypovolémique",s:"hémorragique",ic:"🩸",
   ok:["remp","transf","hemo","nora","o2"],

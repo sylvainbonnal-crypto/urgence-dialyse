@@ -66,10 +66,10 @@ button:disabled{opacity:.45;cursor:default}
 
 <section id="live">
  <div class="teams" id="teams"></div>
- <div class="rule"><b>La règle :</b> sous chaque choc, posez les traitements que vous mettriez en place. Une carte peut servir sous plusieurs chocs. Il y a des cartes pièges. <b>+1</b> par bonne carte, <b>−1</b> par carte fausse. À égalité, l’équipe qui a fini la première gagne. <span class="vs" id="vS">connexion…</span></div>
+ <div class="rule"><b>La règle :</b> sous chaque choc, posez les traitements que vous mettriez en place. Une carte peut servir sous plusieurs chocs. Il y a des cartes pièges. <b>+1</b> par bonne carte, <b>−1</b> par carte fausse, <b>+1 ⚡</b> pour l’équipe qui termine la première. <span class="vs" id="vS">connexion…</span></div>
 </section>
 <section id="rev" hidden>
- <div class="def" id="def" hidden><span>Un <b>choc</b>, c’est</span><span>un défaut de perfusion tissulaire</span><span>→</span><span>une insuffisance d’apport en O₂</span></div>
+ <div class="def" id="def" hidden><span>Un <b>choc</b>, c’est</span><span>une insuffisance d’apport d’O₂ aux cellules</span><span>→</span><span>un fonctionnement dégradé</span><span>→</span><span>le métabolisme anaérobie</span><span>→</span><span>des <b>lactates</b></span></div>
  <div class="scores" id="scores"></div>
  <div class="cols" id="cols"></div>
 </section>
@@ -100,10 +100,13 @@ function teams(){$("teams").innerHTML=`<div class="jq">${makeQR(url(),260)}<b>${
 
 /* ---------- vue correction (diapo 13) ---------- */
 const temps=e=>T[e].fin&&T[e].tf?T[e].tf-(GO||0):Infinity;
-function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0);
- let w="";if(REV===4){if(sR.s!==sB.s)w=`🏆 ${EQUIPES[sR.s>sB.s?"R":"B"].n} gagne !`;else if(temps("R")!==temps("B"))w=`Égalité de points : 🏆 ${EQUIPES[temps("R")<temps("B")?"R":"B"].n}, plus rapide`;else w="Égalité parfaite !"}
+/* +1 à l'équipe qui a terminé la première (compté à la révélation finale) */
+const premier=()=>{const r=temps("R"),b=temps("B");return r===b?"":r<b?"R":"B"};
+function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0),P1=REV===4?premier():"";
+ [["R",sR],["B",sB]].forEach(([e,r])=>{r.bonus=P1===e?1:0;r.s+=r.bonus});
+ let w="";if(REV===4){if(sR.s!==sB.s)w=`🏆 ${EQUIPES[sR.s>sB.s?"R":"B"].n} gagne !`;else w="Égalité parfaite !"}
  else w=REV?`Après ${REV} choc${REV>1?"s":""} sur 4`:"Correction";
- const box=(e,r)=>`<div class="sco" style="--c:${EQUIPES[e].c}"><div><b>${EQUIPES[e].n}</b><br><small>${T[e].noms.length?esc(T[e].noms.join(", "))+" · ":""}${r.ok} juste${r.ok>1?"s":""} · ${r.non} fausse${r.non>1?"s":""}</small></div><span>${r.s}<small> / ${max}</small></span></div>`;
+ const box=(e,r)=>`<div class="sco" style="--c:${EQUIPES[e].c}"><div><b>${EQUIPES[e].n}</b><br><small>${T[e].noms.length?esc(T[e].noms.join(", "))+" · ":""}${r.ok} juste${r.ok>1?"s":""} · ${r.non} fausse${r.non>1?"s":""}${r.bonus?" · +1 vitesse ⚡":""}</small></div><span>${r.s}<small> / ${max+(REV===4?1:0)}</small></span></div>`;
  $("scores").innerHTML=box("R",sR)+`<div class="win">${w}</div>`+box("B",sB);
  $("cols").innerHTML=CHOCS.map((c,i)=>{if(i>=REV)return `<div class="col hid"><h3>${c.ic} ${esc(c.t)}<small>${esc(c.s)}</small></h3><div class="q">?</div></div>`;
   const dot=(e,y)=>`<span class="dot ${y?"y":"n"}" style="--c:${EQUIPES[e].c}" title="${EQUIPES[e].n} : ${y?"trouvé":"oublié"}">${y?"✓":""}</span>`;
