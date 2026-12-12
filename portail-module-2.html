@@ -84,22 +84,27 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 </section>
 
 <section style="--c:#e09a1a" aria-labelledby="sE">
-<h2 id="sE">6 · Fin de formation : l’évaluation</h2>
+<h2 id="sE">6 · Fin de formation</h2>
 <div class="g">
+<a class="t" href="jeu-equipe.html"><span class="k"><span>Si on a le temps · compte dans les points</span><span class="qr">QR</span></span><b>Du fauteuil au choc</b><small>Le jeu d’équipe pour finir : rouge contre bleue, mêmes équipes. Le score est ajouté au récapitulatif.</small></a>
+<a class="t" data-lien="video" href="https://youtu.be/go5c1RRuMTQ" target="_blank" rel="noopener"><span class="k"><span>Vidéo</span></span><b data-vt>Vidéo de la formation</b><small>Pour terminer la formation, ou en support : s’ouvre en grand avec un QR code.</small></a>
 <a class="t" href="evaluation.html?m=2"><span class="k"><span>Évaluation</span><span class="qr">QR</span></span><b>Évaluation de la formation</b><small>Afficher le QR code : chacun touche son nom et note la formation sur son téléphone. Les réponses arrivent dans le tableau Google ; le PDF pour la direction se télécharge sur la même page.</small></a>
+<a class="t" href="formateur.html" data-fin="quiz"><span class="k"><span>Envoi</span></span><b>Envoi du quiz</b><small>Ouvre l’espace formateur sur la formation du jour, section « Le quiz » : mail préparé, à envoyer 15 jours après.</small></a>
+<a class="t" href="fin-formation.html" data-fin="mail"><span class="k"><span>Envoi</span></span><b>Mail de conclusion</b><small>Récapitulatif aux cadres, aux participants et aux formateurs : équipes, scores (et bonus Kahoot), questions restées en suspens, supports, vidéo, photo. PDF et page HTML.</small></a>
 </div>
 </section>
 
 <footer>Modèles pédagogiques simplifiés : les valeurs illustrent les mécanismes et ne sont pas des seuils cliniques. Les protocoles du service priment.</footer>
-</main><script src="liens.js?v=2"></script><script>
+</main><script src="liens.js?v=3"></script><script>
 /* ===== Liens à compléter : collez l'adresse entre les guillemets ===== */
 const LIENS={
  presentation: "https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link",  // diaporama du module 2
  kahoot: (window.LIENS_COMMUNS||{}).kahoot||""   // à coller dans liens.js (sert aussi à l’accueil)
 };
-document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
+document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script>
+<script>document.addEventListener("click",e=>{const a=e.target.closest("a[data-fin]");if(!a)return;let id="";try{id=(JSON.parse(localStorage.getItem("atir-equipe")||"null")||{}).cur||""}catch(x){}if(id)a.href=(a.dataset.fin==="quiz"?"formateur.html":"fin-formation.html")+"#o="+encodeURIComponent(id)},true);</script>
 <script src="session.js?v=3"></script>
 <script src="a-faire.js?v=4" data-liste="2"></script>
 <script src="commun.js?v=3"></script>

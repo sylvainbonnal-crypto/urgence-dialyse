@@ -78,6 +78,7 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 <a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"><span class="k"><span>Pour comprendre</span></span><b>Équilibre acido-basique</b><small>La balance CO₂ / bicarbonate, les causes, la compensation, le potassium.</small></a>
 <a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"><span class="k"><span>Animation</span></span><b>Volémie en dialyse</b><small>Ce que voit la machine pendant l’UF : VSR, refilling, régulation automatique, 4 cas cliniques.</small></a>
 <a class="t" href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html"><span class="k"><span>Mesure</span></span><b>Volémie : biais et limites</b><small>Ce que le capteur de volume sanguin ne dit pas.</small></a>
+<a class="t" data-lien="video" href="https://youtu.be/go5c1RRuMTQ" target="_blank" rel="noopener"><span class="k"><span>Vidéo</span></span><b data-vt>Vidéo de la formation</b><small>S’ouvre en grand ici, avec un QR code pour la revoir sur le téléphone. Le lien est aussi dans le mail et le PDF de fin de formation.</small></a>
 </div>
 </section>
 
@@ -97,9 +98,13 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 </section>
 
 <section style="--c:#e09a1a" aria-labelledby="sE">
-<h2 id="sE">7 · Fin de formation : l’évaluation</h2>
+<h2 id="sE">7 · Fin de formation</h2>
 <div class="g">
+<a class="t" href="jeu-equipe.html"><span class="k"><span>Si on a le temps · compte dans les points</span><span class="qr">QR</span></span><b>Du fauteuil au choc</b><small>Le jeu d’équipe pour finir : rouge contre bleue, mêmes équipes. Le score est ajouté au récapitulatif.</small></a>
+<a class="t" data-lien="video" href="https://youtu.be/go5c1RRuMTQ" target="_blank" rel="noopener"><span class="k"><span>Vidéo</span></span><b data-vt>Vidéo de la formation</b><small>Pour terminer la formation, ou en support : s’ouvre en grand avec un QR code.</small></a>
 <a class="t" href="evaluation.html?m=1"><span class="k"><span>Évaluation</span><span class="qr">QR</span></span><b>Évaluation de la formation</b><small>Afficher le QR code : chacun touche son nom et note la formation sur son téléphone. Les réponses arrivent dans le tableau Google ; le PDF pour la direction se télécharge sur la même page.</small></a>
+<a class="t" href="formateur.html" data-fin="quiz"><span class="k"><span>Envoi</span></span><b>Envoi du quiz</b><small>Ouvre l’espace formateur sur la formation du jour, section « Le quiz » : mail préparé, à envoyer 15 jours après.</small></a>
+<a class="t" href="fin-formation.html" data-fin="mail"><span class="k"><span>Envoi</span></span><b>Mail de conclusion</b><small>Récapitulatif aux cadres, aux participants et aux formateurs : équipes, scores des jeux (et bonus Kahoot), questions restées en suspens, supports, vidéo, photo. PDF et page HTML.</small></a>
 </div>
 </section>
 
@@ -118,9 +123,12 @@ const TITRES={
  partie3: ""
 };
 document.querySelectorAll("[data-titre]").forEach(b=>{const t=String(TITRES[b.dataset.titre]||"").trim();if(t)b.textContent=t});
-document.querySelectorAll("[data-lien]").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
+document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script>
+<script src="qr.js"></script><script src="liens.js?v=3"></script>
+<script>/* tuiles « Envoi du quiz » et « Mail de conclusion » : ouvrent la formation du jour */
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-fin]");if(!a)return;let id="";try{id=(JSON.parse(localStorage.getItem("atir-equipe")||"null")||{}).cur||""}catch(x){}if(id)a.href=(a.dataset.fin==="quiz"?"formateur.html":"fin-formation.html")+"#o="+encodeURIComponent(id)},true);</script>
 <script src="session.js?v=3"></script>
 <script src="a-faire.js?v=4" data-liste="1"></script>
 <script src="commun.js?v=3"></script>

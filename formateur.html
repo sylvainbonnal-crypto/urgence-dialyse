@@ -81,6 +81,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <a class="b w" href="jeu-equipe.html">Jeu d’équipe : du fauteuil au choc</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html#qr">Jeu analyseur sanguin</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Simulateur iM60</a>
+<a class="b w" href="fin-formation.html" data-ffin>Fin de formation : mail de conclusion</a>
 <label>Code de salon du simulateur<input id="sp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres (PIN affiché sur la tablette)"></label>
 <button class="pri w" id="se">Envoyer les participants à la télécommande</button>
 <p class="m" id="ss">La télécommande doit être ouverte. Les noms arrivent dans l’onglet Préparation, « Présents aujourd’hui ».</p>
@@ -96,6 +97,9 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <div id="sm"></div>
 <details><summary>Quiz faits : noter les dates <span id="qn"></span></summary><p class="m">Vous recevez les résultats par mail. Notez ici la date pour chacun.</p><ul class="qz" id="qz"></ul></details>
 <details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section></div>
+<section style="--c:#e09a1a"><h2>5 · Fin de formation : le mail de conclusion</h2>
+<p class="m">Récapitulatif envoyé aux cadres, aux participants et aux formateurs : équipes rouge et bleue, scores des jeux (et bonus du Kahoot d’entrée), questions restées en suspens, supports, vidéo, photo de groupe. Mail préparé, PDF à joindre, page HTML.</p>
+<a class="b w go" id="ffin" href="fin-formation.html">Préparer le mail de conclusion →</a></section>
 </div>
 
 <div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><div class="r4"><label>Module<select id="hm"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option><option value="Formation complète">Formation complète</option></select></label><label>Année<select id="ha" class="ans"></select></label></div><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
@@ -1515,6 +1519,7 @@ const vide=()=>{if(F().p.length)return false;toast("Ajoutez d’abord des partic
 $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(full({...f,p:f.p.map(({id,p,n,r})=>({id,p,n,r}))},true),600)}catch(e){toast("Liste trop longue pour un QR code : utilisez le rappel d’agenda.");return}$("qrov").hidden=false;$("qc").focus()};
 $("qc").onclick=()=>$("qrov").hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
 $("cp").onclick=()=>{if(!vide())copie(corps(F()))};
+document.addEventListener("click",e=>{const l=e.target.closest("#ffin,[data-ffin]");if(!l)return;try{const f=F();if(f&&f.id)l.href="fin-formation.html#o="+encodeURIComponent(f.id)}catch(x){}},true);
 $("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}if(!f.qs){f.qs=iso(new Date());bouge(f);save();toast("Date d’envoi notée. Corrigez-la si vous n’envoyez pas le mail.")}location.href=mailto("",m.join(","),corps(f))};
 $("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a){if(!p.qe){p.qe=iso(new Date());bouge(f);save()}location.href=mailto(encodeURIComponent(p.e),"",corps(f,p))}else copie(corps(f,p))};
 $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDate(e.getDate()+1);const z=x=>iso(x).replace(/-/g,""),u=full(f,true);

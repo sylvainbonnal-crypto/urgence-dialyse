@@ -205,6 +205,45 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 </style>
 <style>/* 12/12 · barre du haut entre le bouton ⛶ (à gauche) et le logo (à droite) */
 main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){main.app>nav.bar{gap:6px}main.app>nav.bar button,main.app>nav.bar select{font-size:14px;padding-left:10px;padding-right:10px}}</style>
+<style>/* 13/12 · même habillage que les autres jeux (fond bleu nuit, cartes blanches, boutons jaunes), QR code adaptatif, équipes rouge / bleue, barre du temps sous l'équation */
+:root,:root[data-theme]{color-scheme:light}
+body{background:#0e3d61}
+.bar .num{color:#fff}.kb{color:#d3e6f3}
+.bar .ttl{font:800 clamp(20px,3.2vh,32px)/1 Archivo,sans-serif;color:#fff;white-space:nowrap;margin:0 6px 0 2px}@media(max-width:1250px){.bar .ttl{display:none}}
+.bar .nx{background:#ffd27a;border-color:#ffd27a;color:#0b1c2b}
+.bar .nv,.bar select,.bar .qb{border-color:#fff}
+.fm>button{border-color:#fff}
+.nxb{background:#ffd27a;color:#0b1c2b}
+.card{border:0;box-shadow:0 10px 30px rgba(0,0,0,.22)}.sit{border:0}
+/* barre du temps sous l'équation : début → la situation s'installe → fin, et « on recommence » */
+.eqtl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:10px 4px 2px;font-size:clamp(13px,1.8vh,17px);font-weight:700;color:#cfe8f7}
+.eqtl .d,.eqtl .f{white-space:nowrap}.eqtl .f{color:#ffb4ae}
+.eqb{position:relative;height:clamp(12px,1.8vh,18px);border-radius:99px;overflow:hidden;background:#1a3346}
+.eqb .z{position:absolute;top:0;bottom:0;opacity:.55}.eqb .z0{background:#2f5f84}.eqb .z1{background:linear-gradient(90deg,#2f5f84,#d2302a)}.eqb .z2{background:#d2302a}
+.eqb u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7fd0ff,#ffd27a);border-radius:99px;box-shadow:0 0 10px rgba(255,210,122,.6)}
+.eqb u::after{content:"";position:absolute;right:-2px;top:50%;width:clamp(14px,2.2vh,22px);height:clamp(14px,2.2vh,22px);transform:translateY(-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd27a}
+.eqtl .m{grid-column:1/4;text-align:center;min-height:1.3em;color:#ffd27a;font-size:clamp(14px,2vh,19px)}
+.eqtl.re .m{animation:re 1.6s ease-out}@keyframes re{0%{transform:scale(1.25);color:#fff}}
+/* équipes */
+.eqs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.eqs span{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-radius:12px;padding:6px 12px;color:#fff;background:var(--c);font-weight:700}
+.eqs b{font:800 clamp(20px,3vh,30px) Archivo,sans-serif}
+.pt td .pe{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;background:var(--c,#9badbc);vertical-align:middle}
+/* QR code : grand tant que les équipes ne sont pas faites, puis petit ; toucher pour agrandir / réduire */
+.qrc{cursor:pointer}.qrc .ag{font-size:13px;color:var(--mut);margin:4px 0 0}
+@media (min-width:900px) and (orientation:landscape){
+ .board{transition:grid-template-columns .6s ease}
+ body.qrG .board{grid-template-columns:minmax(0,1fr) minmax(300px,1.3fr)}
+ body.qrM .board{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr)}
+ body.qrG .qrc,body.qrM .qrc{flex:1 1 auto;min-height:0;flex-direction:column;justify-content:center;text-align:center;display:flex!important}
+ body.qrG #qr svg,body.qrG #qr.nm svg{width:min(100%,50vh)}
+ body.qrG .tl .tlbar,body.qrM .tl .tlbar{display:none}body.qrG .tl,body.qrM .tl{justify-content:center}
+ body.qrM #qr svg,body.qrM #qr.nm svg{width:min(100%,38vh)}
+ body.qrG .qrc .qtx h3{font-size:clamp(22px,3.4vh,34px)}body.qrG .code{font-size:clamp(22px,3.6vh,38px)}
+ body.qrG .pp,body.qrM .pp{flex:0 1 auto;max-height:34%}
+ body.qrG .solu,body.qrM .solu{max-height:40%}
+}
+</style>
 </head>
 <body>
 <div class="qrov" id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code du quiz">
@@ -218,7 +257,7 @@ main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){m
 <main class="app">
  <h1 class="vh1">PA = débit × RVS : page formateur</h1>
  <nav class="bar" aria-label="Navigation entre les cas">
-  <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav>
+  <nav class="fm" aria-label="Menu du site"><button id="tnb" type="button" aria-expanded="false" aria-controls="tnl">☰ Menu</button><div class="fml" id="tnl" hidden><a href="index.html">🏠 Portail de la formation</a><span class="fmh">Les quiz</span><a href="module-1.html">Quiz module 1</a><a href="module-2.html">Quiz module 2</a><span class="fmh">Supports pédagogiques</span><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Analyseur sanguin (EDAN i15)</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html">Équilibre acido-basique</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html">Volémie en dialyse</a><a href="https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html">Volémie : biais et limites</a><a href="rvs.html" aria-current="page">PA = débit × RVS</a><span class="fmh">Simulateur</span><a href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Moniteur EDAN iM60</a></div></nav><span class="ttl">PA = débit × RVS</span>
   <button class="nv" id="prev" aria-label="Cas précédent">◀</button>
   <span class="num" id="num" aria-live="polite"></span>
   <button class="nv nx" id="next">Cas suivant ▶</button>
@@ -246,6 +285,7 @@ main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){m
      <div class="dlab">débit cardiaque <b id="q-d"></b></div>
      <div class="side">PA = débit × RVS</div>
     </div>
+    <div class="eqtl" id="eqtl" aria-hidden="true"><span class="d">Début · patient normal</span><div class="eqb"><span class="z z0" id="y0"></span><span class="z z1" id="y1"></span><span class="z z2" id="y2"></span><u id="eqU"></u></div><span class="f">Fin · situation du cas</span><span class="m" id="eqM"></span></div>
     <div class="pk" id="pk" hidden></div>
     <div class="cols stage" id="stage">
      <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><span class="st" id="sV"></span></div>
@@ -285,7 +325,7 @@ main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){m
    <div id="qr"></div>
    <div class="qtx"><h3 id="qT">Scannez pour répondre</h3>
    <div class="code" id="qc"></div>
-   <div class="url" id="qu"></div></div>
+   <div class="url" id="qu"></div><p class="ag" id="qag">toucher pour agrandir ou réduire</p></div>
    <p class="qrw" id="qw" hidden>Le QR code ne fonctionnera qu’une fois la page en ligne (GitHub Pages).</p>
   </section>
   <p class="kb">← → changer de cas · Espace pause · S solution</p>
@@ -299,6 +339,7 @@ function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:
 </script>
 <script src="data-rvs.js"></script>
 <script src="relais-im60.js"></script>
+<script src="equipes.js?v=1"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -336,12 +377,15 @@ const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE;
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 $("#z0").style.cssText=`left:0;width:${T0/TOT*100}%`;$("#z1").style.cssText=`left:${T0/TOT*100}%;width:${TM/TOT*100}%`;$("#z2").style.cssText=`left:${(T0+TM)/TOT*100}%;width:${TE/TOT*100}%`;
 $("#tl").hidden=false;
+["y0","y1","y2"].forEach((id,i)=>$("#"+id).style.cssText=[$("#z0"),$("#z1"),$("#z2")][i].style.cssText);let lastLoop=-1;
 let view=null,solved=false,pos=0,playing=false,lastTs=0,raf=0,loops=0;
 function frame(){if(!view)return;
  const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM)));const p={};for(const k in N)p[k]=N[k]+(view.val[k]-N[k])*e;
  const show={...p};if(!solved)view.hide.forEach(k=>{if(k!=="pa")show[k]=1});
  draw(show,p,solved?[]:view.hide);eqRender(p,view.hide,solved);
- $("#tlR").value=Math.round(pos/TOT*1000);$("#tlT").textContent=(pos/1000).toFixed(0)+" s / "+TOT/1000+" s";
+ $("#tlR").value=Math.round(pos/TOT*1000);$("#eqU").style.width=(pos/TOT*100).toFixed(2)+"%";
+ const mtxt=pos<T0?(loops?"↻ On recommence : patient normal":"Début : patient normal"):pos<T0+TM?"La situation s’installe…":"Fin : la situation du cas";if($("#eqM").textContent!==mtxt)$("#eqM").textContent=mtxt;
+ if(loops!==lastLoop){lastLoop=loops;if(loops){const q=$("#eqtl");q.classList.remove("re");void q.offsetWidth;q.classList.add("re")}}$("#tlT").textContent=(pos/1000).toFixed(0)+" s / "+TOT/1000+" s";
  $("#cap").textContent=pos<T0?(loops?"↻ On recommence : patient normal":"Début : patient normal"):pos<T0+TM?"La situation s’installe…":solved?"Fin : toutes les données sont visibles.":"Fin : voici la situation. Que cache le « ? » ?";
 }
 function tick(ts){if(!playing)return;const dt=lastTs?Math.min(100,ts-lastTs):0;lastTs=ts;pos+=dt;
@@ -404,10 +448,11 @@ if(!SES){SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}}
 const topic=()=>"rvs-dialyse-"+SES.toLowerCase();
 /* noms entrés dans l'espace formateur : mis dans le QR code du jeu */
 const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
-const gameUrl=()=>new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+nomsJeu();
+const EQ=window.EQUIPES_FORMATION;
+const gameUrl=()=>{const h=nomsJeu(),q=EQ?EQ.hashEquipes():"";return new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(h||(q?"#p=":""))+q};
 function pub(o){fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{})}
 const people=new Map();let es=null,opened=false,errT=0,rpT=0;
-function setQR(){const u=gameUrl();$("#qr").innerHTML=makeQR(u,190);$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
+function setQR(){const u=gameUrl();qrEtat();$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
 function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
 function rebroadcast(){clearTimeout(rpT);rpT=setTimeout(()=>{if(view){pub({k:"case",c:view.id});if(solved)pub({k:"rev",c:view.id})}},1200)}
 function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPeople();
@@ -418,25 +463,35 @@ function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPe
  es.onerror=()=>{if(opened){$("#vS").textContent="reconnexion…";$("#vS").className="vs"}};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
   if(!m||typeof m.id!=="string")return;const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
-  if(m.k==="hi"){const isNew=!people.has(id);const p=people.get(id)||{n,c:new Map()};p.n=n;people.set(id,p);if(isNew&&Date.now()/1000-(d.time||0)<60)rebroadcast();status();renderPeople();return}
+  const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
+  if(m.k==="hi"){const isNew=!people.has(id);const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);if(isNew&&Date.now()/1000-(d.time||0)<60)rebroadcast();status();renderPeople();return}
   if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
-  const p=people.get(id)||{n,c:new Map()};p.n=n;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
+  const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
   status();renderPeople();checkAll()}}
 function checkAll(){if(!view||solved||!people.size)return;for(const p of people.values())if(p.c.get(view.id)!==true)return;
  $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
-function renderPeople(){const B=$("#pB");
+/* équipes : 1 point par équation résolue par un membre de l’équipe */
+function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of people.values())if(o[p.e]){o[p.e].n++;for(const v of p.c.values())if(v===true)o[p.e].s++}return o}
+let QRF="",qrK="";
+function qrEtat(){const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
+ const auto=nT===0?"G":nT===1||(att&&people.size<att)?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
+ $("#qag").textContent=k==="P"?"toucher pour agrandir":"toucher pour réduire";const sz=k==="P"?190:500,u=gameUrl();if(qrK!==sz+u){qrK=sz+u;$("#qr").innerHTML=makeQR(u,sz)}}
+function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
+ if(EQ&&(PE.R.n||PE.B.n))EQ.score("rvs",{lib:"PA = débit × RVS",R:PE.R.s,B:PE.B.s,max:CASES.length*Math.max(PE.R.n,PE.B.n),det:"1 point par équation résolue par un membre"});
+ const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}">${e==="R"?"Rouge":"Bleue"} · ${PE[e].n} joueur${PE[e].n>1?"s":""}<b>${PE[e].s} ✓</b></span>`).join("")}</div>`:"";
  if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et choisissent leur prénom.</p>`;return}
  const cur=view?view.id:null;
  let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}</tr></thead><tbody>`;
- for(const p of people.values()){h+=`<tr><td>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
+ for(const p of people.values()){h+=`<tr><td><span class="pe" style="--c:${p.e==="R"?"#d2302a":p.e==="B"?"#2b7bbb":"#9badbc"}"></span>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
    if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓</td>`}
    if(r===false)return `<td class="an${k}" title="cherche">●</td>`;return `<td class="${k.trim()}"></td>`}).join("")+"</tr>";p.fresh=null}
  h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
- B.innerHTML=h}
+ B.innerHTML=eqs+h}
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
 $("#qg2").onclick=bigQR;
+$(".qrc").addEventListener("click",()=>{const cur=document.body.classList.contains("qrP")?"P":"G";QRF=cur==="P"?"G":"P";qrEtat()});
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
 let armed=0;const RS="↺ Réinitialiser le jeu";

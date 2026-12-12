@@ -96,6 +96,24 @@ body.fs .back,body.fs .sub{display:none}
 /* 12/12 · bandeau entre le bouton ⛶ et le logo, commandes sur la même ligne que le titre */
 .top{padding:0 52px;flex-wrap:nowrap;align-items:center}.top>div:first-child{flex:1}.ctl{flex:none;justify-content:flex-end;max-width:62%}
 a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 0 52px}.top h1{white-space:normal}.ctl{max-width:none;flex:1 1 100%;justify-content:flex-start}}.top h1{white-space:nowrap;font-size:clamp(22px,min(4.2vh,2.7vw),46px)!important}body.fs .top{margin-top:0}body.fs h1{font-size:clamp(22px,3.4vh,40px)}
+/* 13/12 · QR code en grand tant que les équipes ne sont pas faites ; la case d'une équipe grandit quand elle rejoint ; toucher une case pour l'agrandir */
+@media(min-width:1001px){
+ #live .teams{transition:grid-template-columns .6s ease}
+ #teams.e0{grid-template-columns:minmax(0,2.6fr) minmax(0,.75fr) minmax(0,.75fr)}
+ #teams.e1R{grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) minmax(0,.7fr)}
+ #teams.e1B{grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.25fr)}
+ #teams.e2{grid-template-columns:minmax(0,.42fr) minmax(0,1fr) minmax(0,1fr)}
+ #teams.fQ{grid-template-columns:minmax(0,2.4fr) minmax(0,.8fr) minmax(0,.8fr)}
+ #teams.fR{grid-template-columns:minmax(0,.42fr) minmax(0,1.8fr) minmax(0,.8fr)}
+ #teams.fB{grid-template-columns:minmax(0,.42fr) minmax(0,.8fr) minmax(0,1.8fr)}
+ #teams.qG .jq svg{width:min(100%,58vh)!important}
+ #teams.qM .jq svg{width:min(100%,44vh)!important}
+ #teams.qP .jq svg{width:min(100%,24vh)!important}
+ #teams.e0 .team .h b,#teams.e1R [data-e=B] .h b,#teams.e1B [data-e=R] .h b,#teams.fQ .team .h b{font-size:clamp(18px,3vh,30px)}#teams.e0 .team .h span,#teams.fQ .team .h span{display:none}
+ #teams.qP .jq ol{display:none}#teams.qP .jq>b{font-size:clamp(16px,2.6vh,30px);letter-spacing:.06em}
+}
+.jq,.team{cursor:pointer}.team .h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jq .ag{font-size:clamp(12px,1.5vh,16px);color:var(--mut);margin:0}
 </style></head><body><main>
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
 <div class="top"><div><h1>Quel traitement pour quel choc ?</h1><p class="sub">Jeu à deux équipes · un téléphone par équipe · un formateur avec chaque équipe pour l’aider à réfléchir</p></div>
@@ -117,6 +135,7 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 </script>
 <script src="qr.js"></script>
 <script src="data-chocs.js"></script>
+<script src="equipes.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -126,16 +145,20 @@ let SES="";try{SES=localStorage.getItem("chocs-ses")||""}catch(e){}if(!SES){SES=
 const topic=()=>"chocs-dialyse-"+SES.toLowerCase(),pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
 /* prénoms de la formation (espace formateur) : proposés sur les téléphones */
 const noms=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";return "#p="+f.p.map(p=>encodeURIComponent(p.p)).join(",")}catch(e){return ""}};
-const url=()=>new URL("jeu-chocs-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+noms();
+const EQ=window.EQUIPES_FORMATION;
+const url=()=>{const h=noms(),q=EQ?EQ.hashEquipes():"";return new URL("jeu-chocs-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(h||(q?"#p=":""))+q};
 const vide=()=>({P:Object.fromEntries(CHOCS.map(c=>[c.id,[]])),fin:0,tf:0,on:0,id:"",noms:[]});
+let FOCUS="";
+/* taille des cases : 0 équipe → grand QR ; 1 équipe → sa case grandit ; 2 équipes → petit QR. FOCUS = case agrandie à la main */
+function taille(){const n=(T.R.on?1:0)+(T.B.on?1:0),k=FOCUS?"f"+FOCUS:n===0?"e0":n===1?"e1"+(T.R.on?"R":"B"):"e2",q=FOCUS==="Q"||(!FOCUS&&n===0)?"qG":(!FOCUS&&n===1)?"qM":"qP";$("teams").className="teams "+k+" "+q}
 let T={R:vide(),B:vide()},GO=0,REV=0,VUE="live",es=null,opened=false,errT=0,ecart=0;
 const mmss=s=>Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 const nb=t=>CHOCS.reduce((a,c)=>a+t.P[c.id].length,0);
 
 /* ---------- vue équipes ---------- */
-function teams(){$("teams").innerHTML=`<div class="jq">${makeQR(url(),400)}<b>${SES}</b><ol><li>Un téléphone par équipe : <b>scannez</b></li><li>Touchez votre <b>couleur</b></li><li>Touchez vos <b>prénoms</b></li></ol></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
+function teams(){taille();$("teams").innerHTML=`<div class="jq" data-e="Q" title="Toucher pour agrandir ou réduire">${makeQR(url(),400)}<b>${SES}</b><ol><li>Un téléphone par équipe : <b>scannez</b></li><li>Touchez votre <b>couleur</b></li><li>Touchez vos <b>prénoms</b></li></ol><p class="ag">${FOCUS==="Q"?"toucher pour réduire":"toucher pour agrandir"}</p></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
  const s=t.fin?`✓ a fini${GO&&t.tf?" en "+mmss(Math.max(0,Math.round(t.tf-GO))):""}`:t.on?(GO?`en train de réfléchir… ${n} carte${n>1?"s":""} posée${n>1?"s":""}`:"connectée · prête"):"en attente : une équipe doit choisir cette couleur";
- return `<div class="team" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
+ return `<div class="team" data-e="${e}" title="Toucher pour agrandir ou réduire" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
  <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p><div class="mrs">${CHOCS.map(c=>{const k=t.P[c.id].length,tc=c.t.replace(/^Choc /,"");return `<div class="mr"><span>${c.ic} ${esc(tc[0].toUpperCase()+tc.slice(1))}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}</div><p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
 
 /* ---------- vue correction (diapo 13) ---------- */
@@ -144,6 +167,7 @@ const temps=e=>T[e].fin&&T[e].tf?T[e].tf-(GO||0):Infinity;
 const premier=()=>{const r=temps("R"),b=temps("B");return r===b?"":r<b?"R":"B"};
 function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0),P1=REV===4?premier():"";
  [["R",sR],["B",sB]].forEach(([e,r])=>{r.bonus=P1===e?1:0;r.s+=r.bonus});
+ if(REV===4&&EQ)EQ.score("chocs",{lib:"Quel traitement pour quel choc ?",R:sR.s,B:sB.s,max:max+1});
  let w="";if(REV===4){if(sR.s!==sB.s)w=`🏆 ${EQUIPES[sR.s>sB.s?"R":"B"].n} gagne !`;else w="Égalité parfaite !"}
  else w=REV?`Après ${REV} choc${REV>1?"s":""} sur 4`:"Correction";
  const box=(e,r)=>`<div class="sco" style="--c:${EQUIPES[e].c}"><div><b>${EQUIPES[e].n}</b><br><small>${T[e].noms.length?esc(T[e].noms.join(", "))+" · ":""}${r.ok} juste${r.ok>1?"s":""} · ${r.non} fausse${r.non>1?"s":""}${r.bonus?" · +1 vitesse ⚡":""}</small></div><span>${r.s}<small> / ${max+(REV===4?1:0)}</small></span></div>`;
@@ -167,7 +191,7 @@ function msg(m,ts){
  if(m.k==="go"){GO=ts;ecart=Date.now()/1000-ts;if(ecart<0||ecart>20)ecart=0}
  else if(m.k==="rev"){REV=Math.max(0,Math.min(4,+m.n||0));if(REV)VUE="rev"}
  else if((m.k==="st"||m.k==="hi")&&(m.e==="R"||m.e==="B")){const id=String(m.id||"").slice(0,12);["R","B"].forEach(k=>{if(k!==m.e&&id&&T[k].id===id)T[k]=vide()});const t=T[m.e];t.id=id;t.on=1;
-  if(Array.isArray(m.n))t.noms=m.n.map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
+  if(Array.isArray(m.n)){t.noms=m.n.map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);if(EQ&&t.noms.length)EQ.setEquipe(m.e,t.noms)}
   if(m.P&&typeof m.P==="object"){
   CHOCS.forEach(c=>{t.P[c.id]=Array.isArray(m.P[c.id])?[...new Set(m.P[c.id].map(String))].filter(id=>CARTE[id]).slice(0,20):[]});
   if(m.fin){if(!t.fin)t.tf=ts;t.fin=1}else{t.fin=0;t.tf=0}}}
@@ -182,6 +206,7 @@ setInterval(()=>{if(!GO){$("clk").textContent="";return}const fini=T.R.fin&&T.B.
 $("bGo").onclick=()=>{pub({k:"go"});toast("C’est parti ! Les équipes peuvent jouer.")};
 $("bRev").onclick=()=>{if(REV>=4)return;if(REV===0&&!(T.R.fin&&T.B.fin)&&!$("bRev").dataset.ok){$("bRev").dataset.ok=1;$("bRev").textContent="Une équipe n’a pas terminé : toucher encore";setTimeout(()=>{$("bRev").dataset.ok="";draw()},3500);return}
  $("bRev").dataset.ok="";REV++;VUE="rev";draw();pub({k:"rev",n:REV})};
+$("teams").addEventListener("click",e=>{const c=e.target.closest("[data-e]");if(!c)return;FOCUS=FOCUS===c.dataset.e?"":c.dataset.e;teams()});
 $("bVue").onclick=()=>{VUE=VUE==="live"?"rev":"live";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  pub({k:"reset"});SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : chaque équipe scanne son nouveau QR code.")};

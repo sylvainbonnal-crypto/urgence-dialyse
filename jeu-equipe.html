@@ -109,6 +109,7 @@ td.n{font-size:clamp(18px,3vh,34px)!important}td.n small{font-size:clamp(13px,1.
 <script src="salle.js"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+Salle.css+"</style>")</script>
 <script src="data-equipe.js"></script>
+<script src="equipes.js?v=1"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
@@ -119,7 +120,7 @@ let SES="";try{SES=localStorage.getItem("eq-ses")||""}catch(e){}if(!SES){SES=nv(
 const topic=()=>"eq-dialyse-"+SES.toLowerCase(),pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{});
 /* prénoms de la formation (espace formateur) : proposés sur les téléphones pour le leader */
 const noms=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";return "#p="+f.p.map(p=>encodeURIComponent(p.p)).join(",")}catch(e){return ""}};
-const url=()=>new URL("jeu-equipe-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+noms();
+const url=()=>{const h=noms(),q=window.EQUIPES_FORMATION?EQUIPES_FORMATION.hashEquipes():"";return new URL("jeu-equipe-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(h||(q?"#p=":""))+q};
 const T=new Map();let go=0,es=null,opened=false,errT=0,FEED=[],FINAL=false;
 const mmss=s=>Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 function connect(){$("qr").innerHTML=makeQR(url(),260);$("qc").textContent="Partie "+SES;if(es)es.close();T.clear();go=0;FEED=[];opened=false;draw();
@@ -133,7 +134,7 @@ function connect(){$("qr").innerHTML=makeQR(url(),260);$("qc").textContent="Part
   if(m.k==="st"){t.ph=Math.max(0,Math.min(PHASES.length,+m.ph||0));t.dn=+m.dn||0;t.tot=+m.tot||0;t.err=+m.err||0;t.errs=Array.isArray(m.errs)?m.errs.map(String).slice(-60):t.errs;
    if(!t.start)t.start=ts;if(m.fin&&!t.fin){t.fin=true;t.tf=ts}
    if(m.last){FEED.unshift({eq:t.eq,s:String(m.last).slice(0,120)});FEED=FEED.slice(0,30)}}
-  T.set(id,t);draw()}}
+  T.set(id,t);if(window.EQUIPES_FORMATION&&(t.c==="R"||t.c==="B")){const l=[t.l,...Object.values(t.n||{})].filter(Boolean);if(l.length)EQUIPES_FORMATION.setEquipe(t.c,l)}draw()}}
 const temps=t=>t.fin?Math.max(0,Math.round(t.tf-(go||t.start))):null;
 const rang=()=>[...T.values()].sort((a,b)=>(b.fin-a.fin)||(a.fin&&b.fin?(a.err-b.err)||(temps(a)-temps(b)):(b.ph-a.ph)||(b.dn-a.dn)||(a.err-b.err)));
 function draw(){const L=rang();$("tT").textContent=FINAL?"Classement final":"Les équipes"+(L.length?" ("+L.length+")":"");
@@ -146,7 +147,10 @@ function draw(){const L=rang();$("tT").textContent=FINAL?"Classement final":"Les
   const txt=fill(b==="trop-tot"?"Trop tôt : "+((p.items.find(y=>y.k===c)||{}).t||""):(p.pieges.find(y=>y.k===b)||{}).t||x);const rep=b==="trop-tot"?"":(p.pieges.find(y=>y.k===b)||{}).rep||"";
   return `<li><span>${esc(txt)}${rep?`<br><small class="m">${esc(rep)}</small>`:""}</span><b>${n} fois</b></li>`}).join("")}
 $("bGo").onclick=()=>{pub({k:"go"});toast("C’est parti ! Les équipes peuvent jouer.")};
-$("bFin").onclick=()=>{FINAL=!FINAL;$("bFin").textContent=FINAL?"Vue en direct":"Classement final";draw()};
+/* points pour le récap de fin de formation : 10 − erreurs (minimum 0), +2 pour l’équipe classée première ayant terminé */
+function noteScore(){const E=window.EQUIPES_FORMATION;if(!E)return;const L=rang(),o={lib:"Du fauteuil au choc",max:12,det:"10 − erreurs, +2 pour la 1re équipe"};let ok=0;
+ ["R","B"].forEach(c=>{const t=L.find(x=>x.c===c);if(!t)return;ok=1;o[c]=Math.max(0,10-t.err)+(L[0]===t&&t.fin?2:0)});if(ok)E.score("equipe",o)}
+$("bFin").onclick=()=>{FINAL=!FINAL;if(FINAL)noteScore();$("bFin").textContent=FINAL?"Vue en direct":"Classement final";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  pub({k:"reset"});SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";FINAL=false;$("bGo").textContent="▶ Lancer la partie";$("bFin").textContent="Classement final";connect();toast("Nouvelle partie : les équipes scannent le nouveau QR code.")};
 /* =================== la bonne séquence, rejouée =================== */
