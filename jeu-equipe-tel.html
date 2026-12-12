@@ -4,42 +4,72 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* téléphone d'une équipe : l'équipe joue le leader et touche ses actions dans l'ordre */
+/* téléphone d'une équipe (13/12/2026) : situation qui évolue + 3 dernières actions en haut, BD au milieu, 8 cartes au plus en bas */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
-main{max-width:640px;margin:0 auto;padding:12px 12px 90px}
-h1{font:800 26px/1.1 Archivo,sans-serif;margin:6px 0 8px}h2{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 8px}
-.card{background:#fff;color:#11202d;border-radius:14px;padding:14px;margin-bottom:10px}
+main{max-width:640px;margin:0 auto;padding:10px 12px 90px}
+h1{font:800 26px/1.1 Archivo,sans-serif;margin:6px 0 8px}h2{font:800 19px/1.2 Archivo,sans-serif;margin:0 0 6px}
+.card{background:#fff;color:#11202d;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 label{display:block;font-weight:700;font-size:15px;margin-bottom:10px}
 input{display:block;width:100%;font:inherit;min-height:50px;border:2px solid #cfdae3;border-radius:10px;padding:8px 10px;margin-top:3px}
 button{font:inherit;font-weight:700;min-height:50px;border-radius:12px;border:2px solid #0e3d61;background:#fff;color:#0e3d61;padding:8px 14px;cursor:pointer;width:100%}
 .pri{background:#0e3d61;color:#fff}.go{background:#1d7a4c;border-color:#1d7a4c;color:#fff}
-.m{color:#4f6070;font-size:15px}.st{font-size:14px;color:#d3e6f3;margin:4px 0 10px}.st.bad{color:#ffd27a}.st.ok{color:#9be3b8}
-.bar{position:sticky;top:0;z-index:3;background:#0e3d61;padding:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700}
-.bar .ph{font-size:14px;color:#bfe0f5}.bar .k{display:flex;gap:10px}.pill{background:#fff;color:#0e3d61;border-radius:99px;padding:2px 10px;font-size:15px}.pill.e{background:#fbe0dd;color:#9b1c14}
-.vit{display:flex;flex-wrap:wrap;gap:4px 12px;background:#0b1c2b;color:#9be3b8;border-radius:10px;padding:8px 10px;font:700 15px ui-monospace,monospace;margin-top:8px}.vit .fv{color:#ff6b6b}
-.acts{display:grid;gap:8px}
-.act{display:block;text-align:left;min-height:56px;font-weight:700;font-size:16px;border:2px solid #cfdae3;color:#11202d;background:#fff;border-radius:12px;padding:10px 12px}
-.act.x{background:#f3d9d6;border-color:#e3a39c;color:#7b1d15;text-decoration:line-through;font-weight:400}
-.act.o{background:#e8f0f6;color:#4f6070;font-weight:400}
-.done{list-style:none;margin:0;padding:0}.done li{font-size:14px;padding:4px 0 4px 22px;border-bottom:1px solid #e1e8ee;position:relative}.done li::before{content:"✓";position:absolute;left:2px;color:#1d7a4c;font-weight:700}
-details summary{cursor:pointer;font-weight:700;padding:6px 0;color:#0e3d61}
-/* fenêtre de retour (BD) */
-#ov{position:fixed;inset:0;z-index:9;background:rgba(5,20,32,.75);display:flex;align-items:flex-end;justify-content:center}
-#ov .sh{background:#fff;color:#11202d;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 18px;border-top:8px solid var(--c,#1d7a4c)}
-#ov h2{color:var(--c)}
-.bd{display:grid;gap:6px;margin:8px 0 12px}
-.bl{border-radius:14px;padding:8px 12px;max-width:92%;font-size:16px;opacity:0;transform:translateY(6px);animation:in .35s forwards}
-.bl b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
-.bl.L{background:#0e3d61;color:#fff;justify-self:start}.bl.eq{background:#e8f0f6;justify-self:end}.bl.D{background:#d9f2e3;justify-self:end}.bl.M,.bl.S{background:#fdeccb;justify-self:end}
-.bl.N{background:none;justify-self:center;font-style:italic;color:#4f6070;text-align:center}
-.bl.X{background:#f5f8fa;justify-self:center;text-align:center;width:60%}.bl.X svg{width:100%;height:auto;display:block}.bl.X i{font:800 18px Archivo,sans-serif;color:#d2302a;font-style:normal}
-@keyframes in{to{opacity:1;transform:none}}
-.why{background:#fbe0dd;color:#7b1d15;border-radius:10px;padding:10px 12px;margin:8px 0 12px}
-.why.o{background:#e8f0f6;color:#0e3d61}
+.m{color:#4f6070;font-size:15px}.st{font-size:14px;color:#d3e6f3;margin:4px 0 8px}.st.bad{color:#ffd27a}.st.ok{color:#9be3b8}
+/* bandeau */
+.bar{position:sticky;top:0;z-index:3;background:#0e3d61;padding:6px 48px 8px 46px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700}
+.bar .ph{font:800 18px Archivo,sans-serif}.bar small{display:block;font-size:13px;color:#bfe0f5;font-weight:400}.bar .k{display:flex;gap:8px}
+.pill{background:#fff;color:#0e3d61;border-radius:99px;padding:3px 11px;font-size:15px;white-space:nowrap}.pill.sc{background:#d9f2e3;color:#14603a}.pill.sc.mid{background:#fff1c9;color:#7a5200}.pill.sc.bas{background:#fbe0dd;color:#9b1c14}
+/* situation */
+.sit h2{color:#0e3d61;display:flex;justify-content:space-between;align-items:baseline}.sit h2 small{font:700 13px "Atkinson Hyperlegible",sans-serif;color:#4f6070}
+.sit p{margin:0}
+.vit{display:flex;flex-wrap:wrap;gap:2px 12px;background:#0b1c2b;color:#9be3b8;border-radius:10px;padding:7px 10px;font:700 15px ui-monospace,monospace;margin-top:8px}.vit .src{width:100%;font:400 12px "Atkinson Hyperlegible",sans-serif;color:#8fb3c9}.vit .fv{color:#ff6b6b}.vit.no{color:#8fb3c9;font-weight:400}
+.chrono{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid #e1e8ee}
+.chrono li{display:flex;gap:8px;align-items:baseline;font-size:15px;padding:5px 0 5px;border-bottom:1px solid #eef2f5;animation:ch .5s}
+.chrono li b{flex:none;min-width:26px;height:22px;border-radius:99px;background:#d9f2e3;color:#14603a;font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
+.chrono li:first-child{font-weight:700}.chrono li:not(:first-child){opacity:.75}
+@keyframes ch{from{background:#fff1c9;transform:translateY(-6px)}to{background:none;transform:none}}
+details.tout summary{cursor:pointer;font-size:14px;color:#0e3d61;font-weight:700;padding:6px 0 0}details.tout ol{margin:4px 0 0;padding-left:22px;font-size:14px;color:#4f6070}
+/* BD */
+.bdw{background:#f5f8fa;border-radius:14px;margin-bottom:10px;position:relative}
+.bd{display:flex;flex-direction:column;gap:6px;max-height:44vh;min-height:120px;overflow:auto;padding:10px;scroll-behavior:smooth}
+.bd.grand{max-height:80vh}
+.bdw .tip{position:absolute;right:10px;bottom:6px;font-size:12px;color:#7a8c9a}
+.bl{border-radius:14px;padding:7px 12px;max-width:90%;font-size:16px;color:#11202d;animation:in .35s}
+.bl b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.bl.L{background:#0e3d61;color:#fff;align-self:flex-start}.bl.eq{background:#e3edf5;align-self:flex-end}.bl.D{background:#d9f2e3;align-self:flex-end}.bl.M,.bl.S{background:#fdeccb;align-self:flex-end}
+.bl.N{background:none;align-self:center;font-style:italic;color:#4f6070;text-align:center}
+.bl.X{background:#fff;align-self:center;text-align:center;width:52%}.bl.X svg{width:100%;height:auto;display:block}.bl.X i{font:800 16px Archivo,sans-serif;color:#d2302a;font-style:normal}.bl.X span{font-size:13px;color:#4f6070}
+.bl.C{align-self:flex-start;background:#fff;border:2px dashed #9aa8b3;color:#11202d}.bl.C.w{border-color:#d2302a}.bl.C.u{border-color:#e09a1a}.bl.C.o{border-color:#2b7bbb}
+.vd{align-self:center;font-weight:700;font-size:14px;border-radius:99px;padding:3px 12px;animation:in .35s}
+.bl.D{align-self:stretch;max-width:100%;background:#111;color:#ffe27a;border:3px solid #ffd21f;text-align:center;font:800 18px/1.25 Archivo,sans-serif;padding:10px}.bl.D b{color:#ffd21f;opacity:1}
+.vd.s{background:#0e3d61;color:#fff;font-size:15px;align-self:stretch;text-align:center;border-radius:10px;padding:8px}
+.vd.w{background:#fbe0dd;color:#9b1c14}.vd.u{background:#fff1c9;color:#7a5200}.vd.o{background:#e3edf5;color:#0e3d61}.vd.t{background:#fff1c9;color:#7a5200}.vd.b{background:#ffe27a;color:#4a3700}
+.bd .doc{align-self:center;animation:in .35s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* cartes */
+.cons{font-size:14px;color:#d3e6f3;margin:0 0 6px}
+.acts{display:grid;gap:7px}
+.act{display:block;text-align:left;min-height:52px;font-weight:700;font-size:16px;border:2px solid #cfdae3;color:#11202d;background:#fff;border-radius:12px;padding:9px 12px}
+.acts.att .act{opacity:.5}
+/* choix du médicament */
+.med h2{color:#0e3d61}.med .opt{display:block;text-align:left;margin-top:8px;font-weight:700;font-size:16px;border-color:#cfdae3;color:#11202d}.med .opt:disabled{background:#fbe0dd;color:#9b1c14;text-decoration:line-through;font-weight:400;border-color:#e3a39c}
+.tzb{margin-top:12px;background:#fff7d6;border-color:#c79a00;color:#5a4300}
+/* niveau réussi */
+.lvl{text-align:center;background:linear-gradient(160deg,#1d7a4c,#0e3d61);color:#fff;border-radius:16px;padding:18px 14px;animation:pop .5s}
+.lvl .big{font:800 30px/1.05 Archivo,sans-serif;letter-spacing:.02em}.lvl .nm{font-size:18px;margin:6px 0 10px;color:#d9f2e3}.lvl .sc{font:800 22px Archivo,sans-serif;color:#ffe27a}
+.lvl .bars{display:flex;justify-content:center;gap:5px;margin:10px 0 14px}.lvl .bars i{width:26px;height:8px;border-radius:4px;background:#ffffff40}.lvl .bars i.on{background:#ffe27a}
+.lvl button{background:#ffe27a;border-color:#ffe27a;color:#0b1c2b;font:800 20px Archivo,sans-serif;min-height:58px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* aide TAZAR */
+#tz{position:fixed;inset:0;z-index:20;background:rgba(5,20,32,.9);display:flex;flex-direction:column;padding:10px}
+#tz .h{display:flex;gap:6px;margin-bottom:8px}#tz .h button{min-height:44px;font-size:15px;width:auto;flex:1}#tz .h button[aria-pressed=true]{background:#ffe27a;border-color:#ffe27a}
+#tz .im{flex:1;overflow:auto;border-radius:10px;background:#fff}#tz img{width:100%;display:block}
 .fin td,.fin th{padding:4px 6px;border-bottom:1px solid #e1e8ee;text-align:left;font-size:15px}
 .cl button{min-height:64px;font:800 19px Archivo,sans-serif;color:#fff;border:3px solid transparent}.cl [data-k=R]{background:#d2302a}.cl [data-k=B]{background:#2b7bbb}.cl button[aria-pressed=true]{border-color:#ffd27a;box-shadow:0 0 0 3px #ffd27a}.cl button:disabled{opacity:.35}.cl small{display:block;font:700 12px "Atkinson Hyperlegible",sans-serif}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.noms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.noms button{width:auto;min-height:40px;font-size:15px;padding:4px 12px}
+.res{font:800 44px Archivo,sans-serif;text-align:center;margin:6px 0}.res.ok{color:#1d7a4c}.res.mid{color:#b37400}.res.bas{color:#b3201a}
+.deb li{margin-bottom:6px;font-size:15px}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 </style></head><body><main>
 <p class="st" id="st"></p>
 <div id="vJ">
@@ -55,69 +85,94 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0;color:#0e3d61}
 <button class="pri" type="submit">Rejoindre la partie</button>
 <p class="m" style="margin-top:8px">Un seul téléphone par équipe. Discutez ensemble avant de toucher une action : chaque erreur compte.</p></form>
 </div>
-<div id="vA" hidden><div class="card"><p style="margin:0 0 4px;color:#1d7a4c;font-weight:700">✓ Équipe inscrite</p><h2 id="aT"></h2><p id="aM">Votre équipe apparaît sur l’écran du formateur. <b>Le jeu démarre quand le formateur touche « ▶ Lancer la partie »</b> sur l’écran projeté.</p><p class="m">Pendant ce temps : qui lit les actions à voix haute ? qui touche l’écran ?</p><button id="aGo" hidden class="go">Commencer sans l’écran du formateur</button><button id="aCh" style="margin-top:8px">Changer de couleur ou de prénoms</button></div></div>
+<div id="vA" hidden><div class="card"><p style="margin:0 0 4px;color:#1d7a4c;font-weight:700">✓ Équipe inscrite</p><h2 id="aT"></h2><p id="aM">Votre équipe apparaît sur l’écran du formateur. <b>Le jeu démarre quand le formateur touche « ▶ Lancer la partie »</b> sur l’écran projeté.</p><p class="m">Pendant ce temps : qui lit les actions à voix haute ? qui touche l’écran ? Le livret TAZAR est-il à portée de main ?</p><button id="aGo" hidden class="go">Commencer sans l’écran du formateur</button><button id="aCh" style="margin-top:8px">Changer de couleur ou de prénoms</button></div></div>
 <div id="vP" hidden>
-<div class="bar"><span><span class="ph" id="bPh"></span><br><span id="bEq"></span></span><span class="k"><span class="pill" id="bT">0:00</span><span class="pill e" id="bE">0 erreur</span></span></div>
-<div class="card"><h2 id="pT"></h2><p id="pS" style="margin:0"></p><div class="vit" id="pV"></div></div>
-<p class="st" style="margin:0 0 8px">Touchez ce que vous faites, dans l’ordre. Si c’est trop tôt, le jeu vous dit quoi faire avant.</p>
-<div class="acts" id="pA"></div>
-<div class="card" style="margin-top:10px"><details><summary>Déjà fait dans cette phase (<span id="pN">0</span>)</summary><ul class="done" id="pD"></ul></details></div>
+<div class="bar"><span><span class="ph" id="bPh"></span><small id="bEq"></small></span><span class="k"><span class="pill" id="bT">0:00</span><span class="pill sc" id="bS">100 %</span></span></div>
+<section class="card sit"><h2><span id="pT"></span><small id="pN"></small></h2><p id="pS"></p><div class="vit" id="pV"></div><ol class="chrono" id="pH"></ol><details class="tout" id="pAll" hidden><summary>Toutes nos actions (<span id="pC">0</span>)</summary><ol id="pL"></ol></details></section>
+<section class="bdw"><div class="bd" id="bd" aria-live="polite"></div><span class="tip">touchez pour avancer</span></section>
+<div id="zone"></div>
 </div>
-<div id="vF" hidden><div class="card"><h2>Bravo, M. K est reparti avec le SAMU !</h2><p id="fR"></p><div id="fE"></div><p class="m">Regardez l’écran : le classement et la bonne séquence y sont présentés.</p></div></div>
+<div id="vF" hidden><div class="card fin"><h2>🏁 M. K est parti avec le SAMU</h2><p id="fR" style="margin:0"></p><p class="res" id="fS"></p><div id="fE"></div><h2 style="margin-top:12px">Pour le débriefing</h2><ul class="deb" id="fD"></ul><p class="m">Regardez l’écran : le classement et la bonne séquence y sont présentés.</p></div></div>
 </main>
-<div id="ov" hidden><div class="sh"><h2 id="oT"></h2><div id="oW"></div><div class="bd" id="oB"></div><button class="pri" id="oC">Continuer</button></div></div>
-<script src="data-equipe.js"></script>
-<script>document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
+<div id="tz" hidden><div class="h"><button data-i="tazar-hyperkaliemie.jpg" aria-pressed="true">Hyperkaliémie</button><button data-i="tazar-acr.jpg" aria-pressed="false">Arrêt cardiaque</button><button id="tzX" class="pri">Fermer</button></div><div class="im"><img id="tzI" src="tazar-hyperkaliemie.jpg" alt="Livret TAZAR"></div></div>
+<script src="data-equipe.js?v=3"></script>
+<script>if(typeof DOC_CSS!=="undefined")document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const P=new URLSearchParams(location.search),SES=(P.get("s")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,6),TOPIC=SES?"eq-dialyse-"+SES.toLowerCase():"";
-const K="eq-tel-"+SES;let S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
-S.id=S.id||Math.random().toString(36).slice(2,10);S.ph=S.ph||0;S.done=S.done||{};S.err=S.err||0;S.errs=S.errs||[];S.tap=S.tap||{};S.ord=S.ord||{};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const K="eq2-tel-"+SES;let S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
+S.id=S.id||Math.random().toString(36).slice(2,10);if(!S.J)S.J=Jeu.neuf(Math.floor(Math.random()*1e6));S.log=S.log||[];
+const J=()=>S.J;
+const save=()=>{S.log=S.log.slice(-60);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const st=(t,c)=>{$("st").textContent=t;$("st").className="st "+(c||"")};
 const pub=o=>TOPIC?fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)}).catch(()=>{}):Promise.resolve();
 const lead=()=>S.l||"Leader",fill=t=>remplit(t,lead(),S.n);
 let goSeen=false,tick=0;
-/* ---------- affichage d'une réplique ---------- */
-function bulles(dia){return (dia||[]).map((d,i)=>{const w=d[0],del=`style="animation-delay:${i*.45}s"`;
- if(w==="X"){const g=DES[d[1]]||["",""];return `<div class="bl X" ${del}><i>${esc(g[0])}</i><svg viewBox="0 0 200 92" aria-hidden="true">${g[1]}</svg><span class="m">${esc(fill(d[2]||""))}</span></div>`}
- if(w==="DOC")return (DOCS[d[1]]||(()=>""))().replace('class="doc',`${del} class="doc`);
- if(w==="N")return `<div class="bl N" ${del}>${esc(fill(d[1]))}</div>`;
- const c=w==="L"?"L":w==="D"?"D":w==="M"?"M":w==="S"?"S":"eq";return `<div class="bl ${c}" ${del}><b>${esc(fill(WHO[w]||""))}</b>${esc(fill(d[1]))}</div>`}).join("")}
-function ouvre(titre,coul,why,dia,suite){$("ov").style.setProperty("--c",coul);$("oT").textContent=titre;$("oW").innerHTML=why||"";$("oB").innerHTML=bulles(dia);$("ov").hidden=false;$("oC").focus();$("oC").onclick=()=>{$("ov").hidden=true;if(suite)suite()}}
 /* ---------- état envoyé à l'écran ---------- */
-const ph=()=>PHASES[S.ph],faits=()=>ph()?S.done[ph().id]||[]:[];
-function envoie(last){pub({k:"st",id:S.id,c:S.c,eq:S.eq,l:S.l,n:S.n,ph:S.ph,dn:faits().length,tot:ph()?ph().items.length:0,err:S.err,errs:S.errs.slice(-60),fin:!!S.fin,last:last||""})}
-/* ---------- une phase ---------- */
-function melange(p){if(S.ord[p.id])return S.ord[p.id];const a=p.items.map(x=>x.k).concat(p.pieges.map(x=>"!"+x.k));for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}S.ord[p.id]=a;save();return a}
-function dessine(){const p=ph();if(!p)return fin();$("vJ").hidden=$("vA").hidden=true;$("vP").hidden=false;
- $("bPh").textContent="Phase "+(S.ph+1)+" / "+PHASES.length;$("bEq").textContent=S.eq;$("bE").textContent=S.err+" erreur"+(S.err>1?"s":"");
- $("pT").textContent=p.titre;$("pS").textContent=fill(p.situation);let v=p.vit;(S.done[p.id]||[]).forEach(k=>{const it=p.items.find(x=>x.k===k);if(it&&it.v)v=it.v});
- $("pV").innerHTML=`<span class="${v.fv?"fv":""}">${esc(v.r)}</span><span>FC ${v.fc||"—"}</span><span>SpO₂ ${v.spo2}</span><span>PA ${v.pa}</span><span>FR ${v.fr}</span>`;
- const F=faits(),T=S.tap[p.id]||{};
- $("pA").innerHTML=melange(p).filter(k=>!F.includes(k)).map(k=>{const pg=k[0]==="!",o=pg?p.pieges.find(x=>"!"+x.k===k):p.items.find(x=>x.k===k);if(!o)return "";const c=pg&&T[o.k]?(o.y==="o"?" o":" x"):"";
-  return `<button class="act${c}" data-k="${esc(k)}"${c?" disabled":""}>${esc(fill(o.t))}</button>`}).join("");
- $("pN").textContent=F.length;$("pD").innerHTML=F.map(k=>`<li>${esc(fill((p.items.find(x=>x.k===k)||{}).t))}</li>`).join("")}
-$("pA").onclick=e=>{const b=e.target.closest("[data-k]");if(!b||b.disabled)return;const p=ph(),k=b.dataset.k,F=faits();
- if(k[0]==="!"){const o=p.pieges.find(x=>"!"+x.k===k);S.tap[p.id]=S.tap[p.id]||{};S.tap[p.id][o.k]=1;
-  if(o.y==="o"){save();envoie("≈ "+fill(o.t));dessine();return ouvre("Possible","#2b7bbb",`<p class="why o">${esc(o.rep)}</p>`,[],null)}
-  S.err++;S.errs.push(p.id+":"+o.k);save();envoie("✗ "+fill(o.t));dessine();
-  return ouvre(o.y==="w"?"À éviter":"Pas maintenant","#d2302a",`<p class="why">${esc(o.rep)}</p>`,[],null)}
- const it=p.items.find(x=>x.k===k),manque=it.after.filter(a=>!F.includes(a));
- if(manque.length){S.err++;S.errs.push(p.id+":trop-tot:"+k);save();envoie("⏱ trop tôt : "+fill(it.t));dessine();
-  const avant=manque.map(a=>"« "+fill((p.items.find(x=>x.k===a)||{}).t)+" »").join(" et ");
-  return ouvre("Trop tôt","#e09a1a",`<p class="why">Avant cette action, il faut d’abord : ${esc(avant)}.</p>`,[],null)}
- F.push(k);S.done[p.id]=F;save();const fini=F.length===p.items.length;envoie("✓ "+fill(it.t));dessine();
- ouvre("✓ "+fill(it.t),"#1d7a4c","",it.dia,fini?()=>finPhase(p):null)};
-function finPhase(p){const der=S.ph===PHASES.length-1;
- ouvre("Phase terminée : "+p.titre,"#1d7a4c",`<p class="why o">${der?"Dernière phase réussie !":"Prochaine phase : <b>"+esc(PHASES[S.ph+1].titre)+"</b>"}</p>`,[],()=>{S.ph++;if(der)S.fin=1;save();envoie(der?"🏁 Terminé":"→ "+(PHASES[S.ph]||{}).titre);scrollTo(0,0);dessine()})}
-function fin(){clearInterval(tick);$("vP").hidden=$("vJ").hidden=$("vA").hidden=true;$("vF").hidden=false;
- const t=S.t0?Math.round((Date.now()-S.t0)/1000):0;$("fR").innerHTML=`<b>${esc(S.eq)}</b> · ${S.err} erreur${S.err>1?"s":""} · environ ${Math.floor(t/60)} min ${String(t%60).padStart(2,"0")} s.`;
- const E=S.errs.map(x=>{const[a,b,c]=x.split(":"),p=PHASES.find(y=>y.id===a);if(!p)return "";if(b==="trop-tot")return "Trop tôt : "+((p.items.find(y=>y.k===c)||{}).t||"");return (p.pieges.find(y=>y.k===b)||{}).t||""}).filter(Boolean);
- $("fE").innerHTML=E.length?`<details open><summary>Vos erreurs (${E.length})</summary><ul class="done">${E.map(x=>`<li style="list-style:none">${esc(x)}</li>`).join("")}</ul></details>`:"<p>Aucune erreur : parfait !</p>"}
+function envoie(last){const j=J();pub({k:"st",id:S.id,c:S.c,eq:S.eq,l:S.l,n:S.n,lv:j.lv,fini:j.fini,fin:j.fin,pts:Jeu.score(j),bon:j.bon.length,seq:j.seq,vit:j.vit,sit:j.sit?fill(j.sit).slice(0,160):"",pen:j.pen.map(p=>p.k).slice(-40),last:last||""})}
+/* ---------- la BD : une file, une bulle après l'autre ; toucher la BD fait venir la suivante ---------- */
+const FILE=[];let pT=0;window.EQ_FILE=()=>FILE.length;
+function el(o){const w=o[0],d=document.createElement("div");
+ if(w==="X"){const g=DES[o[1]]||["",""];d.className="bl X";d.innerHTML=`<i>${esc(g[0])}</i><svg viewBox="0 0 200 92" aria-hidden="true">${g[1]}</svg><span>${esc(fill(o[2]||""))}</span>`;return d}
+ if(w==="DOC"){d.innerHTML=DOCS[o[1]](!(J().wait&&J().wait.doc===o[1]));const x=d.firstChild;x.dataset.live=o[1];return x}
+ if(w==="N"){d.className="bl N";d.textContent=fill(o[1]);return d}
+ if(w==="?"){d.className="bl C "+o[1];d.innerHTML=`<b>Votre choix</b>${esc(fill(o[2]))}`;return d}
+ if(w==="!"){d.className="vd "+o[1];d.textContent=(o[1]==="t"?"⏱ ":o[1]==="w"?"✗ ":o[1]==="u"?"⚠ ":o[1]==="b"?"":"≈ ")+fill(o[2]);return d}
+ d.className="bl "+(["L","D","M","S"].includes(w)?w:"eq");d.innerHTML=`<b>${esc(fill(WHO[w]||""))}</b>${esc(fill(o[1]))}`;return d}
+function joue(out,vite){out.filter(o=>o[0]!=="MED"&&o[0]!=="FIN").forEach(o=>{S.log.push(o);if(vite)ajoute(el(o));else FILE.push(o)});if(!vite&&!pT)pompe()}
+function ajoute(x){const b=$("bd");b.appendChild(x);if(x.classList.contains("doc")){b.classList.add("grand");setTimeout(()=>{x.scrollIntoView({block:"nearest"});b.scrollTop=x.offsetTop-8},60)}else b.scrollTop=b.scrollHeight}
+function pompe(){clearTimeout(pT);pT=0;const o=FILE.shift();if(!o){zone();return}const x=el(o);ajoute(x);
+ const n=String(o[0]==="X"?"xxxxxxxxxxxxxxxxxxxx":o[0]==="DOC"?"x".repeat(60):o[o[0]==="!"||o[0]==="?"?2:1]||"").length;
+ pT=setTimeout(pompe,o[0]==="D"?2800:Math.min(2600,Math.max(650,380+n*22)));zone()}
+$("bd").onclick=e=>{const z=e.target.closest(".z");if(z){clicDoc(z);return}if(FILE.length)pompe()};
+function clicDoc(z){const j=J(),d=z.closest(".doc");if(!j.wait||!j.wait.doc||!d||d.dataset.live!==j.wait.doc)return;const k=z.dataset.z,r=DOCZ[j.wait.doc][k];
+ d.querySelectorAll(`[data-z="${k}"]`).forEach(e=>e.classList.add(r&&r.ok?"bon":"vu"));const doc=j.wait.doc,out=Jeu.clic(j,k);
+ if(!j.wait){const n=document.createElement("div");n.innerHTML=DOCS[doc](true);d.replaceWith(n.firstChild);envoie("🔎 "+(doc==="ecg"?"ECG lu : hyperkaliémie":"i-STAT lu : K⁺ 7,9"))}
+ save();joue(out);dessine()}
+/* ---------- haut de l'écran : niveau, situation, constantes, 3 dernières actions ---------- */
+function dessine(){const j=J();if(j.fin)return fin();$("vJ").hidden=$("vA").hidden=true;$("vP").hidden=false;
+ const n=NIVEAUX[j.lv],sc=Jeu.score(j);$("bPh").textContent="Niveau "+(j.lv+1)+" / "+NIVEAUX.length;$("bEq").textContent=S.eq+" · "+lead();
+ $("bS").textContent=sc+" %"+(j.bon.length?" "+"⭐".repeat(j.bon.length):"");$("bS").className="pill sc"+(sc>=90?"":sc>=70?" mid":" bas");
+ $("pT").textContent=j.fini?"✓ "+n.nom:"Niveau "+(j.lv+1);$("pN").textContent=j.fini?"réussi":"";$("pS").textContent=fill(j.sit||n.sit);
+ const v=j.vit;$("pV").className="vit"+(v?"":" no");
+ $("pV").innerHTML=v?`<span class="src">${esc(v.src)}</span><span class="${v.fv?"fv":""}">${esc(v.r)}</span><span>FC ${esc(v.fc)}</span><span>SpO₂ ${esc(v.spo2)}</span><span>PA ${esc(v.pa)}</span><span>FR ${esc(v.fr)}</span>`:"Constantes : pas encore prises";
+ const H=j.hist,der=H.slice(-3).reverse();
+ const cle=H.length+"|"+j.lv;if($("pH").dataset.k!==cle){$("pH").dataset.k=cle;$("pH").innerHTML=der.map((h,i)=>`<li><b>${H.length-i}</b><span>${esc(fill(h))}</span></li>`).join("")}
+ $("pAll").hidden=H.length<=3;$("pC").textContent=H.length;$("pL").innerHTML=H.map(h=>`<li>${esc(fill(h))}</li>`).join("");zone()}
+/* ---------- bas de l'écran : cartes, choix du médicament, ou niveau réussi ---------- */
+function zone(){const j=J(),Z=$("zone");if(j.fin)return;
+ if(j.fini){if(FILE.length){if(Z.dataset.k!=="w"){Z.dataset.k="w";Z.innerHTML='<p class="cons">…</p>'}return}const n=NIVEAUX[j.lv],sc=Jeu.score(j),der=j.lv===NIVEAUX.length-1;
+  if(Z.dataset.k==="f"+j.lv)return;Z.dataset.k="f"+j.lv;
+  Z.innerHTML=`<div class="lvl"><div class="big">✓ NIVEAU ${j.lv+1} RÉUSSI</div><div class="nm">${esc(n.nom)}</div><div class="sc">${sc} %${j.bon.length?" · "+"⭐".repeat(j.bon.length):""}</div><div class="bars">${NIVEAUX.map((_,i)=>`<i class="${i<=j.lv?"on":""}"></i>`).join("")}</div><button id="zN">${der?"Voir le résultat 🏁":"Niveau suivant ▶"}</button></div>`;
+  setTimeout(()=>Z.scrollIntoView({behavior:"smooth",block:"end"}),80);
+  $("zN").onclick=()=>{const out=Jeu.suivant(j);save();envoie(j.fin?"🏁 Terminé":"▶ Niveau "+(j.lv+1));scrollTo(0,0);Z.dataset.k="";dessine();joue(out)};return}
+ if(j.wait&&j.wait.med){const M=MEDS[j.wait.med],kk="m"+j.wait.med+JSON.stringify(j.medX)+(j.tz[j.wait.med]||0);if(Z.dataset.k===kk)return;Z.dataset.k=kk;
+  Z.innerHTML=`<div class="card med"><h2>💊 ${esc(fill(M.q))}</h2>${M.o.map((o,i)=>`<button class="opt" data-i="${i}"${j.medX[j.wait.med+i]?" disabled":""}>${esc(o.t)}</button>`).join("")}<button class="tzb" id="zT">📖 Aide : livret TAZAR${j.tz[j.wait.med]?" (ouvert)":" · sans aide = ⭐ + 5 %"}</button></div>`;
+  Z.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=M.o[+b.dataset.i],b0=j.bon.length,out=Jeu.choix(j,+b.dataset.i);save();envoie((o.ok?"💊 ":"✗ ")+o.t+(j.bon.length>b0?" ⭐":""));Z.dataset.k="";dessine();joue(out)});
+  $("zT").onclick=()=>{Jeu.tazar(j);save();envoie("📖 Ouvre le livret TAZAR");tzOuvre();Z.dataset.k="";zone()};return}
+ $("bd").classList.toggle("grand",!!(j.wait&&j.wait.doc));
+ if(j.wait&&j.wait.doc){if(Z.dataset.k==="d")return;Z.dataset.k="d";Z.innerHTML=`<p class="cons" style="color:#ffe27a;font-weight:700">👆 Lisez le document dans la BD et touchez ce qui pose problème.</p>`;return}
+ const C=Jeu.cartes(j),kc="c"+C.join(",");if(Z.dataset.k===kc)return;Z.dataset.k=kc;
+ const ana=(j.done.includes("rdsa")&&!j.done.includes("choc"))||(j.done.includes("rdsa2")&&!j.done.includes("choc2"));
+ Z.innerHTML=`<p class="cons"${ana?' style="color:#ffe27a;font-weight:700"':""}>${ana?"⚡ Le DSA analyse : tout s’arrête. Que dites-vous ?":"Que faites-vous ? Si c’est trop tôt, le jeu vous dit quoi faire avant."}</p><div class="acts">${C.map(k=>`<button class="act" data-k="${esc(k)}">${esc(fill(Jeu.libelle(j,k)))}</button>`).join("")}</div>`;
+ Z.querySelectorAll(".act").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=fill(Jeu.libelle(j,k)),h=j.hist.length,p=j.pen.length,out=Jeu.tap(j,k);if(!out.length)return;
+  const med=out.some(o=>o[0]==="MED"),tot=out.some(o=>o[0]==="!"&&o[1]==="t");
+  save();envoie(k[0]==="!"?(j.pen.length>p?"✗ ":"≈ ")+t:med?"💊 "+t+"…":tot?"⏱ trop tôt : "+t:(j.pen.length>p?"✗ ":"✓ ")+t);
+  if(med)scrollTo({top:document.body.scrollHeight,behavior:"smooth"});dessine();joue(out)})}
+/* ---------- aide TAZAR ---------- */
+function tzOuvre(){$("tz").hidden=false}
+$("tzX").onclick=()=>{$("tz").hidden=true};
+$("tz").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{$("tzI").src=b.dataset.i;$("tz").querySelectorAll("[data-i]").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+/* ---------- fin ---------- */
+function fin(){clearInterval(tick);$("vP").hidden=$("vJ").hidden=$("vA").hidden=true;$("vF").hidden=false;const j=J(),sc=Jeu.score(j);
+ const t=S.t0?Math.round(((S.tf||Date.now())-S.t0)/1000):0;$("fR").innerHTML=`<b>${esc(S.eq)}</b> · leader : ${esc(lead())} · environ ${Math.floor(t/60)} min ${String(t%60).padStart(2,"0")} s`;
+ $("fS").textContent=sc+" %"+(j.bon.length?" "+"⭐".repeat(j.bon.length):"");$("fS").className="res "+(sc>=90?"ok":sc>=70?"mid":"bas");
+ $("fE").innerHTML=j.pen.length?`<details open><summary><b>À revoir (${j.pen.length})</b></summary><table>${j.pen.map(p=>`<tr><td>${esc(fill(p.t))}</td><td>− ${p.p} %</td></tr>`).join("")}</table></details>`:"<p><b>Aucune erreur : parfait !</b></p>";
+ $("fD").innerHTML=DEBRIEF.map(d=>`<li>${esc(d)}</li>`).join("")}
 /* ---------- chronomètre ---------- */
-function demarre(){if(!S.t0){S.t0=Date.now();save()}clearInterval(tick);tick=setInterval(()=>{const t=Math.round((Date.now()-S.t0)/1000);$("bT").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0")},1000);envoie("▶ départ");dessine()}
+function demarre(){if(!S.t0){S.t0=Date.now();save()}clearInterval(tick);tick=setInterval(()=>{const t=Math.round((Date.now()-S.t0)/1000);$("bT").textContent=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");if(J().fin&&!S.tf){S.tf=Date.now();save()}},1000);
+ dessine();$("bd").innerHTML="";if(S.log.length)joue(S.log.splice(0),true);else{const n=NIVEAUX[0];joue([["N",n.sit]])}envoie("▶ départ")}
 /* ---------- rejoindre ---------- */
 function attente(){$("vJ").hidden=true;$("vA").hidden=false;$("aT").textContent=S.eq+" · leader : "+S.l;if(goSeen||S.t0)demarre()}
 $("fj").onsubmit=e=>{e.preventDefault();const q=$("je").value.trim().slice(0,20),l=$("jl").value.trim().slice(0,20);S.n={};["I2","I3","A1","A2"].forEach(k=>{const v=$("j"+k).value.trim().slice(0,20);if(v)S.n[k]=v});if(!q||!l){st(q?"⚠ Entrez le prénom du leader.":"⚠ Touchez d’abord votre couleur : rouge ou bleue.","bad");scrollTo(0,0);if(q)$("jl").focus();return}S.eq=q;S.l=l;save();teinte();pub({k:"hi",id:S.id,c:S.c,eq:q,l,n:S.n});attente()};
@@ -131,7 +186,7 @@ function coul(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset
 function teinte(){if(COUL[S.c])document.body.style.borderTop="10px solid "+COUL[S.c][1]}
 $("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;$("je").value=COUL[S.c][0];coul()};
 if(S.c&&S.eq)$("je").value=S.eq;coul();teinte();
-if(!TOPIC){st("Scannez le QR code affiché par le formateur.","bad")}
+if(!TOPIC){st("Scannez le QR code affiché par le formateur.","bad");$("aGo").hidden=false}
 else{try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let op=false;
  setTimeout(()=>{if(!op){st("Pas de connexion avec l’écran du formateur (réseau ?). Vous pourrez jouer quand même.","bad");$("aGo").hidden=false}},8000);
  es.onopen=()=>{op=true;st("Connecté à l’écran du formateur ✓","ok");if(S.eq){pub({k:"hi",id:S.id,c:S.c,eq:S.eq,l:S.l,n:S.n});if(S.t0)envoie("")}};
@@ -139,11 +194,11 @@ else{try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let
   if((m.k==="hi"||m.k==="st")&&(m.c==="R"||m.c==="B")&&typeof m.id==="string"){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.c]=m.id;coul()}
   if(m.k==="go"){goSeen=true;if(S.eq&&!S.t0&&!$("vA").hidden)demarre()}
   if(m.k==="fin"){es.close();if(window.TERMINER)TERMINER.merci();return}
-  if(m.k==="reset"){es.close();try{localStorage.removeItem(K)}catch(x){}document.querySelector("main").innerHTML='<div class="card"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>';$("ov").hidden=true}}}
+  if(m.k==="reset"){es.close();try{localStorage.removeItem(K)}catch(x){}document.querySelector("main").innerHTML='<div class="card"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>';$("tz").hidden=true}}}
  catch(e){$("aGo").hidden=false}}
 /* bouton « Terminer et fermer » (terminer.js) : dernier envoi de l'état de l'équipe */
 window.TERMINER_AVANT=()=>{if(S.eq&&S.t0)envoie("")};
-if(S.fin)fin();else if(S.t0&&S.eq)demarre();else if(S.eq)attente();
+if(J().fin)fin();else if(S.t0&&S.eq)demarre();else if(S.eq)attente();
 }
 </script><script src="terminer.js?v=1" data-role="tel"></script><script src="commun.js?v=3"></script>
 </body></html>
