@@ -3,7 +3,7 @@
    CARTES : t = texte de la carte, d = petite précision.
      non = explication si la carte est posée sous un choc où elle n'a rien à faire (−1 point)
      bof = { choc: explication } : pas sur la diapo mais pas faux non plus (0 point)
-   Score : +1 par bonne carte, −1 par carte fausse, 0 si « bof ». Maximum = 19, + 1 point de vitesse (écran, à la révélation finale) pour l’équipe qui termine la première. */
+   Score : +1 par bonne carte, −1 par carte fausse, 0 si « bof ». Maximum = 18, + 1 point de vitesse (écran, à la révélation finale) pour l’équipe qui termine la première. */
 window.CHOCS=[
  {id:"hyp",t:"Choc hypovolémique",s:"hémorragique",ic:"🩸",
   ok:["remp","transf","hemo","nora","o2"],
@@ -12,15 +12,15 @@ window.CHOCS=[
   ok:["remp","foyer","atb","nora","o2"],
   piste:"Une infection et des vaisseaux trop dilatés (RVS ↓) : trouver la cause, la traiter, resserrer les vaisseaux."},
  {id:"car",t:"Choc cardiogénique",s:"la pompe",ic:"🫀",
-  ok:["dobu","spec","prud","nora","o2"],
-  piste:"Le cœur pompe mal : le renforcer, traiter ce qui l’a abîmé, et ne pas le noyer."},
+  ok:["dobu","spec","nora","o2"],
+  piste:"Le cœur pompe mal : le renforcer, et traiter ce qui l’a abîmé."},
  {id:"ana",t:"Choc anaphylactique",s:"allergie",ic:"🐝",
   ok:["remp","allerg","adre","o2"],
   piste:"Une allergie grave : supprimer la cause, et donner le médicament qui sauve."}
 ];
 window.CARTES=[
  {id:"remp",t:"Remplissage",d:"NaCl 0,9 % ou soluté on-line",
-  non:"Le cœur est en panne : trop remplir peut provoquer un OAP. Sur la diapo : « prudence sur le remplissage »."},
+  non:"Les cartes attendues sont les traitements de référence en première intention : dans le choc cardiogénique, le remplissage n’en fait pas partie. Le cœur est en panne, trop remplir peut provoquer un OAP."},
  {id:"transf",t:"Transfusion",d:"culots globulaires",
   non:"La transfusion remplace le sang perdu : elle est pour le choc hémorragique."},
  {id:"hemo",t:"Contrôle de l’hémorragie",d:"compression, restitution",
@@ -37,8 +37,6 @@ window.CARTES=[
   bof:{sep:"Parfois ajoutée en réanimation si le cœur faiblit aussi, mais elle n’est pas sur la diapo pour le choc septique."}},
  {id:"spec",t:"Coronarographie",d:"déboucher l’artère du cœur",
   non:"La coronarographie traite la cause du choc cardiogénique quand c’est un infarctus : on débouche l’artère coronaire."},
- {id:"prud",t:"Prudence sur le remplissage",d:"ne pas noyer le cœur",
-  non:"Ici il faut au contraire remplir : le problème n’est pas le cœur."},
  {id:"allerg",t:"Arrêt de l’allergène",d:"en dialyse : stop dialyse sans restituer",
   non:"Seulement si une allergie est en cause : c’est le choc anaphylactique."},
  {id:"adre",t:"Adrénaline",d:"Anapen 300 µg IM",
