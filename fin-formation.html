@@ -41,6 +41,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
 :focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.chk label{display:flex;align-items:center;gap:8px;font-weight:700;margin:0;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:4px 10px;cursor:pointer}.chk input{width:22px;height:22px;margin:0;flex:none}
+.sl{margin-top:10px}.sl h3{margin:0 0 4px;font-size:15px}.sl .chk label{flex-wrap:wrap;row-gap:0;padding:6px 10px}.sl .chk label span{flex:1;min-width:0}.sl .chk a{display:block;width:100%;padding-left:30px;font-weight:400;font-size:13px;color:var(--B);word-break:break-all;text-decoration:underline}.sl.off{opacity:.45}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style></head><body><main>
 <div class="top"><h1>Fin de formation : le récapitulatif</h1><a class="back" href="formateur.html">← Espace formateur</a></div>
@@ -91,6 +92,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <section style="--c:#0e3d61"><h2>6 · Ce qu’on partage</h2>
 <p class="m">Décochez ce que vous ne voulez pas mettre dans le mail, le PDF et la page HTML.</p>
 <div class="chk" id="pa"></div>
+<div class="sl" id="psl"><h3>Les supports, un par un</h3><p class="m">Touchez le lien pour vérifier le support. Décochez ceux à ne pas envoyer. La liste vient de la section 5.</p><div class="chk" id="ps"></div></div>
 </section>
 
 <section style="--c:#0e3d61"><h2>7 · Le message</h2>
@@ -175,8 +177,14 @@ $("kb").addEventListener("input",()=>{S.kbn=$("kb").value;kahoot();tableau();gar
 /* ---------- ce qu'on partage (tout coché au départ) ---------- */
 const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["kah","Le gagnant du Kahoot"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
 const on=k=>!S.part||S.part[k]!==false;
-function partage(){$("pa").innerHTML=PART.map(([k,l])=>`<label><input type="checkbox" data-p="${k}" ${on(k)?"checked":""}>${esc(l)}</label>`).join("")}
-$("pa").addEventListener("change",e=>{const k=e.target.dataset.p;if(!k)return;S.part=S.part||{};S.part[k]=e.target.checked;garde();apercu()});
+function partage(){$("pa").innerHTML=PART.map(([k,l])=>`<label><input type="checkbox" data-p="${k}" ${on(k)?"checked":""}>${esc(l)}</label>`).join("");supListe()}
+/* un support = une case, avec son lien (13/12/2026) */
+const hote=u=>{try{const h=new URL(u).hostname.replace(/^www\./,"");return /github\.io$/.test(h)?"site de la formation":h}catch(e){return u}};
+function supListe(){const l=supTous(),vu=$("vu").value.trim();$("psl").classList.toggle("off",!on("sup"));
+ $("ps").innerHTML=(l.length?l.map(([a,u])=>`<label><input type="checkbox" data-u="${esc(u)}" ${supOn(u)?"checked":""} ${on("sup")?"":"disabled"}><span>${esc(a)}</span><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Ouvrir ↗ · ${esc(hote(u))}</a></label>`).join(""):`<p class="m">Aucun support avec une adresse en https:// dans la section 5.</p>`)+
+ (/^https?:\/\//.test(vu)?`<label><input type="checkbox" data-p="vid" ${on("vid")?"checked":""}><span>▶ ${esc($("vt").value.trim()||"La vidéo")}</span><a href="${esc(vu)}" target="_blank" rel="noopener" title="${esc(vu)}">Ouvrir ↗ · ${esc(hote(vu))}</a></label>`:"")}
+$("ps").addEventListener("change",e=>{const u=e.target.dataset.u,k=e.target.dataset.p;if(u){S.supX=S.supX||{};if(e.target.checked)delete S.supX[u];else S.supX[u]=true}else if(k){S.part=S.part||{};S.part[k]=e.target.checked;partage()}else return;garde();apercu()});
+$("pa").addEventListener("change",e=>{const k=e.target.dataset.p;if(!k)return;S.part=S.part||{};S.part[k]=e.target.checked;supListe();garde();apercu()});
 
 /* ---------- questions ---------- */
 function qas(){$("qa").innerHTML=S.qa.map((q,i)=>`<div class="qa" data-i="${i}"><button class="x" data-x="${i}" aria-label="Retirer">✕</button><label>Question<input data-f="q" value="${esc(q.q)}"></label><label>Réponse<textarea data-f="r" rows="3">${esc(q.r)}</textarea></label></div>`).join("")||`<p class="m">Aucune pour l’instant.</p>`}
@@ -185,9 +193,9 @@ $("qa").addEventListener("input",e=>{const d=e.target.closest(".qa");if(!d)retur
 $("qa").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;S.qa.splice(+x.dataset.x,1);qas();garde();apercu()});
 
 /* ---------- champs simples ---------- */
-[["fo","fo"],["li","li"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();garde();apercu()}));
+[["fo","fo"],["li","li"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();garde();apercu()}));
 ["mc","mf"].forEach(id=>$(id).addEventListener("input",()=>{garde();apercu()}));
-$("sud").onclick=()=>{$("su").value=S.su=supDefaut(F&&F.m);garde();apercu()};
+$("sud").onclick=()=>{$("su").value=S.su=supDefaut(F&&F.m);supListe();garde();apercu()};
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||"";
 function video(){const id=ytId($("vu").value);$("vv").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc($("vt").value)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`:`<p class="m" style="color:#fff;padding:12px">Adresse YouTube non reconnue.</p>`}
 
@@ -196,7 +204,8 @@ $("pf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image()
  $("ph").innerHTML=`<img src="${PHOTO}" alt="Photo de groupe"><button id="phx" style="margin-top:6px">Retirer la photo</button>`;$("phx").onclick=()=>{PHOTO="";$("ph").innerHTML="";$("pf").value="";apercu()};apercu()};im.src=URL.createObjectURL(f)};
 
 /* ---------- le mail ---------- */
-const sup=()=>$("su").value.split("\n").map(l=>{const i=l.lastIndexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l.trim(),l.trim()]}).filter(x=>/^https?:\/\//.test(x[1]));
+const supTous=()=>$("su").value.split("\n").map(l=>{const i=l.lastIndexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l.trim(),l.trim()]}).filter(x=>/^https?:\/\//.test(x[1]));
+const supOn=u=>!(S.supX&&S.supX[u]),sup=()=>supTous().filter(x=>supOn(x[1]));
 const noms=e=>$(e).value.split(",").map(s=>s.trim()).filter(Boolean);
 const lignesScores=()=>on("sc")?JEUX.filter(([k])=>S.sc[k].on&&!(String(S.sc[k].R)===""&&String(S.sc[k].B)==="")).map(([k,l])=>{const x=S.sc[k];return {l:k==="autre"&&x.d?x.d:l,R:num(x.R),B:num(x.B)}}):[];
 /* ce qui part dans le mail, le PDF et la page, selon les cases cochées */
