@@ -8,6 +8,8 @@
    Pour une nouvelle page : <script src="commun.js?v=2"></script> juste avant </body>. */
 (function () {
   var d = document, el = d.documentElement;
+  /* dossier de ce fichier : le logo est à côté (marche aussi depuis les sites jeux-istat et Simu-im60) */
+  var ici = (d.currentScript && d.currentScript.src) ? d.currentScript.src.replace(/[^\/]*$/, "") : "";
 
   /* ---------- tracé ECG (même dessin que le bandeau des quiz) ---------- */
   function trace() {
@@ -75,7 +77,7 @@
 
     /* logo ATIR : en haut à droite, partout (pastille blanche, ne capte pas les clics) */
     var lg = d.createElement("img");
-    lg.id = "logoAtir"; lg.src = "logo-atir.png"; lg.alt = "ATIR";
+    lg.id = "logoAtir"; lg.src = ici + "logo-atir.png"; lg.alt = "ATIR";
     d.body.appendChild(lg);
 
     /* bouton plein écran */
@@ -126,5 +128,26 @@
     degager();
     setInterval(degager, 1200); /* les pages changent d'écran sans recharger (quiz, jeux) */
   }
-  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", poser); else poser();
+  /* option : <body data-ajuste="1280x800"> = page dessinée pour un écran 1280 × 800 ;
+     sur un écran plus grand, son contenu est agrandi (mêmes proportions) pour remplir l'écran.
+     Le bouton, le logo, le bandeau ECG et les fenêtres fixes (dialogues) gardent leur taille. */
+  function ajuster() {
+    var a = d.body && d.body.getAttribute("data-ajuste");
+    if (!a) return;
+    var m = a.split("x"), w = +m[0] || 1280, h = +m[1] || 800;
+    var z = Math.min(innerWidth / w, innerHeight / h);
+    z = z > 1.04 ? Math.min(z, 2.2) : 1;
+    var k = d.body.children;
+    for (var i = 0; i < k.length; i++) {
+      var e = k[i];
+      if (e.id === "bFs" || e.id === "logoAtir" || e.id === "fondEcg" || /^(SCRIPT|STYLE|TEMPLATE)$/.test(e.tagName)) continue;
+      if (getComputedStyle(e).position === "fixed") continue;
+      e.style.zoom = z === 1 ? "" : String(Math.round(z * 100) / 100);
+    }
+  }
+  var ta;
+  addEventListener("resize", function () { clearTimeout(ta); ta = setTimeout(ajuster, 150); });
+  addEventListener("load", ajuster);
+
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", function () { poser(); ajuster(); }); else { poser(); ajuster(); }
 })();
