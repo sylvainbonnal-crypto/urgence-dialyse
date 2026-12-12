@@ -97,7 +97,7 @@ body.fs .back,body.fs .sub{display:none}
 .top{padding:0 52px;flex-wrap:nowrap;align-items:center}.top>div:first-child{flex:1}.ctl{flex:none;justify-content:flex-end;max-width:62%}
 a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 0 52px}.top h1{white-space:normal}.ctl{max-width:none;flex:1 1 100%;justify-content:flex-start}}.top h1{white-space:nowrap;font-size:clamp(22px,min(4.2vh,2.7vw),46px)!important}body.fs .top{margin-top:0}body.fs h1{font-size:clamp(22px,3.4vh,40px)}
 /* 13/12 · QR code en grand tant que les équipes ne sont pas faites ; la case d'une équipe grandit quand elle rejoint ; toucher une case pour l'agrandir */
-@media(min-width:1001px){
+@media(min-width:700px){
  #live .teams{transition:grid-template-columns .6s ease}
  #teams.e0{grid-template-columns:minmax(0,2.6fr) minmax(0,.75fr) minmax(0,.75fr)}
  #teams.e1R{grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) minmax(0,.7fr)}
@@ -114,6 +114,18 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 }
 .jq,.team{cursor:pointer}.team .h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jq .ag{font-size:clamp(12px,1.5vh,16px);color:var(--mut);margin:0}
+/* 13/12 (2) · QR caché une fois la partie lancée (bouton QR à côté du plein écran) ; les 4 chocs en 4 blocs carrés dans chaque équipe */
+#teams.qH{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}#teams.qH .jq{display:none}
+@media(max-width:699px){#teams.qH{grid-template-columns:1fr!important}}
+.top{padding-left:108px!important}a.back{margin-left:108px}
+#live .mrs{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:clamp(6px,1.2vh,14px);flex:1}
+#live .mrs .mr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4vh;background:#f1f5f8;border-radius:14px;padding:1vh .6vw;text-align:center;min-height:0;overflow:hidden}
+#live .mrs .mr .ic{font-size:clamp(20px,4.6vh,54px);line-height:1}
+#live .mrs .mr .nm{font-weight:700;font-size:clamp(13px,2.2vh,26px)!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#live .mrs .mr i{font:800 clamp(22px,5vh,60px)/1 Archivo,sans-serif!important;color:var(--c)}
+#live .mrs .mr .bar{width:100%;grid-column:auto}
+#teams.e0 .mrs .mr .nm,#teams.fQ .mrs .mr .nm,#teams.e1R [data-e=B] .mr .nm,#teams.e1B [data-e=R] .mr .nm{font-size:clamp(11px,1.6vh,18px)!important}
+#teams.e0 .mrs .mr i,#teams.fQ .mrs .mr i{font-size:clamp(18px,3.4vh,40px)!important}
 </style></head><body><main>
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
 <div class="top"><div><h1>Quel traitement pour quel choc ?</h1><p class="sub">Jeu à deux équipes · un téléphone par équipe · un formateur avec chaque équipe pour l’aider à réfléchir</p></div>
@@ -135,7 +147,7 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 </script>
 <script src="qr.js"></script>
 <script src="data-chocs.js"></script>
-<script src="equipes.js?v=1"></script>
+<script src="equipes.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -150,7 +162,8 @@ const url=()=>{const h=noms(),q=EQ?EQ.hashEquipes():"";return new URL("jeu-chocs
 const vide=()=>({P:Object.fromEntries(CHOCS.map(c=>[c.id,[]])),fin:0,tf:0,on:0,id:"",noms:[]});
 let FOCUS="";
 /* taille des cases : 0 équipe → grand QR ; 1 équipe → sa case grandit ; 2 équipes → petit QR. FOCUS = case agrandie à la main */
-function taille(){const n=(T.R.on?1:0)+(T.B.on?1:0),k=FOCUS?"f"+FOCUS:n===0?"e0":n===1?"e1"+(T.R.on?"R":"B"):"e2",q=FOCUS==="Q"||(!FOCUS&&n===0)?"qG":(!FOCUS&&n===1)?"qM":"qP";$("teams").className="teams "+k+" "+q}
+let QRV=null;
+function taille(){const vis=QRV!==null?QRV:!GO;if(EQ)EQ.etatBoutonQR(vis);if(!vis){$("teams").className="teams qH";return}const n=(T.R.on?1:0)+(T.B.on?1:0),k=FOCUS?"f"+FOCUS:n===0?"e0":n===1?"e1"+(T.R.on?"R":"B"):"e2",q=FOCUS==="Q"||(!FOCUS&&n===0)?"qG":(!FOCUS&&n===1)?"qM":"qP";$("teams").className="teams "+k+" "+q}
 let T={R:vide(),B:vide()},GO=0,REV=0,VUE="live",es=null,opened=false,errT=0,ecart=0;
 const mmss=s=>Math.floor(s/60)+" min "+String(s%60).padStart(2,"0");
 const nb=t=>CHOCS.reduce((a,c)=>a+t.P[c.id].length,0);
@@ -159,7 +172,7 @@ const nb=t=>CHOCS.reduce((a,c)=>a+t.P[c.id].length,0);
 function teams(){taille();$("teams").innerHTML=`<div class="jq" data-e="Q" title="Toucher pour agrandir ou réduire">${makeQR(url(),400)}<b>${SES}</b><ol><li>Un téléphone par équipe : <b>scannez</b></li><li>Touchez votre <b>couleur</b></li><li>Touchez vos <b>prénoms</b></li></ol><p class="ag">${FOCUS==="Q"?"toucher pour réduire":"toucher pour agrandir"}</p></div>`+["R","B"].map(e=>{const q=EQUIPES[e],t=T[e],n=nb(t);
  const s=t.fin?`✓ a fini${GO&&t.tf?" en "+mmss(Math.max(0,Math.round(t.tf-GO))):""}`:t.on?(GO?`en train de réfléchir… ${n} carte${n>1?"s":""} posée${n>1?"s":""}`:"connectée · prête"):"en attente : une équipe doit choisir cette couleur";
  return `<div class="team" data-e="${e}" title="Toucher pour agrandir ou réduire" style="--c:${q.c}"><div class="h"><b>${q.n}</b><span>${t.on?"● connectée":"○"}</span></div><div class="bd">
- <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p><div class="mrs">${CHOCS.map(c=>{const k=t.P[c.id].length,tc=c.t.replace(/^Choc /,"");return `<div class="mr"><span>${c.ic} ${esc(tc[0].toUpperCase()+tc.slice(1))}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}</div><p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
+ <div class="mb"><p class="who${t.noms.length?"":" v"}">${t.noms.length?"👥 "+esc(t.noms.join(", ")):"Personne pour l’instant"}</p><div class="mrs">${CHOCS.map(c=>{const k=t.P[c.id].length,tc=c.t.replace(/^Choc /,"");return `<div class="mr"><span class="ic">${c.ic}</span><span class="nm">${esc(tc[0].toUpperCase()+tc.slice(1))}</span><i>${k}</i><div class="bar"><u style="width:${Math.min(100,k/6*100)}%"></u></div></div>`}).join("")}</div><p class="stt${t.fin?" f":""}">${s}</p></div></div></div>`}).join("")}
 
 /* ---------- vue correction (diapo 13) ---------- */
 const temps=e=>T[e].fin&&T[e].tf?T[e].tf-(GO||0):Infinity;
@@ -197,7 +210,7 @@ function msg(m,ts){
   if(m.fin){if(!t.fin)t.tf=ts;t.fin=1}else{t.fin=0;t.tf=0}}}
  draw()}
 window.JC_msg=msg;
-function connect(){if(es)es.close();T={R:vide(),B:vide()};GO=0;REV=0;VUE="live";opened=false;draw();
+function connect(){if(es)es.close();T={R:vide(),B:vide()};GO=0;QRV=null;REV=0;VUE="live";opened=false;draw();
  $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi. Les téléphones peuvent jouer seuls et voir leur correction.";$("vS").className="vs bad"}},8000);
  try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){return}
  es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● écran connecté";$("vS").className="vs ok"};
@@ -210,6 +223,7 @@ $("teams").addEventListener("click",e=>{const c=e.target.closest("[data-e]");if(
 $("bVue").onclick=()=>{VUE=VUE==="live"?"rev":"live";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  pub({k:"reset"});SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : chaque équipe scanne son nouveau QR code.")};
+if(EQ)EQ.boutonQR(()=>{const vis=QRV!==null?QRV:!GO;QRV=!vis;if(!vis)FOCUS="";draw()});
 connect();
 }
 </script>

@@ -204,7 +204,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .fml a[aria-current=page]{background:#fff;color:#13212c}
 </style>
 <style>/* 12/12 · barre du haut entre le bouton ⛶ (à gauche) et le logo (à droite) */
-main.app>nav.bar{padding-left:52px;padding-right:52px}@media(max-width:1400px){main.app>nav.bar{gap:6px}main.app>nav.bar button,main.app>nav.bar select{font-size:14px;padding-left:10px;padding-right:10px}}</style>
+main.app>nav.bar{padding-left:108px;padding-right:52px}@media(max-width:1400px){main.app>nav.bar{gap:6px}main.app>nav.bar button,main.app>nav.bar select{font-size:14px;padding-left:10px;padding-right:10px}}</style>
 <style>/* 13/12 · même habillage que les autres jeux (fond bleu nuit, cartes blanches, boutons jaunes), QR code adaptatif, équipes rouge / bleue, barre du temps sous l'équation */
 :root,:root[data-theme]{color-scheme:light}
 body{background:#0e3d61}
@@ -224,6 +224,7 @@ body{background:#0e3d61}
 .eqb u::after{content:"";position:absolute;right:-2px;top:50%;width:clamp(14px,2.2vh,22px);height:clamp(14px,2.2vh,22px);transform:translateY(-50%);border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd27a}
 .eqtl .m{grid-column:1/4;text-align:center;min-height:1.3em;color:#ffd27a;font-size:clamp(14px,2vh,19px)}
 .eqtl.re .m{animation:re 1.6s ease-out}@keyframes re{0%{transform:scale(1.25);color:#fff}}
+body.qrH .qrc{display:none!important}
 /* équipes */
 .eqs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
 .eqs span{flex:1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-radius:12px;padding:6px 12px;color:#fff;background:var(--c);font-weight:700}
@@ -339,7 +340,7 @@ function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:
 </script>
 <script src="data-rvs.js"></script>
 <script src="relais-im60.js"></script>
-<script src="equipes.js?v=1"></script>
+<script src="equipes.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -474,7 +475,10 @@ function checkAll(){if(!view||solved||!people.size)return;for(const p of people.
 /* équipes : 1 point par équation résolue par un membre de l’équipe */
 function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of people.values())if(o[p.e]){o[p.e].n++;for(const v of p.c.values())if(v===true)o[p.e].s++}return o}
 let QRF="",qrK="";
-function qrEtat(){const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
+let QRV=null;
+/* QR caché une fois le jeu lancé (cas 2 ou première réponse) ; bouton QR à côté du plein écran */
+function qrVisible(){if(QRV!==null)return QRV;const lance=(view&&CASES.indexOf(view)>0)||[...people.values()].some(p=>p.c.size);return !lance}
+function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qrH");return}document.body.classList.remove("qrH");const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
  const auto=nT===0?"G":nT===1||(att&&people.size<att)?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
  $("#qag").textContent=k==="P"?"toucher pour agrandir":"toucher pour réduire";const sz=k==="P"?190:500,u=gameUrl();if(qrK!==sz+u){qrK=sz+u;$("#qr").innerHTML=makeQR(u,sz)}}
 function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
@@ -491,13 +495,14 @@ function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
 $("#qg2").onclick=bigQR;
+if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 $(".qrc").addEventListener("click",()=>{const cur=document.body.classList.contains("qrP")?"P":"G";QRF=cur==="P"?"G":"P";qrEtat()});
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
 let armed=0;const RS="↺ Réinitialiser le jeu";
 $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirmer ?";b.classList.add("arm");setTimeout(()=>{armed=0;b.textContent=RS;b.classList.remove("arm")},4000);return}
  armed=0;b.textContent=RS;b.classList.remove("arm");
- pub({k:"reset"}); /* les téléphones de l'ancienne session affichent « rescannez » */
+ QRV=null;pub({k:"reset"}); /* les téléphones de l'ancienne session affichent « rescannez » */
  SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();open(CASES[0].id);bigQR()};
 
 /* menu */

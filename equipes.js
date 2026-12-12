@@ -12,20 +12,32 @@ function rd(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e)
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var bas=function(s){return String(s||"").trim().toLowerCase()};
 /* formation du jour : celle choisie dans l'espace formateur / la session du jour */
+function jour(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function fid(){try{var D=JSON.parse(localStorage.getItem("atir-equipe")||"null");if(D&&D.cur&&D.l&&D.l.some(function(f){return f.id===D.cur}))return D.cur}catch(e){}
- return "jour-"+new Date().toISOString().slice(0,10)}
+ return "jour-"+jour()}
 function formation(id){try{var D=JSON.parse(localStorage.getItem("atir-equipe")||"null");return D&&D.l?D.l.find(function(f){return f.id===(id||fid())})||null:null}catch(e){return null}}
 function equipes(f){var A=rd(KE)[f||fid()]||{};return {R:(A.R||[]).slice(),B:(A.B||[]).slice()}}
 function propres(l){var v=[];(l||[]).forEach(function(s){s=String(s||"").trim().slice(0,20);if(s&&!v.some(function(x){return bas(x)===bas(s)}))v.push(s)});return v}
 /* toute l'équipe d'un coup (jeux à un téléphone par équipe) */
-function setEquipe(e,noms,f){if(e!=="R"&&e!=="B")return;var n=propres(noms);if(!n.length)return;var A=rd(KE),id=f||fid(),x=A[id]||{R:[],B:[]},o=e==="R"?"B":"R";
- x[e]=propres((x[e]||[]).concat(n));x[o]=(x[o]||[]).filter(function(p){return !n.some(function(q){return bas(q)===bas(p)})});x.u=Date.now();A[id]=x;wr(KE,A)}
+function setEquipe(e,noms,f){if(e!=="R"&&e!=="B")return;var n=propres(noms);if(!n.length)return;var A=rd(KE),id=f||fid(),x=A[id]||{R:[],B:[]},o=e==="R"?"B":"R";var av=JSON.stringify([x.R,x.B]);
+ x[e]=propres((x[e]||[]).concat(n));x[o]=(x[o]||[]).filter(function(p){return !n.some(function(q){return bas(q)===bas(p)})});x.u=Date.now();A[id]=x;wr(KE,A);if(av!==JSON.stringify([x.R,x.B]))envoi({k:"eq",e:e,n:n})}
 /* une personne (jeux où chacun joue sur son téléphone) */
 function ajoute(e,nom,f){setEquipe(e,[nom],f)}
 function equipeDe(nom,f){var q=equipes(f);return q.R.some(function(x){return bas(x)===bas(nom)})?"R":q.B.some(function(x){return bas(x)===bas(nom)})?"B":""}
 function videEquipes(f){var A=rd(KE);delete A[f||fid()];wr(KE,A)}
 /* score d'un jeu : jeu = "chocs" | "rvs" | "istat" | "equipe" | "kahoot" */
-function score(jeu,o,f){var A=rd(KS),id=f||fid();A[id]=A[id]||{};A[id][jeu]=Object.assign({},A[id][jeu]||{},o,{t:Date.now()});wr(KS,A)}
+function score(jeu,o,f,local){var A=rd(KS),id=f||fid();A[id]=A[id]||{};var av=JSON.stringify([A[id][jeu]&&A[id][jeu].R,A[id][jeu]&&A[id][jeu].B]);A[id][jeu]=Object.assign({},A[id][jeu]||{},o,{t:Date.now()});wr(KS,A);
+ if(!local&&av!==JSON.stringify([o.R,o.B])){clearTimeout(attente[jeu]);attente[jeu]=setTimeout(function(){envoi({k:"sc",jeu:jeu,o:o})},2500)}}
+/* ---------- partage entre appareils (ntfy.sh, gardé 12 h) : la page de fin de formation retrouve équipes et scores
+   même si elle est ouverte sur un autre appareil que celui qui a projeté les jeux ---------- */
+var attente={};
+function sujet(d){return "atir-dialyse-recap-z8k3-"+String(d||jour()).replace(/[^0-9]/g,"")}
+function envoi(m){try{m.d=jour();fetch("https://ntfy.sh/"+sujet(),{method:"POST",body:JSON.stringify(m)}).catch(function(){})}catch(e){}}
+/* d = date AAAA-MM-JJ de la formation ; rend {R:[],B:[]} et {jeu:{R,B,…}} */
+function recupere(d){return fetch("https://ntfy.sh/"+sujet(d)+"/json?poll=1&since=all").then(function(r){return r.text()}).then(function(t){
+ var q={R:[],B:[]},sc={};t.split("\n").forEach(function(l){var m;try{m=JSON.parse(JSON.parse(l).message)}catch(e){return}if(!m)return;
+  if(m.k==="eq"&&(m.e==="R"||m.e==="B")&&Array.isArray(m.n)){var o=m.e==="R"?"B":"R",n=propres(m.n);q[m.e]=propres(q[m.e].concat(n));q[o]=q[o].filter(function(p){return !n.some(function(x){return bas(x)===bas(p)})})}
+  else if(m.k==="sc"&&m.jeu&&m.o)sc[m.jeu]=m.o});return {equipes:q,scores:sc}})}
 function scores(f){return rd(KS)[f||fid()]||{}}
 function setScores(o,f){var A=rd(KS);A[f||fid()]=o;wr(KS,A)}
 /* à ajouter après le #p=… du lien du QR code : composition des équipes déjà connue */
@@ -55,6 +67,13 @@ function choisirTel(cle,nom,fin,forcer){var K="eqf-"+cle,mem={};try{mem=JSON.par
 function pastille(e,surChange){css();var s=document.createElement("span");s.className="eqf-pill";if(!COUL[e])return s;s.style.background=COUL[e].c;s.textContent=COUL[e].n+" ";
  if(surChange){var b=document.createElement("button");b.type="button";b.textContent="changer";b.onclick=surChange;s.appendChild(b)}return s}
 
-window.EQUIPES_FORMATION={COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
- score:score,scores:scores,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,pastille:pastille};
+/* bouton « QR » à côté du plein écran : montrer / cacher le QR code (caché tout seul une fois le jeu lancé) */
+function boutonQR(clic){if(document.getElementById("bQr"))return document.getElementById("bQr");var st=document.createElement("style");
+ st.textContent="#bQr{position:fixed;left:60px;top:8px;z-index:2147483000;width:44px;height:44px;padding:0;display:grid;place-items:center;font:800 13px/1 system-ui,sans-serif;border-radius:10px;border:2px solid rgba(255,255,255,.9);background:rgba(14,61,97,.78);color:#fff;cursor:pointer;opacity:.8;box-shadow:0 3px 10px rgba(0,0,0,.25)}#bQr:hover,#bQr:focus-visible{opacity:1}#bQr[aria-pressed=true]{background:#ffd27a;color:#0b1c2b;border-color:#ffd27a}#bQr svg{width:24px;height:24px}@media print{#bQr{display:none}}";
+ document.head.appendChild(st);var b=document.createElement("button");b.id="bQr";b.type="button";
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm-3 3h3v2h-3zm5-6h3v3h-3zm0 5h3v3h-3z"/></svg>';
+ b.onclick=clic;document.body.appendChild(b);return b}
+function etatBoutonQR(vis){var b=document.getElementById("bQr");if(!b)return;b.setAttribute("aria-pressed",vis?"true":"false");b.title=vis?"Cacher le QR code":"Afficher le QR code";b.setAttribute("aria-label",b.title)}
+window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
+ score:score,scores:scores,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,pastille:pastille};
 })();
