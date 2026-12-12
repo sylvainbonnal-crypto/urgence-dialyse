@@ -62,9 +62,35 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 .lg{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;color:var(--mut);flex:none}.lg i{font-style:normal;font-weight:700}
 #toast{position:fixed;left:10px;right:10px;top:10px;z-index:30;max-width:520px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
 :focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+/* bouton plein écran et invitation à tourner le téléphone */
+.fs{border:0;background:rgba(255,255,255,.18);color:#fff;font:700 18px/1 system-ui;min-width:40px;min-height:36px;border-radius:9px;cursor:pointer}
+#tourne{display:none;position:fixed;inset:0;z-index:40;background:rgba(14,61,97,.96);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+#tourne .ph{font-size:64px;line-height:1;animation:tourne 1.8s ease-in-out infinite}
+#tourne h2{font:800 24px/1.15 Archivo,sans-serif;margin:0}#tourne p{margin:0;max-width:320px}
+#tourne button{font:800 18px Archivo,sans-serif;min-height:54px;border-radius:12px;border:0;background:#ffd27a;color:#0b1c2b;padding:8px 22px;cursor:pointer;width:min(320px,100%)}
+#tourne button.lt2{background:none;color:#fff;text-decoration:underline;font:700 15px "Atkinson Hyperlegible",sans-serif;min-height:44px}
+@keyframes tourne{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait){body.enjeu:not(.vert) #tourne{display:flex}}
+/* PAYSAGE : tout l'écran ; les 4 chocs côte à côte, les cartes sur 2 lignes, « Terminer » à droite */
+@media (orientation:landscape){
+ main{max-width:none;height:100dvh;padding:4px max(8px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:4px}
+ .hd{padding:3px 8px 3px 12px;border-radius:9px;gap:10px}.hd h1{font-size:17px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.hd h1 small{margin:0;font-size:13px}
+ .st{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:5;font-size:12px;color:#fff!important;opacity:.85;pointer-events:none;white-space:nowrap}.st.bad{background:var(--no);border-radius:6px;padding:1px 6px;opacity:1}
+ #jeu{display:grid;grid-template-columns:minmax(0,1fr) clamp(92px,11vw,150px);grid-template-rows:minmax(0,1fr) auto auto;gap:5px}
+ .zones{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+ .zh b{font-size:15px}.chip{font-size:13.5px}
+ .pk{grid-column:1;padding:4px;display:flex;gap:4px;align-items:stretch}.pk p{margin:0;display:flex}.pk .pkt{display:none}.pk .aide{margin:0;border-radius:10px;padding:0;width:34px;font-size:0;white-space:nowrap}.pk .aide::first-letter{font-size:18px}.cards{flex:1}
+ .cards{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.card{min-height:38px;padding:2px 3px}.card b{font-size:12px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+ .ft{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch}.ft button.big{min-height:0;height:100%;font-size:16px;padding:4px}.ft .done{font-size:13px;padding:6px 8px}.ft button.lt{min-height:36px;padding:2px 8px}
+ .ft:empty{display:none}#pk[hidden]+.ft{grid-column:1/-1}
+ .sc,.lg{grid-column:1/-1}.sc{padding:3px 12px;display:flex;align-items:baseline;justify-content:center;gap:12px}.sc b{display:inline;font-size:22px}
+ #vJ{display:grid;grid-template-columns:1fr 1fr;align-content:start}#vJ .big{grid-column:1/-1}
+ .wait{margin:auto;max-width:640px}
+}
+@media (orientation:landscape) and (min-height:520px){.card small{display:block;font-size:10.5px;opacity:.8;line-height:1.1}.card{min-height:46px}.zh b{font-size:17px}.chip{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
-<div class="hd"><h1 id="eqN">Quel traitement pour quel choc ?</h1><span class="tm" id="tm"></span></div>
+<div class="hd"><h1 id="eqN">Quel traitement pour quel choc ?</h1><span class="tm" id="tm"></span><button class="fs" id="bFs" type="button" aria-label="Plein écran" title="Plein écran" hidden>⛶</button></div>
 <p class="st" id="st" aria-live="polite">connexion…</p>
 <div id="vJ" hidden>
  <div class="jc"><h2>1 · Touchez votre couleur</h2><div class="cl" id="jc"><button type="button" data-k="R">Équipe rouge<small></small></button><button type="button" data-k="B">Équipe bleue<small></small></button></div></div>
@@ -76,11 +102,12 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
  <div class="zones" id="zones"></div>
  <div class="sc" id="sc" hidden></div>
  <div class="lg" id="lg" hidden><span><i style="color:#14603a">vert</i> = juste (+1)</span><span><i style="color:#b3261e">rouge</i> = faux (−1)</span><span><i style="color:#9a5b00">orange</i> = pas sur la diapo (0)</span><span>pointillés = oublié</span><span>touchez une carte pour l’explication</span></div>
- <div class="pk" id="pk"><p><b>Glissez vers le haut</b> chaque carte sous le bon choc (ou touchez-la, puis le choc). Une carte peut servir <b>plusieurs fois</b>. <button class="aide" id="bAide">👆 Montrer</button></p><div class="cards" id="cards"></div></div>
+ <div class="pk" id="pk"><p><span class="pkt"><b>Glissez vers le haut</b> chaque carte sous le bon choc (ou touchez-la, puis le choc). Une carte peut servir <b>plusieurs fois</b>. </span><button class="aide" id="bAide" aria-label="Montrer comment faire" title="Montrer comment faire">👆 Montrer</button></p><div class="cards" id="cards"></div></div>
  <div class="ft" id="ft"></div>
 </div>
 </main>
 <div id="toast" hidden role="status"></div>
+<div id="tourne" role="dialog" aria-modal="true" aria-labelledby="tourneT"><div class="ph" aria-hidden="true">📱</div><h2 id="tourneT">Tournez le téléphone</h2><p>En paysage, les 4 chocs et toutes les cartes tiennent sur l’écran.</p><button type="button" id="bPay">Plein écran en paysage</button><button type="button" class="lt2" id="bVert">Rester en vertical</button></div>
 <script src="data-chocs.js"></script>
 <script>
 {
@@ -152,6 +179,17 @@ function fin(e){if(!D||e.pointerId!==D.pid)return;const d=D;D=null;document.quer
 $("cards").addEventListener("pointerup",fin);$("cards").addEventListener("pointercancel",fin);
 $("cards").addEventListener("keydown",e=>{const c=e.target.closest(".card");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=sel===c.dataset.c?null:c.dataset.c;render();const z=document.querySelector("[data-z]");if(sel&&z)z.focus()}});
 
+/* ---------- plein écran + paysage (Android/Chrome ; sur iPhone, il suffit de tourner le téléphone) ---------- */
+const FS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+async function paysage(){try{const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(d.requestFullscreen)await d.requestFullscreen({navigationUI:"hide"});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}}catch(e){}
+ try{await screen.orientation.lock("landscape")}catch(e){}}
+function sortir(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+$("bFs").hidden=!FS;$("bFs").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)sortir();else paysage()};
+document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("bFs").textContent=on?"✕":"⛶";$("bFs").setAttribute("aria-label",on?"Quitter le plein écran":"Plein écran")});
+$("bPay").onclick=()=>{paysage();if(!FS)toast("Tournez le téléphone (rotation automatique activée).")};
+$("bVert").onclick=()=>{document.body.classList.add("vert");try{sessionStorage.setItem("chocs-vert","1")}catch(e){}};
+try{if(sessionStorage.getItem("chocs-vert"))document.body.classList.add("vert")}catch(e){}
+
 /* ---------- chrono ---------- */
 setInterval(()=>{if(!GO||REV){$("tm").textContent="";return}const s=Math.max(0,Math.round(Date.now()/1000-ecart-GO));$("tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);
 
@@ -169,7 +207,7 @@ window.JC_msg=msg;
 $("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;save();teinte();rejoindre()};
 $("jn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=b.textContent;S.noms=S.noms.includes(n)?S.noms.filter(x=>x!==n):[...S.noms,n].slice(0,10);save();rejoindre()};
 $("ja").onsubmit=e=>{e.preventDefault();const v=$("ji").value.trim().slice(0,20);if(v&&!S.noms.includes(v))S.noms=[...S.noms,v].slice(0,10);$("ji").value="";save();rejoindre()};
-$("bJ").onclick=()=>{if(!S.c){toast("Touchez d’abord votre couleur : rouge ou bleue.");return}if(PRIS[S.c]&&PRIS[S.c]!==S.id){toast("Cette couleur est déjà prise par l’autre équipe.");return}if(!S.noms.length){toast("Touchez ou ajoutez au moins un prénom.");return}S.ok=1;save();render();envoi(true)};
+$("bJ").onclick=()=>{if(S.c&&S.noms.length&&!(PRIS[S.c]&&PRIS[S.c]!==S.id))paysage();if(!S.c){toast("Touchez d’abord votre couleur : rouge ou bleue.");return}if(PRIS[S.c]&&PRIS[S.c]!==S.id){toast("Cette couleur est déjà prise par l’autre équipe.");return}if(!S.noms.length){toast("Touchez ou ajoutez au moins un prénom.");return}S.ok=1;save();render();envoi(true)};
 $("bChg").onclick=()=>{S.ok=0;save();render()};
 /* démonstration : une carte monte toute seule jusqu'à un choc, avec un doigt */
 function montrer(){const c=document.querySelector('[data-c="remp"]'),z=document.querySelector('[data-z="hyp"]');if(!c||!z||$("jeu").hidden)return;
@@ -181,7 +219,7 @@ function montrer(){const c=document.querySelector('[data-c="remp"]'),z=document.
 $("pk").addEventListener("click",e=>{if(e.target.id==="bAide")montrer()});
 let vu=false;try{vu=!!localStorage.getItem(KEY+"-demo")}catch(e){}
 const auto=()=>{if(vu||$("jeu").hidden||S.fin||REV||CHOCS.some(c=>S.P[c.id].length))return;vu=true;try{localStorage.setItem(KEY+"-demo","1")}catch(e){}setTimeout(montrer,600)};
-const r0=render;render=function(){r0();auto()};
+const r0=render;render=function(){r0();document.body.classList.toggle("enjeu",!$("jeu").hidden||!$("wait").hidden);auto()};
 if(TOPIC){
  const lien=setTimeout(()=>{if(!opened){offline=true;st("Pas de connexion avec l’écran (Wi-Fi ?). Jouez quand même : la correction sera sur ce téléphone.","bad");render()}},8000);
  try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");
