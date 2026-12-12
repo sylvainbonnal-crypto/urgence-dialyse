@@ -55,6 +55,37 @@ button,select{font:inherit;color:inherit}
 .mods.one{grid-template-columns:minmax(0,560px)}
 @media(max-width:700px){.mods{grid-template-columns:minmax(0,1fr)}.brand{margin-bottom:34px}}
 </style>
+<style>
+/* 12/12 · écran d'accueil et « Avant de commencer » : occupent tout l'écran, centrés (logo ATIR en haut à droite via commun.js) */
+.brand i{display:none}
+body:not(.inq) .top{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-top:clamp(18px,3vh,40px);padding-bottom:clamp(18px,3vh,40px)}
+body:not(.inq) .top .in{flex:1;display:flex;flex-direction:column;width:100%}
+body:not(.inq) .brand{margin-bottom:0}
+body:not(.inq) #homeHead{margin:auto 0;padding:clamp(16px,4vh,48px) 0}
+@media(min-width:900px){
+ #homeHead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(560px,46%));column-gap:clamp(28px,5vw,80px);align-items:center}
+ #homeHead>h1{grid-column:1;align-self:end;font-size:clamp(40px,5.2vw,72px);max-width:none}
+ #homeHead>.lead{grid-column:1;align-self:start;font-size:clamp(17px,1.5vw,22px);margin-bottom:0}
+ #homeHead>.cor-links{grid-column:1;grid-row:3;align-self:start}
+ #homeHead>.mods{grid-column:2;grid-row:1/4;grid-template-columns:minmax(0,1fr)}
+ #homeHead .mod{padding:clamp(22px,3vh,36px)}
+ #homeHead .mod h2{font-size:clamp(24px,2.3vw,32px)}
+ #homeHead .mod p{font-size:clamp(15px,1.25vw,18px)}
+ #homeHead .mod .go{font-size:clamp(17px,1.4vw,21px)}
+}
+/* « Avant de commencer » : lien Accueil aligné sur la carte, carte centrée dans la hauteur */
+main#who{max-width:600px}
+main#who:not([hidden]){min-height:calc(100vh - 100px);min-height:calc(100dvh - 100px);display:flex;flex-direction:column;justify-content:center;padding-top:16px;padding-bottom:24px}
+main#who .whoc{max-width:none;width:100%}
+main#who .act{margin-top:8px}main#who .act .btn{width:100%;min-height:54px;font-size:18px}
+/* tablette en portrait : on grossit pour remplir l'écran */
+@media(max-width:899px) and (min-height:900px){
+ #homeHead>h1{font-size:clamp(40px,5.5vh,64px)}#homeHead>.lead{font-size:clamp(18px,2vh,24px)}
+ #homeHead .mods.one{grid-template-columns:minmax(0,1fr)}#homeHead .mod{padding:clamp(24px,3vh,40px)}
+ #homeHead .mod h2{font-size:clamp(26px,3vh,36px)}#homeHead .mod p{font-size:clamp(16px,1.9vh,21px)}#homeHead .mod .go{font-size:clamp(18px,2vh,23px)}
+ main#who .whoc{font-size:19px}
+}
+</style>
 <header class="top" id="top">
   <div class="ecg" aria-hidden="true"><svg viewBox="0 0 1600 100" preserveAspectRatio="none"><path id="hdrEcg" fill="none" stroke="#7fd0ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg></div>
   <div class="in">
@@ -912,7 +943,7 @@ const ONLY=2;
 if(ONLY){document.querySelectorAll("[data-go]").forEach(b=>{if(b.dataset.go!=="module-"+ONLY)b.remove()});$(".mods").classList.add("one");
  $(".cor-links").innerHTML=`Espace formateur : <a href="#corrige-${ONLY}">corrigé du module ${ONLY}</a><br><small>Voix de synthèse Piper : SIWIS (CC BY 4.0) et Tom (AGPL v3).</small>`;
  $("#homeHead .lead").textContent="Chaque réponse est suivie d’une correction expliquée. Les exercices de priorisation se font en touchant les actions dans l’ordre. À la fin, votre topo est envoyé par mail.";
- $("#homeHead h1").innerHTML="Projet Quizz · Module "+ONLY}
+ $("#homeHead h1").innerHTML="Projet Quizz<br>Module "+ONLY}
 
 function ecgPath(k){const y=58;let d=`M0 ${y}`;const W=k==="h"?260:200;for(let b=0;b*W<600;b++){const o=b*W;
  if(k==="n")d+=` L${o+20} ${y} Q${o+32} ${y-12} ${o+44} ${y} L${o+60} ${y} L${o+64} ${y+5} L${o+70} ${y-48} L${o+76} ${y+12} L${o+82} ${y} L${o+108} ${y} Q${o+128} ${y-18} ${o+148} ${y} L${o+W} ${y}`;
@@ -1671,6 +1702,6 @@ if(location.hash==="#voix-liste")window.VOIX=listeVoix();
 route();
 }
 </script>
-<script src="plein-ecran.js?v=1"></script>
+<script src="commun.js?v=1"></script>
 </body>
 </html>

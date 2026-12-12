@@ -107,7 +107,7 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 }
 @media (orientation:landscape) and (min-height:520px){.zh b{font-size:16px}.chip{font-size:14px;min-height:28px}.card{min-height:40px}.card b{font-size:13px}}
 </style></head><body><main>
-<div class="hd"><h1 id="eqN">Quel traitement pour quel choc ?</h1><span class="tm" id="tm"></span><button class="fs" id="bFs" type="button" aria-label="Plein écran" title="Plein écran" hidden>⛶</button></div>
+<div class="hd"><h1 id="eqN">Quel traitement pour quel choc ?</h1><span class="tm" id="tm"></span></div>
 <p class="st" id="st" aria-live="polite">connexion…</p>
 <div id="vJ" hidden>
  <div class="jc"><h2>1 · Touchez votre couleur</h2><div class="cl" id="jc"><button type="button" data-k="R">Équipe rouge<small></small></button><button type="button" data-k="B">Équipe bleue<small></small></button></div></div>
@@ -202,8 +202,7 @@ const FS=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 async function paysage(){try{const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(d.requestFullscreen)await d.requestFullscreen({navigationUI:"hide"});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}}catch(e){}
  try{await screen.orientation.lock("landscape")}catch(e){}}
 function sortir(){try{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
-$("bFs").hidden=!FS;$("bFs").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement)sortir();else paysage()};
-document.addEventListener("fullscreenchange",()=>{const on=!!document.fullscreenElement;$("bFs").textContent=on?"✕":"⛶";$("bFs").setAttribute("aria-label",on?"Quitter le plein écran":"Plein écran")});
+/* bouton plein écran : commun.js (en haut à gauche, comme sur toutes les pages) */
 $("bPay").onclick=()=>{paysage();if(!FS)toast("Tournez le téléphone (rotation automatique activée).")};
 $("bVert").onclick=()=>{document.body.classList.add("vert");try{sessionStorage.setItem("chocs-vert","1")}catch(e){}};
 try{if(sessionStorage.getItem("chocs-vert"))document.body.classList.add("vert")}catch(e){}
@@ -248,4 +247,5 @@ if(TOPIC){
 render();
 }
 </script>
+<script src="commun.js?v=1"></script>
 </body></html>

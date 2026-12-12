@@ -96,7 +96,7 @@ body.fs .back,body.fs .sub{display:none}body.fs .top{margin-top:0}body.fs h1{fon
 </style></head><body><main>
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
 <div class="top"><div><h1>Quel traitement pour quel choc ?</h1><p class="sub">Jeu à deux équipes · un téléphone par équipe · un formateur avec chaque équipe pour l’aider à réfléchir</p></div>
-<div class="ctl"><span class="clk" id="clk"></span><button class="go" id="bGo">▶ Top départ</button><button class="pri" id="bRev">Révéler la correction</button><button id="bVue" hidden>Voir les équipes</button><button id="bNew">↺ Nouvelle partie</button><button id="bFs" title="Plein écran">⛶ Plein écran</button></div></div>
+<div class="ctl"><span class="clk" id="clk"></span><button class="go" id="bGo">▶ Top départ</button><button class="pri" id="bRev">Révéler la correction</button><button id="bVue" hidden>Voir les équipes</button><button id="bNew">↺ Nouvelle partie</button></div></div>
 
 <section id="live">
  <div class="teams" id="teams"></div>
@@ -110,9 +110,7 @@ body.fs .back,body.fs .sub{display:none}body.fs .top{margin-top:0}body.fs h1{fon
 </main>
 <div id="toast" hidden role="status"></div>
 <script>
-{const b=()=>document.getElementById("bFs"),maj=()=>{const on=!!document.fullscreenElement;document.body.classList.toggle("fs",on);if(b())b().textContent=on?"✕ Quitter le plein écran":"⛶ Plein écran"};
-document.addEventListener("click",e=>{if(e.target.id!=="bFs")return;try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}});
-document.addEventListener("fullscreenchange",maj);addEventListener("load",()=>{if(!document.documentElement.requestFullscreen&&b())b().hidden=true})}
+
 </script>
 <script src="qr.js"></script>
 <script src="data-chocs.js"></script>
@@ -187,4 +185,5 @@ $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textCo
 connect();
 }
 </script>
+<script src="commun.js?v=1"></script>
 </body></html>
