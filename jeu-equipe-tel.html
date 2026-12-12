@@ -138,9 +138,12 @@ else{try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;
   if((m.k==="hi"||m.k==="st")&&(m.c==="R"||m.c==="B")&&typeof m.id==="string"){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.c]=m.id;coul()}
   if(m.k==="go"){goSeen=true;if(S.eq&&!S.t0&&!$("vA").hidden)demarre()}
+  if(m.k==="fin"){es.close();if(window.TERMINER)TERMINER.merci();return}
   if(m.k==="reset"){es.close();try{localStorage.removeItem(K)}catch(x){}document.querySelector("main").innerHTML='<div class="card"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>';$("ov").hidden=true}}}
  catch(e){$("aGo").hidden=false}}
+/* bouton « Terminer et fermer » (terminer.js) : dernier envoi de l'état de l'équipe */
+window.TERMINER_AVANT=()=>{if(S.eq&&S.t0)envoie("")};
 if(S.fin)fin();else if(S.t0&&S.eq)demarre();else if(S.eq)attente();
 }
-</script><script src="commun.js?v=3"></script>
+</script><script src="terminer.js?v=1" data-role="tel"></script><script src="commun.js?v=3"></script>
 </body></html>

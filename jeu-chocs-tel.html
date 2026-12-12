@@ -215,7 +215,10 @@ setInterval(()=>{if(!GO||REV){$("tm").textContent="";return}const s=Math.max(0,M
 /* ---------- liaison avec l'écran (ntfy.sh) ---------- */
 const pub=o=>fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)});
 let eT=0;function envoi(now){if(!TOPIC||!S.ok)return;clearTimeout(eT);eT=setTimeout(()=>pub({k:"st",e:E(),id:S.id,n:S.noms,P:S.P,fin:S.fin}).catch(()=>st("Envoi impossible pour l’instant : vos réponses restent sur ce téléphone.","bad")),now?0:700)}
+/* bouton « Terminer et fermer » (terminer.js) : dernier envoi ; fin du jeu décidée à l'écran → écran « Merci » */
+window.TERMINER_AVANT=()=>envoi(true);
 function msg(m,ts){
+ if(m.k==="fin"){if(window.TERMINER)TERMINER.merci();return true}
  if(m.k==="reset"){try{localStorage.removeItem(KEY)}catch(x){}document.querySelector("main").innerHTML=`<div class="wait"><h2>Nouvelle partie</h2><p>Scannez le <b>nouveau QR code</b> de votre équipe à l’écran.</p></div>`;return true}
  if((m.k==="st"||m.k==="hi")&&(m.e==="R"||m.e==="B")&&typeof m.id==="string"&&m.id!==S.id){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.e]=m.id;if(!S.ok)rejoindre()}
  if(m.k==="go"){GO=ts;render();if(Date.now()/1000-ts<30){buzz([60,60,60]);toast("C’est parti !")}}
@@ -249,5 +252,6 @@ if(TOPIC){
 render();
 }
 </script>
+<script src="terminer.js?v=1" data-role="tel" data-pos="haut" data-lib="✕ Fermer"></script>
 <script src="commun.js?v=3"></script>
 </body></html>

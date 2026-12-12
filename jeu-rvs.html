@@ -25,7 +25,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 .wr input{flex:1;font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:var(--bg);color:var(--ink)}
 .wr button{background:var(--red);color:#fff;border:0;font-weight:700;padding:8px 18px}
 .who p{margin:0}.who .lk{border:0;background:none;color:var(--blue);text-decoration:underline;min-height:32px;padding:0 4px}
-.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
 .chips button{font-weight:700;font-size:18px;padding:4px}
 .chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .chips button.ok{border-color:var(--ok);color:var(--ok)}.chips button.ok[aria-pressed=true]{background:var(--ok);color:#fff}
@@ -37,12 +37,14 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 /* scène : la même qu'à l'écran, en petit */
 .scene{background:#0b1c2b;color:#cfe8f7;border-radius:16px;padding:12px 10px 10px;margin-bottom:12px}
 .eqT{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8fb3cc;text-align:center;margin:0 0 6px}
-.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:13px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:22px}
 .t{position:relative;background:#11283a;border:2px solid #2b4a63;border-radius:10px;padding:4px 2px 5px;text-align:center}
-.t .lb{display:block;font-size:11px;font-weight:700;line-height:1.15;color:#cfe8f7}
+.t .sb{display:block;font-size:11px;font-weight:700;color:#ff8a80;min-height:1.2em}
+.hint3{grid-column:1/4;text-align:center;font-size:11px;color:#8fb3cc;margin-top:4px}
+.t .lb{display:block;font-size:12px;font-weight:700;line-height:1.15;color:#cfe8f7}
 .t .ar{display:block;font:800 24px/1.1 Archivo,sans-serif;color:#e4ecf2}
 .t .ar.d{color:#ff8a80}.t .ar.u{color:#7fd0ff}
-.t[data-op]::after{content:attr(data-op);position:absolute;right:-12px;top:50%;transform:translateY(-50%);font:800 15px Archivo,sans-serif;color:#9fc6df;width:11px;text-align:center}
+.t[data-op]::after{content:attr(data-op);position:absolute;right:-18px;top:50%;transform:translateY(-50%);font:800 19px Archivo,sans-serif;color:#9fc6df;width:14px;text-align:center}
 .t.pa{background:#1b3346;border-color:#4c7594}
 .t.hid{border-style:dashed;border-color:#ffd27a;cursor:pointer;animation:glow 1.6s ease-in-out infinite}.t.hid .ar{color:#ffd27a}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(255,210,122,.35)}}
@@ -56,7 +58,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 .pk{margin-top:10px;background:#11283a;border:2px solid #ffd27a;border-radius:12px;padding:10px}
 .pk[hidden]{display:none}
 .pk p{margin:0 0 8px;font-weight:700;color:#fff;font-size:16px;text-align:center}
-.pk .b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pk .b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .pk button{background:#0b1c2b;color:#fff;border:2px solid #3a5a74;font:800 16px Archivo,sans-serif;min-height:50px;padding:4px}
 .pk .fb{margin:8px 0 0;color:#ff8a80;font-size:15px;min-height:1.3em}
 .tap{margin:8px 0 0;text-align:center;font-weight:700;color:#ffd27a;font-size:15px}
@@ -88,7 +90,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 .cc{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
 .cc .tag{font-size:12px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.05em}
 .cc h3{font:800 19px/1.15 Archivo,sans-serif;margin:2px 0 6px}.cc p{margin:0 0 6px}
-.score{text-align:center;font-weight:700;margin-top:16px}
+.score{text-align:left;font-weight:700;margin-top:16px;padding-right:170px}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 .rz{text-align:center;padding:24px 16px}.rz h2{margin-bottom:8px}
 .sx{margin:0}
@@ -137,21 +139,15 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 <section class="scene" id="scene" hidden aria-label="Équation et animation">
  <p class="eqT">Touchez le « ? » pour le remplir</p>
  <div class="cols" id="eq">
-  <div class="t" id="q-v" data-op="×"><span class="lb">Volémie</span><span class="ar"></span></div>
-  <div class="t" id="q-c" data-op="×"><span class="lb">Contrac&shy;tilité</span><span class="ar"></span></div>
-  <div class="t" id="q-f" data-op="×"><span class="lb">FC</span><span class="ar"></span></div>
-  <div class="t" id="q-r" data-op="="><span class="lb">RVS</span><span class="ar"></span></div>
-  <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span></div>
-  <div class="brace"></div><div></div><div></div>
-  <div class="dlab">débit <b id="q-d"></b></div>
-  <div class="hint">PA = débit × RVS</div>
+  <div class="t" id="q-d" data-op="×"><span class="lb">Débit cardiaque</span><span class="ar"></span><span class="sb" id="q-dv"></span></div>
+  <div class="t" id="q-r" data-op="="><span class="lb">RVS (vaisseaux)</span><span class="ar"></span><span class="sb"></span></div>
+  <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span><span class="sb"></span></div>
+  <div class="hint3">PA = débit cardiaque × RVS</div>
  </div>
  <div class="pk" id="pk" hidden></div>
  <p class="tap" id="tap"></p>
  <div class="cols stage">
-  <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><span class="s" id="sV"></span></div>
-  <div class="el" id="eC"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></svg><span class="s" id="sC"></span></div>
-  <div class="el" id="eF"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><polyline id="fcLine" fill="none" stroke="#7fd0ff" stroke-width="5" points=""/></svg><span class="s" id="sF"></span></div>
+  <div class="el" id="eD"><span class="q">?</span><svg viewBox="0 0 170 120" aria-hidden="true"><rect x="4" y="8" width="50" height="104" rx="9" class="tank"/><rect x="9" y="13" width="40" height="94" rx="6" class="blood lvl" id="lvl"/><g transform="translate(58,6) scale(.92)"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></g></svg><span class="s" id="sD"></span></div>
   <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="6"/><circle cx="36" cy="60" r="6"/><circle cx="66" cy="60" r="6"/><circle cx="96" cy="60" r="6"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><span class="s" id="sR"></span></div>
   <div class="el" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="8" fill="#cfe8f7"/></svg><span class="s" id="sP"></span></div>
  </div>
@@ -165,13 +161,13 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
 </div>
 </main>
 <script src="data-rvs.js"></script>
-<script src="equipes.js?v=2"></script>
+<script src="equipes.js?v=3"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const SES=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,12);
 const TOPIC=SES?"rvs-dialyse-"+SES.toLowerCase():null;
-const KEY="rvs-jeu2-"+(SES||"local");
+const KEY="rvs-jeu3-"+(SES||"local");
 /* found : termes trouvés ; first : 1re réponse par terme ; err : nb d'erreurs ; done : cas résolu ; given : solution donnée par le formateur */
 let S={id:Math.random().toString(36).slice(2,10),n:"",found:{},first:{},err:{},done:{},given:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id)S=Object.assign(S,s)}catch(e){}
@@ -184,37 +180,35 @@ function fcPoints(f){const beats=Math.max(1,Math.round(3*f));let pts=[];const w=
 let lD="",lF="",lB=-1;
 const w=x=>x<.6?"très basse":x<.9?"basse":x>1.4?"très haute":x>1.1?"haute":"normale";
 function draw(show,real,hide){const R=calc(real);
- [["V","v"],["C","c"],["F","f"],["R","r"],["P","pa"]].forEach(([e,k])=>$("e"+e).classList.toggle("hid",hide.includes(k)));
- $("lvl").style.transform=`scaleY(${Math.min(1,show.v/1.3)})`;
+ [["D","d"],["R","r"],["P","pa"]].forEach(([e,k])=>$("e"+e).classList.toggle("hid",hide.includes(k)));
+ $("lvl").style.transform=`scaleY(${Math.min(1,show.v/1.1)})`;
  const du=(60/(75*show.f)).toFixed(2)+"s";if(du!==lD){$("hrt").style.setProperty("--dur",du);lD=du}
- $("hrt").style.setProperty("--sq",(1-.2*show.c).toFixed(2));
- const b=Math.max(1,Math.round(3*show.f));if(b!==lB){$("fcLine").setAttribute("points",fcPoints(show.f));lB=b}
+ $("hrt").style.setProperty("--sq",(1-.2*show.d).toFixed(2));
  const lum=Math.max(.45,Math.min(1.8,1/show.r));$("lum").style.transform=`scaleY(${lum})`;$("w1").style.transform=`translateY(${22*(1-lum)}px)`;$("w2").style.transform=`translateY(${-22*(1-lum)}px)`;
  const fl=(1.1/Math.max(.25,R.d)).toFixed(1)+"s";if(fl!==lF){$("dots").style.setProperty("--fl",fl);lF=fl}
  $("ndl").style.transform=`rotate(${Math.max(-88,Math.min(88,(R.pam-80)/60*90))}deg)`;
- $("sV").textContent=w(show.v);$("sC").textContent=w(show.c);$("sF").textContent=Math.round(75*show.f)+"/min";
+ $("sD").textContent="volémie "+w(show.v)+" · FC "+Math.round(75*show.f);
  $("sR").textContent=show.r>1.1?"serrés":show.r<.9?"dilatés":"normaux";$("sP").textContent=R.pas+"/"+R.pad}
 const cls=a=>a==="?"?"q":sens(a);
-function eqRender(c,p){const solved=isSolved(c.id),F=S.found[c.id]||{};
- TERMS.forEach(([k])=>{const t=$("q-"+k),ok=solved||F[k],h=c.hide.includes(k)&&!ok,a=h?"?":arrowOf(p,k);
+function eqRender(c,e){const solved=isSolved(c.id),F=S.found[c.id]||{};
+ TERMS.forEach(([k])=>{const t=$("q-"+k),ok=solved||F[k],h=c.hide.includes(k)&&!ok,a=h?"?":arrowAt(c,k,ok&&c.hide.includes(k)?1:e);
   t.classList.toggle("hid",h);t.classList.toggle("sol",!!ok&&c.hide.includes(k));t.classList.toggle("on",pkK===k);
   if(h){t.setAttribute("role","button");t.tabIndex=0;t.setAttribute("aria-label",TNAME[k]+" : toucher pour répondre")}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("aria-label")}
   const s=t.querySelector(".ar");s.textContent=a;s.className="ar "+cls(a)});
- const dh=!solved&&c.hide.some(k=>"vcf".includes(k)&&!F[k]),a=dh?"?":arrowOf(p,"d");$("q-d").textContent=a;$("q-d").className=cls(a)}
+ $("q-dv").textContent=e<.5?"":c.vol?"("+c.vol+")":""}
 /* même chronologie qu'à l'écran, en boucle */
 const T0=2500,TM=12000,TE=5000,TOT=T0+TM+TE,ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
 let pos=0,last=0;
 function frame(){const c=CASES.find(x=>x.id===cur);if(!c)return;const solved=isSolved(c.id);
  const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM))),p={};for(const k in N)p[k]=N[k]+(c.val[k]-N[k])*e;
- const show={...p};if(!solved)c.hide.forEach(k=>{if(k!=="pa")show[k]=1});
- draw(show,p,solved?[]:c.hide);eqRender(c,p);$("pg").style.width=(pos/TOT*100)+"%";
+ draw(p,p,solved?[]:c.hide);eqRender(c,e);$("pg").style.width=(pos/TOT*100)+"%";
  $("cap").textContent=pos<T0?"Patient normal…":pos<T0+TM?"La situation s’installe…":solved?"Toutes les données sont visibles.":"Voici la situation."}
 function tick(ts){const dt=last?Math.min(100,ts-last):0;last=ts;pos=(pos+dt)%TOT;frame();requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 
 /* ---------- remplir le « ? » ---------- */
 function askTerm(k){const c=CASES.find(x=>x.id===cur);if(!c||isSolved(c.id)||(S.found[c.id]||{})[k])return;pkK=k;
- const P=$("pk");P.innerHTML=`<p>${TNAME[k]} : ?</p><div class="b">${["d","n","u"].map(v=>`<button data-v="${v}">${DIRL[v]}</button>`).join("")}</div><p class="fb" id="pkF" aria-live="polite"></p>`;P.hidden=false;frame();P.querySelector("button").focus()}
+ const P=$("pk");P.innerHTML=`<p>${TNAME[k]} : ?</p><div class="b">${Object.keys(DIRL).map(v=>`<button data-v="${v}">${DIRL[v]}</button>`).join("")}</div><p class="fb" id="pkF" aria-live="polite"></p>`;P.hidden=false;frame();P.querySelector("button").focus()}
 $("eq").addEventListener("click",e=>{const t=e.target.closest(".t.hid");if(t)askTerm(t.id.slice(2))});
 $("eq").addEventListener("keydown",e=>{const t=e.target.closest(".t.hid");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();askTerm(t.id.slice(2))}});
 $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!pkK)return;const c=CASES.find(x=>x.id===cur),k=pkK,v=b.dataset.v;
@@ -264,6 +258,7 @@ if(TOPIC){whoView();
   es.onopen=()=>{opened=true;$("chips").hidden=true;if(S.n)hello()};
   es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
    if(!m)return;
+   if(m.k==="fin"){es.close();if(window.TERMINER)TERMINER.merci();return}
    if(m.k==="reset"){es.close();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
    if(m.k==="case"&&m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}
    else if(m.k==="rev"&&CASES.some(x=>x.id===m.c)&&!S.given[m.c]){S.given[m.c]=1;save();if(cur===m.c)render()}}}
@@ -272,6 +267,7 @@ else st("Touchez le numéro du cas projeté.");
 render();
 }
 </script>
+<script src="terminer.js?v=1" data-role="tel"></script>
 <script src="commun.js?v=3"></script>
 </body>
 </html>

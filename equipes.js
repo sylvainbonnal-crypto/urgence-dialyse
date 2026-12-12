@@ -1,4 +1,4 @@
-/* equipes.js — équipes rouge / bleue gardées toute la formation + scores des jeux (13/12/2026)
+/* equipes.js — équipes rouge / bleue gardées toute la formation + scores des jeux (13/12/2026, + envoieMaintenant pour le bouton Terminer)
    Rangé sur l'appareil qui projette (localStorage, même site pour urgence-dialyse et jeux-istat) :
    - atir-equipes : { <id formation> : { R:[prénoms], B:[prénoms], u } }
    - atir-scores  : { <id formation> : { <jeu> : { R, B, max, lib, det, t } } }
@@ -27,12 +27,15 @@ function equipeDe(nom,f){var q=equipes(f);return q.R.some(function(x){return bas
 function videEquipes(f){var A=rd(KE);delete A[f||fid()];wr(KE,A)}
 /* score d'un jeu : jeu = "chocs" | "rvs" | "istat" | "equipe" | "kahoot" */
 function score(jeu,o,f,local){var A=rd(KS),id=f||fid();A[id]=A[id]||{};var av=JSON.stringify([A[id][jeu]&&A[id][jeu].R,A[id][jeu]&&A[id][jeu].B]);A[id][jeu]=Object.assign({},A[id][jeu]||{},o,{t:Date.now()});wr(KS,A);
- if(!local&&av!==JSON.stringify([o.R,o.B])){clearTimeout(attente[jeu]);attente[jeu]=setTimeout(function(){envoi({k:"sc",jeu:jeu,o:o})},2500)}}
+ if(!local&&av!==JSON.stringify([o.R,o.B])){clearTimeout(attente[jeu]);enAttente[jeu]={k:"sc",jeu:jeu,o:o};attente[jeu]=setTimeout(function(){delete enAttente[jeu];envoi({k:"sc",jeu:jeu,o:o})},2500)}}
 /* ---------- partage entre appareils (ntfy.sh, gardé 12 h) : la page de fin de formation retrouve équipes et scores
    même si elle est ouverte sur un autre appareil que celui qui a projeté les jeux ---------- */
 var attente={};
 function sujet(d){return "atir-dialyse-recap-z8k3-"+String(d||jour()).replace(/[^0-9]/g,"")}
-function envoi(m){try{m.d=jour();fetch("https://ntfy.sh/"+sujet(),{method:"POST",body:JSON.stringify(m)}).catch(function(){})}catch(e){}}
+function envoi(m){try{m.d=jour();fetch("https://ntfy.sh/"+sujet(),{method:"POST",body:JSON.stringify(m),keepalive:true}).catch(function(){})}catch(e){}}
+/* bouton « Terminer » : envoie tout de suite les scores en attente (au lieu d'attendre 2,5 s) */
+var enAttente={};
+function envoieMaintenant(){Object.keys(enAttente).forEach(function(j){clearTimeout(attente[j]);envoi(enAttente[j]);delete enAttente[j]})}
 /* d = date AAAA-MM-JJ de la formation ; rend {R:[],B:[]} et {jeu:{R,B,…}} */
 function recupere(d){return fetch("https://ntfy.sh/"+sujet(d)+"/json?poll=1&since=all").then(function(r){return r.text()}).then(function(t){
  var q={R:[],B:[]},sc={};t.split("\n").forEach(function(l){var m;try{m=JSON.parse(JSON.parse(l).message)}catch(e){return}if(!m)return;
@@ -75,5 +78,5 @@ function boutonQR(clic){if(document.getElementById("bQr"))return document.getEle
  b.onclick=clic;document.body.appendChild(b);return b}
 function etatBoutonQR(vis){var b=document.getElementById("bQr");if(!b)return;b.setAttribute("aria-pressed",vis?"true":"false");b.title=vis?"Cacher le QR code":"Afficher le QR code";b.setAttribute("aria-label",b.title)}
 window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
- score:score,scores:scores,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,pastille:pastille};
+ score:score,scores:scores,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,pastille:pastille};
 })();

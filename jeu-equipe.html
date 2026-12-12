@@ -111,7 +111,7 @@ td.n{font-size:clamp(18px,3vh,34px)!important}td.n small{font-size:clamp(13px,1.
 <script src="salle.js"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+Salle.css+"</style>")</script>
 <script src="data-equipe.js"></script>
-<script src="equipes.js?v=2"></script>
+<script src="equipes.js?v=3"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
@@ -155,6 +155,8 @@ $("bGo").onclick=()=>{pub({k:"go"});toast("C’est parti ! Les équipes peuvent 
 /* points pour le récap de fin de formation : 10 − erreurs (minimum 0), +2 pour l’équipe classée première ayant terminé */
 function noteScore(){const E=window.EQUIPES_FORMATION;if(!E)return;const L=rang(),o={lib:"Du fauteuil au choc",max:12,det:"10 − erreurs, +2 pour la 1re équipe"};let ok=0;
  ["R","B"].forEach(c=>{const t=L.find(x=>x.c===c);if(!t)return;ok=1;o[c]=Math.max(0,10-t.err)+(L[0]===t&&t.fin?2:0)});if(ok)E.score("equipe",o)}
+/* bouton « Terminer le jeu » (terminer.js) : points enregistrés, téléphones prévenus, nouvelle session la prochaine fois */
+window.TERMINER_AVANT=()=>{noteScore();pub({k:"fin"});try{localStorage.removeItem("eq-ses")}catch(e){}};
 $("bFin").onclick=()=>{FINAL=!FINAL;if(FINAL)noteScore();$("bFin").textContent=FINAL?"Vue en direct":"Classement final";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  QRV=null;pub({k:"reset"});SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";FINAL=false;$("bGo").textContent="▶ Lancer la partie";$("bFin").textContent="Classement final";connect();toast("Nouvelle partie : les équipes scannent le nouveau QR code.")};
@@ -196,5 +198,5 @@ function anim(ts){if($("rp").hidden)return;requestAnimationFrame(anim);if(!ts)re
 connect();
 if(window.EQUIPES_FORMATION)EQUIPES_FORMATION.boutonQR(()=>{QRV=!qrVis();qrMaj()});
 }
-</script><script src="commun.js?v=3"></script>
+</script><script src="terminer.js?v=1" data-role="ecran"></script><script src="commun.js?v=3"></script>
 </body></html>

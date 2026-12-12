@@ -107,5 +107,6 @@ document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{cons
 <script>document.addEventListener("click",e=>{const a=e.target.closest("a[data-fin]");if(!a)return;let id="";try{id=(JSON.parse(localStorage.getItem("atir-equipe")||"null")||{}).cur||""}catch(x){}if(id)a.href=(a.dataset.fin==="quiz"?"formateur.html":"fin-formation.html")+"#o="+encodeURIComponent(id)},true);</script>
 <script src="session.js?v=3"></script>
 <script src="a-faire.js?v=4" data-liste="2"></script>
+<script>/* bouton « Terminer » des jeux : revenir ici */try{localStorage.setItem("atir-retour","portail-module-2.html")}catch(e){}</script>
 <script src="commun.js?v=3"></script>
 </body></html>

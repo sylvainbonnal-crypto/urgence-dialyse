@@ -44,12 +44,14 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 /* scène sombre : équation + dessins + frise */
 .scene{background:#0b1c2b;color:#cfe8f7;border-radius:18px;padding:16px 16px 14px}
 .eqT{font:700 13px "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8fb3cc;margin:0 0 8px;text-align:center}
-.cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:26px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}
 .t{position:relative;background:#11283a;border:2px solid #2b4a63;border-radius:14px;padding:6px 4px 8px;text-align:center;transition:border-color .4s,box-shadow .4s}
 .t .lb{display:block;font-size:15px;color:#cfe8f7;font-weight:700;line-height:1.2}
 .t .ar{display:block;font:800 clamp(28px,3.6vw,46px)/1.1 Archivo,sans-serif;color:#e4ecf2}
 .t .ar.d{color:#ff8a80}.t .ar.u{color:#7fd0ff}
-.t[data-op]::after{content:attr(data-op);position:absolute;right:-22px;top:50%;transform:translateY(-50%);font:800 26px Archivo,sans-serif;color:#9fc6df;width:18px;text-align:center}
+.t[data-op]::after{content:attr(data-op);position:absolute;right:-32px;top:50%;transform:translateY(-50%);font:800 32px Archivo,sans-serif;color:#9fc6df;width:24px;text-align:center}
+.t .sb{display:block;font-size:15px;font-weight:700;color:#ff8a80;min-height:1.3em}
+.side3{grid-column:1/4;text-align:center;font-size:15px;color:#8fb3cc;margin-top:6px}
 .t.pa{background:#1b3346;border-color:#4c7594}
 .t.hid{border-style:dashed;border-color:#ffd27a;cursor:pointer;animation:glow 1.8s ease-in-out infinite}.t.hid .ar{color:#ffd27a}.t.hid:hover{background:#1e3a52}
 @keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,210,122,.3)}}
@@ -64,7 +66,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .pk[hidden]{display:none}
 .pk p{margin:0 0 8px;font-weight:700;color:#fff}
 .pk .b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.pk button{min-height:48px;min-width:130px;padding:8px 14px;border-radius:12px;border:2px solid #3a5a74;background:#0b1c2b;color:#fff;font:800 18px Archivo,sans-serif}
+.pk button{min-height:48px;min-width:150px;padding:8px 14px;border-radius:12px;border:2px solid #3a5a74;background:#0b1c2b;color:#fff;font:800 18px Archivo,sans-serif}
 .pk button:hover{border-color:#ffd27a}
 .pk .fb{margin:8px 0 0;color:#ff8a80;font-weight:700;min-height:1.4em}
 .stage{margin-top:14px;padding-top:12px;border-top:1px solid #1f3a50}
@@ -277,21 +279,15 @@ body.qrH .qrc{display:none!important}
  <section class="scene" aria-label="Équation et animation">
   <p class="eqT">L’équation à résoudre : touchez le « ? » pour le remplir</p>
   <div class="cols" id="eq">
-     <div class="t" id="q-v" data-op="×"><span class="lb">Volémie</span><span class="ar"></span></div>
-     <div class="t" id="q-c" data-op="×"><span class="lb">Contractilité</span><span class="ar"></span></div>
-     <div class="t" id="q-f" data-op="×"><span class="lb">Fréq. cardiaque</span><span class="ar"></span></div>
-     <div class="t" id="q-r" data-op="="><span class="lb">RVS</span><span class="ar"></span></div>
-     <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span></div>
-     <div class="brace"></div><div></div><div></div>
-     <div class="dlab">débit cardiaque <b id="q-d"></b></div>
-     <div class="side">PA = débit × RVS</div>
+     <div class="t" id="q-d" data-op="×"><span class="lb">Débit cardiaque</span><span class="ar"></span><span class="sb" id="q-dv"></span></div>
+     <div class="t" id="q-r" data-op="="><span class="lb">RVS (vaisseaux)</span><span class="ar"></span><span class="sb"></span></div>
+     <div class="t pa" id="q-pa"><span class="lb">PA</span><span class="ar"></span><span class="sb"></span></div>
+     <div class="side3">PA = débit cardiaque × résistances vasculaires systémiques (RVS)</div>
     </div>
     <div class="eqtl" id="eqtl" aria-hidden="true"><span class="d">Début · patient normal</span><div class="eqb"><span class="z z0" id="y0"></span><span class="z z1" id="y1"></span><span class="z z2" id="y2"></span><u id="eqU"></u></div><span class="f">Fin · situation du cas</span><span class="m" id="eqM"></span></div>
     <div class="pk" id="pk" hidden></div>
     <div class="cols stage" id="stage">
-     <div class="el" id="eV"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="6" width="60" height="108" rx="10" class="tank"/><rect x="35" y="11" width="50" height="98" rx="6" class="blood lvl" id="lvl"/></svg><span class="st" id="sV"></span></div>
-     <div class="el" id="eC"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></svg><span class="st" id="sC"></span></div>
-     <div class="el" id="eF"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><polyline id="fcLine" fill="none" stroke="#7fd0ff" stroke-width="3" points=""/></svg><span class="num" id="nF"></span><span class="st" id="sF"></span></div>
+     <div class="el" id="eD"><span class="q">?</span><svg viewBox="0 0 170 120" aria-hidden="true" style="max-width:210px"><rect x="4" y="8" width="50" height="104" rx="9" class="tank"/><rect x="9" y="13" width="40" height="94" rx="6" class="blood lvl" id="lvl"/><g transform="translate(58,6) scale(.92)"><path class="blood heart" id="hrt" d="M60 100 C18 72 14 38 38 28 C50 23 58 31 60 38 C62 31 70 23 82 28 C106 38 102 72 60 100Z"/></g></svg><span class="num" id="nD"></span><span class="st" id="sD"></span></div>
      <div class="el" id="eR"><span class="q">?</span><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="38" width="112" height="44" class="blood lum" id="lum"/><g class="dots" id="dots"><circle cx="6" cy="60" r="4.5"/><circle cx="36" cy="60" r="4.5"/><circle cx="66" cy="60" r="4.5"/><circle cx="96" cy="60" r="4.5"/></g><rect x="4" y="30" width="112" height="8" rx="3" class="wall" id="w1"/><rect x="4" y="82" width="112" height="8" rx="3" class="wall" id="w2"/></svg><span class="st" id="sR"></span></div>
      <div class="el" id="eP"><span class="q">?</span><svg viewBox="0 0 120 100" aria-hidden="true"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#ff6158"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#53c78f"/></linearGradient></defs><path d="M16 84 A44 44 0 0 1 104 84" fill="none" stroke="url(#gg)" stroke-width="10" stroke-linecap="round"/><line x1="60" y1="84" x2="60" y2="46" class="needle" id="ndl"/><circle cx="60" cy="84" r="6" fill="#cfe8f7"/></svg><span class="num" id="nP"></span><span class="st" id="sP"></span></div>
     </div>
@@ -340,7 +336,7 @@ function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:
 </script>
 <script src="data-rvs.js"></script>
 <script src="relais-im60.js"></script>
-<script src="equipes.js?v=2"></script>
+<script src="equipes.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -351,26 +347,25 @@ function fcPoints(f){const beats=Math.max(1,Math.round(3*f));let pts=[];const w=
 let lastDur="",lastFl="",lastBeats=-1;
 function draw(show,real,hide){
  const R=calc(real);
- [["V","v"],["C","c"],["F","f"],["R","r"],["P","pa"]].forEach(([e,k])=>$("#e"+e).classList.toggle("hid",hide.includes(k)));
- $("#lvl").style.transform=`scaleY(${Math.min(1,show.v/1.3)})`;
+ [["D","d"],["R","r"],["P","pa"]].forEach(([e,k])=>$("#e"+e).classList.toggle("hid",hide.includes(k)));
+ $("#lvl").style.transform=`scaleY(${Math.min(1,show.v/1.1)})`;
  const hr=$("#hrt"),du=(60/(75*show.f)).toFixed(2)+"s";if(du!==lastDur){hr.style.setProperty("--dur",du);lastDur=du}
- hr.style.setProperty("--sq",(1-.2*show.c).toFixed(2));
- const b=Math.max(1,Math.round(3*show.f));if(b!==lastBeats){$("#fcLine").setAttribute("points",fcPoints(show.f));lastBeats=b}
+ hr.style.setProperty("--sq",(1-.2*show.d).toFixed(2));
  const lum=Math.max(.45,Math.min(1.8,1/show.r));$("#lum").style.transform=`scaleY(${lum})`;$("#w1").style.transform=`translateY(${22*(1-lum)}px)`;$("#w2").style.transform=`translateY(${-22*(1-lum)}px)`;
  const fl=(1.1/Math.max(.25,R.d)).toFixed(1)+"s";if(fl!==lastFl){$("#dots").style.setProperty("--fl",fl);lastFl=fl}
  $("#ndl").style.transform=`rotate(${Math.max(-88,Math.min(88,(R.pam-80)/60*90))}deg)`;
  const w=x=>x<.6?"très basse":x<.9?"basse":x>1.4?"très haute":x>1.1?"haute":"normale";
- $("#sV").textContent=w(show.v);$("#sC").textContent=w(show.c);$("#nF").textContent=Math.round(75*show.f)+" /min";$("#sF").textContent=w(show.f);
+ $("#nD").textContent="≈ "+(show.d*5).toFixed(1).replace(".",",")+" L/min";$("#sD").textContent="volémie "+w(show.v)+" · FC "+Math.round(75*show.f);
  $("#sR").textContent=show.r>1.1?"serrés":show.r<.9?"dilatés":"normaux";
- $("#nP").textContent=R.pas+"/"+R.pad;$("#sP").textContent="débit ≈ "+(R.d*5).toFixed(1).replace(".",",")+" L/min";
+ $("#nP").textContent=R.pas+"/"+R.pad;$("#sP").textContent="mmHg";
 }
 let found=new Set();
-function eqRender(p,hide,solved){
- TERMS.forEach(([k])=>{const t=$("#q-"+k),ok=solved||found.has(k),h=hide.includes(k)&&!ok,a=h?"?":arrowOf(p,k);
+function eqRender(e,hide,solved){
+ TERMS.forEach(([k])=>{const t=$("#q-"+k),ok=solved||found.has(k),h=hide.includes(k)&&!ok,a=h?"?":arrowAt(view,k,ok&&hide.includes(k)?1:e);
   t.classList.toggle("hid",h);t.classList.toggle("sol",ok&&hide.includes(k));
   if(h){t.setAttribute("role","button");t.tabIndex=0;t.setAttribute("aria-label",TNAME[k]+" : donnée cachée, toucher pour répondre")}else{t.removeAttribute("role");t.removeAttribute("tabindex");t.removeAttribute("aria-label")}
   const s=t.querySelector(".ar");s.textContent=a;s.className="ar "+cls(a)});
- const dh=!solved&&hide.some(k=>"vcf".includes(k)&&!found.has(k)),a=dh?"?":arrowOf(p,"d");const d=$("#q-d");d.textContent=a;d.className=cls(a);
+ $("#q-dv").textContent=e<.5?"":view.vol?"("+view.vol+")":"";
 }
 
 /* ---------- chronologie ---------- */
@@ -382,8 +377,7 @@ $("#tl").hidden=false;
 let view=null,solved=false,pos=0,playing=false,lastTs=0,raf=0,loops=0;
 function frame(){if(!view)return;
  const e=ease(Math.max(0,Math.min(1,(pos-T0)/TM)));const p={};for(const k in N)p[k]=N[k]+(view.val[k]-N[k])*e;
- const show={...p};if(!solved)view.hide.forEach(k=>{if(k!=="pa")show[k]=1});
- draw(show,p,solved?[]:view.hide);eqRender(p,view.hide,solved);
+ draw(p,p,solved?[]:view.hide);eqRender(e,view.hide,solved);
  $("#tlR").value=Math.round(pos/TOT*1000);$("#eqU").style.width=(pos/TOT*100).toFixed(2)+"%";
  const mtxt=pos<T0?(loops?"↻ On recommence : patient normal":"Début : patient normal"):pos<T0+TM?"La situation s’installe…":"Fin : la situation du cas";if($("#eqM").textContent!==mtxt)$("#eqM").textContent=mtxt;
  if(loops!==lastLoop){lastLoop=loops;if(loops){const q=$("#eqtl");q.classList.remove("re");void q.offsetWidth;q.classList.add("re")}}$("#tlT").textContent=(pos/1000).toFixed(0)+" s / "+TOT/1000+" s";
@@ -426,7 +420,7 @@ $("#rev").onclick=reveal;
 /* toucher le « ? » pour le remplir */
 let pkK=null;
 function askTerm(k){if(!view||solved||!view.hide.includes(k)||found.has(k))return;pkK=k;const P=$("#pk");
- P.innerHTML=`<p>${TNAME[k]} : elle baisse, elle est normale ou elle monte ?</p><div class="b">${["d","n","u"].map(v=>`<button data-v="${v}">${DIRL[v]}</button>`).join("")}</div><p class="fb" id="pkF" aria-live="polite"></p>`;P.hidden=false;P.querySelector("button").focus()}
+ P.innerHTML=`<p>${TNAME[k]} : elle monte, elle reste stable, elle baisse ou elle s’effondre ?</p><div class="b">${Object.keys(DIRL).map(v=>`<button data-v="${v}">${DIRL[v]}</button>`).join("")}</div><p class="fb" id="pkF" aria-live="polite"></p>`;P.hidden=false;P.querySelector("button").focus()}
 $("#eq").addEventListener("click",e=>{const t=e.target.closest(".t.hid");if(t)askTerm(t.id.slice(2))});
 $("#eq").addEventListener("keydown",e=>{const t=e.target.closest(".t.hid");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();askTerm(t.id.slice(2))}});
 $("#pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!pkK)return;
@@ -514,12 +508,15 @@ $("#tp").onclick=()=>{if(!people.size){$("#vS").textContent="Aucun participant �
  const items=CASES.map((c,i)=>({k:c.id,l:"Cas "+(i+1),t:c.t}));
  const pp=[...people.values()].map(p=>({n:p.n,ok:CASES.filter(c=>p.c.get(c.id)===true).map(c=>c.id),tr:CASES.filter(c=>p.c.get(c.id)===false).map(c=>c.id)}));
  relaisIm60({type:"GAME_RES",game:"rvs",title:"PA = débit × RVS",items,people:pp},"GAME_ACK",(t,e)=>{const v=$("#vS");v.textContent=t;v.className="vs"+(e==="ok"?" ok":e==="err"?" bad":"")})};
+/* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, téléphones prévenus, nouvelle session la prochaine fois */
+window.TERMINER_AVANT=()=>{renderPeople();pub({k:"fin"});try{localStorage.removeItem("rvs-ses");localStorage.removeItem("rvs-cur")}catch(e){}};
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);
 if(location.hash==="#qr")bigQR();
 }
 </script>
+<script src="terminer.js?v=1" data-role="ecran" data-module="1"></script>
 <script src="commun.js?v=3"></script>
 </body>
 </html>
