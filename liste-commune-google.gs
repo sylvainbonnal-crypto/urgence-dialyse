@@ -17,7 +17,10 @@
  * Onglet « À faire » : les listes À faire des formateurs (module 1, module 2, générale), refait à chaque changement.
  * Onglet « Scénarios » : les scénarios de l'éditeur du simulateur iM60 (résumé, refait à chaque changement).
  *   Le contenu complet est dans l'onglet caché « _scenarios » (une ligne par scénario).
- * Version du 16/12/2026 (6, Scénarios). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglets « Simulateur · Séances » et « Simulateur · Chronologie » : le débriefing des formations jouées sur le
+ *   simulateur iM60 (une formation = un module commencé puis terminé sur la télécommande). Notes vocales surlignées en rouge.
+ *   Le contenu complet est dans l'onglet caché « _simu » (une ligne par formation).
+ * Version du 16/12/2026 (7, Débriefings du simulateur). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -55,6 +58,7 @@ function doPost(e){
   if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
+  if(o.deb){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(debriefings(o.deb))}finally{L.releaseLock()}}
   if(o.sc){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(scenarios(o.sc))}finally{L.releaseLock()}}
   if(o.af){const L=LockService.getScriptLock();L.waitLock(25000);try{
     let A;try{A=lireAF()}catch(_){return rep({ok:false,err:'lecture'})}
@@ -202,3 +206,85 @@ function resumeSC(sh,M){
   L.sort((a,b)=>a.mod-b.mod||String(a.row[0]).localeCompare(String(b.row[0]),'fr',{numeric:true}));
   tableau('Scénarios',['Scénario','Titre','Module','Phases','Dernière modification'],L.map(x=>x.row));
 }
+
+/* ===== Débriefings du simulateur iM60 (7) =====
+   La télécommande envoie { deb:[ formation, … ] } : une formation = un module commencé puis terminé
+   (id, u = date de la dernière modification, sessions = simulations jouées avec leur chronologie).
+   La version la plus récente (u) gagne. La réponse dit, pour chaque formation, ce que le tableau contient
+   maintenant (u, nombre de simulations, de lignes de chronologie, de notes vocales) : la télécommande
+   n'affiche « ✓ enregistré » que si le tableau a bien la dernière version. */
+const DEB_MAX=4000000;
+function okDEB(a){
+  const t=(v,k)=>String(v==null?'':v).replace(/[\u0000-\u0008\u000b-\u001f]/g,'').slice(0,k),n=v=>Number.isFinite(v)?v:0;
+  const L=(x,k,m)=>(Array.isArray(x)?x:[]).slice(0,k).map(v=>t(v,m));
+  return (Array.isArray(a)?a:[]).slice(0,40).filter(r=>r&&/^[\w-]{1,40}$/.test(r.id||'')&&Number.isFinite(r.u)).map(r=>({
+    id:r.id,u:r.u,date:okD(r.date),mod:['1','2'].includes(String(r.mod))?String(r.mod):'',fid:okI(r.fid),title:t(r.title,120),fo:t(r.fo,120),
+    start:n(r.start),end:n(r.end),hs:t(r.hs,5),he:t(r.he,5),learners:L(r.learners,120,90),notes:t(r.notes,8000),evo:t(r.evo,4000),
+    sessions:(Array.isArray(r.sessions)?r.sessions:[]).slice(0,60).filter(s=>s&&/^[\w-]{1,40}$/.test(s.sid||'')).map(s=>({
+      sid:s.sid,at:n(s.at),end:n(s.end),hh:t(s.hh,5),short:t(s.short,80),title:t(s.title,200),dur:t(s.dur,12),done:n(s.done),total:n(s.total),steps:t(s.steps,12),
+      staff:t(s.staff,600),learners:L(s.learners,40,160),miss:L(s.miss,80,200),crm:(Array.isArray(s.crm)?s.crm:[]).slice(0,20).map(c=>L(c,3,600)),
+      guide:['syn','emo','ana','crm','msg','evo'].reduce((g,k)=>{g[k]=t(s.guide&&s.guide[k],6000);return g},{}),
+      ev:(Array.isArray(s.ev)?s.ev:[]).slice(0,2500).map(e=>({hh:t(e&&e.hh,8),tp:t(e&&e.tp,10),c:t(e&&e.c,12),x:t(e&&e.x,1500),d:t(e&&e.d,600),v:e&&e.v?1:0}))
+    }))
+  }));
+}
+function lireDEB(sh){
+  if(!sh||sh.getLastRow()<1)return [];
+  const n=Math.max(sh.getLastColumn(),2);
+  return sh.getRange(1,1,sh.getLastRow(),n).getValues().map((r,i)=>{
+    const j=r.slice(2).map(String).filter(x=>x!=='').map(x=>x.charAt(0)==='|'?x.slice(1):x).join('');
+    let o=null;try{o=JSON.parse(j)}catch(_){}
+    return {id:String(r[0]),u:Number(r[1])||0,row:i+1,o:o};
+  }).filter(z=>z.id);
+}
+function compteDEB(o){
+  const S=(o&&o.sessions)||[];let e=0,v=0;S.forEach(s=>{e+=s.ev.length;v+=s.ev.filter(x=>x.v).length});
+  return {s:S.length,e:e,v:v};
+}
+function debriefings(a){
+  const ss=SpreadsheetApp.getActiveSpreadsheet();let sh=ss.getSheetByName('_simu');
+  if(!sh){sh=ss.insertSheet('_simu');sh.hideSheet()}
+  const I=lireDEB(sh),M={};I.forEach(z=>M[z.id]=z);let change=false;
+  okDEB(a).forEach(r=>{
+    const a0=M[r.id];if(a0&&a0.u>=r.u)return;
+    const j=JSON.stringify(r);if(j.length>DEB_MAX)return;
+    const P=[];for(let i=0;i<j.length;i+=40000)P.push('|'+j.slice(i,i+40000));
+    const row=a0?a0.row:sh.getLastRow()+1,ligne=[r.id,String(r.u)].concat(P);
+    if(sh.getMaxColumns()<ligne.length)sh.insertColumnsAfter(sh.getMaxColumns(),ligne.length-sh.getMaxColumns());
+    if(a0&&sh.getLastColumn()>0)sh.getRange(row,1,1,sh.getLastColumn()).clearContent();
+    sh.getRange(row,1,1,ligne.length).setNumberFormat('@').setValues([ligne]);
+    M[r.id]={id:r.id,u:r.u,row:row,o:r};change=true;
+  });
+  if(change)resumeDEB(Object.keys(M).map(k=>M[k].o).filter(Boolean));
+  const out={};(Array.isArray(a)?a:[]).forEach(r=>{const z=r&&M[r.id];if(z)out[z.id]=Object.assign({u:z.u},compteDEB(z.o))});
+  return {ok:true,deb:out};
+}
+function resumeDEB(F){
+  const t=v=>{const s=String(v==null?'':v);return /^[=+\-@']/.test(s)?"'"+s:s},fr=d=>d?d.split('-').reverse().join('/'):'';
+  const RL={ok:'Acquis',mid:'À renforcer',ko:'Non observé'};
+  F.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.start-a.start);
+  const S=[],C=[],rouges=[];
+  F.forEach(f=>{
+    const mod=f.mod?'Module '+f.mod:'',tete=[fr(f.date),mod,t(f.title),t(f.fo)];
+    f.sessions.slice().sort((a,b)=>a.at-b.at).forEach(s=>{
+      const g=s.guide||{},nv=s.ev.filter(e=>e.v).length;
+      S.push(tete.concat([f.hs,f.end?f.he:'en cours',s.hh,t(s.title||s.short),s.dur,s.done+' / '+s.total,s.steps,t(s.learners.join(' ; ')),
+        t(g.syn),t(g.emo),t(g.ana),t(g.crm),t(s.crm.map(c=>c[0]+' : '+(RL[c[1]]||'—')+(c[2]?' ('+c[2]+')':'')).join(' ; ')),t(g.msg),t(s.miss.join(' ; ')),t(g.evo),
+        nv?String(nv):'',t(s.ev.filter(e=>e.v).map(e=>e.tp+' '+e.x).join(' ; '))]));
+      s.ev.forEach(e=>{
+        if(e.v)rouges.push(C.length+2);
+        C.push(tete.concat([t(s.short||s.title),e.hh,e.tp,TYPE_DEB[e.c]||t(e.c),t(e.x),t(e.d),e.v?'🎙 OUI':'']));
+      });
+    });
+    if(f.notes||f.evo)S.push(tete.concat([f.hs,f.end?f.he:'en cours','','Topo de la journée','','','','',t(f.notes),'','','','','','',t(f.evo),'','']));
+  });
+  tableau('Simulateur · Séances',['Date','Module','Formation','Formateurs','Formation commencée','Formation terminée','Simulation à','Scénario','Durée','Attendus cochés','Phases jouées','Apprenants',
+    'Synthèse','Réactions','Analyse','CRM (notes)','Grille CRM','À retenir','Non observés','Évolutions','Notes vocales','Contenu des notes vocales'],S);
+  const sh=feuille('Simulateur · Chronologie');
+  tableau('Simulateur · Chronologie',['Date','Module','Formation','Formateurs','Simulation','Heure','T+','Type','Texte','Détail','Note vocale'],C);
+  if(rouges.length){
+    const A=[];rouges.forEach(r=>A.push('A'+r+':K'+r));
+    for(let i=0;i<A.length;i+=400)sh.getRangeList(A.slice(i,i+400)).setBackground('#ffd6d6').setFontWeight('bold').setFontColor('#9b1c1c');
+  }
+}
+const TYPE_DEB={step:'Étape',action:'Action',sensor:'Pose',nibp:'PNI',alarm:'Alarme',learner:'Scope (apprenant)',note:'Note',system:'Séance',call:'Appel'};
