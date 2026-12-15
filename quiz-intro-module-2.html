@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0b3350">
+<title>Quiz d’entrée · Module 2 · ATIR</title>
+<style>
+/* Téléphone du quiz d'entrée du module 2 (16/12/2026). Lié à l'écran du formateur (quiz-intro-2.html) par le code de la partie.
+   Pas de compte : code + prénom. Questions et barème : quiz-intro-2-data.js. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+:root{--navy:#0b3350;--deep:#071f33;--teal:#14a3a0;--ink:#10202d;--mut:#5b6b78;--line:#d5e0e8;--bg:#eef3f7;--ok:#1d9a5b;--okbg:#dff5e8;--no:#c8322b;--nobg:#fde5e3;--acc:#ffd166}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,var(--navy),var(--deep));color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;padding:10px 10px calc(16px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:760px;display:flex;flex-direction:column;gap:10px}
+header{color:#fff;display:flex;align-items:center;gap:10px}
+header .lg{width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center;flex:none}
+header h1{margin:0;font-size:17px;line-height:1.15}header p{margin:1px 0 0;color:#bcd6e8;font-size:13px}
+header .who{margin-left:auto;text-align:right;font-size:13px;color:#bcd6e8}header .who b{display:block;color:#fff;font-size:16px}
+#bSon{font:inherit;font-size:18px;background:rgba(255,255,255,.12);border:0;border-radius:10px;color:#fff;min-width:42px;min-height:40px;cursor:pointer}
+.card{background:#fff;border-radius:18px;padding:16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:vin .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(12px)}}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--navy);background:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:6px}
+h2.q{margin:0 0 12px;font-size:20px;line-height:1.28}
+.tm{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800}
+.tm .bar{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}.tm .bar u{display:block;height:100%;background:var(--acc);transition:width .3s linear}
+.tm.low .bar u{background:#ff6b5e}.tm.low b{color:#ff6b5e}
+.tm b{min-width:2.4em;text-align:right;font-size:20px}
+.ops{display:grid;gap:9px}
+.op{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-weight:700;color:#fff;background:var(--c);border:0;border-radius:14px;padding:13px 12px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.22);transition:transform .12s,opacity .2s,box-shadow .2s;min-height:60px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.op .sh{flex:none;width:32px}.op .sh svg{display:block;width:100%}
+.op .t{flex:1}
+.op .ck{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.8);display:grid;place-items:center;font-weight:900}
+.multi .op .ck{border-radius:8px}
+.op[aria-pressed=true]{transform:scale(1.02);box-shadow:0 0 0 4px #fff,0 0 0 7px var(--c)}.op[aria-pressed=true] .ck{background:#fff;color:var(--c)}
+.ops.sel .op[aria-pressed=false]{opacity:.55}
+.op:disabled{cursor:default}
+.btn{display:block;width:100%;margin-top:12px;font:inherit;font-weight:800;font-size:19px;min-height:56px;border:0;border-radius:14px;background:var(--acc);color:#1a1300;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.hint{margin:10px 0 0;color:var(--mut);font-size:15px}
+.big{font-size:24px;font-weight:900;color:var(--navy);margin:6px 0;text-align:center}
+.ctr{text-align:center}
+.pulse{width:18px;height:18px;border-radius:50%;background:var(--teal);margin:10px auto;animation:pl 1.4s infinite}@keyframes pl{50%{transform:scale(1.7);opacity:.35}}
+/* résultat */
+.res{border-radius:18px;padding:22px 14px;text-align:center;color:#fff;animation:rin .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes rin{from{transform:scale(.6);opacity:0}}
+.res.ok{background:linear-gradient(160deg,#25a565,#137a46)}.res.no{background:linear-gradient(160deg,#d8473f,#9c241d)}.res.nr{background:linear-gradient(160deg,#5b6b78,#34434f)}
+.res .ic{font-size:60px;line-height:1}.res h2{margin:4px 0;font-size:26px}.res .pt{font-size:40px;font-weight:900}
+.res p{margin:4px 0 0;color:rgba(255,255,255,.92)}
+.sh2{font-weight:800;margin:8px 0 4px}
+.corr{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.corr li{display:flex;gap:10px;align-items:center;border-radius:12px;padding:9px 10px;background:var(--okbg);color:#0e5a34;font-weight:700}
+.corr li .sh{width:24px;flex:none;border-radius:6px;padding:3px;background:var(--c)}.corr li .sh svg{display:block;width:100%}
+.ex{margin-top:10px;color:var(--mut);font-size:15px}
+/* formulaire */
+label{display:block;font-size:15px;color:var(--mut);margin-top:10px;font-weight:700}
+input{width:100%;font:inherit;font-size:20px;min-height:54px;border-radius:12px;border:2px solid var(--line);padding:4px 14px;margin-top:4px}
+input#pinI{font-size:30px;font-weight:900;letter-spacing:.2em;text-align:center}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0}
+.noms button{font:inherit;font-weight:700;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 8px}
+.err{color:var(--no);font-weight:700;margin:8px 0 0}
+/* glisser-déposer */
+.imgw{position:relative;width:100%;aspect-ratio:1672/941;border-radius:12px;overflow:hidden;background:#eee;touch-action:none;user-select:none;-webkit-user-select:none}
+.imgw img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.zn{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(11,51,80,.0);transition:border-color .2s,background .2s;pointer-events:none}
+.imgw.cible .zn{border-color:rgba(11,51,80,.55);background:rgba(255,255,255,.22)}
+.imgw.cible .zn.hov{border-color:var(--acc);background:rgba(255,209,102,.45)}
+.lb{display:inline-flex;align-items:center;justify-content:center;font:800 14px/1.1 system-ui,sans-serif;border-radius:10px;padding:8px 10px;background:var(--navy);color:#fff;border:2px solid var(--navy);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;min-height:44px;text-align:center}
+.lb.sel{background:var(--acc);color:#1a1300;border-color:#c99400;box-shadow:0 0 0 3px rgba(255,209,102,.5)}
+.imgw .lb{position:absolute;transform:translate(-50%,-50%);font-size:11px;padding:4px 6px;min-height:0;max-width:27%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.imgw .lb.bon{background:var(--ok)}.imgw .lb.faux{background:var(--no)}
+.imgw .lb small{display:block;font-weight:700;font-size:10px;opacity:.95;text-decoration:line-through}
+.tray{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;min-height:48px;padding:6px;border-radius:12px;background:var(--bg)}
+.tray:empty::after{content:"Toutes les étiquettes sont placées.";color:var(--mut);font-size:14px;align-self:center;padding:0 6px}
+.cpt{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-weight:800;color:var(--navy)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.08);opacity:.92}
+.pod{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.pod li{display:flex;justify-content:space-between;background:var(--bg);border-radius:10px;padding:8px 12px;font-weight:800}
+.pod li.me{background:#fff4cf}
+#fl{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .5s}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px){body{padding-top:4px}header p{display:none}.imgw{max-width:calc((100vh - 150px)*1672/941);margin:0 auto}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<header><span class="lg" aria-hidden="true"><svg width="28" height="17" viewBox="0 0 68 40"><path d="M0 22h18l5-10 7 24 7-34 6 20h25" fill="none" stroke="#d2302a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+<div><h1>Quiz d’entrée · Module 2</h1><p>Gestes d’urgence en dialyse · ATIR</p></div><span class="who" id="who"></span><button id="bSon" aria-label="Effets sonores" aria-pressed="false">🔇</button></header>
+<div class="tm" id="tm" hidden><span id="tq"></span><span class="bar"><u id="tb"></u></span><b id="ts"></b></div>
+<section id="v"></section>
+</main>
+<div id="fl"></div>
+<script src="quiz-intro-2-data.js?v=1"></script>
+<script>
+(function(){
+"use strict";
+var D=window.QI2,QS=D.QS,NQ=QS.length,IT=D.DD.items,F=D.FORMES;
+var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
+var RELAIS=D.relais(),US=new URLSearchParams(location.search);
+var PIN=(US.get("s")||"").replace(/\D/g,"").slice(0,6),M={},es=null,ouvert=false,OFF=0;
+var now=function(){return Date.now()/1000+OFF};
+/* état de la partie, reconstruit depuis l'historique du relais (reconnexion sans rien perdre) */
+var CUR=-1,T0=[],O=[],N=[],REV={},RES=null,NOMS={},MIEN={},ENV={},sel=[],FINI=false,RESET=false;
+var pl9=null,ordre9=null,choisi=-1;
+function cle(){return "quiz-intro-2-tel-"+PIN}
+function lit(){try{M=JSON.parse(localStorage.getItem(cle())||"{}")||{}}catch(e){M={}}if(!M.id)M.id=Math.random().toString(36).slice(2,10)}
+function garde(){try{localStorage.setItem(cle(),JSON.stringify(M))}catch(e){}}
+function pub(o){o.id=M.id;o.n=M.n;return fetch(RELAIS+"/"+D.sujet(PIN),{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(j&&j.time)OFF=j.time+.5-Date.now()/1000;return j})}
+/* son et vibration (facultatifs) */
+var SON=false,AC=null;try{SON=localStorage.getItem("quiz-intro-2-son-tel")==="1"}catch(e){}
+function bip(f,d,v,at){if(!SON)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(v||.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function vib(p){if(SON&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
+function majSon(){$("bSon").textContent=SON?"🔊":"🔇";$("bSon").setAttribute("aria-pressed",SON)}
+$("bSon").onclick=function(){SON=!SON;try{localStorage.setItem("quiz-intro-2-son-tel",SON?"1":"0")}catch(e){}majSon();bip(660,.15)};majSon();
+function flash(c){var f=$("fl");f.style.background=c;f.style.transition="none";f.style.opacity=".55";setTimeout(function(){f.style.transition="opacity .6s";f.style.opacity="0"},60)}
+function quiEst(){$("who").innerHTML=M.n?"Joueur<b>"+esc(M.n)+"</b>":""}
+function vue(h){$("v").innerHTML=h;quiEst()}
+/* ---------- rejoindre : code + prénom ---------- */
+function rejoindre(err){$("tm").hidden=true;
+ var noms=[];try{var mm=location.hash.match(/^#p=([^&]*)/);if(mm&&PIN)noms=mm[1].split(",").map(function(x){return decodeURIComponent(x).trim().slice(0,20)}).filter(Boolean).slice(0,60)}catch(e){}
+ vue('<div class="card"><span class="tag">Bienvenue !</span><form id="jf" autocomplete="off">'+(PIN?'':'<label for="pinI">Code de la partie (affiché à l’écran)</label><input id="pinI" inputmode="numeric" pattern="[0-9]*" maxlength="6" required placeholder="000000">')+
+  (noms.length?'<p class="sh2">Touchez votre prénom</p><div class="noms" id="nl">'+noms.map(function(n){return '<button type="button">'+esc(n)+'</button>'}).join("")+'</div><label for="nmI">Pas dans la liste ? Votre prénom</label>':'<label for="nmI">Votre prénom</label>')+
+  '<input id="nmI" maxlength="20" autocomplete="given-name" '+(noms.length?"":"required ")+'value="'+esc(M.n||"")+'"><p class="err" id="er">'+(err||"")+'</p><button class="btn">Rejoindre</button></form><p class="hint">Aucun compte à créer.</p></div>');
+ var go=function(n){var p=PIN||($("pinI").value||"").replace(/\D/g,"");if(!/^\d{6}$/.test(p)){$("er").textContent="Le code a 6 chiffres.";return}n=String(n||"").trim().slice(0,20);if(!n){$("er").textContent="Entrez votre prénom.";$("nmI").focus();return}
+  if(p!==PIN){PIN=p;var u=new URL(location.href);u.searchParams.set("s",PIN);u.hash="";history.replaceState(null,"",u.href)}
+  lit();M.n=n;garde();connecte()};
+ if($("nl"))$("nl").onclick=function(e){var b=e.target.closest("button");if(b)go(b.textContent)};
+ $("jf").onsubmit=function(e){e.preventDefault();go($("nmI").value)};
+ setTimeout(function(){var f=$("pinI")||(!noms.length&&$("nmI"));if(f)f.focus()},50)}
+/* ---------- liaison temps réel ---------- */
+function connecte(){
+ CUR=-1;T0=[];O=[];N=[];REV={};RES=null;NOMS={};MIEN={};FINI=false;RESET=false;ouvert=false;
+ attente("Connexion…","");
+ if(es)es.close();
+ try{es=new EventSource(RELAIS+"/"+D.sujet(PIN)+"/sse?since=all")}catch(e){return attente("Pas de connexion","Vérifiez le Wi-Fi ou les données mobiles.")}
+ var tmo=setTimeout(function(){if(!ouvert)attente("Pas de connexion","Le service temps réel ne répond pas : vérifiez le Wi-Fi ou passez en données mobiles.")},8000);
+ es.onopen=function(){ouvert=true;clearTimeout(tmo);pub({k:"hi"}).catch(function(){});setTimeout(suivre,400)};
+ es.onmessage=function(ev){var d,m;try{d=JSON.parse(ev.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)recoit(m,d.time||now())}}
+function recoit(m,ts){var i=+m.i;
+ if(m.id&&m.n)NOMS[m.id]=String(m.n).slice(0,20);
+ if(m.k==="q"&&i>CUR&&i<NQ&&!RES){CUR=i;T0[i]=ts;O[i]=m.o||[];N[i]=m.noms||[];sel=[];pl9=null;choisi=-1;window.scrollTo(0,0);bip(523,.12);bip(784,.2,.14,.1)}
+ else if(m.k==="rev"&&i===CUR&&!REV[i]){REV[i]={pts:m.pts||{},tot:m.tot||{}}}
+ else if(m.k==="res"){RES={tot:m.tot||{}}}
+ else if(m.k==="ans"&&m.id===M.id&&!MIEN[i])MIEN[i]=m;
+ else if(m.k==="reset"){RESET=true}
+ else if(m.k==="fin"){FINI=true}
+ suivre()}
+var att=0;function suivre(){clearTimeout(att);att=setTimeout(rendu,30)}
+function attente(t,s){$("tm").hidden=true;vue('<div class="card ctr"><div class="pulse"></div><p class="big">'+t+'</p><p>'+s+'</p></div>')}
+var VUE="";
+function rendu(){
+ if(RESET){if(es)es.close();VUE="";return vue('<div class="card ctr"><p class="big">Nouvelle session</p><p>Le formateur a relancé le quiz : scannez le nouveau QR code ou tapez le nouveau code.</p><button class="btn" id="bRe">Entrer le nouveau code</button></div>'),$("bRe").onclick=function(){PIN="";var u=new URL(location.href);u.search="";u.hash="";history.replaceState(null,"",u.href);rejoindre()}}
+ if(FINI&&!RES){if(es)es.close();return vue('<div class="card ctr"><p class="big">Le quiz est terminé</p><p>Merci ! Vous pouvez fermer cette page.</p></div>')}
+ if(RES)return fin();
+ if(CUR<0){VUE="lob";return attente("Bonjour "+esc(M.n)+" !","Vous êtes dans la partie. Regardez l’écran : le formateur va lancer le quiz.")}
+ var i=CUR;
+ if(REV[i]){if(VUE!=="rev"+i){VUE="rev"+i;resultat(i)}return}
+ if(MIEN[i]||ENV[i]===CUR+"/"+PIN){if(VUE!=="env"+i){VUE="env"+i;envoye(i)}return}
+ if(T0[i]+D.DUREE-now()<=0){if(VUE!=="out"+i){VUE="out"+i;attente("⏱ Temps écoulé","Regardez l’écran : la correction arrive.")}return}
+ if(VUE!=="q"+i){VUE="q"+i;if(QS[i].dd)dd(i);else question(i)}}
+/* chronomètre synchronisé (heure du serveur) */
+setInterval(function(){var i=CUR;if(i<0||REV[i]||RES||FINI){$("tm").hidden=true;return}
+ var r=T0[i]+D.DUREE-now(),s=Math.max(0,Math.ceil(r));$("tm").hidden=false;$("tq").textContent=(i+1)+"/"+NQ;$("tb").style.width=Math.max(0,r)/D.DUREE*100+"%";$("ts").textContent=s;$("tm").classList.toggle("low",s<=10);
+ /* question interactive : placements enregistrés automatiquement juste avant la fin */
+ if(QS[i].dd&&!MIEN[i]&&!ENV[i]&&r<=1.3&&pl9&&pl9.some(function(x){return x>=0}))envoi9(i,true);
+ if(r<=0&&VUE==="q"+i)rendu()},250);
+/* ---------- question à choix ---------- */
+function question(i){var q=QS[i],o=O[i]&&O[i].length?O[i]:[0,1,2,3];
+ vue('<div class="card"><span class="tag">Question '+(i+1)+' / '+NQ+' · '+(q.multi?"plusieurs réponses":"une réponse")+'</span><h2 class="q">'+esc(D.texte(q.q,N[i]))+'</h2><div class="ops'+(q.multi?" multi":"")+'" id="ops" role="'+(q.multi?"group":"radiogroup")+'">'+
+  o.map(function(k,s){return '<button type="button" class="op" style="--c:'+F[s].c+'" data-k="'+k+'" aria-pressed="false" aria-label="'+F[s].n+' : '+esc(D.texte(q.r[k],N[i]))+'"><span class="sh">'+F[s].s+'</span><span class="t">'+esc(D.texte(q.r[k],N[i]))+'</span><span class="ck"></span></button>'}).join("")+
+  '</div><p class="hint">'+(q.multi?"Cochez toutes les bonnes réponses (et aucune fausse), puis validez.":"Choisissez une réponse, puis validez.")+'</p><button class="btn" id="bV" disabled>Valider</button></div>');
+ $("ops").onclick=function(e){var b=e.target.closest(".op");if(!b)return;var k=+b.dataset.k;
+  if(q.multi)sel=sel.indexOf(k)>=0?sel.filter(function(x){return x!==k}):sel.concat(k);else sel=[k];bip(440,.05,.08);
+  [].forEach.call($("ops").children,function(c){var on=sel.indexOf(+c.dataset.k)>=0;c.setAttribute("aria-pressed",on);c.querySelector(".ck").textContent=on?"✓":""});
+  $("ops").classList.toggle("sel",sel.length>0);$("bV").disabled=!sel.length};
+ $("bV").onclick=function(){if(!sel.length||ENV[i])return;ENV[i]=CUR+"/"+PIN;MIEN[i]=MIEN[i]||{a:sel.slice(),local:1};this.disabled=true;
+  pub({k:"ans",i:i,a:sel.slice()}).catch(function(){delete ENV[i];delete MIEN[i];VUE="";alert("Envoi impossible : vérifiez la connexion, puis validez à nouveau.");rendu()});vib(30);rendu()}}
+function envoye(i){var q=QS[i],m=MIEN[i]||{},o=O[i]||[];
+ var h='<div class="card ctr"><p class="big">✓ Réponse envoyée</p>';
+ if(!q.dd&&m.a)h+='<ul class="corr" style="text-align:left">'+m.a.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li style="background:var(--bg);color:var(--ink)"><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],N[i]))+'</li>'}).join("")+'</ul>';
+ if(q.dd&&m.p)h+='<p>'+m.p.filter(function(x){return x>=0}).length+' / 7 étiquettes placées'+(m.auto?" (enregistrées à la fin du temps)":"")+'.</p>';
+ vue(h+'<div class="pulse"></div><p>Regardez l’écran : la correction arrive quand tout le monde a répondu ou à la fin du chrono.</p></div>')}
+/* ---------- question interactive : glisser chaque étiquette sur l'appareil (ou toucher l'étiquette puis l'appareil) ---------- */
+function melange(n){var a=[];for(var k=0;k<n;k++)a.push(k);for(k=n-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
+function dd(i){if(!pl9)pl9=IT.map(function(){return -1});if(!ordre9)ordre9=melange(IT.length);
+ vue('<div class="card"><span class="tag">Question '+(i+1)+' / '+NQ+' · interactive</span><h2 class="q">'+esc(QS[i].q)+'</h2>'+
+  '<div class="imgw" id="iw"><img src="'+D.DD.img+'" alt="Sept appareils médicaux" draggable="false">'+IT.map(function(x,z){return '<span class="zn" data-z="'+z+'" style="left:'+x.x+'%;top:'+x.y+'%"></span>'}).join("")+'<span id="pl"></span></div>'+
+  '<div class="cpt"><span id="cp"></span><span style="font-weight:600;color:var(--mut);font-size:14px">Glissez, ou touchez l’étiquette puis l’appareil</span></div><div class="tray" id="tr"></div><button class="btn" id="bV">Valider</button></div>');
+ dessine9();
+ var iw=$("iw"),tr=$("tr"),drag=null,lastUp=0;
+ function zoneA(x,y){var r=iw.getBoundingClientRect();if(x<r.left||x>r.right||y<r.top||y>r.bottom)return -1;var px=(x-r.left)/r.width*100,py=(y-r.top)/r.height*100,b=-1,bd=1e9;
+  IT.forEach(function(it,z){var dx=(px-it.x)*r.width/100,dy=(py-it.y)*r.height/100,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;b=z}});return b}
+ function pose(l,z){var deja=pl9.indexOf(l);if(deja>=0)pl9[deja]=-1;if(z>=0)pl9[z]=l;choisi=-1;bip(587,.06,.08);dessine9()}
+ function hov(z){[].forEach.call(iw.querySelectorAll(".zn"),function(e){e.classList.toggle("hov",+e.dataset.z===z)})}
+ function down(e){var b=e.target.closest(".lb");if(!b||ENV[i])return;e.preventDefault();var l=+b.dataset.l;
+  drag={l:l,x:e.clientX,y:e.clientY,el:b,g:null,moved:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(x){}}
+ function move(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&dx*dx+dy*dy>64){drag.moved=true;var g=drag.el.cloneNode(true);g.className="lb ghost sel";g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";document.body.appendChild(g);drag.g=g;drag.el.style.opacity=".35";iw.classList.add("cible")}
+  if(drag.moved){drag.g.style.left=e.clientX+"px";drag.g.style.top=e.clientY+"px";hov(zoneA(e.clientX,e.clientY))}}
+ function up(e){if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;if(d.el.parentNode&&d.el.parentNode.id==="pl")lastUp=Date.now();iw.classList.remove("cible");hov(-1);
+  if(d.g){d.g.remove();var z=zoneA(e.clientX,e.clientY);if(z>=0)pose(d.l,z);else{if(pl9.indexOf(d.l)>=0)pose(d.l,-1);else dessine9()}return}
+  /* simple toucher : choisir l'étiquette (une étiquette déjà posée revient dans la liste) */
+  if(pl9.indexOf(d.l)>=0){pose(d.l,-1);choisi=d.l}else choisi=choisi===d.l?-1:d.l;dessine9()}
+ [iw,tr].forEach(function(el){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",function(){if(drag){if(drag.g)drag.g.remove();drag=null;iw.classList.remove("cible");dessine9()}})});
+ iw.addEventListener("click",function(e){if(Date.now()-lastUp<400||choisi<0||e.target.closest(".lb")||ENV[i])return;var z=zoneA(e.clientX,e.clientY);if(z>=0)pose(choisi,z)});
+ $("bV").onclick=function(){envoi9(i,false)}}
+function dessine9(){var iw=$("iw");if(!iw)return;
+ $("pl").innerHTML=pl9.map(function(l,z){return l<0?"":'<span class="lb'+(choisi===l?" sel":"")+'" data-l="'+l+'" style="left:'+IT[z].x+'%;top:'+IT[z].y+'%">'+esc(IT[l].id)+'</span>'}).join("");
+ $("tr").innerHTML=ordre9.filter(function(l){return pl9.indexOf(l)<0}).map(function(l){return '<span class="lb'+(choisi===l?" sel":"")+'" data-l="'+l+'" role="button" tabindex="0">'+esc(IT[l].id)+'</span>'}).join("");
+ iw.classList.toggle("cible",choisi>=0);
+ var n=pl9.filter(function(x){return x>=0}).length;$("cp").textContent=n+" / "+IT.length+" étiquettes placées";$("bV").disabled=!n}
+function envoi9(i,auto){if(ENV[i]||!pl9)return;ENV[i]=CUR+"/"+PIN;MIEN[i]=MIEN[i]||{p:pl9.slice(),auto:auto,local:1};
+ pub({k:"ans",i:i,p:pl9.slice(),auto:auto}).catch(function(){delete ENV[i];delete MIEN[i];VUE="";rendu()});vib(30);rendu()}
+/* ---------- correction sur le téléphone ---------- */
+function rang(tot){var ids=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});var r=ids.indexOf(M.id);return {r:r<0?0:r+1,n:ids.length}}
+function resultat(i){var q=QS[i],R=REV[i],pts=R.pts[M.id],m=MIEN[i],a=m&&(m.a||m.p),pa=m?D.part(i,m):0,rk=rang(R.tot),t=R.tot[M.id]||0;
+ var cl=!m||pts==null?"nr":pa===1||(q.dd&&pa>=.5)?"ok":"no",tit=!m?"Pas de réponse":pts==null?"Réponse arrivée trop tard":q.dd?D.nbOk9(m.p)+" / 7 bien placées":pa?"Bonne réponse !":"Mauvaise réponse";
+ var h='<div class="res '+cl+'"><div class="ic">'+(cl==="ok"?"✓":cl==="no"?"✗":"⏱")+'</div><h2>'+tit+'</h2><div class="pt">+'+(pts||0)+'</div><p>Total : <b>'+t+'</b> points'+(rk.r?' · <b>'+rk.r+(rk.r>1?"e":"er")+'</b> sur '+rk.n:'')+'</p></div>';
+ h+='<div class="card" style="margin-top:10px">';
+ if(q.dd){h+='<p class="sh2">Correction</p><div class="imgw"><img src="'+D.DD.img+'" alt="Correction">'+IT.map(function(x,z){var l=m&&m.p?m.p[z]:-1;
+   return l===z?'<span class="lb bon" style="left:'+x.x+'%;top:'+x.y+'%">✓ '+esc(x.id)+'</span>':'<span class="lb '+(l>=0?"faux":"bon")+'" style="left:'+x.x+'%;top:'+x.y+'%;'+(l<0?"opacity:.8":"")+'">'+esc(x.id)+(l>=0?'<small>'+esc(IT[l].id)+'</small>':"")+'</span>'}).join("")+'</div><p class="ex">Vert : bien placé (ou bonne étiquette) · rouge : votre erreur, barrée en dessous.</p><p class="sh2">À quoi sert chaque appareil</p><ul class="corr">'+IT.map(function(x){return '<li style="display:block;background:var(--bg);color:var(--ink);font-weight:400"><b>'+esc(x.id)+'</b> : '+esc(x.f)+'</li>'}).join("")+'</ul>'}
+ else{var o=O[i]||[];h+='<p class="sh2">'+(q.ok.length>1?"Les bonnes réponses":"La bonne réponse")+'</p><ul class="corr">'+q.ok.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],N[i]))+'</li>'}).join("")+'</ul>'}
+ h+='<p class="ex">'+esc(q.ex)+'</p><p class="hint ctr">Le formateur va lancer la suite.</p></div>';
+ $("tm").hidden=true;vue(h);
+ if(cl==="ok"){flash("#25a565");bip(660,.15);bip(880,.25,.14,.12);vib([40,40,40])}else if(cl==="no"){flash("#d8473f");bip(220,.35,.12);vib(200)}}
+function fin(){$("tm").hidden=true;if(VUE==="fin")return;VUE="fin";var T=RES.tot,rk=rang(T),t=T[M.id]||0,pc=Math.round(QS.reduce(function(s,_,i){return s+(MIEN[i]?D.part(i,MIEN[i]):0)},0)/NQ*100);
+ var ids=Object.keys(T).sort(function(a,b){return T[b]-T[a]});
+ vue('<div class="res ok" style="background:linear-gradient(160deg,#0f7f8f,#0b3350)"><div class="ic">'+(rk.r===1?"🏆":rk.r&&rk.r<=3?"🏅":"🎉")+'</div><h2>'+(rk.r?rk.r+(rk.r>1?"e":"er")+" sur "+rk.n:"Quiz terminé")+'</h2><div class="pt">'+t+' pts</div><p>'+pc+' % de bonnes réponses (sans compter la rapidité)</p></div>'+
+  '<div class="card" style="margin-top:10px"><p class="sh2">Podium</p><ol class="pod">'+ids.slice(0,3).map(function(id,k){return '<li class="'+(id===M.id?"me":"")+'"><span>'+["🥇","🥈","🥉"][k]+" "+esc(NOMS[id]||"?")+'</span><span>'+T[id]+'</span></li>'}).join("")+'</ol>'+
+  '<p class="sh2">Mes réponses</p><ol class="pod">'+QS.map(function(q,i){var p=MIEN[i]?D.part(i,MIEN[i]):0;return '<li><span>'+(i+1)+'. '+esc(q.t)+'</span><span>'+(q.dd?(MIEN[i]?D.nbOk9(MIEN[i].p):0)+"/7":p?"✓":"✗")+'</span></li>'}).join("")+'</ol><p class="hint ctr">Merci ! Le classement complet est à l’écran.</p></div>');
+ if(rk.r===1){bip(523,.3);bip(659,.3,.14,.15);bip(784,.3,.14,.3);bip(1047,.5,.14,.45)}}
+/* ---------- départ ---------- */
+if(PIN){lit();if(M.n)connecte();else rejoindre()}else rejoindre();
+$("who").onclick=function(){if(CUR<0&&M.n){M.n="";garde();if(es)es.close();rejoindre()}};
+})();
+</script>
+</body></html>
