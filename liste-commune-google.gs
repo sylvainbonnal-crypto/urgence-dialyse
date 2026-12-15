@@ -15,7 +15,9 @@
  * (vos changements seraient effacés). Modifiez la liste depuis l'espace formateur.
  * Onglet « Évaluations » : les évaluations de fin de formation remplies sur téléphone (une ligne par apprenant).
  * Onglet « À faire » : les listes À faire des formateurs (module 1, module 2, générale), refait à chaque changement.
- * Version du 12/12/2026 (5, À faire). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglet « Scénarios » : les scénarios de l'éditeur du simulateur iM60 (résumé, refait à chaque changement).
+ *   Le contenu complet est dans l'onglet caché « _scenarios » (une ligne par scénario).
+ * Version du 16/12/2026 (6, Scénarios). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -53,6 +55,7 @@ function doPost(e){
   if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
+  if(o.sc){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(scenarios(o.sc))}finally{L.releaseLock()}}
   if(o.af){const L=LockService.getScriptLock();L.waitLock(25000);try{
     let A;try{A=lireAF()}catch(_){return rep({ok:false,err:'lecture'})}
     const avant=JSON.stringify(A);A=fusionAF(A,okAF(o.af));if(JSON.stringify(A)!==avant)ecrireAF(A);
@@ -146,4 +149,56 @@ function ecrireAF(A){
   const V=A.filter(z=>!z.del).sort((a,b)=>a.l.localeCompare(b.l)||(a.d-b.d)||(a.e||'9').localeCompare(b.e||'9')||a.t-b.t);
   tableau('À faire',['Liste','Fait','Catégorie','Note','Pour le','Écrite le','Faite le'],
     V.map(z=>[LISTES_AF[z.l],z.d?'✓':'',CATS_AF[z.c]||'',t(z.x),z.e?z.e.split('-').reverse().join('/'):(z.fid?'15 j après la formation':''),dt(z.t),z.d?dt(z.f):'']));
+}
+
+/* ===== Scénarios de l'éditeur iM60 (6) =====
+   L'éditeur envoie { v:{id:date de la version qu'il a}, m:[{id,u,del,s}] (ce qu'il a changé) }.
+   Pour chaque scénario, la version la plus récente (u) gagne ; un scénario supprimé reste noté (del) pour que
+   les autres appareils le suppriment aussi. La réponse ne contient que ce que l'appareil n'a pas encore. */
+const SC_MAX=1500000,SC_PART=40000;
+const okSC=a=>(Array.isArray(a)?a:[]).slice(0,300).filter(z=>z&&/^[\w-]{1,40}$/.test(z.id||'')&&Number.isFinite(z.u)).map(z=>{
+  if(z.del)return {id:z.id,u:z.u,del:true};
+  if(!z.s||typeof z.s!=='object'||Array.isArray(z.s)||z.s.id!==z.id)return null;
+  const j=JSON.stringify(z.s);return j.length>SC_MAX?null:{id:z.id,u:z.u,j:j};
+}).filter(Boolean);
+function lireSCIndex(sh){
+  if(!sh||sh.getLastRow()<1)return [];
+  return sh.getRange(1,1,sh.getLastRow(),3).getValues().map((r,i)=>({id:String(r[0]),u:Number(r[1])||0,del:String(r[2])==='1',row:i+1})).filter(z=>z.id);
+}
+function lireSCLigne(sh,row){
+  const n=sh.getLastColumn();if(n<4)return null;
+  const v=sh.getRange(row,4,1,n-3).getValues()[0].map(String).filter(x=>x!=='').map(x=>x.charAt(0)==='|'?x.slice(1):x).join('');
+  try{return JSON.parse(v)}catch(_){return null}
+}
+function scenarios(q){
+  const ss=SpreadsheetApp.getActiveSpreadsheet();let sh=ss.getSheetByName('_scenarios');
+  if(!sh){sh=ss.insertSheet('_scenarios');sh.hideSheet()}
+  const I=lireSCIndex(sh),M={};I.forEach(z=>M[z.id]=z);
+  const V={};const v=q&&q.v&&typeof q.v==='object'?q.v:{};Object.keys(v).forEach(k=>{if(/^[\w-]{1,40}$/.test(k)&&Number.isFinite(v[k]))V[k]=v[k]});
+  let change=false;
+  okSC(q&&q.m).forEach(z=>{
+    const a=M[z.id];V[z.id]=Math.max(V[z.id]||0,z.u);
+    if(a&&a.u>=z.u)return;
+    const parts=z.del?[]:(()=>{const P=[];for(let i=0;i<z.j.length;i+=SC_PART)P.push('|'+z.j.slice(i,i+SC_PART));return P})();
+    const row=a?a.row:sh.getLastRow()+1,ligne=[z.id,String(z.u),z.del?'1':''].concat(parts);
+    if(sh.getMaxColumns()<ligne.length)sh.insertColumnsAfter(sh.getMaxColumns(),ligne.length-sh.getMaxColumns());
+    if(a&&sh.getLastColumn()>0)sh.getRange(row,1,1,sh.getLastColumn()).clearContent();
+    sh.getRange(row,1,1,ligne.length).setNumberFormat('@').setValues([ligne]);
+    M[z.id]={id:z.id,u:z.u,del:!!z.del,row:row};change=true;
+  });
+  /* ce que l'appareil n'a pas encore */
+  const out=[];
+  Object.keys(M).forEach(id=>{const a=M[id];if((V[id]||0)>=a.u)return;
+    if(a.del){out.push({id:id,u:a.u,del:true});return}
+    const s=lireSCLigne(sh,a.row);if(s)out.push({id:id,u:a.u,s:s});
+  });
+  if(change)resumeSC(sh,M);
+  return {ok:true,sc:out,n:Object.keys(M).filter(id=>!M[id].del).length};
+}
+function resumeSC(sh,M){
+  const tz=Session.getScriptTimeZone(),t=v=>{const s=String(v||'');return /^[=+\-@']/.test(s)?"'"+s:s};
+  const L=Object.keys(M).map(id=>M[id]).filter(z=>!z.del).map(z=>{const s=lireSCLigne(sh,z.row)||{};
+    return {mod:Number(s.module)||0,row:[t(s.short),t(s.title),s.module?'Module '+s.module:'',String(Array.isArray(s.steps)?s.steps.length:0),Utilities.formatDate(new Date(z.u),tz,'dd/MM/yyyy HH:mm')]}});
+  L.sort((a,b)=>a.mod-b.mod||String(a.row[0]).localeCompare(String(b.row[0]),'fr',{numeric:true}));
+  tableau('Scénarios',['Scénario','Titre','Module','Phases','Dernière modification'],L.map(x=>x.row));
 }
