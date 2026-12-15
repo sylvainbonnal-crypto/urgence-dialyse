@@ -43,14 +43,24 @@ header h1{margin:0;font-size:20px;line-height:1.15}header p{margin:2px 0 0;color
 .ri b{display:flex;gap:8px;align-items:baseline}.ri b span{flex:none;font-size:20px}
 .ri.ok{border-color:var(--ok)}.ri.no{border-color:var(--no)}
 .ri p{margin:4px 0 0;font-size:15px;color:var(--mut)}.ri p strong{color:var(--ink)}
+.noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.noms button,.wr button{font:inherit;font-weight:700;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:4px 8px}
+label{display:block;font-size:15px;color:var(--mut);margin-top:8px}
+.wr{display:flex;gap:8px;margin-top:4px}.wr input{flex:1;font:inherit;min-height:50px;border-radius:12px;border:2px solid var(--line);padding:4px 12px}.wr button{background:var(--navy);border-color:var(--navy);color:#fff;padding:4px 18px}
+.att{text-align:center}.att .big{font-size:24px;font-weight:800;color:var(--navy);margin:8px 0}
+.pulse{width:18px;height:18px;border-radius:50%;background:var(--ok);margin:10px auto;animation:pl 1.4s infinite}@keyframes pl{50%{transform:scale(1.6);opacity:.4}}
+.lien{font-size:14px;color:var(--mut);text-align:center;margin:8px 0 0}.lien button{font:inherit;background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer}
+.who{color:#cfe2f0;font-size:14px;margin-left:auto;text-align:right}.who b{color:#fff}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header><span class="lg" aria-hidden="true"><svg width="34" height="20" viewBox="0 0 68 40"><path d="M0 22h18l5-10 7 24 7-34 6 20h25" fill="none" stroke="#d2302a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
-<div><h1>Quiz d’introduction · Module 1</h1><p>Formation gestes d’urgence en dialyse · ATIR</p></div></header>
+<div><h1>Quiz d’introduction · Module 1</h1><p>Formation gestes d’urgence en dialyse · ATIR</p></div><span class="who" id="who"></span></header>
 <div class="prog" id="prog"><span id="pn"></span><span class="bar"><u id="pb"></u></span></div>
 <section class="card" id="vQ" aria-live="polite"></section>
 <section class="card res" id="vF" hidden></section>
+<section class="card" id="vN" hidden><span class="tag">Bienvenue !</span><form id="wf"><div id="nl"></div><label for="wn" id="wl">Votre prénom</label><div class="wr"><input id="wn" maxlength="20" autocomplete="given-name" required><button>OK</button></div></form></section>
+<section class="card att" id="vW" hidden></section>
 </main>
 <script>
 (function(){
@@ -70,6 +80,14 @@ var QS=[
   r:["Vous refusez, il doit être orienté vers un centre lourd","Vous passez le téléphone à un collègue","Vous préparez le dossier et l’O₂ et son générateur en mode UF isolée","Vous appelez le cadre d’astreinte","Vous demandez gentiment à Manu de contacter le néphrologue d’astreinte","Vous faites couler le café, ça va être long"]}
 ];
 var L="ABCDEF",$=function(i){return document.getElementById(i)};
+/* ===== Liaison avec l'écran du formateur (quiz-intro.html), seulement si le lien contient ?s=CODE =====
+   On touche son prénom, on attend le top départ ; chaque réponse validée part vers l'écran (chronomètre et tableau des réponses). */
+var SES=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,8),TOPIC=SES?"quiz-intro-dialyse-"+SES.toLowerCase():"";
+var K="quiz-intro-1-"+SES,M={};try{M=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
+if(!M.id)M.id=Math.random().toString(36).slice(2,10);
+var garde=function(){try{if(TOPIC)localStorage.setItem(K,JSON.stringify(M))}catch(e){}};
+var LIE=!!TOPIC,PARTI=false,es=null,ouvert=false;
+var pub=function(o){if(!LIE||!M.n)return;o.id=M.id;o.n=M.n;return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)}).catch(function(){})};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
 var i=0,sel=[],valide=false,rep=[];
 var juste=function(q,a){return a.length===q.ok.length&&q.ok.every(function(k){return a.indexOf(k)>=0})};
@@ -92,16 +110,46 @@ $("vQ").addEventListener("click",function(e){
  if(o&&!valide){var k=+o.dataset.k,q=QS[i];
   if(q.multi)sel=sel.indexOf(k)>=0?sel.filter(function(x){return x!==k}):sel.concat(k);else sel=[k];
   question();var nb=$("vQ").querySelector('[data-k="'+k+'"]');if(nb)nb.focus();return}
- if(e.target.id==="bV"&&sel.length){valide=true;rep[i]=sel.slice();question();return}
- if(e.target.id==="bN"){if(i<QS.length-1){i++;sel=[];valide=false;question();window.scrollTo(0,0)}else fin()}});
-function fin(){$("vQ").hidden=true;$("prog").hidden=true;var s=0;QS.forEach(function(q,k){if(juste(q,rep[k]||[]))s++});var pc=Math.round(s/QS.length*100);
+ if(e.target.id==="bV"&&sel.length){valide=true;rep[i]=sel.slice();if(LIE){M.rep=rep;M.i=i;garde();pub({k:"ans",i:i,a:rep[i]})}question();return}
+ if(e.target.id==="bN"){if(i<QS.length-1){i++;sel=[];valide=false;if(LIE){M.i=i;garde()}question();window.scrollTo(0,0)}else{if(LIE&&!M.fin){M.fin=1;garde();pub({k:"done"})}fin()}}});
+function fin(){$("vQ").hidden=true;$("vN").hidden=true;$("vW").hidden=true;$("prog").hidden=true;var s=0;QS.forEach(function(q,k){if(juste(q,rep[k]||[]))s++});var pc=Math.round(s/QS.length*100);
  var h='<span class="tag">Quiz terminé</span><div class="sc">'+s+' / '+QS.length+'</div><div class="pc">'+pc+' %</div><div class="rc">';
  QS.forEach(function(q,k){var a=rep[k]||[],ok=juste(q,a);
   h+='<div class="ri '+(ok?"ok":"no")+'"><b><span>'+(ok?"✓":"✗")+'</span>'+(k+1)+'. '+esc(q.q)+'</b><p>Votre réponse : <strong>'+(a.length?lettres(a):"—")+'</strong> · Corrigé : <strong>'+lettres(q.ok)+'</strong></p></div>'});
- h+='</div><button type="button" class="btn" id="bR">↺ Recommencer</button>';
+ h+='</div>'+(LIE?'<p class="lien">Merci ! Vos réponses sont sur l’écran du formateur.</p>':'<button type="button" class="btn" id="bR">↺ Recommencer</button>');
  $("vF").innerHTML=h;$("vF").hidden=false;window.scrollTo(0,0);
- $("bR").onclick=function(){i=0;sel=[];valide=false;rep=[];question();window.scrollTo(0,0)}}
-question();
+ if($("bR"))$("bR").onclick=function(){i=0;sel=[];valide=false;rep=[];question();window.scrollTo(0,0)}}
+function cache(){["vQ","vF","vN","vW"].forEach(function(x){$(x).hidden=true});$("prog").hidden=true}
+function quiEst(){$("who").innerHTML=LIE&&M.n?'<b>'+esc(M.n)+'</b>':""}
+function attente(t,sous,seul){cache();$("vW").hidden=false;$("vW").innerHTML='<div class="pulse"></div><p class="big">'+t+'</p><p>'+sous+'</p>'+(seul?'<p class="lien"><button type="button" id="bSeul">Pas de connexion ? Jouer seul·e</button></p>':"");if(seul)$("bSeul").onclick=seulement;quiEst()}
+function demarrer(){if(PARTI)return;PARTI=true;quiEst();
+ /* reprise après rechargement : réponses déjà données */
+ if(LIE&&Array.isArray(M.rep)){rep=M.rep;i=Math.min(M.i||0,QS.length-1);if(rep[i]){sel=rep[i].slice();valide=true}}
+ if(LIE&&M.fin)return fin();question()}
+function seulement(){LIE=false;if(es)es.close();quiEst();demarrer()}
+function nom(){cache();$("vN").hidden=false;quiEst()}
+var perdu=false;
+function bonjour(){attente("Bonjour "+esc(M.n)+" !","Regardez l’écran : le quiz commence au top départ du formateur.",perdu)}
+function choisir(){var v=$("wn").value.trim().slice(0,20);if(!v)return;M.n=v;garde();pub({k:"hi"});if(window.__go)demarrer();else bonjour()}
+if(!LIE)question();
+else{
+ /* prénoms de la formation, reçus dans le QR code */
+ var NOMS=[];try{var mm=location.hash.match(/^#p=([^&]*)/);if(mm)NOMS=mm[1].split(",").map(function(x){return decodeURIComponent(x).trim().slice(0,20)}).filter(Boolean).slice(0,60)}catch(e){}
+ if(NOMS.length){$("nl").innerHTML='<b>Touchez votre prénom</b><div class="noms">'+NOMS.map(function(n){return '<button type="button">'+esc(n)+'</button>'}).join("")+'</div>';$("wl").textContent="Pas dans la liste ? Votre prénom"}
+ $("nl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$("wn").value=b.textContent;choisir()});
+ $("wf").addEventListener("submit",function(e){e.preventDefault();choisir()});
+ /* toucher son prénom en haut (avant le départ) pour le changer */
+ $("who").addEventListener("click",function(){if(!PARTI){M.n="";garde();nom()}});
+ if(M.n){pub({k:"hi"});bonjour()}else nom();
+ try{es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");
+  setTimeout(function(){if(ouvert)return;perdu=true;if(!PARTI&&M.n)bonjour()},8000);
+  es.onopen=function(){ouvert=true;perdu=false};
+  es.onmessage=function(ev){var d,m;try{d=JSON.parse(ev.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;
+   if(m.k==="go"){window.__go=1;if(M.n)demarrer()}
+   else if(m.k==="reset"){es.close();attente("Le formateur a relancé le quiz","Scannez le <b>nouveau QR code</b> affiché à l’écran.",false);$("vW").querySelector(".pulse").remove()}
+   else if(m.k==="fin"){es.close();if(!$("vF").hidden)return;attente("Le quiz est terminé","Merci ! Vous pouvez fermer cette page.",false);$("vW").querySelector(".pulse").remove()}};
+ }catch(e){perdu=true;if(M.n)bonjour()}
+}
 })();
 </script>
 </body></html>
