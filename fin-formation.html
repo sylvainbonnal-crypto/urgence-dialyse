@@ -134,9 +134,11 @@ let F=null,S=null,PHOTO="";
 const fid=()=>F?F.id:EQ.fid(),cle=()=>"atir-fin-"+fid();
 function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
  JEUX.forEach(([k])=>{const x=sc[k]||{};o.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""}});return o}
-function charge(){S=Object.assign(vide(),rd(cle(),{}));if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
+function charge(){S=Object.assign(vide(),rd(cle(),{}));
+ /* 16/12 : gagnant du quiz d’entrée (quiz-entree.html) repris tout seul s’il n’a pas été écrit à la main */
+ let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
  $("fo").value=S.fo;$("li").value=S.li;$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
- $("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
+ $("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";if(KQ){if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
  $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();distant(false)}
 /* équipes et scores envoyés par les jeux, même depuis un autre appareil (gardés 12 h par le relais) */
 function distant(force){const f0=fid();return EQ.recupere(F?F.d:EQ.jour()).then(r=>{if(fid()!==f0)return 0;let n=0;

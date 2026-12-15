@@ -56,7 +56,7 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 <section style="--c:#e09a1a" aria-labelledby="s1">
 <h2 id="s1">2 · Introduction et présentation</h2>
 <div class="g">
-<a class="t" data-lien="kahoot" target="_blank" rel="noopener"><span class="k"><span>Pour commencer · Kahoot</span><span class="qr">QR</span></span><b>Kahoot d’introduction</b><small>Défi Kahoot : touchez la tuile pour projeter le QR code. Chacun joue sur son téléphone, à son rythme.</small><small class="w" hidden>Lien à venir.</small></a>
+<a class="t" href="quiz-entree.html?m=2"><span class="k"><span>Pour commencer · Quiz</span><span class="qr">QR</span></span><b>Quiz d’entrée (Kahoot)</b><small>Projetez le QR code : chacun joue sur son téléphone avec son prénom. Questions minutées, classement et podium. Le gagnant rapporte le bonus à son équipe.</small></a>
 <a class="t" data-lien="presentation" target="_blank" rel="noopener"><span class="k"><span>Diaporama</span></span><b>Présentation du module 2</b><small>Ouvre la présentation Google Slides.</small><small class="w" hidden>Lien à venir.</small></a>
 </div>
 </section>
@@ -99,7 +99,7 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 /* ===== Liens à compléter : collez l'adresse entre les guillemets ===== */
 const LIENS={
  presentation: "https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link",  // diaporama du module 2
- kahoot: (window.LIENS_COMMUNS||{}).kahoot||""   // à coller dans liens.js (sert aussi à l’accueil)
+
 };
 document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{const u=String(LIENS[a.dataset.lien]||"").trim();
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});

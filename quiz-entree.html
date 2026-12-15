@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Quiz d’entrée</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* écran projeté du quiz d'entrée (façon Kahoot) : QR code, questions, réponses en direct, classement, podium. 16/12/2026 */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+:root{--navy:#0e3d61;--ok:#1d7a4c;--mut:#4f6070;--c0:#d2302a;--c1:#2b7bbb;--c2:#b77d00;--c3:#1d7a4c;--c4:#7b3fb3;--c5:#0f7c86}
+body{margin:0;min-height:100vh;background:var(--navy);color:#fff;font:18px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{padding:10px 1.6vw 66px;min-height:100vh;display:flex;flex-direction:column}
+a.back{color:#d3e6f3;margin-left:108px}
+h1{font:800 clamp(22px,min(4.2vh,2.7vw),46px)/1.05 Archivo,sans-serif;margin:0;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:4px 0 12px;padding:0 52px 0 108px}
+.top>div:first-child{flex:1}.sub{color:#d3e6f3;margin:4px 0 0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+button{font:inherit;font-weight:700;min-height:46px;border-radius:11px;border:2px solid #fff;background:transparent;color:#fff;padding:6px 16px;cursor:pointer}
+button.go{background:#ffd27a;border-color:#ffd27a;color:#0b1c2b;font-size:20px;padding:8px 22px}
+button:disabled{opacity:.45;cursor:default}
+.vs{font-size:15px;color:#d3e6f3}.vs.ok{color:#8fe3b5}.vs.bad{color:#ffb4ae}
+section{flex:1;display:flex;flex-direction:column;min-height:0}
+/* salle d'attente */
+.lob{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2vw;align-items:stretch}
+.qrb{background:#fff;color:#11202d;border-radius:18px;padding:2vh 1.5vw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;text-align:center}
+.qrb svg{width:min(100%,56vh);height:auto;display:block}.qrb .code{font:800 clamp(24px,4.4vh,50px) Archivo,sans-serif;letter-spacing:.12em}
+.qrb ol{margin:0;padding-left:1.3em;text-align:left;font-size:clamp(16px,2.4vh,26px)}
+.pl{background:#0b2a44;border:2px solid #2a5577;border-radius:18px;padding:2vh 1.5vw;display:flex;flex-direction:column;gap:1.4vh}
+.pl h2{margin:0;font:800 clamp(22px,3.6vh,40px) Archivo,sans-serif}.pl h2 #nP{color:#ffd27a}
+.chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.chip{background:#fff;color:#11202d;border-radius:99px;padding:6px 16px;font-weight:700;font-size:clamp(16px,2.6vh,28px);border-left:10px solid var(--e,#8fb3cc);animation:pop .35s ease-out}
+.vide{color:#8fb3cc;font-size:clamp(16px,2.4vh,26px)}
+@media(max-width:800px){.lob{grid-template-columns:1fr}}
+/* question */
+.qh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:1.4vh}
+.qh .n{font:800 clamp(18px,3vh,32px) Archivo,sans-serif;color:#ffd27a}
+.qh .nb{font-weight:700;font-size:clamp(16px,2.6vh,28px)}
+.clk{width:clamp(70px,11vh,120px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font:800 clamp(28px,5vh,56px) Archivo,sans-serif;background:conic-gradient(#ffd27a var(--p,100%),#2a5577 0);position:relative}
+.clk::before{content:"";position:absolute;inset:8%;border-radius:50%;background:var(--navy)}.clk span{position:relative}
+.qt{background:#fff;color:#11202d;border-radius:18px;padding:2.2vh 2vw;text-align:center;font:800 clamp(22px,4.4vh,50px)/1.2 Archivo,sans-serif;margin-bottom:1.6vh}
+.qt small{display:block;font:700 clamp(14px,2vh,22px) "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:.6vh}
+.ops{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1.4vh 1.2vw}
+.op{background:var(--c);border-radius:16px;display:flex;align-items:center;gap:1.2vw;padding:1.4vh 1.4vw;font-weight:700;font-size:clamp(17px,3.2vh,38px);line-height:1.2;position:relative;transition:opacity .4s,transform .4s;overflow:hidden}
+.op svg{width:clamp(30px,5.6vh,64px);height:auto;flex:none}
+.op .tx{flex:1}
+.op .cnt{font:800 clamp(20px,3.6vh,42px) Archivo,sans-serif;background:rgba(0,0,0,.25);border-radius:12px;padding:.2em .5em;flex:none}
+.op .ck{font:800 clamp(26px,5vh,58px)/1 Archivo,sans-serif;flex:none}
+.op .bar{position:absolute;left:0;bottom:0;height:8px;background:rgba(255,255,255,.75);transition:width .6s}
+.ops.rev .op.non{opacity:.32;transform:scale(.97)}.ops.rev .op.oui{box-shadow:0 0 0 5px #fff}
+.ex{margin-top:1.4vh;background:#0b2a44;border:2px solid #2a5577;border-radius:14px;padding:1.2vh 1.4vw;font-size:clamp(16px,2.6vh,30px)}.ex b{color:#8fe3b5}
+/* classement */
+.cl{flex:1;display:flex;flex-direction:column;gap:1.2vh;max-width:1100px;width:100%;margin:0 auto}
+.cl h2{margin:0 0 1vh;text-align:center;font:800 clamp(26px,5vh,56px) Archivo,sans-serif}
+.rg{display:grid;grid-template-columns:auto 1fr auto auto;gap:1.4vw;align-items:center;background:#fff;color:#11202d;border-radius:14px;padding:1.2vh 1.6vw;border-left:12px solid var(--e,#8fb3cc);font-size:clamp(18px,3.4vh,40px);font-weight:700;animation:pop .4s ease-out both}
+.rg .r{font:800 1.1em Archivo,sans-serif;color:var(--navy);min-width:2ch}.rg .p{font:800 1.1em Archivo,sans-serif}.rg .g{color:var(--ok);font-size:.7em}
+/* podium */
+.pod{flex:1;display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:1.6vw;max-width:1200px;width:100%;margin:0 auto}
+.pd{display:flex;flex-direction:column;align-items:center;gap:1vh;text-align:center}
+.pd .nm{font:800 clamp(22px,4.4vh,52px) Archivo,sans-serif}.pd .pt{font-size:clamp(16px,2.6vh,30px);color:#d3e6f3}
+.pd .bl{width:100%;border-radius:16px 16px 0 0;background:var(--e,#2a5577);display:grid;place-items:center;font:800 clamp(40px,9vh,110px) Archivo,sans-serif;animation:up .9s ease-out both}
+.pd:nth-child(1) .bl{height:30vh;animation-delay:.6s}.pd:nth-child(2) .bl{height:42vh;animation-delay:1.2s}.pd:nth-child(3) .bl{height:22vh}
+.pd:nth-child(2) .nm::before{content:"🏆 "}
+.suite{text-align:center;color:#d3e6f3;margin-top:1.2vh;font-size:clamp(15px,2.2vh,24px)}
+.mini{position:fixed;left:12px;bottom:12px;background:#fff;color:#11202d;border-radius:12px;padding:8px;text-align:center;font-weight:700;font-size:14px;z-index:5}.mini svg{width:130px;height:auto;display:block}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:#ffd27a;color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}@keyframes up{from{transform:scaleY(0);transform-origin:bottom}}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:820px){.back,.sub{display:none}}
+</style></head><body><main>
+<a class="back" id="back" href="index.html">← Portail du module</a>
+<div class="top"><div><h1 id="titre">Quiz d’entrée</h1><p class="sub" id="sous"></p></div>
+<div class="ctl"><span class="vs" id="vS">connexion…</span><button class="go" id="bGo">▶ Commencer</button><button id="bNew">↺ Nouvelle partie</button></div></div>
+
+<section id="vL"><div class="lob"><div class="qrb" id="qrb"></div><div class="pl"><h2><span id="nP">0</span> joueur<span id="sP">s</span> connecté<span id="sP2">s</span></h2><div class="chips" id="chips"></div></div></div></section>
+<section id="vQ" hidden><div class="qh"><span class="n" id="qn"></span><div class="clk" id="clk"><span></span></div><span class="nb" id="qa"></span></div><div class="qt" id="qt"></div><div class="ops" id="ops"></div><div class="ex" id="ex" hidden></div></section>
+<section id="vC" hidden><div class="cl" id="cl"></div></section>
+<section id="vP" hidden><div class="pod" id="pod"></div><p class="suite" id="suite"></p></section>
+</main>
+<div class="mini" id="mini" hidden></div>
+<div id="toast" hidden role="status"></div>
+<script src="qr.js"></script>
+<script src="data-quiz-entree.js"></script>
+<script src="equipes.js?v=3"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const M=new URLSearchParams(location.search).get("m")==="2"?2:1,Z=QUIZ_ENTREE[M],QS=Z.questions,EQ=window.EQUIPES_FORMATION;
+document.title=Z.titre;$("titre").textContent=Z.titre;$("sous").textContent=Z.sous+" · chacun joue sur son téléphone";
+$("back").href="portail-module-"+M+".html";$("back").textContent="← Portail du module "+M;
+let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4000)};
+/* formes des réponses (triangle, losange, rond, carré, étoile, hexagone) */
+const FORME=['<path d="M12 3 22 21H2z"/>','<path d="M12 2 22 12 12 22 2 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="3" y="3" width="18" height="18"/>','<path d="m12 2 3 7h7l-5.6 4.4 2.1 7.6L12 16.6 5.5 21l2.1-7.6L2 9h7z"/>','<path d="M7 3h10l5 9-5 9H7l-5-9z"/>'];
+const forme=k=>`<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">${FORME[k]}</svg>`;
+/* ---------- session ---------- */
+const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),KS="quiz-entree-ses-"+M;
+let SES="";try{SES=localStorage.getItem(KS)||""}catch(e){}if(!SES){SES=nv();try{localStorage.setItem(KS,SES)}catch(e){}}
+const topic=()=>"quiz-entree-dialyse-"+SES.toLowerCase();
+const pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
+const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
+const url=()=>{const h=nomsJeu(),q=EQ?EQ.hashEquipes():"";return new URL("quiz-entree-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+"&m="+M+(h||(q?"#p=":""))+q};
+/* ---------- état ---------- */
+let P,A,ST,es=null,opened=false,errT=0,QRV=false;
+const coul=e=>EQ&&EQ.COUL[e]?EQ.COUL[e].c:"#8fb3cc";
+function raz(){P=new Map();A=QS.map(()=>new Map());ST={i:-1,ph:"lob",fin:0}}
+const memeSet=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const gain=(i,r)=>{const q=QS[i];if(!r||!memeSet(r.a,q.ok.map(x=>x-1)))return 0;return Math.round(1000-500*Math.min(r.ms,q.t*1000)/(q.t*1000))};
+const total=(id,jusqua)=>A.slice(0,jusqua+1).reduce((s,m,i)=>s+gain(i,m.get(id)),0);
+function classement(jusqua){return [...P.entries()].map(([id,p])=>({id,n:p.n,e:p.e,t:total(id,jusqua),g:gain(jusqua,A[jusqua]&&A[jusqua].get(id))})).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n))}
+/* ---------- affichage ---------- */
+function vue(v){["vL","vQ","vC","vP"].forEach(x=>$(x).hidden=x!==v)}
+function bouton(){const b=$("bGo"),i=ST.i,ph=ST.ph;b.disabled=false;b.hidden=ph==="pod";
+ b.textContent=ph==="lob"?"▶ Commencer":ph==="q"?"⏹ Arrêter le temps":ph==="rev"?"Classement →":i<QS.length-1?"Question suivante →":"🏆 Podium"}
+function mini(){const vis=QRV&&ST.ph!=="lob";$("mini").hidden=!vis;if(vis)$("mini").innerHTML=makeQR(url(),300)+"Session "+SES;if(EQ)EQ.etatBoutonQR(ST.ph==="lob"||QRV)}
+function lobby(){vue("vL");$("qrb").innerHTML=makeQR(url(),500)+`<b class="code">${SES}</b><ol><li><b>Scannez</b> avec votre téléphone</li><li>Touchez votre <b>prénom</b></li><li>Regardez l’écran : répondez vite !</li></ol>`;
+ const l=[...P.values()];$("nP").textContent=l.length;$("sP").textContent=$("sP2").textContent=l.length>1?"s":"";
+ $("chips").innerHTML=l.length?l.map(p=>`<span class="chip" style="--e:${coul(p.e)}">${esc(p.n)}</span>`).join(""):`<span class="vide">En attente des joueurs… Les prénoms s’affichent ici.</span>`}
+function question(){vue("vQ");const i=ST.i,q=QS[i],rev=ST.ph==="rev",m=A[i],n=P.size;
+ $("qn").textContent=`Question ${i+1} / ${QS.length}`;$("qa").textContent=`${m.size} / ${n} réponse${m.size>1?"s":""}`;
+ $("qt").innerHTML=esc(q.q)+(q.ok.length>1?"<small>Plusieurs bonnes réponses</small>":"");
+ const cpt=q.r.map((_,k)=>[...m.values()].filter(r=>r.a.includes(k)).length),mx=Math.max(1,...cpt);
+ $("ops").className="ops"+(rev?" rev":"");
+ $("ops").innerHTML=q.r.map((t,k)=>{const oui=q.ok.includes(k+1);return `<div class="op ${oui?"oui":"non"}" style="--c:var(--c${k})">${forme(k)}<span class="tx">${esc(t)}</span>${rev?`<span class="cnt">${cpt[k]}</span><span class="ck">${oui?"✓":""}</span><span class="bar" style="width:${cpt[k]/mx*100}%"></span>`:""}</div>`}).join("");
+ $("ex").hidden=!rev;$("ex").innerHTML=rev?"<b>✓ </b>"+esc(q.ex):"";$("clk").hidden=rev;tic()}
+function tic(){if(ST.ph!=="q")return;const q=QS[ST.i],rest=Math.max(0,ST.fin-Date.now());$("clk").style.setProperty("--p",rest/(q.t*1000)*100+"%");$("clk").querySelector("span").textContent=Math.ceil(rest/1000);if(rest<=0)stop()}
+function clas(){vue("vC");const i=ST.i,l=classement(i).slice(0,5);
+ $("cl").innerHTML=`<h2>Classement après ${i+1} question${i?"s":""}</h2>`+(l.length?l.map((x,k)=>`<div class="rg" style="--e:${coul(x.e)};animation-delay:${k*.12}s"><span class="r">${k+1}</span><span>${esc(x.n)}</span><span class="g">${x.g?"+"+x.g:""}</span><span class="p">${x.t}</span></div>`).join(""):`<p class="vide" style="text-align:center">Personne n’a encore joué.</p>`)}
+function podium(){vue("vP");const l=classement(QS.length-1),o=[l[1],l[0],l[2]];
+ $("pod").innerHTML=o.map((x,k)=>x?`<div class="pd" style="--e:${coul(x.e)}"><span class="nm">${esc(x.n)}</span><span class="pt">${x.t} points</span><div class="bl">${[2,1,3][k]}</div></div>`:`<div class="pd"></div>`).join("");
+ $("suite").textContent=l.length>3?"Ensuite : "+l.slice(3,8).map((x,k)=>`${k+4}. ${x.n} (${x.t})`).join(" · "):"";
+ if(l[0]&&EQ){const e=l[0].e||(EQ.equipeDe?EQ.equipeDe(l[0].n):"");EQ.score("kahoot",{lib:"Kahoot d’entrée",premier:l[0].n,e:e||"",pts:l[0].t},undefined,true)}}
+function draw(){bouton();mini();if(ST.ph==="lob")lobby();else if(ST.ph==="q"||ST.ph==="rev")question();else if(ST.ph==="cl")clas();else podium()}
+/* ---------- actions du formateur ---------- */
+function rangs(i){const o=classement(i);return o.map((x,k)=>x.id+":"+(k+1)+":"+x.t).join(",")}
+function stop(){if(ST.ph!=="q")return;ST.ph="rev";draw();pub({k:"stop",i:ST.i,r:rangs(ST.i),n:P.size})}
+$("bGo").onclick=()=>{const ph=ST.ph;
+ if(ph==="lob"&&!P.size&&!$("bGo").dataset.ok){$("bGo").dataset.ok=1;$("bGo").textContent="Personne n’est connecté : toucher encore";setTimeout(()=>{$("bGo").dataset.ok="";bouton()},3500);return}
+ $("bGo").dataset.ok="";
+ if(ph==="lob"||ph==="cl"){if(ph==="cl"&&ST.i>=QS.length-1){ST.ph="pod";draw();pub({k:"pod",r:rangs(QS.length-1),n:P.size});return}
+  ST.i++;ST.ph="q";ST.fin=Date.now()+QS[ST.i].t*1000;QRV=false;draw();pub({k:"q",i:ST.i})}
+ else if(ph==="q")stop();
+ else if(ph==="rev"){ST.ph="cl";draw()}};
+document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="ArrowRight")&&!e.target.closest("button,a,input")){e.preventDefault();if(!$("bGo").hidden)$("bGo").click()}});
+$("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
+ pub({k:"reset"});SES=nv();try{localStorage.setItem(KS,SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : chacun scanne le nouveau QR code.")};
+if(EQ)EQ.boutonQR(()=>{if(ST.ph==="lob")return;QRV=!QRV;mini()});
+/* ---------- messages (ntfy.sh) : l'historique est rejoué à l'ouverture, l'écran retrouve où il en était ---------- */
+function msg(m,ts){
+ if(m.k==="hi"||m.k==="ans"){const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20);if(!id||!n)return;
+  const p=P.get(id)||{n,e:""};p.n=n;if(m.eq==="R"||m.eq==="B"){p.e=m.eq;if(EQ)EQ.ajoute(m.eq,n)}P.set(id,p);
+  if(m.k==="ans"){const i=+m.i;if(!(i>=0&&i<QS.length)||A[i].has(id))return;if(i!==ST.i||ST.ph!=="q")return;
+   const a=(Array.isArray(m.a)?m.a:[]).map(Number).filter(k=>k>=0&&k<QS[i].r.length);A[i].set(id,{a:[...new Set(a)],ms:Math.max(0,Math.min(+m.ms||0,QS[i].t*1000))});
+   if(A[i].size>=P.size&&P.size)setTimeout(stop,600)}
+  if(ST.ph==="lob"||ST.ph==="q")draw();return}
+ if(m.k==="q"&&+m.i>=0&&+m.i<QS.length){ST.i=+m.i;ST.ph="q";const age=Math.max(0,Date.now()/1000-ts);ST.fin=Date.now()+(QS[ST.i].t-age)*1000;draw()}
+ else if(m.k==="stop"&&+m.i===ST.i&&ST.ph==="q"){ST.ph="rev";draw()}
+ else if(m.k==="pod"){ST.i=QS.length-1;ST.ph="pod";draw()}}
+function connect(){if(es)es.close();raz();opened=false;QRV=false;draw();
+ $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);
+ errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer). Les téléphones peuvent jouer seuls.";$("vS").className="vs bad"}},8000);
+ try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){return}
+ es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● écran connecté";$("vS").className="vs ok"};
+ es.onerror=()=>{if(opened){$("vS").textContent="reconnexion…";$("vS").className="vs"}};
+ es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)msg(m,d.time||Date.now()/1000)}}
+setInterval(tic,250);
+window.TERMINER_AVANT=()=>{pub({k:"fin"});try{localStorage.removeItem(KS)}catch(e){}};
+connect();
+}
+</script>
+<script>{const s=document.createElement("script");s.src="terminer.js?v=1";s.dataset.role="ecran";s.dataset.module=new URLSearchParams(location.search).get("m")==="2"?"2":"1";document.body.appendChild(s)}</script>
+<script src="commun.js?v=3"></script>
+</body></html>
