@@ -7,7 +7,7 @@
 /* Écran projeté du quiz d'entrée du module 2 (16/12/2026) — remplace le défi Kahoot.
    Le formateur mène : salle d'attente (QR + code) → question (60 s, fin dès que tout le monde a répondu) → correction → classement → question suivante → podium.
    Questions, corrigés et barème : quiz-intro-2-data.js (partagé avec le téléphone, quiz-intro-module-2.html).
-   Temps réel : ntfy.sh, un sujet par partie ; le temps de réponse est l'heure du serveur (équité). */
+   Temps réel : courtier MQTT public (quiz-intro-2-data.js). Cet écran garde la partie et mesure les temps de réponse à la réception (équité). */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 :root{--navy:#0b3350;--deep:#071f33;--teal:#14a3a0;--ok:#1d9a5b;--okbg:#dff5e8;--no:#c8322b;--mut:#5b6b78;--acc:#ffd166;--card:#fff}
 html,body{height:100%}
@@ -151,71 +151,76 @@ td.r{color:var(--mut);width:2.5em}
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="equipes.js?v=3"></script>
-<script src="quiz-intro-2-data.js?v=1"></script>
+<script src="mqtt.min.js"></script>
+<script src="quiz-intro-2-data.js?v=2"></script>
 <script>
 {
 "use strict";
-const D=window.QI2,QS=D.QS,NQ=QS.length,IT=D.DD.items,F=D.FORMES;
+const D=window.QI2,QS=D.QS,NQ=QS.length,IT=D.DD.items,F=D.FORMES,DUR=D.DUREE*1000;
 const $=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
-const EQ=window.EQUIPES_FORMATION,coul=n=>{const e=EQ&&EQ.equipeDe?EQ.equipeDe(n):"";return EQ&&EQ.COUL[e]?EQ.COUL[e].c:""};
-/* ---------- session : code à 6 chiffres, un sujet ntfy par partie (plusieurs sessions possibles en même temps) ---------- */
+const EQ=window.EQUIPES_FORMATION,coul=n=>{try{const e=EQ&&EQ.equipeDe?EQ.equipeDe(n):"";return EQ&&EQ.COUL[e]?EQ.COUL[e].c:""}catch(x){return ""}};
+/* ---------- session : code à 6 chiffres ; l'écran garde l'état de la partie (rechargement sans perte) ---------- */
 const KS="quiz-intro-2-pin",nv=()=>String(100000+Math.floor(Math.random()*900000));
 let PIN="";try{PIN=localStorage.getItem(KS)||""}catch(e){}if(!/^\d{6}$/.test(PIN)){PIN=nv();try{localStorage.setItem(KS,PIN)}catch(e){}}
-const RELAIS=D.relais(),topic=()=>D.sujet(PIN);
-let OFF=0;/* écart horloge du serveur − horloge de l'écran (s) */
-const now=()=>Date.now()/1000+OFF;
-const pub=o=>fetch(RELAIS+"/"+topic(),{method:"POST",body:JSON.stringify(o)}).then(r=>r.json()).then(j=>{if(j&&j.time)OFF=j.time+.5-Date.now()/1000;return j}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
+let S,VUE_LEAD=false;
+const KE=()=>"quiz-intro-2-etat-"+PIN;
+function neuf(){S={pin:PIN,ph:"lob",i:-1,t0:0,O:[],N:[],P:{}}}
+function charge(){S=null;try{S=JSON.parse(localStorage.getItem(KE())||"null")}catch(e){}if(!S||S.pin!==PIN)neuf();VUE_LEAD=false}
+function sauve(){try{localStorage.setItem(KE(),JSON.stringify(S))}catch(e){}}
 /* prénoms de la formation du jour (espace formateur) : dans le QR code, et liste de qui doit rejoindre */
 const nrm=s=>String(s||"").trim().toLowerCase();
 function formation(){try{const X=JSON.parse(localStorage.getItem("atir-equipe")||"null");return X&&X.l.find(x=>x.id===X.cur)||null}catch(e){return null}}
 function attendus(){const f=formation();if(!f||!f.p.length)return [];return f.p.map(p=>(p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20))}
 const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16));
-const urlTel=()=>{const a=attendus(),r=new URLSearchParams(location.search).get("relais");return new URL("quiz-intro-module-2.html",location.href.split("#")[0].split("?")[0]).href+"?s="+PIN+(r?"&relais="+encodeURIComponent(r):"")+(a.length?"#p="+a.map(enc).join(","):"")};
-/* ---------- état : reconstruit depuis l'historique du relais (l'écran peut se recharger sans perdre la partie) ---------- */
-let P,CUR,PH,T0,TC,O,N,closing,es=null,opened=false,errT=0,VIEW="",prevTot=null;
-function raz(){P=new Map();CUR=-1;PH="lob";T0=[];TC=[];O=[];N=[];closing={};VIEW="";prevTot=null}
-const joueurs=()=>[...P.values()];
+const urlTel=()=>{const a=attendus(),r=new URLSearchParams(location.search).get("broker");return new URL("quiz-intro-module-2.html",location.href.split("#")[0].split("?")[0]).href+"?s="+PIN+(r?"&broker="+encodeURIComponent(r):"")+(a.length?"#p="+a.map(enc).join(","):"")};
+/* ---------- calculs ---------- */
+const joueurs=()=>Object.values(S.P);
 const tot=(p,jusque=NQ-1)=>p.pts.slice(0,jusque+1).reduce((s,x)=>s+(x||0),0);
 const tps=p=>p.t.reduce((s,x)=>s+(x||0),0);
 const classe=(j=NQ-1)=>joueurs().sort((a,b)=>tot(b,j)-tot(a,j)||tps(a)-tps(b)||a.n.localeCompare(b.n));
 const pct=p=>Math.round(QS.reduce((s,_,i)=>s+D.part(i,p.rep[i]),0)/NQ*100);
 const repondu=i=>joueurs().filter(p=>p.rep[i]).length;
+const PH=()=>S.ph==="rev"&&VUE_LEAD?"lead":S.ph;
 /* ---------- sons (facultatifs, coupés par défaut) ---------- */
 let SON=false,AC=null;try{SON=localStorage.getItem("quiz-intro-2-son")==="1"}catch(e){}
 function bip(f,d,ty,v,at){if(!SON)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);o.type=ty||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sGo=()=>{bip(523,.15,"triangle");bip(784,.25,"triangle",.15,.12)},sTic=()=>bip(880,.06,"square",.05),sFin=()=>{[523,659,784,1047].forEach((f,k)=>bip(f,.35,"triangle",.14,k*.11))},sFan=()=>{[392,523,659,784,659,1047].forEach((f,k)=>bip(f,.4,"triangle",.15,k*.16))};
 function majSon(){$("bSon").textContent=SON?"🔊 Son":"🔇 Son";$("bSon").setAttribute("aria-pressed",SON)}
 $("bSon").onclick=()=>{SON=!SON;try{localStorage.setItem("quiz-intro-2-son",SON?"1":"0")}catch(e){}majSon();if(SON)sGo()};majSon();
-/* ---------- messages ---------- */
-function msg(m,ts){
- const i=+m.i;
- if(m.k==="q"&&i>CUR&&i<NQ&&PH!=="res"){CUR=i;PH="q";T0[i]=ts;O[i]=Array.isArray(m.o)?m.o:[0,1,2,3];N[i]=Array.isArray(m.noms)?m.noms:[];prevTot=null}
- else if(m.k==="rev"&&i===CUR&&PH==="q"){PH="rev";TC[i]=ts}
- else if(m.k==="res"&&PH!=="res"){PH="res";const g=classe()[0];if(g&&EQ)try{EQ.score("kahoot",{lib:"Quiz d’entrée · module 2",premier:g.n,e:EQ.equipeDe?EQ.equipeDe(g.n)||"":""},undefined,true)}catch(e){}}
- else if(m.k==="hi"||m.k==="ans"){const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20);if(!id||!n)return;
-  for(const[k,q]of P)if(k!==id&&nrm(q.n)===nrm(n)&&!q.rep.some(Boolean))P.delete(k);/* même prénom sur un autre téléphone : remplace l'ancien s'il n'a rien répondu */
-  const p=P.get(id)||{id,n,rep:[],pts:[],t:[]};p.n=n;P.set(id,p);
-  /* réponse acceptée une seule fois, pour la question ouverte, dans le temps (heure du serveur) */
-  if(m.k==="ans"&&i===CUR&&PH==="q"&&!p.rep[i]&&ts<=T0[i]+D.DUREE+D.GRACE){
-   let rep=null;
-   if(QS[i].dd){if(Array.isArray(m.p)&&m.p.length===IT.length)rep={p:m.p.map(x=>{x=+x;return x>=0&&x<IT.length?x:-1}),auto:!!m.auto}}
-   else if(Array.isArray(m.a)){const a=[...new Set(m.a.map(Number).filter(k=>k>=0&&k<QS[i].r.length))];if(a.length&&(QS[i].multi||a.length===1))rep={a}}
-   if(rep){p.rep[i]=rep;p.t[i]=Math.max(0,Math.min(D.DUREE,ts-T0[i]));p.pts[i]=D.points(i,rep,p.t[i])}}}
- else if(m.k==="reset"){}
- draw()}
+/* ---------- liaison avec les téléphones (courtier MQTT) ----------
+   téléphones → <base>/in : {k:"hi"|"ans",id,n,i,a|p}
+   écran → <base>/etat (message retenu) : état public de la partie, renvoyé à chaque changement. */
+let R=null,dT=0;
+const base=()=>D.base(PIN);
+function etatPublic(){const i=S.i,vu=S.ph==="q"?i-1:i,P={};
+ joueurs().forEach(p=>{P[p.id]={n:p.n,pts:p.pts.slice(0,vu+1).map(x=>x==null?null:x),a:p.rep[i]?1:0}});
+ return {v:1,ph:S.ph,i,o:S.O[i]||[],noms:S.N[i]||[],t0:S.t0,dur:DUR,now:Date.now(),P}}
+function diffuse(){sauve();clearTimeout(dT);dT=setTimeout(()=>{if(R)R.pub(base()+"/etat",etatPublic(),true)},120)}
+function recoit(tp,m){if(!m||tp!==base()+"/in")return;const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20),i=+m.i;if(!id||!n)return;
+ for(const k in S.P){const q=S.P[k];if(k!==id&&nrm(q.n)===nrm(n)&&!q.rep.some(Boolean))delete S.P[k]}/* même prénom sur un autre téléphone : remplace l'ancien s'il n'a rien répondu */
+ const p=S.P[id]||(S.P[id]={id,n,rep:[],pts:[],t:[]});p.n=n;
+ /* réponse acceptée une seule fois, pour la question ouverte, dans le temps (mesuré ici, à la réception) */
+ if(m.k==="ans"&&S.ph==="q"&&i===S.i&&!p.rep[i]&&Date.now()<=S.t0+DUR+D.GRACE*1000){
+  let rep=null;
+  if(QS[i].dd){if(Array.isArray(m.p)&&m.p.length===IT.length)rep={p:m.p.map(x=>{x=+x;return x>=0&&x<IT.length?x:-1}),auto:!!m.auto}}
+  else if(Array.isArray(m.a)){const a=[...new Set(m.a.map(Number).filter(k=>k>=0&&k<QS[i].r.length))];if(a.length&&(QS[i].multi||a.length===1))rep={a}}
+  if(rep){p.rep[i]=rep;p.t[i]=Math.max(0,Math.min(D.DUREE,(Date.now()-S.t0)/1000));p.pts[i]=D.points(i,rep,p.t[i])}}
+ diffuse();draw()}
+function connect(){charge();draw();
+ R=D.relie(c=>{c.subscribe(base()+"/in",{qos:1});diffuse()},recoit,(t,cl)=>{$("vS").textContent=(cl==="ok"?"● ":"")+t;$("vS").className="vs "+(cl||"")})}
 /* ---------- affichage ---------- */
-const st=$("stage");
+const st=$("stage");let VIEW="";
 function vue(nom,html){if(VIEW!==nom){VIEW=nom;st.innerHTML='<section class="view">'+html+'</section>';return true}return false}
-function bouton(){const b=$("bGo"),pr=joueurs(),tous=pr.length&&pr.every(p=>p.rep[CUR]);
- $("bStop").hidden=PH!=="q";b.hidden=PH==="q"||PH==="res";b.classList.toggle("pulse",PH==="lob"&&pr.length>0);
- b.textContent=PH==="lob"?"▶ Lancer le quiz":PH==="rev"?"Classement →":PH==="lead"?(CUR<NQ-1?`Question ${CUR+2} →`:"🏆 Podium"):"";
- $("pinb").hidden=PH==="lob";$("pinT").textContent=PIN}
-function draw(){bouton();if(EQ&&EQ.etatBoutonQR)EQ.etatBoutonQR(PH==="lob");
- if(PH==="lob")return lobby();if(PH==="q")return question();if(PH==="rev")return correction();if(PH==="lead")return classement();if(PH==="res")return podium()}
+function bouton(){const b=$("bGo"),ph=PH(),pr=joueurs();
+ $("bStop").hidden=ph!=="q";b.hidden=ph==="q"||ph==="res";b.classList.toggle("pulse",ph==="lob"&&pr.length>0);
+ b.textContent=ph==="lob"?"▶ Lancer le quiz":ph==="rev"?"Classement →":ph==="lead"?(S.i<NQ-1?`Question ${S.i+2} →`:"🏆 Podium"):"";
+ $("pinb").hidden=ph==="lob";$("pinT").textContent=PIN}
+function draw(){bouton();if(EQ&&EQ.etatBoutonQR)EQ.etatBoutonQR(S.ph==="lob");const ph=PH();
+ if(ph==="lob")return lobby();if(ph==="q")return question();if(ph==="rev")return correction();if(ph==="lead")return classement();if(ph==="res")return podium()}
 function lobby(){const a=attendus(),pr=joueurs(),f=formation();
- if(vue("lob"+urlTel(),`<div class="lob"><div class="qrb">${makeQR(urlTel(),520)}<div class="pin">${PIN}</div><p class="how">Scannez, ou ouvrez <b>${esc(location.host+location.pathname.replace(/[^/]*$/,""))}quiz-intro-module-2.html</b> et tapez le <b>code</b>.<br>Puis touchez votre <b>prénom</b>. Pas de compte à créer.</p></div><div class="room"><h2>Salle d’attente <span id="nb"></span></h2><p class="etat" id="et"></p><div class="chips" id="chips" style="flex:1"></div><p class="etat" style="font-size:clamp(13px,1.8vh,18px)">Formateurs : Emmanuel MARTEAU et Sylvain BONNAL · 9 questions · 60 secondes chacune</p></div></div>`)){}
- const pres=a.filter(n=>pr.some(p=>nrm(p.n)===nrm(n))),hors=pr.filter(p=>!a.some(n=>nrm(n)===nrm(p.n)));
+ vue("lob"+urlTel(),`<div class="lob"><div class="qrb">${makeQR(urlTel(),520)}<div class="pin">${PIN}</div><p class="how">Scannez, ou ouvrez <b>${esc(location.host+location.pathname.replace(/[^/]*$/,""))}quiz-intro-module-2.html</b> et tapez le <b>code</b>.<br>Puis touchez votre <b>prénom</b>. Pas de compte à créer.</p></div><div class="room"><h2>Salle d’attente <span id="nb"></span></h2><p class="etat" id="et"></p><div class="chips" id="chips" style="flex:1"></div><p class="etat" style="font-size:clamp(13px,1.8vh,18px)">Formateurs : Emmanuel MARTEAU et Sylvain BONNAL · 9 questions · 60 secondes chacune</p></div></div>`);
+ const pres=a.filter(n=>pr.some(p=>nrm(p.n)===nrm(n)));
  $("nb").textContent=pr.length?pr.length+" connecté"+(pr.length>1?"s":""):"";
  $("et").textContent=a.length?`${pres.length} / ${a.length} de la formation${f&&f.d?" du "+f.d.split("-").reverse().join("/"):""}`+(pres.length===a.length?" · tout le monde est là : lancez le quiz !":""):pr.length?"Lancez le quiz quand tout le monde est là.":"En attente des participants…";
  const ch=$("chips"),deja=new Set([...ch.children].map(c=>c.dataset.k+(c.classList.contains("abs")?"0":"1")));
@@ -224,19 +229,19 @@ function lobby(){const a=attendus(),pr=joueurs(),f=formation();
  ch.innerHTML=items.map(x=>`<span class="chip${x.on?"":" abs"}" data-k="${esc(x.k)}" style="${x.on?`--e:${coul(x.n)||"var(--teal)"};`:""}${deja.has(x.k+x.on)?"animation:none":""}">${esc(x.n)}</span>`).join("")}
 function entete(i,rv){const q=QS[i],n=repondu(i),pr=joueurs().length;
  return `<div class="qh"><span class="num">Question ${i+1} / ${NQ}</span><span class="tit">${esc(q.t)}</span><span class="rep" id="rp">${rv?"":n+" / "+pr}<small>${rv?"":"ont répondu"}</small></span></div>`}
-function opsHTML(i,rv){const q=QS[i],o=O[i]||[0,1,2,3],pr=joueurs(),cnt=o.map(k=>pr.filter(p=>p.rep[i]&&p.rep[i].a&&p.rep[i].a.includes(k)).length),mx=Math.max(1,...cnt);
- return `<div class="ops${rv?" rv":""}">`+o.map((k,s)=>{const bon=q.ok.includes(k);return `<div class="op ${bon?"bon":"non"}" style="--c:${F[s].c}"><span class="sh">${F[s].s}</span><span class="t">${esc(D.texte(q.r[k],N[i]))}</span><span class="n">${rv?cnt[s]:""}</span>${rv?`<span class="bar"><u data-w="${cnt[s]/mx*100}"></u></span>`:""}</div>`}).join("")+`</div>`}
+function opsHTML(i,rv){const q=QS[i],o=S.O[i]&&S.O[i].length?S.O[i]:[0,1,2,3],pr=joueurs(),cnt=o.map(k=>pr.filter(p=>p.rep[i]&&p.rep[i].a&&p.rep[i].a.includes(k)).length),mx=Math.max(1,...cnt);
+ return `<div class="ops${rv?" rv":""}">`+o.map((k,s)=>{const bon=q.ok.includes(k);return `<div class="op ${bon?"bon":"non"}" style="--c:${F[s].c}"><span class="sh">${F[s].s}</span><span class="t">${esc(D.texte(q.r[k],S.N[i]))}</span><span class="n">${rv?cnt[s]:""}</span>${rv?`<span class="bar"><u data-w="${cnt[s]/mx*100}"></u></span>`:""}</div>`}).join("")+`</div>`}
 function ring(){return `<div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="rfg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="rs">60</b></div>`}
-function question(){const i=CUR,q=QS[i];
- if(q.dd){vue("q"+i,entete(i)+`<div class="qrow"><div class="qt">${esc(q.q)}<small>Sur votre téléphone : glissez chaque étiquette sur l’appareil, puis « Valider ».</small></div>${ring()}</div><div class="ddw" style="flex-direction:column;align-items:center"><div class="imgw" style="height:auto;flex:1;min-height:0"><img src="${D.DD.img}" alt="Sept appareils médicaux posés sur un plan de travail et des chariots"></div><div class="etq">${IT.map(x=>`<span>${esc(x.id)}</span>`).join("")}</div></div>`)}
- else vue("q"+i,entete(i)+`<div class="qrow"><div class="qt">${esc(D.texte(q.q,N[i]))}${q.multi?"<small>Plusieurs réponses possibles : toutes les bonnes, aucune fausse</small>":""}</div>${ring()}</div>`+opsHTML(i,false));
- const n=repondu(i),pr=joueurs().length,rp=$("rp");if(rp)rp.innerHTML=`${n} / ${pr}<small>ont répondu</small>`;tic()}
-function gains(i){const c=classe(i);return `<div class="gain">`+c.map(p=>{const g=p.pts[i]||0;return `<span class="${g?"":"z"}">${esc(p.n)} <i>+${g}</i></span>`}).join("")+`</div>`}
-function correction(){const i=CUR,q=QS[i],pr=joueurs(),okP=pr.length?Math.round(pr.reduce((s,p)=>s+D.part(i,p.rep[i]),0)/pr.length*100):0;
+function question(){const i=S.i,q=QS[i];
+ if(q.dd)vue("q"+i,entete(i)+`<div class="qrow"><div class="qt">${esc(q.q)}<small>Sur votre téléphone : glissez chaque étiquette sur l’appareil, puis « Valider ».</small></div>${ring()}</div><div class="ddw" style="flex-direction:column;align-items:center"><div class="imgw" style="height:auto;flex:1;min-height:0"><img src="${D.DD.img}" alt="Sept appareils médicaux posés sur un plan de travail et des chariots"></div><div class="etq">${IT.map(x=>`<span>${esc(x.id)}</span>`).join("")}</div></div>`);
+ else vue("q"+i,entete(i)+`<div class="qrow"><div class="qt">${esc(D.texte(q.q,S.N[i]))}${q.multi?"<small>Plusieurs réponses possibles : toutes les bonnes, aucune fausse</small>":""}</div>${ring()}</div>`+opsHTML(i,false));
+ const rp=$("rp");if(rp)rp.innerHTML=`${repondu(i)} / ${joueurs().length}<small>ont répondu</small>`;tic()}
+function gains(i){return `<div class="gain">`+classe(i).map(p=>{const g=p.pts[i]||0;return `<span class="${g?"":"z"}">${esc(p.n)} <i>+${g}</i></span>`}).join("")+`</div>`}
+function correction(){const i=S.i,q=QS[i],pr=joueurs(),okP=pr.length?Math.round(pr.reduce((s,p)=>s+D.part(i,p.rep[i]),0)/pr.length*100):0;
  if(q.dd){const per=IT.map((_,z)=>pr.length?Math.round(pr.filter(p=>p.rep[i]&&p.rep[i].p[z]===z).length/pr.length*100):0);
   if(vue("rev"+i,entete(i,true)+`<div class="ddw"><div class="imgw" style="height:auto;width:64%;align-self:flex-start"><img src="${D.DD.img}" alt="Matériel corrigé">${IT.map((x,z)=>`<span class="lbl" style="left:${x.x}%;top:${x.y}%;animation-delay:${z*.12}s">${esc(x.id)}<small>${per[z]} % trouvé</small></span>`).join("")}</div><div class="fct"><p class="pc9"><b>${okP} %</b> d’étiquettes bien placées par le groupe</p>${IT.map((x,z)=>`<div><b>${esc(x.id)}</b><em class="${per[z]<50?"bas":""}">${per[z]} %</em><br>${esc(x.f)}</div>`).join("")}</div></div>`+gains(i)))sFin()}
- else if(vue("rev"+i,entete(i,true)+`<div class="qrow"><div class="qt">${esc(D.texte(q.q,N[i]))}</div></div>`+opsHTML(i,true)+`<div class="side"><div class="pc"><b>${okP} %</b><span>de bonnes réponses</span></div><div class="ex"><b>${q.ok.length>1?"Bonnes réponses":"Bonne réponse"} :</b> ${q.ok.map(k=>esc(D.texte(q.r[k],N[i]))).join(" · ")}<br>${esc(q.ex)}</div></div>`+gains(i))){sFin();requestAnimationFrame(()=>setTimeout(()=>st.querySelectorAll(".bar u").forEach(u=>u.style.width=u.dataset.w+"%"),80))}}
-function classement(){const i=CUR,c=classe(i),av=classe(i-1),h=Math.min(64,Math.max(34,(st.clientHeight-90)/Math.max(6,Math.min(c.length,10))-8));
+ else if(vue("rev"+i,entete(i,true)+`<div class="qrow"><div class="qt">${esc(D.texte(q.q,S.N[i]))}</div></div>`+opsHTML(i,true)+`<div class="side"><div class="pc"><b>${okP} %</b><span>de bonnes réponses</span></div><div class="ex"><b>${q.ok.length>1?"Bonnes réponses":"Bonne réponse"} :</b> ${q.ok.map(k=>esc(D.texte(q.r[k],S.N[i]))).join(" · ")}<br>${esc(q.ex)}</div></div>`+gains(i))){sFin();requestAnimationFrame(()=>setTimeout(()=>st.querySelectorAll(".bar u").forEach(u=>u.style.width=u.dataset.w+"%"),80))}}
+function classement(){const i=S.i,c=classe(i),av=classe(i-1),h=Math.min(64,Math.max(34,(st.clientHeight-90)/Math.max(6,Math.min(c.length,10))-8));
  if(!vue("lead"+i,`<h2 class="big">Classement après la question ${i+1}</h2><div class="lead" id="ld"></div>`))return;
  const ld=$("ld"),vis=c.slice(0,10),pos=p=>{const k=av.indexOf(p);return k<0?vis.length:k};
  ld.innerHTML=vis.map(p=>`<div class="lr" data-id="${esc(p.id)}" style="--h:${h}px;--e:${coul(p.n)||"var(--teal)"};top:${Math.min(pos(p),10)*(h+8)}px"><span class="rk"></span><span class="nm">${esc(p.n)}</span><span class="gn">+${p.pts[i]||0}</span><span class="tt">${tot(p,i-1)}</span></div>`).join("");
@@ -254,7 +259,7 @@ function podium(){const c=classe(),pr=c.length;
  $("bCsv").onclick=csv;$("bNew2").onclick=()=>$("bNew").click();
  [2,1,0].forEach((k,s)=>setTimeout(()=>{const pl=$("pl"+k);if(!pl)return;const b=pl.querySelector(".blk");b.style.height=b.dataset.h+"vh";setTimeout(()=>{pl.classList.add("on");if(k===0){confettis();sFan()}else sTic()},900)},400+s*1300))}
 function csv(){const c=classe(),s=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[["Rang","Prénom",...QS.map((_,i)=>"Q"+(i+1)+" (points)"),"Total","Bonnes réponses (%)","Équipements identifiés (/7)","Temps total (s)"].map(s).join(";")];
- c.forEach((p,k)=>L.push([k+1,p.n,...QS.map((_,i)=>p.pts[i]||0),tot(p),pct(p),p.rep[8]?D.nbOk9(p.rep[8].p):0,tps(p)].map(s).join(";")));
+ c.forEach((p,k)=>L.push([k+1,p.n,...QS.map((_,i)=>p.pts[i]||0),tot(p),pct(p),p.rep[8]?D.nbOk9(p.rep[8].p):0,Math.round(tps(p))].map(s).join(";")));
  L.push("");L.push(["Question","Thème","Réussite du groupe (%)"].map(s).join(";"));
  QS.forEach((q,i)=>L.push([i+1,q.t,c.length?Math.round(c.reduce((t,p)=>t+D.part(i,p.rep[i]),0)/c.length*100):0].map(s).join(";")));
  L.push("");L.push(["Équipement","Bien identifié (%)"].map(s).join(";"));
@@ -262,44 +267,37 @@ function csv(){const c=classe(),s=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[["R
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8"}));a.download="quiz-entree-module-2-"+new Date().toISOString().slice(0,10)+"-"+PIN+".csv";a.click()}
 function confettis(){const cv=$("cf"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;const cs=["#ffd166","#d63a35","#1f6fc4","#25904f","#14a3a0","#fff"],P=Array.from({length:220},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:6+Math.random()*8,c:cs[Math.floor(Math.random()*cs.length)]})),t0=performance.now();
  (function f(t){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore()});if(t-t0<6000)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})(t0)}
-/* chronomètre (heure du serveur) : fin automatique à 60 s, ou dès que tout le monde a répondu */
-let lastS=-1;
-function tic(){if(PH!=="q")return;const i=CUR,rest=T0[i]+D.DUREE-now(),s=Math.max(0,Math.ceil(rest)),fg=$("rfg"),rg=$("ring");
+/* chronomètre : fin automatique à 60 s (+2 s pour les placements envoyés à la dernière seconde), ou dès que tout le monde a répondu */
+let lastS=-1,fermeT=0;
+function ferme(){if(S.ph!=="q")return;S.ph="rev";VUE_LEAD=false;diffuse();draw()}
+function tic(){if(S.ph!=="q")return;const i=S.i,rest=(S.t0+DUR-Date.now())/1000,s=Math.max(0,Math.ceil(rest)),fg=$("rfg"),rg=$("ring");
  if(fg){fg.style.strokeDashoffset=276.5*(1-Math.max(0,rest)/D.DUREE);$("rs").textContent=s;rg.classList.toggle("low",s<=10)}
  if(s!==lastS){lastS=s;if(s<=5&&s>0)sTic()}
  const pr=joueurs(),tous=pr.length&&pr.every(p=>p.rep[i]);
- if(!closing[i]&&(rest<=-D.GRACE||tous)){closing[i]=1;setTimeout(()=>{if(PH==="q"&&CUR===i)pub(revMsg(i))},tous&&rest>0?900:0);setTimeout(()=>{if(PH==="q"&&CUR===i)closing[i]=0},6000)}}
+ if(rest<=-D.GRACE)ferme();else if(tous&&!fermeT)fermeT=setTimeout(()=>{fermeT=0;if(S.i===i)ferme()},900)}
 setInterval(tic,250);
 /* prénoms dans les questions : tirés au sort parmi les connectés, en évitant de reprendre toujours les mêmes */
-function tirage(i){const k=QS[i].noms||0;if(!k)return [];const pr=joueurs().map(p=>p.n),u={};N.forEach(l=>(l||[]).forEach(n=>u[nrm(n)]=(u[nrm(n)]||0)+1));
+function tirage(i){const k=QS[i].noms||0;if(!k)return [];const pr=joueurs().map(p=>p.n),u={};S.N.forEach(l=>(l||[]).forEach(n=>u[nrm(n)]=(u[nrm(n)]||0)+1));
  const out=[],pool=pr.slice();while(out.length<k&&pool.length){const mn=Math.min(...pool.map(n=>u[nrm(n)]||0)),c=pool.filter(n=>(u[nrm(n)]||0)===mn),n=c[Math.floor(Math.random()*c.length)];out.push(n);pool.splice(pool.indexOf(n),1)}
  let f=0;while(out.length<k)out.push(D.FICTIFS[f++]);return out}
 const melange=n=>{const a=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
-/* la correction part aux téléphones avec les points de chacun (temps = heure du serveur) */
-const revMsg=i=>({k:"rev",i,pts:Object.fromEntries(joueurs().filter(p=>p.rep[i]).map(p=>[p.id,p.pts[i]||0])),tot:Object.fromEntries(joueurs().map(p=>[p.id,tot(p,i)]))});
-let bT=0;const envoie=o=>{const b=$("bGo");b.disabled=true;clearTimeout(bT);bT=setTimeout(()=>{b.disabled=false},4000);return pub(o).then(()=>{b.disabled=false})};
-const lance=i=>{sGo();return envoie({k:"q",i,o:QS[i].dd?[]:melange(QS[i].r.length),noms:tirage(i)})};
-$("bGo").onclick=()=>{const b=$("bGo");
- if(PH==="lob"){const pr=joueurs(),manque=attendus().filter(n=>!pr.some(p=>nrm(p.n)===nrm(n)));
+function lance(i){sGo();S.i=i;S.ph="q";S.t0=Date.now();S.O[i]=QS[i].dd?[]:melange(QS[i].r.length);S.N[i]=tirage(i);VUE_LEAD=false;lastS=-1;diffuse();draw()}
+$("bGo").onclick=()=>{const b=$("bGo"),ph=PH();
+ if(ph==="lob"){const pr=joueurs(),manque=attendus().filter(n=>!pr.some(p=>nrm(p.n)===nrm(n)));
   if((!pr.length||manque.length)&&!b.dataset.ok){b.dataset.ok=1;b.textContent=pr.length?`Il manque ${manque.length} personne${manque.length>1?"s":""} : toucher encore`:"Personne n’est connecté : toucher encore";setTimeout(()=>{b.dataset.ok="";bouton()},3500);return}
   b.dataset.ok="";lance(0);return}
- if(PH==="rev"){PH="lead";draw();return}
- if(PH==="lead"){if(CUR<NQ-1)lance(CUR+1);else envoie({k:"res",tot:Object.fromEntries(joueurs().map(p=>[p.id,tot(p)]))});return}};
-$("bStop").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : arrêter";setTimeout(()=>{b.dataset.ok="";b.textContent="⏹ Arrêter la question"},3000);return}b.dataset.ok="";b.textContent="⏹ Arrêter la question";closing[CUR]=1;pub(revMsg(CUR))};
+ if(ph==="rev"){VUE_LEAD=true;draw();return}
+ if(ph==="lead"){if(S.i<NQ-1)lance(S.i+1);else{S.ph="res";diffuse();draw();const g=classe()[0];if(g&&EQ)try{EQ.score("kahoot",{lib:"Quiz d’entrée · module 2",premier:g.n,e:EQ.equipeDe?EQ.equipeDe(g.n)||"":""},undefined,true)}catch(e){}}}};
+$("bStop").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : arrêter";setTimeout(()=>{b.dataset.ok="";b.textContent="⏹ Arrêter la question"},3000);return}b.dataset.ok="";b.textContent="⏹ Arrêter la question";ferme()};
 document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="ArrowRight")&&!e.target.closest("button,a,input")){e.preventDefault();const b=$("bGo");if(!b.hidden&&!b.disabled)b.click()}});
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle session"},3500);return}
- pub({k:"reset"});PIN=nv();try{localStorage.setItem(KS,PIN)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle session";connect();toast("Nouvelle session : chacun scanne le nouveau QR code ou tape le nouveau code.")};
-if(EQ&&EQ.boutonQR)EQ.boutonQR(()=>{if(PH!=="lob")toast("Code de la partie : "+PIN+" (QR code dans la salle d’attente).")});
-window.TERMINER_AVANT=()=>{pub({k:"fin"});try{localStorage.removeItem(KS)}catch(e){}};
-function connect(){if(es)es.close();raz();opened=false;draw();
- $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);
- errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ Pas de connexion au service temps réel (ntfy.sh) : vérifiez le Wi-Fi ; un réseau d’hôpital peut le bloquer.";$("vS").className="vs bad"}},8000);
- try{es=new EventSource(RELAIS+"/"+topic()+"/sse?since=all")}catch(e){return}
- es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● connecté";$("vS").className="vs ok"};
- es.onerror=()=>{if(opened){$("vS").textContent="reconnexion…";$("vS").className="vs"}};
- es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)msg(m,d.time||now())}}
-addEventListener("resize",()=>{if(PH==="lead"){VIEW="";draw()}});
-connect();
+ if(R)R.pub(base()+"/etat",{v:1,ph:"reset",now:Date.now()},true);try{localStorage.removeItem(KE())}catch(x){}
+ const vieux=R;PIN=nv();try{localStorage.setItem(KS,PIN)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle session";VIEW="";
+ charge();R=null;setTimeout(()=>{try{vieux&&vieux.fin&&vieux.fin()}catch(x){}},1500);connect();toast("Nouvelle session : chacun scanne le nouveau QR code ou tape le nouveau code.")};
+if(EQ&&EQ.boutonQR)EQ.boutonQR(()=>{if(S.ph!=="lob")toast("Code de la partie : "+PIN+" (QR code dans la salle d’attente).")});
+window.TERMINER_AVANT=()=>{if(R)R.pub(base()+"/etat",{v:1,ph:"fin",now:Date.now()},true);try{localStorage.removeItem(KE());localStorage.removeItem(KS)}catch(e){}};
+addEventListener("resize",()=>{if(PH()==="lead"){VIEW="";draw()}});
+if(!window.mqtt){$("vS").textContent="⚠ module de connexion absent (mqtt.min.js)";$("vS").className="vs bad"}else connect();
 }
 </script>
 <script src="terminer.js?v=1" data-role="ecran" data-module="2"></script>

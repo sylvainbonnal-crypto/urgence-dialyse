@@ -84,22 +84,21 @@ input#pinI{font-size:30px;font-weight:900;letter-spacing:.2em;text-align:center}
 <section id="v"></section>
 </main>
 <div id="fl"></div>
-<script src="quiz-intro-2-data.js?v=1"></script>
+<script src="mqtt.min.js"></script>
+<script src="quiz-intro-2-data.js?v=2"></script>
 <script>
 (function(){
 "use strict";
 var D=window.QI2,QS=D.QS,NQ=QS.length,IT=D.DD.items,F=D.FORMES;
 var $=function(i){return document.getElementById(i)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
-var RELAIS=D.relais(),US=new URLSearchParams(location.search);
-var PIN=(US.get("s")||"").replace(/\D/g,"").slice(0,6),M={},es=null,ouvert=false,OFF=0;
-var now=function(){return Date.now()/1000+OFF};
-/* état de la partie, reconstruit depuis l'historique du relais (reconnexion sans rien perdre) */
-var CUR=-1,T0=[],O=[],N=[],REV={},RES=null,NOMS={},MIEN={},ENV={},sel=[],FINI=false,RESET=false;
-var pl9=null,ordre9=null,choisi=-1;
+var PIN=(new URLSearchParams(location.search).get("s")||"").replace(/\D/g,"").slice(0,6),M={},R=null,OFF=0,ST=null,ENV={},sel=[],VUE="",vu=false;
+var pl9=null,ordre9=null,choisi=-1,q9=-1;
+/* L'écran du formateur garde la partie et la diffuse (« état ») ; le téléphone envoie son prénom et ses réponses, et les renvoie tant que l'écran ne les a pas reçues. */
 function cle(){return "quiz-intro-2-tel-"+PIN}
-function lit(){try{M=JSON.parse(localStorage.getItem(cle())||"{}")||{}}catch(e){M={}}if(!M.id)M.id=Math.random().toString(36).slice(2,10)}
+function lit(){try{M=JSON.parse(localStorage.getItem(cle())||"{}")||{}}catch(e){M={}}if(!M.id)M.id=Math.random().toString(36).slice(2,10);if(!M.rep)M.rep={}}
 function garde(){try{localStorage.setItem(cle(),JSON.stringify(M))}catch(e){}}
-function pub(o){o.id=M.id;o.n=M.n;return fetch(RELAIS+"/"+D.sujet(PIN),{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(j){if(j&&j.time)OFF=j.time+.5-Date.now()/1000;return j})}
+function envoie(o){o.id=M.id;o.n=M.n;return R&&R.pub(D.base(PIN)+"/in",o,false)}
+var now=function(){return Date.now()+OFF};
 /* son et vibration (facultatifs) */
 var SON=false,AC=null;try{SON=localStorage.getItem("quiz-intro-2-son-tel")==="1"}catch(e){}
 function bip(f,d,v,at){if(!SON)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(at||0);o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(v||.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
@@ -109,8 +108,9 @@ $("bSon").onclick=function(){SON=!SON;try{localStorage.setItem("quiz-intro-2-son
 function flash(c){var f=$("fl");f.style.background=c;f.style.transition="none";f.style.opacity=".55";setTimeout(function(){f.style.transition="opacity .6s";f.style.opacity="0"},60)}
 function quiEst(){$("who").innerHTML=M.n?"Joueur<b>"+esc(M.n)+"</b>":""}
 function vue(h){$("v").innerHTML=h;quiEst()}
+function moi(){return ST&&ST.P&&ST.P[M.id]}
 /* ---------- rejoindre : code + prénom ---------- */
-function rejoindre(err){$("tm").hidden=true;
+function rejoindre(err){$("tm").hidden=true;VUE="join";
  var noms=[];try{var mm=location.hash.match(/^#p=([^&]*)/);if(mm&&PIN)noms=mm[1].split(",").map(function(x){return decodeURIComponent(x).trim().slice(0,20)}).filter(Boolean).slice(0,60)}catch(e){}
  vue('<div class="card"><span class="tag">Bienvenue !</span><form id="jf" autocomplete="off">'+(PIN?'':'<label for="pinI">Code de la partie (affiché à l’écran)</label><input id="pinI" inputmode="numeric" pattern="[0-9]*" maxlength="6" required placeholder="000000">')+
   (noms.length?'<p class="sh2">Touchez votre prénom</p><div class="noms" id="nl">'+noms.map(function(n){return '<button type="button">'+esc(n)+'</button>'}).join("")+'</div><label for="nmI">Pas dans la liste ? Votre prénom</label>':'<label for="nmI">Votre prénom</label>')+
@@ -121,62 +121,58 @@ function rejoindre(err){$("tm").hidden=true;
  if($("nl"))$("nl").onclick=function(e){var b=e.target.closest("button");if(b)go(b.textContent)};
  $("jf").onsubmit=function(e){e.preventDefault();go($("nmI").value)};
  setTimeout(function(){var f=$("pinI")||(!noms.length&&$("nmI"));if(f)f.focus()},50)}
-/* ---------- liaison temps réel ---------- */
-function connecte(){
- CUR=-1;T0=[];O=[];N=[];REV={};RES=null;NOMS={};MIEN={};FINI=false;RESET=false;ouvert=false;
- attente("Connexion…","");
- if(es)es.close();
- try{es=new EventSource(RELAIS+"/"+D.sujet(PIN)+"/sse?since=all")}catch(e){return attente("Pas de connexion","Vérifiez le Wi-Fi ou les données mobiles.")}
- var tmo=setTimeout(function(){if(!ouvert)attente("Pas de connexion","Le service temps réel ne répond pas : vérifiez le Wi-Fi ou passez en données mobiles.")},8000);
- es.onopen=function(){ouvert=true;clearTimeout(tmo);pub({k:"hi"}).catch(function(){});setTimeout(suivre,400)};
- es.onmessage=function(ev){var d,m;try{d=JSON.parse(ev.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)recoit(m,d.time||now())}}
-function recoit(m,ts){var i=+m.i;
- if(m.id&&m.n)NOMS[m.id]=String(m.n).slice(0,20);
- if(m.k==="q"&&i>CUR&&i<NQ&&!RES){CUR=i;T0[i]=ts;O[i]=m.o||[];N[i]=m.noms||[];sel=[];pl9=null;choisi=-1;window.scrollTo(0,0);bip(523,.12);bip(784,.2,.14,.1)}
- else if(m.k==="rev"&&i===CUR&&!REV[i]){REV[i]={pts:m.pts||{},tot:m.tot||{}}}
- else if(m.k==="res"){RES={tot:m.tot||{}}}
- else if(m.k==="ans"&&m.id===M.id&&!MIEN[i])MIEN[i]=m;
- else if(m.k==="reset"){RESET=true}
- else if(m.k==="fin"){FINI=true}
- suivre()}
-var att=0;function suivre(){clearTimeout(att);att=setTimeout(rendu,30)}
-function attente(t,s){$("tm").hidden=true;vue('<div class="card ctr"><div class="pulse"></div><p class="big">'+t+'</p><p>'+s+'</p></div>')}
-var VUE="";
-function rendu(){
- if(RESET){if(es)es.close();VUE="";return vue('<div class="card ctr"><p class="big">Nouvelle session</p><p>Le formateur a relancé le quiz : scannez le nouveau QR code ou tapez le nouveau code.</p><button class="btn" id="bRe">Entrer le nouveau code</button></div>'),$("bRe").onclick=function(){PIN="";var u=new URL(location.href);u.search="";u.hash="";history.replaceState(null,"",u.href);rejoindre()}}
- if(FINI&&!RES){if(es)es.close();return vue('<div class="card ctr"><p class="big">Le quiz est terminé</p><p>Merci ! Vous pouvez fermer cette page.</p></div>')}
- if(RES)return fin();
- if(CUR<0){VUE="lob";return attente("Bonjour "+esc(M.n)+" !","Vous êtes dans la partie. Regardez l’écran : le formateur va lancer le quiz.")}
- var i=CUR;
- if(REV[i]){if(VUE!=="rev"+i){VUE="rev"+i;resultat(i)}return}
- if(MIEN[i]||ENV[i]===CUR+"/"+PIN){if(VUE!=="env"+i){VUE="env"+i;envoye(i)}return}
- if(T0[i]+D.DUREE-now()<=0){if(VUE!=="out"+i){VUE="out"+i;attente("⏱ Temps écoulé","Regardez l’écran : la correction arrive.")}return}
+/* ---------- liaison ---------- */
+var lien="";
+function connecte(){ST=null;vu=false;VUE="";attente("Connexion…","");
+ if(R)R.fin();
+ R=D.relie(function(c){c.subscribe(D.base(PIN)+"/etat",{qos:1});envoie({k:"hi"})},function(tp,m){if(tp===D.base(PIN)+"/etat"&&m)recoit(m)},function(t,cl){lien=cl;if(cl==="bad"&&VUE!=="join")$("who").innerHTML="<b style='color:#ffb4ae'>"+esc(t)+"</b>"});
+ setTimeout(function(){if(!ST&&R&&R.co)attente("Code "+PIN+" : en attente de l’écran","Vérifiez le code affiché à l’écran. Le quiz démarre dès que le formateur l’ouvre.");else if(!ST)attente("Pas de connexion","Vérifiez le Wi-Fi ou passez en données mobiles.")},9000)}
+function recoit(m){
+ if(m.now)OFF=m.now-Date.now();
+ var av=ST;ST=m;
+ if(m.ph==="q"&&(!av||av.i!==m.i||av.ph!=="q")){sel=[];if(q9!==m.i){pl9=null;ordre9=null;choisi=-1}window.scrollTo(0,0);bip(523,.12);bip(784,.2,.14,.1)}
+ rendu()}
+/* renvois : prénom tant que l'écran ne l'a pas, réponse tant qu'elle n'est pas reçue */
+setInterval(function(){if(!R||!R.co||!M.n||!ST||ST.ph==="reset"||ST.ph==="fin")return;var me=moi();
+ if(!me)envoie({k:"hi"});
+ else if(ST.ph==="q"&&!me.a&&M.rep[ST.i]&&M.rep[ST.i].t0===ST.t0){var r=M.rep[ST.i];envoie(r.p?{k:"ans",i:ST.i,p:r.p,auto:r.auto}:{k:"ans",i:ST.i,a:r.a})}},2500);
+function attente(t,s){$("tm").hidden=true;VUE="att";vue('<div class="card ctr"><div class="pulse"></div><p class="big">'+t+'</p><p>'+s+'</p></div>')}
+function mien(i){var r=M.rep[i];return r&&ST&&(r.t0===undefined||r.t0===ST.t0||ST.ph!=="q"||ST.i!==i)?r:null}
+function rendu(){if(!ST)return;var ph=ST.ph,i=ST.i;
+ if(ph==="reset"){VUE="";if(R)R.fin();return vue('<div class="card ctr"><p class="big">Nouvelle session</p><p>Le formateur a relancé le quiz : scannez le nouveau QR code ou tapez le nouveau code.</p><button class="btn" id="bRe">Entrer le nouveau code</button></div>'),$("bRe").onclick=function(){PIN="";var u=new URL(location.href);u.search="";u.hash="";history.replaceState(null,"",u.href);rejoindre()}}
+ if(ph==="fin"){VUE="";if(R)R.fin();return vue('<div class="card ctr"><p class="big">Le quiz est terminé</p><p>Merci ! Vous pouvez fermer cette page.</p></div>')}
+ if(ph==="res")return fin();
+ if(ph==="lob"||i<0){if(VUE!=="lob"){VUE="lob";$("tm").hidden=true;vue('<div class="card ctr"><div class="pulse"></div><p class="big">Bonjour '+esc(M.n)+' !</p><p id="lobT"></p></div>')}var me=moi();$("lobT").innerHTML=me?"✓ Vous êtes dans la salle d’attente. Regardez l’écran : le formateur va lancer le quiz.":"Connexion à l’écran du formateur…";return}
+ if(ph==="rev"){if(VUE!=="rev"+i){VUE="rev"+i;resultat(i)}return}
+ var me=moi();
+ if(ENV[i]===ST.t0||(me&&me.a)||(M.rep[i]&&M.rep[i].t0===ST.t0)){if(VUE!=="env"+i||(me&&me.a&&!vu)){vu=!!(me&&me.a);VUE="env"+i;envoye(i)}return}
+ vu=false;
+ if(ST.t0+ST.dur-now()<=0){if(VUE!=="out"+i){VUE="out"+i;attente("⏱ Temps écoulé","Regardez l’écran : la correction arrive.")}return}
  if(VUE!=="q"+i){VUE="q"+i;if(QS[i].dd)dd(i);else question(i)}}
-/* chronomètre synchronisé (heure du serveur) */
-setInterval(function(){var i=CUR;if(i<0||REV[i]||RES||FINI){$("tm").hidden=true;return}
- var r=T0[i]+D.DUREE-now(),s=Math.max(0,Math.ceil(r));$("tm").hidden=false;$("tq").textContent=(i+1)+"/"+NQ;$("tb").style.width=Math.max(0,r)/D.DUREE*100+"%";$("ts").textContent=s;$("tm").classList.toggle("low",s<=10);
+/* chronomètre synchronisé sur l'horloge de l'écran du formateur */
+setInterval(function(){if(!ST||ST.ph!=="q"){$("tm").hidden=true;return}var i=ST.i,r=(ST.t0+ST.dur-now())/1000,s=Math.max(0,Math.ceil(r));
+ $("tm").hidden=false;$("tq").textContent=(i+1)+"/"+NQ;$("tb").style.width=Math.max(0,r)/D.DUREE*100+"%";$("ts").textContent=s;$("tm").classList.toggle("low",s<=10);
  /* question interactive : placements enregistrés automatiquement juste avant la fin */
- if(QS[i].dd&&!MIEN[i]&&!ENV[i]&&r<=1.3&&pl9&&pl9.some(function(x){return x>=0}))envoi9(i,true);
+ if(QS[i].dd&&ENV[i]!==ST.t0&&r<=1.3&&pl9&&pl9.some(function(x){return x>=0}))envoi9(i,true);
  if(r<=0&&VUE==="q"+i)rendu()},250);
 /* ---------- question à choix ---------- */
-function question(i){var q=QS[i],o=O[i]&&O[i].length?O[i]:[0,1,2,3];
- vue('<div class="card"><span class="tag">Question '+(i+1)+' / '+NQ+' · '+(q.multi?"plusieurs réponses":"une réponse")+'</span><h2 class="q">'+esc(D.texte(q.q,N[i]))+'</h2><div class="ops'+(q.multi?" multi":"")+'" id="ops" role="'+(q.multi?"group":"radiogroup")+'">'+
-  o.map(function(k,s){return '<button type="button" class="op" style="--c:'+F[s].c+'" data-k="'+k+'" aria-pressed="false" aria-label="'+F[s].n+' : '+esc(D.texte(q.r[k],N[i]))+'"><span class="sh">'+F[s].s+'</span><span class="t">'+esc(D.texte(q.r[k],N[i]))+'</span><span class="ck"></span></button>'}).join("")+
+function question(i){var q=QS[i],o=ST.o&&ST.o.length?ST.o:[0,1,2,3],N=ST.noms;
+ vue('<div class="card"><span class="tag">Question '+(i+1)+' / '+NQ+' · '+(q.multi?"plusieurs réponses":"une réponse")+'</span><h2 class="q">'+esc(D.texte(q.q,N))+'</h2><div class="ops'+(q.multi?" multi":"")+'" id="ops" role="'+(q.multi?"group":"radiogroup")+'">'+
+  o.map(function(k,s){return '<button type="button" class="op" style="--c:'+F[s].c+'" data-k="'+k+'" aria-pressed="false" aria-label="'+F[s].n+' : '+esc(D.texte(q.r[k],N))+'"><span class="sh">'+F[s].s+'</span><span class="t">'+esc(D.texte(q.r[k],N))+'</span><span class="ck"></span></button>'}).join("")+
   '</div><p class="hint">'+(q.multi?"Cochez toutes les bonnes réponses (et aucune fausse), puis validez.":"Choisissez une réponse, puis validez.")+'</p><button class="btn" id="bV" disabled>Valider</button></div>');
  $("ops").onclick=function(e){var b=e.target.closest(".op");if(!b)return;var k=+b.dataset.k;
   if(q.multi)sel=sel.indexOf(k)>=0?sel.filter(function(x){return x!==k}):sel.concat(k);else sel=[k];bip(440,.05,.08);
   [].forEach.call($("ops").children,function(c){var on=sel.indexOf(+c.dataset.k)>=0;c.setAttribute("aria-pressed",on);c.querySelector(".ck").textContent=on?"✓":""});
   $("ops").classList.toggle("sel",sel.length>0);$("bV").disabled=!sel.length};
- $("bV").onclick=function(){if(!sel.length||ENV[i])return;ENV[i]=CUR+"/"+PIN;MIEN[i]=MIEN[i]||{a:sel.slice(),local:1};this.disabled=true;
-  pub({k:"ans",i:i,a:sel.slice()}).catch(function(){delete ENV[i];delete MIEN[i];VUE="";alert("Envoi impossible : vérifiez la connexion, puis validez à nouveau.");rendu()});vib(30);rendu()}}
-function envoye(i){var q=QS[i],m=MIEN[i]||{},o=O[i]||[];
- var h='<div class="card ctr"><p class="big">✓ Réponse envoyée</p>';
- if(!q.dd&&m.a)h+='<ul class="corr" style="text-align:left">'+m.a.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li style="background:var(--bg);color:var(--ink)"><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],N[i]))+'</li>'}).join("")+'</ul>';
+ $("bV").onclick=function(){if(!sel.length||ENV[i]===ST.t0)return;ENV[i]=ST.t0;M.rep[i]={a:sel.slice(),t0:ST.t0};garde();envoie({k:"ans",i:i,a:sel.slice()});vib(30);rendu()}}
+function envoye(i){var q=QS[i],m=mien(i)||{},o=ST.o||[],me=moi(),ok=me&&me.a;
+ var h='<div class="card ctr"><p class="big">'+(ok?"✓ Réponse reçue":"Envoi de votre réponse…")+'</p>';
+ if(!q.dd&&m.a)h+='<ul class="corr" style="text-align:left">'+m.a.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li style="background:var(--bg);color:var(--ink)"><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],ST.noms))+'</li>'}).join("")+'</ul>';
  if(q.dd&&m.p)h+='<p>'+m.p.filter(function(x){return x>=0}).length+' / 7 étiquettes placées'+(m.auto?" (enregistrées à la fin du temps)":"")+'.</p>';
- vue(h+'<div class="pulse"></div><p>Regardez l’écran : la correction arrive quand tout le monde a répondu ou à la fin du chrono.</p></div>')}
+ vue(h+'<div class="pulse"></div><p>'+(ok?"Regardez l’écran : la correction arrive quand tout le monde a répondu ou à la fin du chrono.":"Gardez cette page ouverte : la réponse part dès que la connexion le permet.")+'</p></div>')}
 /* ---------- question interactive : glisser chaque étiquette sur l'appareil (ou toucher l'étiquette puis l'appareil) ---------- */
 function melange(n){var a=[];for(var k=0;k<n;k++)a.push(k);for(k=n-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=a[k];a[k]=a[j];a[j]=t}return a}
-function dd(i){if(!pl9)pl9=IT.map(function(){return -1});if(!ordre9)ordre9=melange(IT.length);
+function dd(i){q9=i;if(!pl9)pl9=IT.map(function(){return -1});if(!ordre9)ordre9=melange(IT.length);
  vue('<div class="card"><span class="tag">Question '+(i+1)+' / '+NQ+' · interactive</span><h2 class="q">'+esc(QS[i].q)+'</h2>'+
   '<div class="imgw" id="iw"><img src="'+D.DD.img+'" alt="Sept appareils médicaux" draggable="false">'+IT.map(function(x,z){return '<span class="zn" data-z="'+z+'" style="left:'+x.x+'%;top:'+x.y+'%"></span>'}).join("")+'<span id="pl"></span></div>'+
   '<div class="cpt"><span id="cp"></span><span style="font-weight:600;color:var(--mut);font-size:14px">Glissez, ou touchez l’étiquette puis l’appareil</span></div><div class="tray" id="tr"></div><button class="btn" id="bV">Valider</button></div>');
@@ -186,7 +182,7 @@ function dd(i){if(!pl9)pl9=IT.map(function(){return -1});if(!ordre9)ordre9=melan
   IT.forEach(function(it,z){var dx=(px-it.x)*r.width/100,dy=(py-it.y)*r.height/100,dd=dx*dx+dy*dy;if(dd<bd){bd=dd;b=z}});return b}
  function pose(l,z){var deja=pl9.indexOf(l);if(deja>=0)pl9[deja]=-1;if(z>=0)pl9[z]=l;choisi=-1;bip(587,.06,.08);dessine9()}
  function hov(z){[].forEach.call(iw.querySelectorAll(".zn"),function(e){e.classList.toggle("hov",+e.dataset.z===z)})}
- function down(e){var b=e.target.closest(".lb");if(!b||ENV[i])return;e.preventDefault();var l=+b.dataset.l;
+ function down(e){var b=e.target.closest(".lb");if(!b||ENV[i]===ST.t0)return;e.preventDefault();var l=+b.dataset.l;
   drag={l:l,x:e.clientX,y:e.clientY,el:b,g:null,moved:false,id:e.pointerId};try{b.setPointerCapture(e.pointerId)}catch(x){}}
  function move(e){if(!drag||e.pointerId!==drag.id)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&dx*dx+dy*dy>64){drag.moved=true;var g=drag.el.cloneNode(true);g.className="lb ghost sel";g.style.left=e.clientX+"px";g.style.top=e.clientY+"px";document.body.appendChild(g);drag.g=g;drag.el.style.opacity=".35";iw.classList.add("cible")}
@@ -196,36 +192,37 @@ function dd(i){if(!pl9)pl9=IT.map(function(){return -1});if(!ordre9)ordre9=melan
   /* simple toucher : choisir l'étiquette (une étiquette déjà posée revient dans la liste) */
   if(pl9.indexOf(d.l)>=0){pose(d.l,-1);choisi=d.l}else choisi=choisi===d.l?-1:d.l;dessine9()}
  [iw,tr].forEach(function(el){el.addEventListener("pointerdown",down);el.addEventListener("pointermove",move);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",function(){if(drag){if(drag.g)drag.g.remove();drag=null;iw.classList.remove("cible");dessine9()}})});
- iw.addEventListener("click",function(e){if(Date.now()-lastUp<400||choisi<0||e.target.closest(".lb")||ENV[i])return;var z=zoneA(e.clientX,e.clientY);if(z>=0)pose(choisi,z)});
+ iw.addEventListener("click",function(e){if(Date.now()-lastUp<400||choisi<0||e.target.closest(".lb")||ENV[i]===ST.t0)return;var z=zoneA(e.clientX,e.clientY);if(z>=0)pose(choisi,z)});
  $("bV").onclick=function(){envoi9(i,false)}}
 function dessine9(){var iw=$("iw");if(!iw)return;
  $("pl").innerHTML=pl9.map(function(l,z){return l<0?"":'<span class="lb'+(choisi===l?" sel":"")+'" data-l="'+l+'" style="left:'+IT[z].x+'%;top:'+IT[z].y+'%">'+esc(IT[l].id)+'</span>'}).join("");
  $("tr").innerHTML=ordre9.filter(function(l){return pl9.indexOf(l)<0}).map(function(l){return '<span class="lb'+(choisi===l?" sel":"")+'" data-l="'+l+'" role="button" tabindex="0">'+esc(IT[l].id)+'</span>'}).join("");
  iw.classList.toggle("cible",choisi>=0);
  var n=pl9.filter(function(x){return x>=0}).length;$("cp").textContent=n+" / "+IT.length+" étiquettes placées";$("bV").disabled=!n}
-function envoi9(i,auto){if(ENV[i]||!pl9)return;ENV[i]=CUR+"/"+PIN;MIEN[i]=MIEN[i]||{p:pl9.slice(),auto:auto,local:1};
- pub({k:"ans",i:i,p:pl9.slice(),auto:auto}).catch(function(){delete ENV[i];delete MIEN[i];VUE="";rendu()});vib(30);rendu()}
+function envoi9(i,auto){if(ENV[i]===ST.t0||!pl9)return;ENV[i]=ST.t0;M.rep[i]={p:pl9.slice(),auto:auto,t0:ST.t0};garde();envoie({k:"ans",i:i,p:pl9.slice(),auto:auto});vib(30);rendu()}
 /* ---------- correction sur le téléphone ---------- */
-function rang(tot){var ids=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});var r=ids.indexOf(M.id);return {r:r<0?0:r+1,n:ids.length}}
-function resultat(i){var q=QS[i],R=REV[i],pts=R.pts[M.id],m=MIEN[i],a=m&&(m.a||m.p),pa=m?D.part(i,m):0,rk=rang(R.tot),t=R.tot[M.id]||0;
- var cl=!m||pts==null?"nr":pa===1||(q.dd&&pa>=.5)?"ok":"no",tit=!m?"Pas de réponse":pts==null?"Réponse arrivée trop tard":q.dd?D.nbOk9(m.p)+" / 7 bien placées":pa?"Bonne réponse !":"Mauvaise réponse";
+function totaux(){var T={};for(var id in ST.P){T[id]=(ST.P[id].pts||[]).reduce(function(s,x){return s+(x||0)},0)}return T}
+function rang(T){var ids=Object.keys(T).sort(function(a,b){return T[b]-T[a]});var r=ids.indexOf(M.id);return {r:r<0?0:r+1,n:ids.length}}
+function resultat(i){var q=QS[i],me=moi(),pts=me&&me.pts?me.pts[i]:null,m=mien(i),T=totaux(),rk=rang(T),t=T[M.id]||0,acc=pts!=null,pa=acc&&m?D.part(i,m):0;
+ var cl=!acc?"nr":pa===1||(q.dd&&pa>=.5)?"ok":"no",tit=!acc?(m?"Réponse arrivée trop tard":"Pas de réponse"):q.dd?D.nbOk9(m.p)+" / 7 bien placées":pa?"Bonne réponse !":"Mauvaise réponse";
  var h='<div class="res '+cl+'"><div class="ic">'+(cl==="ok"?"✓":cl==="no"?"✗":"⏱")+'</div><h2>'+tit+'</h2><div class="pt">+'+(pts||0)+'</div><p>Total : <b>'+t+'</b> points'+(rk.r?' · <b>'+rk.r+(rk.r>1?"e":"er")+'</b> sur '+rk.n:'')+'</p></div>';
  h+='<div class="card" style="margin-top:10px">';
- if(q.dd){h+='<p class="sh2">Correction</p><div class="imgw"><img src="'+D.DD.img+'" alt="Correction">'+IT.map(function(x,z){var l=m&&m.p?m.p[z]:-1;
+ if(q.dd){var mp=acc&&m&&m.p?m.p:null;h+='<p class="sh2">Correction</p><div class="imgw"><img src="'+D.DD.img+'" alt="Correction">'+IT.map(function(x,z){var l=mp?mp[z]:-1;
    return l===z?'<span class="lb bon" style="left:'+x.x+'%;top:'+x.y+'%">✓ '+esc(x.id)+'</span>':'<span class="lb '+(l>=0?"faux":"bon")+'" style="left:'+x.x+'%;top:'+x.y+'%;'+(l<0?"opacity:.8":"")+'">'+esc(x.id)+(l>=0?'<small>'+esc(IT[l].id)+'</small>':"")+'</span>'}).join("")+'</div><p class="ex">Vert : bien placé (ou bonne étiquette) · rouge : votre erreur, barrée en dessous.</p><p class="sh2">À quoi sert chaque appareil</p><ul class="corr">'+IT.map(function(x){return '<li style="display:block;background:var(--bg);color:var(--ink);font-weight:400"><b>'+esc(x.id)+'</b> : '+esc(x.f)+'</li>'}).join("")+'</ul>'}
- else{var o=O[i]||[];h+='<p class="sh2">'+(q.ok.length>1?"Les bonnes réponses":"La bonne réponse")+'</p><ul class="corr">'+q.ok.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],N[i]))+'</li>'}).join("")+'</ul>'}
+ else{var o=ST.o||[];h+='<p class="sh2">'+(q.ok.length>1?"Les bonnes réponses":"La bonne réponse")+'</p><ul class="corr">'+q.ok.map(function(k){var s=o.indexOf(k);s=s<0?0:s;return '<li><span class="sh" style="--c:'+F[s].c+'">'+F[s].s+'</span>'+esc(D.texte(q.r[k],ST.noms))+'</li>'}).join("")+'</ul>'}
  h+='<p class="ex">'+esc(q.ex)+'</p><p class="hint ctr">Le formateur va lancer la suite.</p></div>';
  $("tm").hidden=true;vue(h);
  if(cl==="ok"){flash("#25a565");bip(660,.15);bip(880,.25,.14,.12);vib([40,40,40])}else if(cl==="no"){flash("#d8473f");bip(220,.35,.12);vib(200)}}
-function fin(){$("tm").hidden=true;if(VUE==="fin")return;VUE="fin";var T=RES.tot,rk=rang(T),t=T[M.id]||0,pc=Math.round(QS.reduce(function(s,_,i){return s+(MIEN[i]?D.part(i,MIEN[i]):0)},0)/NQ*100);
+function fin(){$("tm").hidden=true;if(VUE==="fin")return;VUE="fin";var T=totaux(),rk=rang(T),t=T[M.id]||0,me=moi(),pc=Math.round(QS.reduce(function(s,_,i){var m=mien(i);return s+(m&&me&&me.pts[i]!=null?D.part(i,m):0)},0)/NQ*100);
  var ids=Object.keys(T).sort(function(a,b){return T[b]-T[a]});
  vue('<div class="res ok" style="background:linear-gradient(160deg,#0f7f8f,#0b3350)"><div class="ic">'+(rk.r===1?"🏆":rk.r&&rk.r<=3?"🏅":"🎉")+'</div><h2>'+(rk.r?rk.r+(rk.r>1?"e":"er")+" sur "+rk.n:"Quiz terminé")+'</h2><div class="pt">'+t+' pts</div><p>'+pc+' % de bonnes réponses (sans compter la rapidité)</p></div>'+
-  '<div class="card" style="margin-top:10px"><p class="sh2">Podium</p><ol class="pod">'+ids.slice(0,3).map(function(id,k){return '<li class="'+(id===M.id?"me":"")+'"><span>'+["🥇","🥈","🥉"][k]+" "+esc(NOMS[id]||"?")+'</span><span>'+T[id]+'</span></li>'}).join("")+'</ol>'+
-  '<p class="sh2">Mes réponses</p><ol class="pod">'+QS.map(function(q,i){var p=MIEN[i]?D.part(i,MIEN[i]):0;return '<li><span>'+(i+1)+'. '+esc(q.t)+'</span><span>'+(q.dd?(MIEN[i]?D.nbOk9(MIEN[i].p):0)+"/7":p?"✓":"✗")+'</span></li>'}).join("")+'</ol><p class="hint ctr">Merci ! Le classement complet est à l’écran.</p></div>');
+  '<div class="card" style="margin-top:10px"><p class="sh2">Podium</p><ol class="pod">'+ids.slice(0,3).map(function(id,k){return '<li class="'+(id===M.id?"me":"")+'"><span>'+["🥇","🥈","🥉"][k]+" "+esc(ST.P[id].n||"?")+'</span><span>'+T[id]+'</span></li>'}).join("")+'</ol>'+
+  '<p class="sh2">Mes réponses</p><ol class="pod">'+QS.map(function(q,i){var m=mien(i),ok=m&&me&&me.pts[i]!=null,p=ok?D.part(i,m):0;return '<li><span>'+(i+1)+'. '+esc(q.t)+'</span><span>'+(q.dd?(ok?D.nbOk9(m.p):0)+"/7":p?"✓":"✗")+'</span></li>'}).join("")+'</ol><p class="hint ctr">Merci ! Le classement complet est à l’écran.</p></div>');
  if(rk.r===1){bip(523,.3);bip(659,.3,.14,.15);bip(784,.3,.14,.3);bip(1047,.5,.14,.45)}}
 /* ---------- départ ---------- */
-if(PIN){lit();if(M.n)connecte();else rejoindre()}else rejoindre();
-$("who").onclick=function(){if(CUR<0&&M.n){M.n="";garde();if(es)es.close();rejoindre()}};
+if(!window.mqtt)vue('<div class="card ctr"><p class="big">Problème de chargement</p><p>Rechargez la page.</p></div>');
+else if(PIN){lit();if(M.n)connecte();else rejoindre()}else rejoindre();
+$("who").onclick=function(){if((!ST||ST.ph==="lob")&&M.n){M.n="";garde();if(R)R.fin();rejoindre()}};
 })();
 </script>
 </body></html>

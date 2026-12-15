@@ -65,8 +65,29 @@ window.QI2 = (function () {
               { c: "#1f6fc4", n: "losange", s: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 37 20 20 37 3 20z" fill="#fff"/></svg>' },
               { c: "#e0a100", n: "cercle", s: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#fff"/></svg>' },
               { c: "#25904f", n: "carré", s: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="3" fill="#fff"/></svg>' } ],
-    /* relais temps réel : ntfy.sh (sujet propre à chaque partie). ?relais=… sert seulement aux tests. */
-    relais: function () { var r = new URLSearchParams(location.search).get("relais"); return r && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(r) ? r : "https://ntfy.sh"; },
-    sujet: function (pin) { return "atir-quiz-entree-m2-" + pin; }
+    /* relais temps réel (16/12) : courtier MQTT public, sans compte. ntfy.sh abandonné (quota quotidien atteint sur le réseau).
+       L'écran du formateur fait foi : il garde l'état de la partie, mesure le temps de réponse à la réception et le diffuse.
+       ?broker=ws://localhost:PORT sert seulement aux tests. */
+    brokers: function () { var r = new URLSearchParams(location.search).get("broker"); if (r && /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/.test(r)) return [r];
+      return ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"]; },
+    base: function (pin) { return "atir-urgence-dialyse/quiz-entree-m2/" + pin; },
+    /* connexion au premier courtier qui répond ; rappelle cb(client) à chaque (re)connexion */
+    relie: function (onCo, onMsg, onEtat) {
+      var L = this.brokers(), k = 0, c = null, ok = false;
+      function essai() {
+        if (c) try { c.end(true); } catch (e) {}
+        var u = L[k % L.length]; onEtat && onEtat("connexion…", "");
+        c = window.mqtt.connect(u, { connectTimeout: 7000, reconnectPeriod: 3000, clean: true, clientId: "atir" + Math.random().toString(36).slice(2, 12) });
+        var t = setTimeout(function () { if (!ok && L.length > 1) { k++; essai(); } }, 8000);
+        c.on("connect", function () { ok = true; clearTimeout(t); onEtat && onEtat("connecté", "ok"); onCo(c); });
+        c.on("reconnect", function () { onEtat && onEtat("reconnexion…", ""); });
+        c.on("offline", function () { onEtat && onEtat("hors ligne : vérifiez le Wi-Fi", "bad"); });
+        c.on("message", function (tp, b) { var m; try { m = JSON.parse(b.toString() || "null"); } catch (e) { return; } onMsg(tp, m); });
+      }
+      essai();
+      return { pub: function (tp, o, ret) { if (c && c.connected) { c.publish(tp, o == null ? "" : JSON.stringify(o), { qos: 1, retain: !!ret }); return true; } return false; },
+               fin: function () { try { c.end(true); } catch (e) {} },
+               get co() { return !!(c && c.connected); } };
+    }
   };
 })();
