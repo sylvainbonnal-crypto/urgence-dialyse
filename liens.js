@@ -10,7 +10,7 @@ window.LIENS_COMMUNS = {
 /* Tuile Kahoot : au lieu d'ouvrir le lien, affiche un grand QR code à projeter.
    Les participants le scannent et jouent le défi sur leur téléphone, à leur rythme. */
 (function(){
- function ouvrir(u){
+ function ouvrir(u,titre,aide){
   var ov=document.getElementById("kqov");
   if(!ov){
    var st=document.createElement("style");
@@ -24,17 +24,20 @@ window.LIENS_COMMUNS = {
    ov.addEventListener("click",function(e){if(e.target===ov)ov.hidden=true});
    document.addEventListener("keydown",function(e){if(e.key==="Escape")ov.hidden=true});
   }
+  ov.querySelector("h2").textContent=titre||"Kahoot · scannez pour jouer";
+  ov.querySelector("p").textContent=aide||"Chacun joue sur son téléphone, à son rythme. Entrez votre prénom quand Kahoot le demande.";
   ov.querySelector("a").href=u;
   ov.querySelector(".kb").innerHTML=window.makeQR(u,700);
   ov.hidden=false;ov.querySelector("button").focus();
  }
  document.addEventListener("click",function(e){
-  var a=e.target.closest&&e.target.closest('a[data-lien="kahoot"]');
-  if(!a||!/^https:\/\//.test(a.getAttribute("href")||""))return;
-  e.preventDefault();var u=a.href;
-  if(window.makeQR)return ouvrir(u);
+  /* 16/12 : une tuile avec data-qr="Titre" (lien vers une page du site) projette aussi son QR code */
+  var a=e.target.closest&&e.target.closest('a[data-lien="kahoot"],a[data-qr]');
+  if(!a||!(a.hasAttribute("data-qr")||/^https:\/\//.test(a.getAttribute("href")||"")))return;
+  e.preventDefault();var u=a.href,ti=a.getAttribute("data-qr")||"",ai=ti?"Chacun scanne et répond sur son téléphone, à son rythme.":"";
+  if(window.makeQR)return ouvrir(u,ti,ai);
   var s=document.createElement("script");s.src="qr.js";
-  s.onload=function(){ouvrir(u)};s.onerror=function(){window.open(u,"_blank")};
+  s.onload=function(){ouvrir(u,ti,ai)};s.onerror=function(){window.open(u,"_blank")};
   document.head.appendChild(s);
  });
 })();
