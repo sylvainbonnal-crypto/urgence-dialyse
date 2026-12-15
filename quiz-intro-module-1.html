@@ -81,56 +81,58 @@ var QS=[
 ];
 var L="ABCDEF",$=function(i){return document.getElementById(i)};
 /* ===== Liaison avec l'écran du formateur (quiz-intro.html), seulement si le lien contient ?s=CODE =====
-   On touche son prénom, on attend le top départ ; chaque réponse validée part vers l'écran (chronomètre et tableau des réponses). */
+   On touche son prénom. C'est le FORMATEUR qui mène : il ouvre chaque question, affiche la correction (débriefing),
+   puis lance la suivante. Le téléphone suit : répondre → « réponse envoyée » → correction quand le formateur l'affiche. */
 var SES=(new URLSearchParams(location.search).get("s")||"").replace(/[^A-Za-z0-9]/g,"").slice(0,8),TOPIC=SES?"quiz-intro-dialyse-"+SES.toLowerCase():"";
 var K="quiz-intro-1-"+SES,M={};try{M=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
 if(!M.id)M.id=Math.random().toString(36).slice(2,10);
 var garde=function(){try{if(TOPIC)localStorage.setItem(K,JSON.stringify(M))}catch(e){}};
-var LIE=!!TOPIC,PARTI=false,es=null,ouvert=false;
+var LIE=!!TOPIC,es=null,ouvert=false,perdu=false,CUR=-1,REV={},RES=false;
 var pub=function(o){if(!LIE||!M.n)return;o.id=M.id;o.n=M.n;return fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)}).catch(function(){})};
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})};
-var i=0,sel=[],valide=false,rep=[];
+var i=0,sel=[],valide=false,rep=Array.isArray(M.rep)&&LIE?M.rep:[];
 var juste=function(q,a){return a.length===q.ok.length&&q.ok.every(function(k){return a.indexOf(k)>=0})};
 var lettres=function(l){return l.slice().sort().map(function(k){return L[k]}).join(", ")};
-function prog(){$("prog").hidden=false;$("pn").textContent=(i+1)+" / "+QS.length;$("pb").style.width=((i+(valide?1:0))/QS.length*100)+"%"}
-function question(){var q=QS[i];prog();$("vF").hidden=true;$("vQ").hidden=false;
+function prog(){$("prog").hidden=false;$("pn").textContent=(i+1)+" / "+QS.length;$("pb").style.width=((i+(valide||REV[i]?1:0))/QS.length*100)+"%"}
+function question(){var q=QS[i],montre=LIE?!!REV[i]:valide,bloque=valide||montre;cache();prog();$("vQ").hidden=false;quiEst();
  var h='<span class="tag">'+(q.multi?"Plusieurs réponses possibles":"Une seule réponse")+(q.cas?" · cas clinique":"")+'</span><h2 class="q">'+esc(q.q)+'</h2><div class="ops'+(q.multi?" multi":"")+'" role="'+(q.multi?"group":"radiogroup")+'">';
  q.r.forEach(function(t,k){var bon=q.ok.indexOf(k)>=0,pris=sel.indexOf(k)>=0,cl="op";
-  if(valide){cl+=bon?" bon":pris?" faux":" dim"}
-  h+='<button type="button" class="'+cl+'" data-k="'+k+'" aria-pressed="'+pris+'"'+(valide?" disabled":"")+'><span class="l">'+L[k]+'</span><span class="t">'+esc(t)+'</span>'+(valide?'<span class="m">'+(bon?"✓":pris?"✗":"")+'</span>':"")+'</button>'});
+  if(montre){cl+=bon?" bon":pris?" faux":" dim"}
+  h+='<button type="button" class="'+cl+'" data-k="'+k+'" aria-pressed="'+pris+'"'+(bloque?" disabled":"")+'><span class="l">'+L[k]+'</span><span class="t">'+esc(t)+'</span>'+(montre?'<span class="m">'+(bon?"✓":pris?"✗":"")+'</span>':"")+'</button>'});
  h+='</div>';
- if(!valide)h+='<p class="hint">'+(q.multi?"Cochez toutes les bonnes réponses, puis validez.":"Choisissez une réponse, puis validez.")+'</p><button type="button" class="btn" id="bV"'+(sel.length?"":" disabled")+'>Valider</button>';
- else{var ok=juste(q,sel);
-  h+='<div class="fb '+(ok?"ok":"no")+'">'+(ok?"✓ Bonne réponse ! +1 point":"✗ Pas tout à fait.")+'<p>'+(q.ok.length>1?"Les bonnes réponses : ":"La bonne réponse : ")+'<strong>'+lettres(q.ok)+'</strong>'+(q.ok.length>1?" (les "+q.ok.length+" propositions).":".")+'</p>'+(q.ex?'<p>'+esc(q.ex)+'</p>':"")+'</div>';
-  h+='<button type="button" class="btn" id="bN">'+(i<QS.length-1?"Question suivante →":"Voir mon score")+'</button>'}
+ if(!bloque)h+='<p class="hint">'+(q.multi?"Cochez toutes les bonnes réponses, puis validez.":"Choisissez une réponse, puis validez.")+'</p><button type="button" class="btn" id="bV"'+(sel.length?"":" disabled")+'>Valider</button>';
+ else if(!montre)h+='<div class="fb ok">✓ Réponse envoyée<p>Regardez l’écran : le formateur va donner la correction.</p></div>';
+ else{var ok=valide&&juste(q,sel);
+  h+='<div class="fb '+(ok?"ok":"no")+'">'+(!valide?"Pas de réponse.":ok?"✓ Bonne réponse ! +1 point":"✗ Pas tout à fait.")+'<p>'+(q.ok.length>1?"Les bonnes réponses : ":"La bonne réponse : ")+'<strong>'+lettres(q.ok)+'</strong>'+(q.ok.length>1?" (les "+q.ok.length+" propositions).":".")+'</p>'+(q.ex?'<p>'+esc(q.ex)+'</p>':"")+'</div>';
+  h+=LIE?'<p class="lien">'+(i<QS.length-1?"Le formateur va lancer la question suivante.":"Le formateur va afficher les résultats.")+'</p>':'<button type="button" class="btn" id="bN">'+(i<QS.length-1?"Question suivante →":"Voir mon score")+'</button>'}
  $("vQ").innerHTML=h;
- var b=$("bV")||$("bN");if(valide&&b)b.focus()}
+ var b=$("bN");if(montre&&b)b.focus()}
 $("vQ").addEventListener("click",function(e){
  var o=e.target.closest(".op");
- if(o&&!valide){var k=+o.dataset.k,q=QS[i];
+ if(o&&!o.disabled){var k=+o.dataset.k,q=QS[i];
   if(q.multi)sel=sel.indexOf(k)>=0?sel.filter(function(x){return x!==k}):sel.concat(k);else sel=[k];
   question();var nb=$("vQ").querySelector('[data-k="'+k+'"]');if(nb)nb.focus();return}
- if(e.target.id==="bV"&&sel.length){valide=true;rep[i]=sel.slice();if(LIE){M.rep=rep;M.i=i;garde();pub({k:"ans",i:i,a:rep[i]})}question();return}
- if(e.target.id==="bN"){if(i<QS.length-1){i++;sel=[];valide=false;if(LIE){M.i=i;garde()}question();window.scrollTo(0,0)}else{if(LIE&&!M.fin){M.fin=1;garde();pub({k:"done"})}fin()}}});
-function fin(){$("vQ").hidden=true;$("vN").hidden=true;$("vW").hidden=true;$("prog").hidden=true;var s=0;QS.forEach(function(q,k){if(juste(q,rep[k]||[]))s++});var pc=Math.round(s/QS.length*100);
+ if(e.target.id==="bV"&&sel.length&&!(LIE&&REV[i])){valide=true;rep[i]=sel.slice();if(LIE){M.rep=rep;garde();pub({k:"ans",i:i,a:rep[i]})}question();return}
+ if(e.target.id==="bN"){if(i<QS.length-1){i++;sel=[];valide=false;question();window.scrollTo(0,0)}else fin()}});
+function fin(){cache();var s=0;QS.forEach(function(q,k){if(juste(q,rep[k]||[]))s++});var pc=Math.round(s/QS.length*100);
  var h='<span class="tag">Quiz terminé</span><div class="sc">'+s+' / '+QS.length+'</div><div class="pc">'+pc+' %</div><div class="rc">';
  QS.forEach(function(q,k){var a=rep[k]||[],ok=juste(q,a);
   h+='<div class="ri '+(ok?"ok":"no")+'"><b><span>'+(ok?"✓":"✗")+'</span>'+(k+1)+'. '+esc(q.q)+'</b><p>Votre réponse : <strong>'+(a.length?lettres(a):"—")+'</strong> · Corrigé : <strong>'+lettres(q.ok)+'</strong></p></div>'});
- h+='</div>'+(LIE?'<p class="lien">Merci ! Vos réponses sont sur l’écran du formateur.</p>':'<button type="button" class="btn" id="bR">↺ Recommencer</button>');
- $("vF").innerHTML=h;$("vF").hidden=false;window.scrollTo(0,0);
+ h+='</div>'+(LIE?'<p class="lien">Merci ! Le classement est sur l’écran du formateur.</p>':'<button type="button" class="btn" id="bR">↺ Recommencer</button>');
+ $("vF").innerHTML=h;$("vF").hidden=false;quiEst();window.scrollTo(0,0);
  if($("bR"))$("bR").onclick=function(){i=0;sel=[];valide=false;rep=[];question();window.scrollTo(0,0)}}
 function cache(){["vQ","vF","vN","vW"].forEach(function(x){$(x).hidden=true});$("prog").hidden=true}
 function quiEst(){$("who").innerHTML=LIE&&M.n?'<b>'+esc(M.n)+'</b>':""}
 function attente(t,sous,seul){cache();$("vW").hidden=false;$("vW").innerHTML='<div class="pulse"></div><p class="big">'+t+'</p><p>'+sous+'</p>'+(seul?'<p class="lien"><button type="button" id="bSeul">Pas de connexion ? Jouer seul·e</button></p>':"");if(seul)$("bSeul").onclick=seulement;quiEst()}
-function demarrer(){if(PARTI)return;PARTI=true;quiEst();
- /* reprise après rechargement : réponses déjà données */
- if(LIE&&Array.isArray(M.rep)){rep=M.rep;i=Math.min(M.i||0,QS.length-1);if(rep[i]){sel=rep[i].slice();valide=true}}
- if(LIE&&M.fin)return fin();question()}
-function seulement(){LIE=false;if(es)es.close();quiEst();demarrer()}
+function seulement(){LIE=false;if(es)es.close();i=0;sel=[];valide=false;rep=[];quiEst();question()}
 function nom(){cache();$("vN").hidden=false;quiEst()}
-var perdu=false;
-function bonjour(){attente("Bonjour "+esc(M.n)+" !","Regardez l’écran : le quiz commence au top départ du formateur.",perdu)}
-function choisir(){var v=$("wn").value.trim().slice(0,20);if(!v)return;M.n=v;garde();pub({k:"hi"});if(window.__go)demarrer();else bonjour()}
+/* affichage selon où en est le formateur */
+function suivre(){if(!LIE)return;if(!M.n)return nom();if(RES)return fin();
+ if(CUR<0)return attente("Bonjour "+esc(M.n)+" !","Regardez l’écran : le formateur va lancer la première question.",perdu);
+ if(i!==CUR){i=CUR;sel=rep[i]?rep[i].slice():[];valide=!!rep[i]}
+ if(REV[i]&&!rep[i])sel=[];
+ question()}
+function choisir(){var v=$("wn").value.trim().slice(0,20);if(!v)return;M.n=v;garde();pub({k:"hi"});suivre()}
 if(!LIE)question();
 else{
  /* prénoms de la formation, reçus dans le QR code */
@@ -138,17 +140,19 @@ else{
  if(NOMS.length){$("nl").innerHTML='<b>Touchez votre prénom</b><div class="noms">'+NOMS.map(function(n){return '<button type="button">'+esc(n)+'</button>'}).join("")+'</div>';$("wl").textContent="Pas dans la liste ? Votre prénom"}
  $("nl").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;$("wn").value=b.textContent;choisir()});
  $("wf").addEventListener("submit",function(e){e.preventDefault();choisir()});
- /* toucher son prénom en haut (avant le départ) pour le changer */
- $("who").addEventListener("click",function(){if(!PARTI){M.n="";garde();nom()}});
- if(M.n){pub({k:"hi"});bonjour()}else nom();
+ /* toucher son prénom en haut (avant la 1re question) pour le changer */
+ $("who").addEventListener("click",function(){if(CUR<0&&LIE){M.n="";garde();nom()}});
+ if(M.n)pub({k:"hi"});suivre();
  try{es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");
-  setTimeout(function(){if(ouvert)return;perdu=true;if(!PARTI&&M.n)bonjour()},8000);
+  setTimeout(function(){if(ouvert)return;perdu=true;if(CUR<0&&M.n)suivre()},8000);
   es.onopen=function(){ouvert=true;perdu=false};
-  es.onmessage=function(ev){var d,m;try{d=JSON.parse(ev.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;
-   if(m.k==="go"){window.__go=1;if(M.n)demarrer()}
+  es.onmessage=function(ev){var d,m;try{d=JSON.parse(ev.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m||!LIE)return;
+   if(m.k==="q"&&+m.i>=0&&+m.i<QS.length){var n=+m.i;if(n!==CUR){CUR=n;sel=[];valide=false;i=-1}suivre();window.scrollTo(0,0)}
+   else if(m.k==="rev"&&+m.i>=0&&+m.i<QS.length){REV[+m.i]=1;if(+m.i===CUR)suivre()}
+   else if(m.k==="res"){RES=true;suivre()}
    else if(m.k==="reset"){es.close();attente("Le formateur a relancé le quiz","Scannez le <b>nouveau QR code</b> affiché à l’écran.",false);$("vW").querySelector(".pulse").remove()}
    else if(m.k==="fin"){es.close();if(!$("vF").hidden)return;attente("Le quiz est terminé","Merci ! Vous pouvez fermer cette page.",false);$("vW").querySelector(".pulse").remove()}};
- }catch(e){perdu=true;if(M.n)bonjour()}
+ }catch(e){perdu=true;suivre()}
 }
 })();
 </script>

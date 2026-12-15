@@ -48,14 +48,38 @@ tr.pas td{opacity:.55}
 .rang{font:800 .9em Archivo,sans-serif;color:var(--acc);background:var(--navy);border-radius:8px;padding:0 .4em;margin-right:.4em}
 .leg{font-size:clamp(13px,1.8vh,18px);color:var(--mut);margin:0}
 .cor td{background:#e3eef7}.cor td:first-child{border-left-color:var(--navy)}
+ /* question projetée */
+.qv{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.34fr);gap:1.4vw;align-items:stretch}
+.qc{display:flex;flex-direction:column;gap:1.2vh}
+.qh{display:flex;justify-content:space-between;align-items:center;font:800 clamp(18px,3vh,32px) Archivo,sans-serif;color:var(--acc)}
+.qt{background:#fff;color:#11202d;border-radius:18px;padding:2vh 1.6vw;font:800 clamp(22px,4.2vh,46px)/1.2 Archivo,sans-serif}
+.qt small{display:block;font:700 clamp(14px,2vh,22px) "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-top:.5vh}
+.ops{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:1.2vh 1vw}
+.op{background:#fff;color:#11202d;border-radius:16px;padding:1.2vh 1.2vw;display:grid;grid-template-columns:auto 1fr auto;gap:.4vh 1vw;align-items:center;border:4px solid transparent;transition:opacity .4s}
+.op .l{width:clamp(34px,5.4vh,60px);aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:var(--navy);color:#fff;font:800 clamp(18px,3.2vh,36px) Archivo,sans-serif}
+.op .t{font-weight:700;font-size:clamp(16px,2.9vh,34px);line-height:1.2}
+.op .n{font:800 clamp(20px,3.6vh,42px) Archivo,sans-serif;color:var(--navy)}
+.op .qui{grid-column:2/4;font-size:clamp(13px,1.9vh,21px);color:var(--mut);font-weight:700}
+.op .bar{grid-column:1/4;height:clamp(8px,1.2vh,14px);border-radius:7px;background:#e6edf2;overflow:hidden}.op .bar u{display:block;height:100%;background:#8fb3cc;transition:width .6s}
+.rv .op.bon{border-color:var(--ok);background:var(--okbg)}.rv .op.bon .l{background:var(--ok)}.rv .op.bon .bar u{background:var(--ok)}
+.rv .op.non{opacity:.55}
+.ex{background:var(--deep);border:2px solid #2a5577;border-radius:14px;padding:1vh 1.2vw;font-size:clamp(16px,2.5vh,28px)}
+.pp{background:#fff;color:#11202d;border-radius:18px;padding:1.4vh 1vw;display:flex;flex-direction:column;gap:.8vh;overflow:auto}
+.pp h3{margin:0;font:800 clamp(18px,2.8vh,30px) Archivo,sans-serif;color:var(--navy)}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f1f5f8;border-radius:10px;padding:.6vh .7vw;border-left:8px solid var(--e,#c9d6e0);font-weight:700;font-size:clamp(15px,2.4vh,26px)}
+.pi span:last-child{flex:none}.pi .o{color:var(--ok)}.pi .w{color:#9aabb8}.pi .x{color:var(--no)}
+.pp .tous{color:var(--ok);font-weight:700;font-size:clamp(15px,2.2vh,24px);margin:0}
+button.go.pulse{animation:pu 1.2s infinite}@keyframes pu{50%{box-shadow:0 0 0 8px rgba(255,210,122,.35)}}
+@media(max-width:900px){.qv{grid-template-columns:1fr}.ops{grid-template-columns:1fr}}
 #toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:10;max-width:560px;margin:auto;background:var(--acc);color:#0b1c2b;border-radius:12px;padding:12px 16px;font-weight:700}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:900px){.lay{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 @media(max-height:820px){.back,.sub{display:none}}
 </style></head><body><main>
 <a class="back" href="portail-module-1.html">← Portail du module 1</a>
-<div class="top"><div><h1>Quiz d’introduction · Module 1</h1><p class="sub">Jeu individuel · chacun répond sur son téléphone, à son rythme</p></div>
-<div class="ctl"><span class="vs" id="vS">connexion…</span><span class="clk" id="clk" hidden>0:00</span><button class="go" id="bGo">▶ Top départ</button><button id="bRep" hidden>👁 Afficher les réponses</button><button id="bNew">↺ Nouvelle partie</button></div></div>
+<div class="top"><div><h1>Quiz d’introduction · Module 1</h1><p class="sub">Chacun répond sur son téléphone · le formateur affiche la correction et lance la question suivante</p></div>
+<div class="ctl"><span class="vs" id="vS">connexion…</span><span class="clk" id="clk" hidden title="Temps de la question">0:00</span><button class="go" id="bGo">▶ Top départ</button><button id="bNew">↺ Nouvelle partie</button></div></div>
+<div class="qv" id="qv" hidden><div class="qc"><div class="qh"><span id="qn"></span><span id="qa"></span></div><div class="qt" id="qt"></div><div class="ops" id="ops"></div><div class="ex" id="ex" hidden></div></div><div class="pp" id="pp"></div></div>
 <div class="lay" id="lay">
  <div class="qrb" id="qrb"></div>
  <div class="pan"><h2 id="pT">Participants</h2><p class="etat" id="etat"></p><table><thead id="th"></thead><tbody id="tb"></tbody></table><p class="leg" id="leg"></p></div>
@@ -67,8 +91,14 @@ tr.pas td{opacity:.55}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-/* corrigé (le même que dans quiz-intro-module-1.html) : n° de question → lettres */
-const NQ=5,COR=[[1],[0,1,2,3],[2],[2],[4]],L="ABCDEF";
+/* Les 5 questions et le corrigé : COPIE de quiz-intro-module-1.html (page du téléphone). Une modification se fait dans les DEUX fichiers. */
+const QS=[
+ {q:"Comment définiriez-vous une situation d’urgence ?",ok:[1],r:["Une situation qui surprend tout le monde et à laquelle on ne s’attend pas","Une situation qui engage à court terme le pronostic vital du patient","Une situation qui nécessite l’intervention d’un médecin spécialiste","Une situation bancale, comme mes connaissances"]},
+ {q:"Quelles sont les missions du SAMU ?",ok:[0,1,2,3],r:["Assurer l’écoute et l’analyse des appels au Centre 15","Déclencher des moyens d’intervention adaptés","Prescrire des thérapeutiques par téléphone en situation d’urgence","Organiser l’orientation et l’admission du patient dans une structure adaptée"]},
+ {q:"Patient sous O₂ à 4 L/min : obus de 5 L, manomètre = 200 bars. De quelle autonomie d’O₂ disposez-vous pour ce patient ?",ok:[2],r:["1 h 25","3 h 20","4 h 10","Ils nous saoulent avec leur question Tic&Tac"],ex:"Calcul théorique : (5 × 200) / 4 = 250 minutes = 4 h 10. Ce calcul ne tient pas compte d’une éventuelle réserve."},
+ {q:"Que signifie SMUR ?",ok:[2],r:["Service Médical d’Urgence Réanimation","Service Médical Urbain de Réanimation","Service Mobile d’Urgence Réanimation","Service Médical d’Urgence Régional"]},
+ {q:"6h00 : Manu des urgences veut vous renvoyer un patient ATIR présentant un OAP pour sa séance à Notou. Que faites-vous ?",ok:[4],cas:true,r:["Vous refusez, il doit être orienté vers un centre lourd","Vous passez le téléphone à un collègue","Vous préparez le dossier et l’O₂ et son générateur en mode UF isolée","Vous appelez le cadre d’astreinte","Vous demandez gentiment à Manu de contacter le néphrologue d’astreinte","Vous faites couler le café, ça va être long"]}];
+const NQ=QS.length,COR=QS.map(q=>q.ok),L="ABCDEF";
 let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4000)};
 const EQ=window.EQUIPES_FORMATION,coul=e=>EQ&&EQ.COUL[e]?EQ.COUL[e].c:"#c9d6e0";
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),KS="quiz-intro-1-ses";
@@ -77,55 +107,70 @@ const topic=()=>"quiz-intro-dialyse-"+SES.toLowerCase();
 const pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
 /* prénoms de la formation du jour (espace formateur) : dans le QR code, et la liste de qui doit scanner */
 const nrm=s=>String(s||"").trim().toLowerCase();
-function attendus(){try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return [];
- return f.p.map(p=>(p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20))}catch(e){return []}}
-function formation(){try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);return f||null}catch(e){return null}}
+function formation(){try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null");return D&&D.l.find(x=>x.id===D.cur)||null}catch(e){return null}}
+function attendus(){const f=formation();if(!f||!f.p.length)return [];return f.p.map(p=>(p.n&&f.p.some(x=>x!==p&&nrm(x.p)===nrm(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20))}
 const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16));
 const url=()=>{const a=attendus();return new URL("quiz-intro-module-1.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(a.length?"#p="+a.map(enc).join(","):"")};
-/* ---------- état (reconstruit depuis l'historique du relais) ---------- */
-let P,GO,FINI,VOIR,es=null,opened=false,errT=0,QRV=null;
-function raz(){P=new Map();GO=0;FINI=0;VOIR=false;QRV=null}
-const juste=(i,a)=>a&&a.length===COR[i].length&&COR[i].every(k=>a.includes(k));
+/* ---------- état (reconstruit depuis l'historique du relais : l'écran se recharge sans perdre la partie) ---------- */
+let P,CUR,PH,T0,es=null,opened=false,errT=0,QRV=null;
+function raz(){P=new Map();CUR=-1;PH="lob";T0=[];QRV=null}
+const juste=(i,a)=>!!a&&a.length===COR[i].length&&COR[i].every(k=>a.includes(k));
 const score=p=>p.r.reduce((s,a,i)=>s+(juste(i,a)?1:0),0);
+const temps=p=>p.t.reduce((s,x)=>s+(x||0),0);
 const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const eq=p=>p.e||(EQ&&EQ.equipeDe?EQ.equipeDe(p.n):"");
 function joueurs(){const l=[...P.values()],a=attendus();
- /* les attendus d'abord (dans l'ordre de la formation), puis ceux qui ont tapé un autre prénom */
- const out=a.map(n=>{const p=l.find(x=>nrm(x.n)===nrm(n));return p||{n,absent:true,r:[]}});
+ const out=a.map(n=>l.find(x=>nrm(x.n)===nrm(n))||{n,absent:true,r:[],t:[]});
  l.forEach(p=>{if(!a.some(n=>nrm(n)===nrm(p.n)))out.push(p)});return out}
-function classe(l){return l.filter(p=>!p.absent).slice().sort((x,y)=>score(y)-score(x)||(x.tf||1e12)-(y.tf||1e12))}
-function draw(){const l=joueurs(),pres=l.filter(p=>!p.absent),a=attendus(),tous=a.length?a.every(n=>pres.some(p=>nrm(p.n)===nrm(n))):pres.length>0;
- const qrVis=QRV!==null?QRV:!GO;$("qrb").hidden=!qrVis;$("lay").classList.toggle("jeu",!qrVis);if(EQ)EQ.etatBoutonQR(qrVis);
- if(qrVis)$("qrb").innerHTML=makeQR(url(),500)+`<span class="code">${SES}</span><ol><li><b>Scannez</b> avec votre téléphone</li><li>Touchez votre <b>prénom</b></li><li>Attendez le top départ</li></ol>`;
- $("bGo").hidden=!!GO;$("clk").hidden=!GO;$("bRep").hidden=!GO;$("bRep").textContent=VOIR?"🙈 Cacher les réponses":"👁 Afficher les réponses";
- const f=formation();$("pT").textContent=GO?(FINI?"Résultats":"Réponses en direct"):"Participants"+(f&&f.d?" · formation du "+f.d.split("-").reverse().join("/"):"");
- const nf=pres.filter(p=>p.tf).length;
- $("etat").className="etat"+((!GO&&tous)||FINI?" tous":"");
- $("etat").textContent=!GO?(a.length?`${pres.filter(p=>a.some(n=>nrm(n)===nrm(p.n))).length} / ${a.length} ont scanné`+(pres.length>a.length?` (+${pres.length-a.length})`:"")+(tous?" · tout le monde est là : lancez le top départ !":""):pres.length?`${pres.length} connecté${pres.length>1?"s":""}`:"En attente des participants… (aucune formation choisie dans l’espace formateur : chacun tapera son prénom)")
-  :FINI?`Tout le monde a terminé en ${mmss(FINI-GO)}.`:`${nf} / ${pres.length} ont terminé`;
- if(!GO){$("th").innerHTML=`<tr><th>Prénom</th><th>QR code</th></tr>`;
-  $("tb").innerHTML=l.length?l.map(p=>`<tr class="${p.absent?"pas":""}"><td style="--e:${coul(p.e||(EQ&&EQ.equipeDe?EQ.equipeDe(p.n):""))}">${esc(p.n)}</td><td><span class="st${p.absent?"":" on"}">${p.absent?"○ pas encore scanné":"● prêt"}</span></td></tr>`).join(""):"";
-  $("leg").textContent="";return}
- const ord=FINI?classe(l).concat(l.filter(p=>p.absent)):l,rk=new Map(classe(l).map((p,k)=>[p,k+1]));
- $("th").innerHTML=`<tr><th>Prénom</th>${Array.from({length:NQ},(_,i)=>`<th>Q${i+1}</th>`).join("")}<th>Score</th><th>Temps</th></tr>`;
- $("tb").innerHTML=ord.map(p=>`<tr class="${p.absent?"pas":""}"><td style="--e:${coul(p.e||(EQ&&EQ.equipeDe?EQ.equipeDe(p.n):""))}">${FINI&&!p.absent?`<span class="rang">${rk.get(p)}</span>`:""}${esc(p.n)}</td>`+
-  Array.from({length:NQ},(_,i)=>{const r=p.r[i];if(!r)return `<td class="wait">${p.absent?"":"…"}</td>`;return `<td><span class="c ${VOIR?(juste(i,r)?"ok":"no"):"r"}">${VOIR?r.map(k=>L[k]).join(""):"✓"}</span></td>`}).join("")+
-  `<td class="sco">${p.absent?"":VOIR||p.tf?score(p)+" / "+NQ:"…"}</td><td class="tps">${p.tf?mmss(p.tf-GO):p.absent?"absent":"en cours"}</td></tr>`).join("")+
-  (VOIR?`<tr class="cor"><td>Corrigé</td>${COR.map(c=>`<td><span class="c ok">${c.map(k=>L[k]).join("")}</span></td>`).join("")}<td></td><td></td></tr>`:"");
- $("leg").textContent=VOIR?"Vert : réponse entièrement juste · rouge : fausse ou incomplète.":"✓ = a validé sa réponse. Les réponses s’affichent quand tout le monde a terminé (ou avec le bouton « Afficher les réponses »)."}
-setInterval(()=>{if(GO)$("clk").textContent=mmss(Math.max(0,(FINI||Date.now()/1000)-GO))},500);
-function verifFin(){const pres=[...P.values()];if(!GO||FINI||!pres.length||!pres.every(p=>p.tf))return;
- FINI=Math.max(...pres.map(p=>p.tf));VOIR=true;
- const g=classe(joueurs())[0];if(g&&EQ){const e=g.e||(EQ.equipeDe?EQ.equipeDe(g.n):"");EQ.score("kahoot",{lib:"Kahoot d’entrée",premier:g.n,e:e||""},undefined,true)}}
+const presents=()=>joueurs().filter(p=>!p.absent);
+const classe=()=>presents().sort((x,y)=>score(y)-score(x)||temps(x)-temps(y));
+/* ---------- affichage ---------- */
+function bouton(){const b=$("bGo");b.disabled=false;clearTimeout(bT);const pr=presents(),tous=pr.length&&pr.every(p=>p.r[CUR]);b.hidden=PH==="res";b.classList.toggle("pulse",PH==="q"&&tous);
+ b.textContent=PH==="lob"?"▶ Top départ : question 1":PH==="q"?"✓ Afficher la réponse":CUR<NQ-1?`Question ${CUR+2} →`:"🏆 Résultats"}
+function draw(){bouton();const qrVis=QRV!==null?QRV:PH==="lob";if(EQ)EQ.etatBoutonQR(qrVis);
+ $("clk").hidden=!(PH==="q"||PH==="rev");
+ if(PH==="q"||PH==="rev"){$("lay").hidden=true;$("qv").hidden=false;question();if(qrVis)mini();else{const m=$("mini");if(m)m.remove()}return}
+ const m=$("mini");if(m)m.remove();$("qv").hidden=true;$("lay").hidden=false;$("qrb").hidden=!qrVis;$("lay").classList.toggle("jeu",!qrVis);
+ if(qrVis)$("qrb").innerHTML=makeQR(url(),500)+`<span class="code">${SES}</span><ol><li><b>Scannez</b> avec votre téléphone</li><li>Touchez votre <b>prénom</b></li><li>Attendez la première question</li></ol>`;
+ if(PH==="lob")lobby();else resultats()}
+function mini(){let m=$("mini");if(!m){m=document.createElement("div");m.id="mini";m.style.cssText="position:fixed;left:12px;bottom:12px;background:#fff;color:#11202d;border-radius:12px;padding:8px;text-align:center;font-weight:700;font-size:14px;z-index:5";document.body.appendChild(m)}
+ m.innerHTML=makeQR(url(),260).replace("<svg",'<svg style="width:130px;height:auto;display:block"')+SES}
+function lobby(){const l=joueurs(),a=attendus(),pr=l.filter(p=>!p.absent),tous=a.length?a.every(n=>pr.some(p=>nrm(p.n)===nrm(n))):pr.length>0,f=formation();
+ $("pT").textContent="Participants"+(f&&f.d?" · formation du "+f.d.split("-").reverse().join("/"):"");
+ $("etat").className="etat"+(tous?" tous":"");
+ $("etat").textContent=a.length?`${pr.filter(p=>a.some(n=>nrm(n)===nrm(p.n))).length} / ${a.length} ont scanné`+(pr.length>a.length?` (+${pr.length-a.length})`:"")+(tous?" · tout le monde est là : lancez la première question !":""):pr.length?`${pr.length} connecté${pr.length>1?"s":""}`:"En attente des participants… (aucune formation choisie dans l’espace formateur : chacun tapera son prénom)";
+ $("th").innerHTML=`<tr><th>Prénom</th><th>QR code</th></tr>`;
+ $("tb").innerHTML=l.map(p=>`<tr class="${p.absent?"pas":""}"><td style="--e:${coul(eq(p))}">${esc(p.n)}</td><td><span class="st${p.absent?"":" on"}">${p.absent?"○ pas encore scanné":"● prêt"}</span></td></tr>`).join("");$("leg").textContent=""}
+function question(){const i=CUR,q=QS[i],rv=PH==="rev",pr=presents(),n=pr.filter(p=>p.r[i]).length;
+ $("qn").textContent=`Question ${i+1} / ${NQ}`;$("qa").textContent=`${n} / ${pr.length} ont répondu`;
+ $("qt").innerHTML=esc(q.q)+(q.ok.length>1?"<small>Plusieurs réponses possibles</small>":"")+(q.cas?"<small>Cas clinique</small>":"");
+ const qui=q.r.map((_,k)=>pr.filter(p=>p.r[i]&&p.r[i].includes(k))),mx=Math.max(1,...qui.map(x=>x.length));
+ $("ops").parentNode.classList.toggle("rv",rv);
+ $("ops").innerHTML=q.r.map((t,k)=>{const bon=q.ok.includes(k);return `<div class="op ${bon?"bon":"non"}"><span class="l">${L[k]}</span><span class="t">${esc(t)}</span><span class="n">${rv?qui[k].length+(bon?" ✓":""):""}</span>${rv?`<span class="qui">${qui[k].map(p=>esc(p.n)).join(", ")}</span><span class="bar"><u style="width:${qui[k].length/mx*100}%"></u></span>`:""}</div>`}).join("");
+ $("ex").hidden=!(rv&&q.ex);$("ex").textContent=rv&&q.ex?q.ex:"";
+ $("pp").innerHTML=`<h3>${rv?"Résultat":"Réponses"}</h3>`+(!rv&&pr.length&&n===pr.length?`<p class="tous">Tout le monde a répondu ✓</p>`:"")+
+  joueurs().map(p=>{const r=p.r[i];return `<div class="pi" style="--e:${coul(eq(p))}"><span>${esc(p.n)}</span><span class="${p.absent?"w":!r?"w":rv?(juste(i,r)?"o":"x"):"o"}">${p.absent?"absent":!r?(rv?"—":"…"):rv?r.map(k=>L[k]).join("")+(juste(i,r)?" ✓":" ✗"):"✓"}</span></div>`}).join("")}
+function resultats(){const l=joueurs(),c=classe(),rk=new Map(c.map((p,k)=>[p,k+1])),ord=c.concat(l.filter(p=>p.absent));
+ $("pT").textContent="Résultats";$("etat").className="etat tous";$("etat").textContent=c.length?`🏆 ${c[0].n} : ${score(c[0])} / ${NQ}`:"Personne n’a joué.";
+ $("th").innerHTML=`<tr><th>Prénom</th>${QS.map((_,i)=>`<th>Q${i+1}</th>`).join("")}<th>Score</th><th>Temps</th></tr>`;
+ $("tb").innerHTML=ord.map(p=>`<tr class="${p.absent?"pas":""}"><td style="--e:${coul(eq(p))}">${p.absent?"":`<span class="rang">${rk.get(p)}</span>`}${esc(p.n)}</td>`+
+  QS.map((_,i)=>{const r=p.r[i];return r?`<td><span class="c ${juste(i,r)?"ok":"no"}">${r.map(k=>L[k]).join("")}</span></td>`:`<td class="wait">${p.absent?"":"—"}</td>`}).join("")+
+  `<td class="sco">${p.absent?"":score(p)+" / "+NQ}</td><td class="tps">${p.absent?"absent":mmss(temps(p))}</td></tr>`).join("")+
+  `<tr class="cor"><td>Corrigé</td>${COR.map(c=>`<td><span class="c ok">${c.map(k=>L[k]).join("")}</span></td>`).join("")}<td></td><td></td></tr>`;
+ $("leg").textContent="Vert : réponse entièrement juste · rouge : fausse ou incomplète. Temps : total des temps de réponse (départage les ex æquo)."}
+setInterval(()=>{if(PH==="q"||PH==="rev")$("clk").textContent=mmss(Math.max(0,(PH==="rev"&&T0[CUR+100]?T0[CUR+100]:Date.now()/1000)-(T0[CUR]||Date.now()/1000)))},500);
 /* ---------- messages (ntfy.sh) ---------- */
 function msg(m,ts){
- if(m.k==="go"){if(!GO)GO=ts}
- else if(m.k==="hi"||m.k==="ans"||m.k==="done"){const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20);if(!id||!n)return;
+ if(m.k==="q"&&+m.i>CUR&&+m.i<NQ&&PH!=="res"){CUR=+m.i;PH="q";T0[CUR]=ts;QRV=null}
+ else if(m.k==="rev"&&+m.i===CUR&&PH==="q"){PH="rev";T0[CUR+100]=ts}
+ else if(m.k==="res"&&PH!=="res"){PH="res";const g=classe()[0];if(g&&EQ)EQ.score("kahoot",{lib:"Kahoot d’entrée",premier:g.n,e:eq(g)||""},undefined,true)}
+ else if(m.k==="hi"||m.k==="ans"){const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20);if(!id||!n)return;
   /* un même prénom qui rescanne (autre téléphone) remplace l'ancien s'il n'a pas encore répondu */
   for(const[k,q]of P)if(k!==id&&nrm(q.n)===nrm(n)&&!q.r.length)P.delete(k);
-  const p=P.get(id)||{n,r:[],tf:0,e:""};p.n=n;P.set(id,p);
-  if(m.k==="ans"){const i=+m.i;if(i>=0&&i<NQ&&!p.r[i]&&Array.isArray(m.a))p.r[i]=m.a.map(Number).filter(k=>k>=0&&k<6)}
-  if(m.k==="done"&&!p.tf&&GO)p.tf=Math.max(ts,GO)}
- verifFin();draw()}
+  const p=P.get(id)||{n,r:[],t:[],e:""};p.n=n;P.set(id,p);
+  /* réponse acceptée seulement pour la question ouverte, avant la correction */
+  if(m.k==="ans"){const i=+m.i;if(i===CUR&&PH==="q"&&!p.r[i]&&Array.isArray(m.a)){p.r[i]=m.a.map(Number).filter(k=>k>=0&&k<QS[i].r.length);p.t[i]=Math.max(0,ts-(T0[i]||ts))}}}
+ draw()}
 function connect(){if(es)es.close();raz();opened=false;draw();
  $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);
  errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer). Les téléphones peuvent jouer seuls.";$("vS").className="vs bad"}},8000);
@@ -133,13 +178,21 @@ function connect(){if(es)es.close();raz();opened=false;draw();
  es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● écran connecté";$("vS").className="vs ok"};
  es.onerror=()=>{if(opened){$("vS").textContent="reconnexion…";$("vS").className="vs"}};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)msg(m,d.time||Date.now()/1000)}}
-$("bGo").onclick=()=>{const pres=[...P.values()],a=attendus(),manque=a.filter(n=>![...P.values()].some(p=>nrm(p.n)===nrm(n)));
- if((!pres.length||manque.length)&&!$("bGo").dataset.ok){$("bGo").dataset.ok=1;$("bGo").textContent=pres.length?`Il manque ${manque.length} personne${manque.length>1?"s":""} : toucher encore`:"Personne n’a scanné : toucher encore";setTimeout(()=>{$("bGo").dataset.ok="";$("bGo").textContent="▶ Top départ"},3500);return}
- $("bGo").dataset.ok="";GO=Date.now()/1000;draw();pub({k:"go"})};
-$("bRep").onclick=()=>{VOIR=!VOIR;draw()};
+/* le formateur mène : question → correction (débriefing) → question suivante → … → résultats */
+/* l'ordre part au relais ; l'écran change quand il le reçoit (même horloge que les réponses des téléphones) */
+let bT=0;const envoie=o=>{const b=$("bGo");b.disabled=true;clearTimeout(bT);bT=setTimeout(()=>{b.disabled=false},4000);pub(o)};
+$("bGo").onclick=()=>{const b=$("bGo"),pr=presents();
+ if(PH==="lob"){const manque=attendus().filter(n=>!pr.some(p=>nrm(p.n)===nrm(n)));
+  if((!pr.length||manque.length)&&!b.dataset.ok){b.dataset.ok=1;b.textContent=pr.length?`Il manque ${manque.length} personne${manque.length>1?"s":""} : toucher encore`:"Personne n’a scanné : toucher encore";setTimeout(()=>{b.dataset.ok="";bouton()},3500);return}
+  b.dataset.ok="";envoie({k:"q",i:0});return}
+ if(PH==="q"){const manque=pr.filter(p=>!p.r[CUR]).length;
+  if(manque&&!b.dataset.ok){b.dataset.ok=1;b.textContent=`${manque} n’${manque>1?"ont":"a"} pas répondu : toucher encore`;setTimeout(()=>{b.dataset.ok="";bouton()},3500);return}
+  b.dataset.ok="";envoie({k:"rev",i:CUR});return}
+ if(PH==="rev")envoie(CUR<NQ-1?{k:"q",i:CUR+1}:{k:"res"})};
+document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="ArrowRight")&&!e.target.closest("button,a,input")){e.preventDefault();if(!$("bGo").hidden)$("bGo").click()}});
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
  pub({k:"reset"});SES=nv();try{localStorage.setItem(KS,SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : chacun scanne le nouveau QR code.")};
-if(EQ)EQ.boutonQR(()=>{const vis=QRV!==null?QRV:!GO;QRV=!vis;draw()});
+if(EQ)EQ.boutonQR(()=>{const vis=QRV!==null?QRV:PH==="lob";QRV=!vis;draw()});
 window.TERMINER_AVANT=()=>{pub({k:"fin"});try{localStorage.removeItem(KS)}catch(e){}};
 connect();
 }
