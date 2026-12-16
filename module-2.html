@@ -1325,18 +1325,22 @@ function start(m){stopMetro();S=null;head(m);ID.p="";ID.e="";
  $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");if(PAQUET)paq("voix-d.json").catch(()=>{});window.scrollTo(0,0);delete $("#wPre").dataset.touched;NOMF="";if(LISTE.length)listeNoms();else{$("#wNomsF").hidden=true;setTimeout(()=>$("#wMail").focus(),50)}}
 /* liens préparés dans l'espace formateur : #n=… ou #g=… (toute l'équipe, on touche son prénom) ou #q=… (lien personnel).
    Ce qui suit le # reste dans le téléphone. Le prénom seul (sans initiale) sert à la voix. */
-let NOMF="";const LISTE=[];
-function lienEquipe(h){let m;try{
+let NOMF="",LIEN={f:"",u:""};const LISTE=[];
+/* le lien peut aussi porter la formation (f) et l'adresse du programme Google (u) : à la fin, « Reçu » se coche tout seul chez les formateurs */
+const okG=u=>/^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(u||"");
+function lienEquipe(h){let m;LIEN={f:"",u:""};try{
   /* #n=… : la même liste, codée en lettres et chiffres seulement (le lien reste cliquable dans tous les mails) */
-  const prend=a=>{LISTE.length=0;a.slice(0,60).forEach(x=>{const n=String(x).slice(1).trim().slice(0,30);if(n)LISTE.push({n,p:n.replace(/ \p{L}$/u,""),r:x[0]==="a"?"agent":"ide",e:""})});return LISTE.length>0};
+  const prend=a=>{LISTE.length=0;a.slice(0,80).forEach(x=>{x=String(x);if(x[0]==="@"){if(/^\w{1,12}$/.test(x.slice(1)))LIEN.f=x.slice(1);return}if(x[0]==="!"){if(okG(x.slice(1)))LIEN.u=x.slice(1);return}
+   const[a,id]=x.split("\t"),n=a.slice(1).trim().slice(0,30);if(n)LISTE.push({n,p:n.replace(/ \p{L}$/u,""),r:a[0]==="a"?"agent":"ide",e:"",id:/^\w{1,12}$/.test(id||"")?id:""})});return LISTE.length>0};
   if(m=h.match(/^n=([\w-]+)$/))return prend(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))).split("\n"));
   if(m=h.match(/^g=(.+)$/))return prend(m[1].split(",").map(decodeURIComponent));
-  if(m=h.match(/^q=([\w-]+)$/)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))),s=(v,k)=>String(v||"").slice(0,k),p=s(o.p,20);if(!p)return false;LISTE.length=0;LISTE.push({n:(p+" "+s(o.n,30)).trim(),p,r:o.r==="agent"?"agent":"ide",e:okMail(s(o.e,90))?o.e:"",seul:true});return true}
+  if(m=h.match(/^q=([\w-]+)$/)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))),s=(v,k)=>String(v||"").slice(0,k),p=s(o.p,20);if(!p)return false;LISTE.length=0;LISTE.push({n:(p+" "+s(o.n,30)).trim(),p,r:o.r==="agent"?"agent":"ide",e:okMail(s(o.e,90))?o.e:"",seul:true,id:/^\w{1,12}$/.test(o.i||"")?o.i:""});if(/^\w{1,12}$/.test(o.f||""))LIEN.f=o.f;if(okG(o.u))LIEN.u=o.u;return true}
  }catch(_){}return false}
-function prendNom(x){NOMF=x.n;const w=$("#wPre");w.value=x.p;w.dataset.touched="1";if(x.e)$("#wMail").value=x.e;document.querySelectorAll("input[name=wRole]").forEach(i=>i.checked=i.value===x.r);document.querySelectorAll("#wNoms button").forEach((b,i)=>b.setAttribute("aria-pressed",LISTE[i]===x))}
+let PID="";
+function prendNom(x){NOMF=x.n;PID=x.id||"";const w=$("#wPre");w.value=x.p;w.dataset.touched="1";if(x.e)$("#wMail").value=x.e;document.querySelectorAll("input[name=wRole]").forEach(i=>i.checked=i.value===x.r);document.querySelectorAll("#wNoms button").forEach((b,i)=>b.setAttribute("aria-pressed",LISTE[i]===x))}
 function listeNoms(){const b=$("#wNoms");b.innerHTML="";$("#wNomsF").hidden=!!LISTE[0].seul;LISTE.forEach(x=>{const k=document.createElement("button");k.type="button";k.textContent=x.n;k.onclick=()=>{prendNom(x);$("#wMail").focus()};b.appendChild(k)});if(LISTE[0].seul)prendNom(LISTE[0])}
 $("#wMail").addEventListener("input",e=>{const p=$("#wPre");if(!p.dataset.touched)p.value=prenomDe(e.target.value.trim())});
-$("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1";NOMF="";document.querySelectorAll("#wNoms button").forEach(b=>b.setAttribute("aria-pressed","false"))});
+$("#wPre").addEventListener("input",e=>{e.target.dataset.touched="1";NOMF="";PID="";document.querySelectorAll("#wNoms button").forEach(b=>b.setAttribute("aria-pressed","false"))});
 $("#whoF").addEventListener("submit",e=>{e.preventDefault();
  const mail=$("#wMail").value.trim(),f=$("#wForm").value.trim(),p=$("#wPre").value.trim()||prenomDe(mail);
  if(!okMail(mail)){$("#wErr").textContent="Merci d’entrer une adresse e-mail valide.";$("#wMail").focus();return}
@@ -1631,6 +1635,9 @@ function topo(full){
 /* ---------- envoi automatique du topo (service FormSubmit, gratuit) ----------
    Le mail part vers le 1er formateur, avec copie aux autres formateurs et au participant.
    La toute 1re fois, FormSubmit envoie un mail d'activation au 1er formateur : il faut cliquer sur le lien une fois. */
+/* « Reçu » dans l'espace formateur : seulement si le quiz vient d'un lien du formateur (formation + programme Google) */
+function recu(pct){if(S.preview||S.recu||!LIEN.f||!LIEN.u)return;S.recu=true;
+ fetch(LIEN.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({qz:{f:LIEN.f,id:PID,p:ID.p,e:ID.e,m:String(S.m),s:pct}})}).catch(()=>{})}
 function autoSend(m,pct,tot){
  if(S.preview){const e=$("#sendSt");if(e)e.textContent="Mode aperçu : aucun mail envoyé.";return}
  if(S.sent)return;S.sent=true;
@@ -1664,7 +1671,7 @@ function results(){
  <h2 style="font-size:24px;margin:30px 0 10px">${miss.length?`Questions à reprendre au débriefing (${miss.length})`:"Aucune erreur : bravo !"}</h2>
  ${miss.map(([q,i])=>`<details><summary>${i+1}. ${q.q}</summary><div class="ans">${ansHTML(q)}</div><div class="ex">${q.expl}</div></details>`).join("")}`);
  show("res");
- autoSend(m,pct,tot);
+ autoSend(m,pct,tot);recu(pct);
  const mm=S.m;$("#again").onclick=()=>start(mm);
  $("#copy").onclick=async()=>{const t=topo(true);try{await navigator.clipboard.writeText(t);$("#copied").textContent="Topo copié. Collez-le dans un mail."}catch(_){$("#copied").innerHTML=`<textarea readonly style="width:100%;min-height:200px;font-size:14px">${esc(t)}</textarea>Sélectionnez le texte puis copiez-le.`}};
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$("#fg").style.strokeDashoffset=C*(1-pct/100);document.querySelectorAll(".th i").forEach(i=>i.style.width=i.dataset.w+"%")}));

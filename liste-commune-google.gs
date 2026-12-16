@@ -22,7 +22,8 @@
  *   Le contenu complet est dans l'onglet caché « _simu » (une ligne par formation).
  * Onglet « Émargement » : la fiche de présence signée sur téléphone (une ligne par personne et par demi-journée ;
  *   la signature est rangée en image, texte « data:image/png… », lue par la page emargement.html pour le PDF).
- * Version du 16/12/2026 (9, Qui a joué quelle simulation : lecture pour le récapitulatif de fin de formation). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Quiz (module 1 ou 2) fini depuis le lien du mail : la date « Quiz reçu » du participant se remplit seule.
+ * Version du 17/12/2026 (10, Qui a joué quelle simulation + quiz reçus). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -60,6 +61,8 @@ function doPost(e){
   if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
   /* signature d'émargement envoyée par un téléphone : sans clé, elle ne peut qu'ajouter (ou refaire) sa ligne */
   if(o&&o.em){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(emargement(o.em))}finally{L.releaseLock()}}
+  /* quiz fini depuis le lien du mail : sans clé, il ne peut que noter la date « reçu » de ce participant */
+  if(o&&o.qz){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(quizRecu(o.qz))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
   if(o.lireEm)return rep({ok:true,em:lireEm(String(o.lireEm))});
@@ -132,6 +135,22 @@ function evaluation(e){
   if(sh.getLastRow()>1){const v=sh.getRange(2,1,sh.getLastRow()-1,6).getValues();const i=v.findIndex(x=>String(x[1])===e.f&&nrm(String(x[5]).replace(/^'/,''))===nrm(nom.replace(/^'/,'')));if(i>=0)r=i+2}
   sh.getRange(r,1,1,ligne.length).setNumberFormat('@').setValues([ligne]);
   return {ok:true};
+}
+/* { qz:{f, id, p, e, m, s} } : formation, participant (id, sinon e-mail, sinon prénom unique), module, score.
+   Ne fait que remplir q1 ou q2 s'il est vide ; rien d'autre n'est modifié. */
+function quizRecu(q){
+  if(!q||!okI(q.f)||(q.m!=='1'&&q.m!=='2'))return {ok:false,err:'json'};
+  let D;try{D=lire()}catch(_){return {ok:false,err:'lecture'}}
+  const f=D.l.find(x=>x.id===q.f);if(!f)return {ok:false,err:'formation'};
+  const e=String(q.e||'').trim().toLowerCase(),pr=nrm(q.p);
+  let x=okI(q.id)&&f.p.find(y=>y.id===q.id);
+  if(!x&&e)x=f.p.find(y=>(y.e||'').toLowerCase()===e);
+  if(!x&&pr){const L=f.p.filter(y=>nrm(y.p)===pr);if(L.length===1)x=L[0]}
+  if(!x)return {ok:false,err:'personne'};
+  const k='q'+q.m;if(x[k])return {ok:true,deja:true};
+  x[k]=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');f.u=Date.now();
+  /* on garde la liste telle quelle, sauf cette date */
+  ecrire(D);return {ok:true};
 }
 function lireEv(fid){
   const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Évaluations');

@@ -1428,13 +1428,14 @@ const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toStr
 /* quiz à envoyer : celui du module de la formation, sinon les deux (module 1 pour les infirmiers) */
 const mods=(f,r)=>f.m?[+f.m]:r==="agent"?[2]:[1,2];
 /* lien de groupe : prénoms codés en lettres et chiffres (#n=), sinon les messageries coupent le lien aux virgules et aux % */
-const gl=(m,f)=>SITE+"module-"+m+".html#n="+btoa(String.fromCharCode(...new TextEncoder().encode(f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+label(p,f)).join("\n")))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const pl=(m,p)=>SITE+"module-"+m+".html#q="+b64({p:p.p,n:p.n||"",e:p.e||"",r:p.r});
+/* + formation (@) et programme Google (!) : à la fin du quiz, « Reçu » se coche tout seul */
+const gl=(m,f)=>SITE+"module-"+m+".html#n="+btoa(String.fromCharCode(...new TextEncoder().encode(["@"+f.id].concat(okU(SY.u)?["!"+SY.u]:[],f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+label(p,f)+"\t"+p.id)).join("\n")))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const pl=(m,p,f)=>SITE+"module-"+m+".html#q="+b64(Object.assign({p:p.p,n:p.n||"",e:p.e||"",r:p.r,i:p.id,f:f.id},okU(SY.u)?{u:SY.u}:{}));
 const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",fo:f.fo||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
 const SUJ="Quiz de la formation gestes d’urgence en dialyse";
 /* texte du mail ; html=true : même message avec de vrais liens (bouton « Copier ») */
 function corps(f,p,html){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers)",2:"Module 2 (infirmiers et agents)"};
- const B=L.map(m=>({t:L.length>1?nm[m]:"Le quiz",u:p?pl(m,p):gl(m,f)})),sig="Les formateurs urgence"+(f.fo?" ("+f.fo+")":"");
+ const B=L.map(m=>({t:L.length>1?nm[m]:"Le quiz",u:p?pl(m,p,f):gl(m,f)})),sig="Les formateurs urgence"+(f.fo?" ("+f.fo+")":"");
  const a=[p?"Bonjour "+p.p+",":"Bonjour à tous,","Merci pour votre participation à la formation « Gestes d’urgence en dialyse » du "+fr(jour(f.d))+". Voici le quiz pour faire le point sur ce que vous avez retenu."],
   c=["Touchez le lien, sur téléphone ou sur ordinateur.",p?"Vos informations sont déjà remplies : il suffit de commencer.":"Touchez votre prénom dans la liste.","Mettez le son : vos équipiers vous parlent."],
   z=["À la fin, vous recevez vos résultats par mail (regardez aussi les courriers indésirables). Les formateurs les reçoivent aussi.","Si le lien ne s’ouvre pas, copiez-le dans votre navigateur (Chrome, Safari…)."];
