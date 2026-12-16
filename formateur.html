@@ -94,7 +94,9 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <button class="w" id="ic">📅 Mettre le rappel dans mon agenda</button>
 <p class="m">Gardez ce rappel : il contient un lien qui retrouve la liste, même si l’appareil l’a effacée (cela arrive sur iPhone).</p>
 <button class="go w" id="ml">Préparer le mail du quiz pour tous</button>
-<button class="w" id="cp">Copier le message</button>
+<button class="w" id="cp">Copier le message (liens cliquables)</button>
+<p class="m">À coller dans Outlook ou Gmail : les liens deviennent des boutons.</p>
+<div id="qa" class="al" hidden><p id="qat" style="margin-bottom:8px"></p><div class="r2"><button class="go" id="qay">Oui, il est parti</button><button id="qan">Non, pas encore</button></div></div>
 <div id="sm"></div>
 <details><summary>Quiz faits : noter les dates <span id="qn"></span></summary><p class="m">Vous recevez les résultats par mail. Notez ici la date pour chacun.</p><ul class="qz" id="qz"></ul></details>
 <details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section></div>
@@ -1425,12 +1427,22 @@ function simu(){try{const f=F(),day=Object.assign({date:"",title:"",learners:[],
 const enc=s=>encodeURIComponent(s).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16));
 /* quiz à envoyer : celui du module de la formation, sinon les deux (module 1 pour les infirmiers) */
 const mods=(f,r)=>f.m?[+f.m]:r==="agent"?[2]:[1,2];
-const gl=(m,f)=>SITE+"module-"+m+".html#g="+f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+enc(label(p,f))).join(",");
+/* lien de groupe : prénoms codés en lettres et chiffres (#n=), sinon les messageries coupent le lien aux virgules et aux % */
+const gl=(m,f)=>SITE+"module-"+m+".html#n="+btoa(String.fromCharCode(...new TextEncoder().encode(f.p.filter(p=>m===2||f.m||p.r==="ide").map(p=>(p.r==="agent"?"a":"i")+label(p,f)).join("\n")))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const pl=(m,p)=>SITE+"module-"+m+".html#q="+b64({p:p.p,n:p.n||"",e:p.e||"",r:p.r});
 const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",fo:f.fo||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
 const SUJ="Quiz de la formation gestes d’urgence en dialyse";
-function corps(f,p){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),u=m=>p?pl(m,p):gl(m,f),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers) :\n",2:"Module 2 (infirmiers et agents) :\n"};
- return (p?"Bonjour "+p.p+",":"Bonjour à tous,")+"\n\nLa formation aux gestes d’urgence en dialyse a eu lieu le "+fr(jour(f.d))+". Pour voir ce que vous en avez retenu, voici le quiz."+(p?"":" Ouvrez le lien, puis touchez votre prénom.")+"\n\n"+L.map(m=>(L.length>1?nm[m]:"")+u(m)).join("\n\n")+"\n\nMettez le son : vos équipiers vous parlent. Vous recevrez vos résultats par mail, les formateurs aussi.\n\nMerci,\nLes formateurs urgence"}
+/* texte du mail ; html=true : même message avec de vrais liens (bouton « Copier ») */
+function corps(f,p,html){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers)",2:"Module 2 (infirmiers et agents)"};
+ const B=L.map(m=>({t:L.length>1?nm[m]:"Le quiz",u:p?pl(m,p):gl(m,f)})),sig="Les formateurs urgence"+(f.fo?" ("+f.fo+")":"");
+ const a=[p?"Bonjour "+p.p+",":"Bonjour à tous,","Merci pour votre participation à la formation « Gestes d’urgence en dialyse » du "+fr(jour(f.d))+". Voici le quiz pour faire le point sur ce que vous avez retenu."],
+  c=["Touchez le lien, sur téléphone ou sur ordinateur.",p?"Vos informations sont déjà remplies : il suffit de commencer.":"Touchez votre prénom dans la liste.","Mettez le son : vos équipiers vous parlent."],
+  z=["À la fin, vous recevez vos résultats par mail (regardez aussi les courriers indésirables). Les formateurs les reçoivent aussi.","Si le lien ne s’ouvre pas, copiez-le dans votre navigateur (Chrome, Safari…)."];
+ if(!html)return a.join("\n\n")+"\n\n"+B.map(b=>b.t+" :\n"+b.u).join("\n\n")+"\n\nComment faire :\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n"+z.join("\n\n")+"\n\nMerci,\n"+sig;
+ const P=x=>"<p>"+esc(x)+"</p>";
+ return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#11202d">'+a.map(P).join("")+B.map(b=>'<p><a href="'+esc(b.u)+'" style="display:inline-block;background:#1d7a4c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir le quiz'+(L.length>1?" – "+esc(b.t):"")+"</a></p>").join("")
+  +"<p><b>Comment faire :</b></p><ol>"+c.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>"+P(z[0])
+  +'<p style="font-size:13px;color:#4f6070">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>'+B.map(b=>(L.length>1?esc(b.t)+" : ":"")+'<a href="'+esc(b.u)+'">'+esc(b.u)+"</a>").join("<br>")+"</p>"+P("Merci,")+P(sig)+"</div>"}
 const mailto=(to,bcc,t)=>"mailto:"+to+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&":"")+"subject="+encodeURIComponent(SUJ)+"&body="+encodeURIComponent(t.replace(/\n/g,"\r\n"));
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr"),cherche=(x,t)=>nrm(x.p+x.n).includes(nrm(t))||nrm(x.n+x.p).includes(nrm(t)),pro=p=>`<span class="tag ${p.r==="agent"?"a":""}">${p.r==="agent"?"Agent":"Infirmier(e)"}</span>`,crt=s=>jour(s).toLocaleDateString("fr-FR");
 const fait=(f,x)=>mods(f,x.r).every(m=>!!x["q"+m]),nomF=x=>fr(jour(x.d))+(x.t?" · "+x.t:""),vieux=f=>f.d<"2026-11-01"&&!f.qs;
@@ -1461,7 +1473,7 @@ const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.quer
  $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small>${vieux(f)?"":`<button class="ck${f.qs||p.qe?" on":""}" data-qe="${p.id}">${f.qs||p.qe?"✓ Quiz envoyé":"Quiz envoyé ?"}</button><button class="ck${fait(f,p)?" on":""}" data-qr="${p.id}">${fait(f,p)?"✓ Reçu":"Reçu ?"}</button>`}</span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
  const sv=[...new Set(sans.map(p=>p.p))];$("vx").innerHTML=sv.length?`<p class="al">Voix à créer avant le quiz : <b>${sv.map(esc).join(", ")}</b>. Sans elle, les équipiers disent « leader ».<br><button class="ln" id="vc">Copier la demande pour Claude</button></p>`:"";
  if(sv.length)$("vc").onclick=()=>copie("Crée la voix des prénoms pour le quiz : "+sv.join(", "));
- $("qd").innerHTML=vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}.</b>`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
+ $("qd").innerHTML=vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:f.p.some(x=>x.qe)?`<b>Quiz envoyé à ${f.p.filter(x=>x.qe).length} / ${n}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
  const sm=f.p.filter(p=>!okMail(p.e||""));$("sm").innerHTML=n&&sm.length?`<p class="al">Sans e-mail, donc pas dans le mail : ${sm.map(p=>esc(label(p,f))).join(", ")}.</p>`:"";
  $("lp").innerHTML=f.p.map(p=>`<li><span class="i">${esc(label(p,f))}</span>${okMail(p.e||"")?`<button class="ln" data-ma="${p.id}">Mail</button>`:""}<button class="ln" data-co="${p.id}">Copier</button></li>`).join("")
  $("qn").textContent=n?"("+f.p.filter(x=>fait(f,x)).length+" / "+n+")":"";
@@ -1477,7 +1489,7 @@ function drawS(){const st=$("sst").value,A0=D.s.slice().sort(alpha),A=A0.filter(
  const B=A.filter(x=>cherche(x,$("rs").value)&&(!ro||x.r===ro)&&pm(x));if(B.length!==A.length)$("ns").textContent+=" · "+B.length+" affiché"+(B.length>1?"s":"");if(so!=="n")B.sort((a,b)=>(dern(a)||(so==="j"?"0":"9")).localeCompare(dern(b)||(so==="j"?"0":"9"))||alpha(a,b));
  $("ls").innerHTML=B.map(x=>{const L=formsDe(x),d=dern(x);return `<li><span class="i"><b>${esc(x.p)} ${esc(x.n)}</b> ${pro(x)}<small>${x.dep?`<b style="color:#9b1c14">A quitté l’ATIR le ${crt(x.dep)}</b><br>`:""}${d?parMod(x):"Jamais formé(e)"}${(sq?qzL(x).filter(q=>q.s===sq):qzL(x).slice(0,1)).map(qzT).join("")}${L.filter(f=>f.d>iso(new Date())).reverse().map(f=>`<br><b style="font-size:14px;color:#0e3d61">Prévu : ${modN(f)}</b> le ${crt(f.d)}`).join("")}</small>${L.length?`<details><summary style="padding:4px 0;font-size:14px">${L.length} formation${L.length>1?"s":""}</summary><ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),q=vieux(f)?"":fait(f,y)?" · quiz reçu ✓":f.qs||y.qe?" · quiz envoyé, pas reçu":" · quiz pas encore envoyé";return `<li><b>${crt(f.d)} · ${esc(f.t||modN(f))}</b><br>${esc(f.fo||"formateurs non notés")}${q}</li>`}).join("")}</ul></details>`:""}</span><span style="display:flex;flex-direction:column;align-items:flex-end"><button class="ln" data-ed="${x.id}">Modifier</button><button class="ln${x.dep?"":" del"}" data-dp="${x.id}" style="font-size:14px">${x.dep?"Réintégrer":"Départ"}</button></span></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
  $("lc").innerHTML=A0.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&cherche(x,$("rc").value)).map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} ${pro(x)}</span></label></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste des salariés est vide. Ajoutez une nouvelle personne.")+"</li>"}
-function copie(t){const ok=()=>toast("Copié. Collez-le où vous voulez.");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copie impossible")}a.remove()})}
+function copie(t,h,msg){const ok=()=>toast(msg||"Copié. Collez-le où vous voulez.");(h&&navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem?navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([t],{type:"text/plain"}),"text/html":new Blob([h],{type:"text/html"})})]).catch(()=>navigator.clipboard.writeText(t)):navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok).catch(()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("Copie impossible")}a.remove()})}
 const setR=r=>{role=r;$("ro").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===r))};
 const inscrit=(f,s)=>{if(!f.p.some(x=>x.id===s.id)){f.p.push({id:s.id,p:s.p,n:s.n,e:s.e,r:s.r});bouge(f)}};
 $("ro").onclick=e=>{const b=e.target.closest("button");if(b)setR(b.dataset.r)};
@@ -1527,10 +1539,20 @@ $("fx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textCont
 const vide=()=>{if(F().p.length)return false;toast("Ajoutez d’abord des participants.");return true};
 $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(full({...f,p:f.p.map(({id,p,n,r})=>({id,p,n,r}))},true),600)}catch(e){toast("Liste trop longue pour un QR code : utilisez le rappel d’agenda.");return}$("qrov").hidden=false;$("qc").focus()};
 $("qc").onclick=()=>$("qrov").hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
-$("cp").onclick=()=>{if(!vide())copie(corps(F()))};
+$("cp").onclick=()=>{if(vide())return;const f=F();copie(corps(f),corps(f,null,true),"Message copié. Collez-le dans un mail, avec les participants en copie cachée.");attente(f)};
 document.addEventListener("click",e=>{const l=e.target.closest("#ffin,[data-ffin]");if(!l)return;try{const f=F();if(f&&f.id)l.href="fin-formation.html#o="+encodeURIComponent(f.id)}catch(x){}},true);
-$("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}if(!f.qs){f.qs=iso(new Date());bouge(f);save();toast("Date d’envoi notée. Corrigez-la si vous n’envoyez pas le mail.")}location.href=mailto("",m.join(","),corps(f))};
-$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a){if(!p.qe){p.qe=iso(new Date());bouge(f);save()}location.href=mailto(encodeURIComponent(p.e),"",corps(f,p))}else copie(corps(f,p))};
+$("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}attente(f);location.href=mailto("",m.join(","),corps(f))};
+$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;attente(f,p);if(a)location.href=mailto(encodeURIComponent(p.e),"",corps(f,p));else copie(corps(f,p),corps(f,p,true),"Message copié pour "+p.p+".")};
+/* suivi de l'envoi : noté seulement quand le formateur confirme que le mail est parti (même après un retour de la messagerie) */
+const AK="atir-quiz-attente";
+function attente(f,p){try{localStorage.setItem(AK,JSON.stringify({f:f.id,p:p?p.id:"",t:Date.now()}))}catch(e){}montreAtt()}
+function litAtt(){try{const a=JSON.parse(localStorage.getItem(AK));if(a&&Date.now()-a.t<7*864e5)return a}catch(e){}return null}
+function montreAtt(){const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f),p=f&&a.p&&f.p.find(x=>x.id===a.p);if(!f||(a.p&&!p)){$("qa").hidden=true;return}
+ $("qat").innerHTML="Le mail du quiz "+(p?"pour <b>"+esc(p.p)+"</b>":"pour <b>toute la formation</b>")+" ("+esc(nomF(f))+") est-il parti ?";$("qa").hidden=false}
+$("qay").onclick=()=>{const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f);try{localStorage.removeItem(AK)}catch(e){}if(!f)return montreAtt();const t=iso(new Date()),p=a.p&&f.p.find(x=>x.id===a.p);
+ if(p)p.qe=p.qe||t;else f.qs=f.qs||t;bouge(f);save();montreAtt();toast("Noté : quiz envoyé le "+crt(t)+(SY.u?". Le tableau Google est mis à jour.":"."))};
+$("qan").onclick=()=>{try{localStorage.removeItem(AK)}catch(e){}montreAtt();toast("Rien n’est noté. Vous pourrez l’envoyer plus tard.")};
+addEventListener("pageshow",montreAtt);document.addEventListener("visibilitychange",()=>{if(!document.hidden)montreAtt()});
 $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDate(e.getDate()+1);const z=x=>iso(x).replace(/-/g,""),u=full(f,true);
  /* lignes d'agenda repliées à 60 caractères (norme iCalendar) */
  const pli=s=>s.replace(/(.{60})(?=.)/gu,"$1\r\n "),t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ATIR//Formation urgence//FR","BEGIN:VEVENT","UID:"+f.id+"@formation-urgence","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART;VALUE=DATE:"+z(d),"DTEND;VALUE=DATE:"+z(e),pli("SUMMARY:Envoyer le quiz gestes d’urgence en dialyse"),pli("DESCRIPTION:Ouvrir ce lien pour retrouver la liste et envoyer le quiz : "+u),pli("URL:"+u),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Envoyer le quiz","TRIGGER:PT8H","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");

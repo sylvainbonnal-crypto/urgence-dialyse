@@ -1305,11 +1305,14 @@ function head(m,pre){document.body.classList.add("inq");$("#homeHead").hidden=tr
 function start(m){stopMetro();S=null;head(m);ID.p="";ID.e="";
  $("#wRoleF").hidden=!M[m].roles;document.querySelectorAll("input[name=wRole]").forEach(x=>x.checked=false);
  $("#wM").value=m;$("#wMail").value="";$("#wPre").value="";$("#wForm").value=ID.f;$("#wErr").textContent="";show("who");if(PAQUET)paq("voix-d.json").catch(()=>{});window.scrollTo(0,0);delete $("#wPre").dataset.touched;NOMF="";if(LISTE.length)listeNoms();else{$("#wNomsF").hidden=true;setTimeout(()=>$("#wMail").focus(),50)}}
-/* liens préparés dans l'espace formateur : #g=… (toute l'équipe, on touche son prénom) ou #q=… (lien personnel).
+/* liens préparés dans l'espace formateur : #n=… ou #g=… (toute l'équipe, on touche son prénom) ou #q=… (lien personnel).
    Ce qui suit le # reste dans le téléphone. Le prénom seul (sans initiale) sert à la voix. */
 let NOMF="";const LISTE=[];
 function lienEquipe(h){let m;try{
-  if(m=h.match(/^g=(.+)$/)){LISTE.length=0;m[1].split(",").slice(0,60).forEach(x=>{const n=decodeURIComponent(x.slice(1)).trim().slice(0,30);if(n)LISTE.push({n,p:n.replace(/ \p{L}$/u,""),r:x[0]==="a"?"agent":"ide",e:""})});return LISTE.length>0}
+  /* #n=… : la même liste, codée en lettres et chiffres seulement (le lien reste cliquable dans tous les mails) */
+  const prend=a=>{LISTE.length=0;a.slice(0,60).forEach(x=>{const n=String(x).slice(1).trim().slice(0,30);if(n)LISTE.push({n,p:n.replace(/ \p{L}$/u,""),r:x[0]==="a"?"agent":"ide",e:""})});return LISTE.length>0};
+  if(m=h.match(/^n=([\w-]+)$/))return prend(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))).split("\n"));
+  if(m=h.match(/^g=(.+)$/))return prend(m[1].split(",").map(decodeURIComponent));
   if(m=h.match(/^q=([\w-]+)$/)){const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0)))),s=(v,k)=>String(v||"").slice(0,k),p=s(o.p,20);if(!p)return false;LISTE.length=0;LISTE.push({n:(p+" "+s(o.n,30)).trim(),p,r:o.r==="agent"?"agent":"ide",e:okMail(s(o.e,90))?o.e:"",seul:true});return true}
  }catch(_){}return false}
 function prendNom(x){NOMF=x.n;const w=$("#wPre");w.value=x.p;w.dataset.touched="1";if(x.e)$("#wMail").value=x.e;document.querySelectorAll("input[name=wRole]").forEach(i=>i.checked=i.value===x.r);document.querySelectorAll("#wNoms button").forEach((b,i)=>b.setAttribute("aria-pressed",LISTE[i]===x))}
