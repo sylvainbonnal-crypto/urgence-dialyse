@@ -20,7 +20,9 @@
  * Onglets « Simulateur · Séances » et « Simulateur · Chronologie » : le débriefing des formations jouées sur le
  *   simulateur iM60 (une formation = un module commencé puis terminé sur la télécommande). Notes vocales surlignées en rouge.
  *   Le contenu complet est dans l'onglet caché « _simu » (une ligne par formation).
- * Version du 16/12/2026 (7, Débriefings du simulateur). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglet « Émargement » : la fiche de présence signée sur téléphone (une ligne par personne et par demi-journée ;
+ *   la signature est rangée en image, texte « data:image/png… », lue par la page emargement.html pour le PDF).
+ * Version du 16/12/2026 (8, Émargement). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -56,8 +58,12 @@ function doPost(e){
   let o;try{o=JSON.parse(e.postData.contents)}catch(_){return rep({ok:false,err:'json'})}
   /* évaluation envoyée par le téléphone d'un apprenant : sans clé, elle ne peut qu'ajouter sa ligne */
   if(o&&o.ev){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(evaluation(o.ev))}finally{L.releaseLock()}}
+  /* signature d'émargement envoyée par un téléphone : sans clé, elle ne peut qu'ajouter (ou refaire) sa ligne */
+  if(o&&o.em){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(emargement(o.em))}finally{L.releaseLock()}}
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
+  if(o.lireEm)return rep({ok:true,em:lireEm(String(o.lireEm))});
+  if(o.supEm){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(supEm(o.supEm))}finally{L.releaseLock()}}
   if(o.deb){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(debriefings(o.deb))}finally{L.releaseLock()}}
   if(o.sc){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(scenarios(o.sc))}finally{L.releaseLock()}}
   if(o.af){const L=LockService.getScriptLock();L.waitLock(25000);try{
@@ -131,6 +137,39 @@ function lireEv(fid){
   if(!sh||sh.getLastRow()<2)return [];
   return sh.getRange(2,1,sh.getLastRow()-1,TETE_EV.length).getValues().filter(x=>String(x[1])===fid)
     .map(x=>({le:String(x[0]),nom:String(x[5]).replace(/^'/,''),r:x.slice(6,16).map(Number),pf:String(x[17]).replace(/^'/,''),am:String(x[18]).replace(/^'/,'')}));
+}
+
+/* ===== Émargement (8) : fiche de présence signée sur téléphone ===== */
+const TETE_EM=['Signé le','Formation','Date','Module','Demi-journée','Lieu','Formateurs','Rôle','Nom','Signature'];
+const txtEM=(v,k)=>{const s=String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').slice(0,k).trim();return /^[=+\-@']/.test(s)?"'"+s:s};
+const nuEM=v=>String(v).replace(/^'/,'');
+function emargement(e){
+  if(!e||!okI(e.f)||!okD(e.d))return {ok:false,err:'json'};
+  const nom=txtEM(e.nom,60),j=txtEM(e.j,12),sig=String(e.sig||'');
+  if(!nom||!/^data:image\/png;base64,[A-Za-z0-9+\/]+=*$/.test(sig)||sig.length>48000)return {ok:false,err:'json'};
+  const ligne=[Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'dd/MM/yyyy HH:mm'),e.f,e.d.split('-').reverse().join('/'),
+    e.m==='1'||e.m==='2'?'Module '+e.m:'Modules 1 et 2',j,txtEM(e.l,50),txtEM(e.fo,80),e.r==='f'?'Formateur':'Participant',nom,sig];
+  const sh=feuille('Émargement');
+  if(sh.getLastRow()<1){sh.getRange(1,1,1,TETE_EM.length).setValues([TETE_EM]).setFontWeight('bold').setBackground('#dbe8f2');sh.setFrozenRows(1);sh.setColumnWidth(10,120)}
+  /* la même personne signe à nouveau la même demi-journée : on remplace sa ligne */
+  let r=sh.getLastRow()+1;
+  if(sh.getLastRow()>1){const v=sh.getRange(2,1,sh.getLastRow()-1,9).getValues();const i=v.findIndex(x=>String(x[1])===e.f&&nrm(nuEM(x[4]))===nrm(nuEM(j))&&nrm(nuEM(x[8]))===nrm(nuEM(nom)));if(i>=0)r=i+2}
+  sh.getRange(r,1,1,ligne.length).setNumberFormat('@').setValues([ligne]);
+  sh.getRange(r,1,1,ligne.length).setWrap(false);
+  return {ok:true};
+}
+function lireEm(fid){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Émargement');
+  if(!sh||sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,TETE_EM.length).getValues().filter(x=>String(x[1])===fid)
+    .map(x=>({le:String(x[0]),j:nuEM(x[4]),r:String(x[7])==='Formateur'?'f':'p',nom:nuEM(x[8]),sig:String(x[9])}));
+}
+function supEm(o){
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Émargement');
+  if(!o||!okI(o.f)||!sh||sh.getLastRow()<2)return {ok:true};
+  const v=sh.getRange(2,1,sh.getLastRow()-1,9).getValues();
+  for(let i=v.length-1;i>=0;i--)if(String(v[i][1])===o.f&&nrm(nuEM(v[i][4]))===nrm(o.j)&&nrm(nuEM(v[i][8]))===nrm(o.nom))sh.deleteRow(i+2);
+  return {ok:true};
 }
 
 /* ===== Listes « À faire » des formateurs (5) : même contrôle et même fusion que a-faire.js ===== */
