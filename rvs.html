@@ -336,6 +336,8 @@ function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:
 </script>
 <script src="data-rvs.js"></script>
 <script src="relais-im60.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="relais.js?v=1"></script>
 <script src="equipes.js?v=3"></script>
 <script>
 {
@@ -435,7 +437,7 @@ addEventListener("keydown",e=>{if(!$("#qrov").hidden||e.target.closest("input,te
  else if((e.key==="s"||e.key==="S")&&!e.ctrlKey&&!e.metaKey){reveal()}
  else if(e.key===" "&&!e.target.closest("button,.t")){e.preventDefault();$("#tlP").click()}});
 
-/* ---------- QR code et participants en direct (ntfy.sh) ---------- */
+/* ---------- QR code et participants en direct (relais MQTT) ---------- */
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
 let SES="";try{SES=localStorage.getItem("rvs-ses")||""}catch(e){}
@@ -445,24 +447,31 @@ const topic=()=>"rvs-dialyse-"+SES.toLowerCase();
 const nomsJeu=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";const z=x=>String(x||"").toLowerCase();return "#p="+f.p.map(p=>encodeURIComponent((p.n&&f.p.some(x=>x!==p&&z(x.p)===z(p.p))?p.p+" "+p.n[0].toUpperCase():p.p).slice(0,20)).replace(/['()]/g,c=>"%"+c.charCodeAt(0).toString(16))).join(",")}catch(e){return ""}};
 const EQ=window.EQUIPES_FORMATION;
 const gameUrl=()=>{const h=nomsJeu(),q=EQ?EQ.hashEquipes():"";return new URL("jeu-rvs.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(h||(q?"#p=":""))+q};
-function pub(o){fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{})}
-const people=new Map();let es=null,opened=false,errT=0,rpT=0;
+/* liaison avec les téléphones : relais MQTT (relais.js), ntfy.sh abandonné le 16/12 (quota quotidien atteint)
+   téléphones → <base>/in : {k:"hi"|"ans",…} ; écran → <base>/etat (message retenu) : {c: cas projeté, rev: cas révélés} ou {k:"reset"|"fin"} */
+const base=()=>"atir-urgence-dialyse/rvs/"+SES;
+const people=new Map();let R=null,opened=false,errT=0,REV=new Set();
+const KP=()=>"rvs-etat-"+SES;
+function garde(){try{localStorage.setItem(KP(),JSON.stringify({rev:[...REV],p:[...people].map(([id,p])=>[id,{n:p.n,e:p.e||"",c:[...p.c]}])}))}catch(e){}}
+function charge(){people.clear();REV=new Set();try{const o=JSON.parse(localStorage.getItem(KP())||"null");if(o){(o.rev||[]).forEach(x=>REV.add(x));(o.p||[]).forEach(([id,p])=>people.set(id,{n:p.n,e:p.e||undefined,c:new Map(p.c)}))}}catch(e){}}
+function etatTel(){return {c:view?view.id:null,rev:[...REV]}}
+function pub(o){if(o.k==="rev")REV.add(o.c);garde();if(!R)return;
+ if(o.k==="case"||o.k==="rev")R.pub(base()+"/etat",etatTel(),true);else R.pub(base()+"/etat",{k:o.k},true)}
 function setQR(){const u=gameUrl();qrEtat();$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
 function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
-function rebroadcast(){clearTimeout(rpT);rpT=setTimeout(()=>{if(view){pub({k:"case",c:view.id});if(solved)pub({k:"rev",c:view.id})}},1200)}
-function connect(){setQR();if(es)es.close();people.clear();opened=false;renderPeople();
- $("#vS").textContent="connexion…";$("#vS").className="vs";clearTimeout(errT);
- errT=setTimeout(()=>{if(!opened){$("#vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer)";$("#vS").className="vs bad"}},8000);
- try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){$("#vS").textContent="hors ligne";return}
- es.onopen=()=>{opened=true;clearTimeout(errT);status()};
- es.onerror=()=>{if(opened){$("#vS").textContent="reconnexion…";$("#vS").className="vs"}};
- es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}
-  if(!m||typeof m.id!=="string")return;const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
-  const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
-  if(m.k==="hi"){const isNew=!people.has(id);const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);if(isNew&&Date.now()/1000-(d.time||0)<60)rebroadcast();status();renderPeople();return}
-  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
-  const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
-  status();renderPeople();checkAll()}}
+function rebroadcast(){if(view)pub({k:"case",c:view.id})}
+function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
+ const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
+ if(m.k==="hi"){const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);garde();status();renderPeople();return}
+ if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
+ const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
+ garde();status();renderPeople();checkAll()}
+function connect(){setQR();charge();renderPeople();
+ if(R){if(R.co){R.sub(base()+"/in");R.pub(base()+"/etat",etatTel(),true)}status();return}
+ opened=false;$("#vS").textContent="connexion…";$("#vS").className="vs";clearTimeout(errT);
+ errT=setTimeout(()=>{if(!opened){$("#vS").textContent="⚠ pas de connexion au relais : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer)";$("#vS").className="vs bad"}},9000);
+ R=RELAIS.relie(c=>{c.subscribe(base()+"/in",{qos:1});if(view)c.publish(base()+"/etat",JSON.stringify(etatTel()),{qos:1,retain:true})},recoit,
+  (t,cl)=>{if(cl==="ok"){opened=true;clearTimeout(errT);status()}else{opened=false;const v=$("#vS");v.textContent=(cl==="bad"?"⚠ ":"")+t;v.className="vs "+cl}})}
 function checkAll(){if(!view||solved||!people.size)return;for(const p of people.values())if(p.c.get(view.id)!==true)return;
  $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
@@ -497,6 +506,7 @@ let armed=0;const RS="↺ Réinitialiser le jeu";
 $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirmer ?";b.classList.add("arm");setTimeout(()=>{armed=0;b.textContent=RS;b.classList.remove("arm")},4000);return}
  armed=0;b.textContent=RS;b.classList.remove("arm");
  QRV=null;pub({k:"reset"}); /* les téléphones de l'ancienne session affichent « rescannez » */
+ if(R)R.unsub(base()+"/in");try{localStorage.removeItem(KP())}catch(e){}
  SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();open(CASES[0].id);bigQR()};
 
 /* menu */
@@ -509,7 +519,7 @@ $("#tp").onclick=()=>{if(!people.size){$("#vS").textContent="Aucun participant �
  const pp=[...people.values()].map(p=>({n:p.n,ok:CASES.filter(c=>p.c.get(c.id)===true).map(c=>c.id),tr:CASES.filter(c=>p.c.get(c.id)===false).map(c=>c.id)}));
  relaisIm60({type:"GAME_RES",game:"rvs",title:"PA = débit × RVS",items,people:pp},"GAME_ACK",(t,e)=>{const v=$("#vS");v.textContent=t;v.className="vs"+(e==="ok"?" ok":e==="err"?" bad":"")})};
 /* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, téléphones prévenus, nouvelle session la prochaine fois */
-window.TERMINER_AVANT=()=>{renderPeople();pub({k:"fin"});try{localStorage.removeItem("rvs-ses");localStorage.removeItem("rvs-cur")}catch(e){}};
+window.TERMINER_AVANT=()=>{renderPeople();pub({k:"fin"});try{localStorage.removeItem(KP());localStorage.removeItem("rvs-ses");localStorage.removeItem("rvs-cur")}catch(e){}};
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);
