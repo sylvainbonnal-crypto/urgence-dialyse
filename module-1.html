@@ -1052,12 +1052,12 @@ const PRET={I2:"« Léa prête ! »",I3:"« Hugo prêt ! »",A1:"« Moana prête
 const faits=()=>CIN?CIN.seq.slice(0,CIN.k).map(k=>CIN.q.fx[k]):S&&Array.isArray(S.sel)&&M[S.m].qs[S.i].fx?S.sel.map(k=>M[S.m].qs[S.i].fx[k]):[];
 OCC.I2.push(["bavu","rbav"]);OCC.A1.push(["bavu","rbav"]);
 /* qui masse (m), qui se prépare au relais (rel), qui est occupé à quoi (p) */
-function etat(q,F){let m=null,rel=null,eq=!q.fx.includes("eqp");const p={I2:(q.init||[]).includes("restit")?["ores"]:[],I3:[],A1:[],A2:[]};
- const lib=ex=>eq?["I3","A2"].find(w=>!p[w].length&&w!==m&&w!==ex)||null:null;
- for(const x of F){if(x==="eqp")eq=true;if((x==="mas"||x==="msol")&&q.ans.includes(q.fx.indexOf(x)))m="L";
+function etat(q,F){let m=null,rel=null,ven=false,eq=!q.fx.includes("eqp");const p={I2:(q.init||[]).includes("restit")?["ores"]:[],I3:[],A1:[],A2:[]};
+ const lib=ex=>eq?["I3","A2","A1","I2"].find(w=>!p[w].length&&w!==m&&w!==ex&&!(ven&&(w==="I2"||w==="A1")))||null:null,lead=()=>m&&m!=="L"?"L":null;
+ for(const x of F){if(x==="eqp")eq=true;if(x==="bavu")ven=true;if((x==="mas"||x==="msol")&&q.ans.includes(q.fx.indexOf(x)))m="L";
   for(const w in p)for(const [a,b] of OCC[w]){if(x===a&&q.fx.includes(b)){if(m===w)m=lib(w)||"L";if(!p[w].includes(a))p[w].push(a)}if(x===b)p[w]=p[w].filter(t=>t!==a)}
-  if(/^aan\d?$/.test(x))rel=lib();if(x==="relm"){const c=lib();if(c)m=c}
-  if(/^choc\d?$/.test(x)){if(rel&&!p[rel].length)m=rel;rel=null}}
+  if(/^aan\d?$/.test(x))rel=lib()||lead();if(x==="relm"){const c=lib()||lead();if(c)m=c}
+  if(/^choc\d?$/.test(x)){if(rel&&(rel==="L"||!p[rel].length))m=rel;rel=null}}
  return {m,rel,p,eq}}
 const OQP={ores:"« Restitution en cours, je termine et j’arrive. »",lib:"« Je finis de libérer la machine et j’arrive. »",o15:"« Je suis au téléphone avec le SAMU, je le fais juste après. »",omed:"« Je suis au téléphone avec le médecin, je le fais juste après. »",dsa:"« Je finis de poser le DSA et je m’en occupe. »",scp:"« Je finis de brancher le scope et je m’en occupe. »",oag2:"« Je finis le paravent et j’y vais. »",acc:"« J’accueille le SAMU, je le fais juste après. »",adr:"« Je termine l’adrénaline et je m’en occupe. »",bavu:"« Je finis d’installer le BAVU et je m’en occupe. »",oagt:"« Je reviens avec le chariot et je m’en occupe. »",ochar:"« Je reviens avec le chariot et je m’en occupe. »"};
 const ELLE=w=>w==="I2"||w==="A1";
@@ -1067,8 +1067,8 @@ function vivant(q,x,d){if(/^(zqual)$/.test(x))d=[["L","« 5 à 6 centimètres, r
  if(!d&&!AN&&x!=="relm")return d;let F=faits();const demo=!F.length;if(F.includes(x))F=F.slice(0,F.indexOf(x));
  const e=q&&q.fx?etat(q,F):{p:{}},e2=q&&q.fx?etat(q,[...F,x]):e;
  if(AN){const m=demo?"L":e.m||"L",c=demo?"I3":e2.rel;return [["L",m==="L"?"« Analyse en cours, on s’écarte ! Qui peut me relayer ? »":`« Analyse en cours, on s’écarte ! Qui peut relayer ${NOMC[m]} ? »`,"Je fais écarter, je prévois le relais"],
-  c?[c,`« Écarté${ELLE(c)?"e":""}. Je me prépare pour le relais au massage. »`,"{N} se prépare"]:m==="L"?["E","« Écartés ! Personne de libre pour l’instant. »","L’équipe répond"]:[m,"« Écarté. Je peux encore masser. »","{N} répond"],["D","« Choc conseillé. Appuyez sur le bouton. »","BIIIP !"]]}
- if(x==="relm"){const c=demo?"I3":e2.m!==e.m?e2.m:null;return [["L","« Qui peut me relayer au massage ? »","Je demande"],...(c?[[c,"« Moi ! Je suis prêt. »","{N} se propose"],["L","« Relais dans 3, 2, 1… relais ! »","Ordre exécutoire"],[c,"« Je masse ! 1, 2, 3… »","{N} masse"]]:[["E","« Personne de libre pour l’instant. »","L’équipe répond"],["L","« Je continue le massage. »","Je masse"]])]}
+  c==="L"?["L","« Je me prépare pour le relais au massage. »","Je prendrai le relais"]:c?[c,`« Écarté${ELLE(c)?"e":""}. Je me prépare pour le relais au massage. »`,"{N} se prépare"]:m==="L"?["E","« Écartés ! Personne de libre pour l’instant. »","L’équipe répond"]:[m,"« Écarté. Je peux encore masser. »","{N} répond"],["D","« Choc conseillé. Appuyez sur le bouton. »","BIIIP !"]]}
+ if(x==="relm"){const c=demo?"I3":e2.m!==e.m?e2.m:null,m0=demo?"L":e.m||"L";return [["L",m0==="L"?"« Qui peut me relayer au massage ? »":`« Qui peut relayer ${NOMC[m0]} au massage ? »`,"Je demande"],...(c==="L"?[["L","« Je prends le relais. »","Je me propose"],["L","« Relais dans 3, 2, 1… relais ! »","Ordre exécutoire"],["L","« Je masse ! 1, 2, 3… »","Je masse"]]:c?[[c,`« Moi ! Je suis prêt${ELLE(c)?"e":""}. »`,"{N} se propose"],["L","« Relais dans 3, 2, 1… relais ! »","Ordre exécutoire"],[c,"« Je masse ! 1, 2, 3… »","{N} masse"]]:[["E","« Personne de libre pour l’instant. »","L’équipe répond"],["L","« Je continue le massage. »","Je masse"]])]}
  if(x==="pt"&&!demo){const n=F.filter(y=>/^choc\d?$/.test(y)).length,s=n>1?"s":"",pr=F.includes("radr"),sv=F.includes("rsam");
   d=[d[0],["A1",`« ${n} choc${s} délivré${s}. »`,"{N} répond"],d[2],["I3",!sv?(F.includes("o15")?"« Je suis encore en ligne avec le SAMU. »":"« Le SAMU n’est pas encore appelé ! »"):pr?d[3][1]:F.includes("adr")?"« SAMU en route. Adrénaline 1 mg si 3 chocs inefficaces, je la prépare. »":"« SAMU en route. Adrénaline 1 mg si 3 chocs inefficaces, pas encore prête. »","{N} répond"],n===2&&pr?d[4]:["L","« Priorités : massage de qualité, ventilation, prochaine analyse. »","J’anticipe"]]}
  if((x==="ins"||x==="ins2")){const m=(demo?x==="ins2"?"I3":"L":e.m)||"L",t=DIA[m==="L"?"ins":"ins2"];d=t.map(l=>l[0]==="I3"?[m,l[1],l[2]]:l)}
