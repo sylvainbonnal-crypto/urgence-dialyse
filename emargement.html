@@ -93,6 +93,7 @@ body.fs .ehd .sub{display:none}
 
 <!-- ============ Téléphone ============ -->
 <div id="vA" hidden>
+<div id="aRet" hidden style="flex-wrap:wrap;gap:8px;margin-bottom:10px"><a class="back" id="aRetF" href="emargement.html">← Écran du formateur (QR, signatures, PDF)</a><a class="back" href="index.html">Accueil de la formation</a></div>
 <h1>Feuille d’émargement</h1>
 <section><dl class="info" id="ai"></dl></section>
 <section id="aN"><h2>Touchez votre nom</h2>
@@ -139,6 +140,9 @@ if(H)telephone(H[1]);else formateur();
 /* =================== TÉLÉPHONE =================== */
 function telephone(code){let E;try{E=u64(code);if(!okU(E.u)||!okI(E.f)||!okD(E.d))throw 0}catch(e){document.body.innerHTML='<main><h1>Lien incomplet</h1><p>Rescannez le QR code affiché par le formateur.</p></main>';return}
  $("vA").hidden=false;
+ /* 16/12 : sur un appareil de formateur (relié à la liste commune), boutons pour quitter la feuille et revenir.
+    Les téléphones des participants ne sont pas reliés : ils ne voient pas ces boutons. */
+ try{const sy=JSON.parse(localStorage.getItem("atir-sync")||"{}");if(sy&&sy.u&&sy.k){$("aRet").hidden=false;$("aRet").style.display="flex";if(E.m)$("aRetF").href="emargement.html?m="+encodeURIComponent(E.m)}}catch(e){}
  /* ce que ce téléphone a déjà signé pour cette formation (pour cocher les noms) */
  const CLEF="atir-emarg-"+E.f+"-"+nrm(E.j);let FAIT=[];try{FAIT=JSON.parse(localStorage.getItem(CLEF)||"[]")}catch(e){}
  const garde=()=>{try{localStorage.setItem(CLEF,JSON.stringify(FAIT))}catch(e){}};
