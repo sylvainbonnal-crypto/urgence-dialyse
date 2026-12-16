@@ -87,7 +87,8 @@ button.go.pulse{animation:pu 1.2s infinite}@keyframes pu{50%{box-shadow:0 0 0 8p
 </main>
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
-<script src="equipes.js?v=3"></script>
+<script src="equipes.js?v=4"></script>
+<script src="relais.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -104,7 +105,7 @@ const EQ=window.EQUIPES_FORMATION,coul=e=>EQ&&EQ.COUL[e]?EQ.COUL[e].c:"#c9d6e0";
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join(""),KS="quiz-intro-1-ses";
 let SES="";try{SES=localStorage.getItem(KS)||""}catch(e){}if(!SES){SES=nv();try{localStorage.setItem(KS,SES)}catch(e){}}
 const topic=()=>"quiz-intro-dialyse-"+SES.toLowerCase();
-const pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
+const pub=o=>RELAIS.envoie(topic(),o).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
 /* prénoms de la formation du jour (espace formateur) : dans le QR code, et la liste de qui doit scanner */
 const nrm=s=>String(s||"").trim().toLowerCase();
 function formation(){try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null");return D&&D.l.find(x=>x.id===D.cur)||null}catch(e){return null}}
@@ -159,7 +160,7 @@ function resultats(){const l=joueurs(),c=classe(),rk=new Map(c.map((p,k)=>[p,k+1
   `<tr class="cor"><td>Corrigé</td>${COR.map(c=>`<td><span class="c ok">${c.map(k=>L[k]).join("")}</span></td>`).join("")}<td></td><td></td></tr>`;
  $("leg").textContent="Vert : réponse entièrement juste · rouge : fausse ou incomplète. Temps : total des temps de réponse (départage les ex æquo)."}
 setInterval(()=>{if(PH==="q"||PH==="rev")$("clk").textContent=mmss(Math.max(0,(PH==="rev"&&T0[CUR+100]?T0[CUR+100]:Date.now()/1000)-(T0[CUR]||Date.now()/1000)))},500);
-/* ---------- messages (ntfy.sh) ---------- */
+/* ---------- messages (relais MQTT, relais.js) ---------- */
 function msg(m,ts){
  if(m.k==="q"&&+m.i>CUR&&+m.i<NQ&&PH!=="res"){CUR=+m.i;PH="q";T0[CUR]=ts;QRV=null}
  else if(m.k==="rev"&&+m.i===CUR&&PH==="q"){PH="rev";T0[CUR+100]=ts}
@@ -173,8 +174,8 @@ function msg(m,ts){
  draw()}
 function connect(){if(es)es.close();raz();opened=false;draw();
  $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);
- errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer). Les téléphones peuvent jouer seuls.";$("vS").className="vs bad"}},8000);
- try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){return}
+ errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au relais : vérifiez le Wi-Fi (un réseau d’hôpital peut le bloquer). Les téléphones peuvent jouer seuls.";$("vS").className="vs bad"}},8000);
+ try{es=RELAIS.ecoute(topic())}catch(e){return}
  es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● écran connecté";$("vS").className="vs ok"};
  es.onerror=()=>{if(opened){$("vS").textContent="reconnexion…";$("vS").className="vs"}};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)msg(m,d.time||Date.now()/1000)}}

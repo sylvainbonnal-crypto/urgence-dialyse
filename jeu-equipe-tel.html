@@ -96,6 +96,7 @@ details.tout summary{cursor:pointer;font-size:14px;color:#0e3d61;font-weight:700
 </main>
 <div id="tz" hidden><div class="h"><button data-i="tazar-hyperkaliemie.jpg" aria-pressed="true">Hyperkaliémie</button><button data-i="tazar-acr.jpg" aria-pressed="false">Arrêt cardiaque</button><button id="tzX" class="pri">Fermer</button></div><div class="im"><img id="tzI" src="tazar-hyperkaliemie.jpg" alt="Livret TAZAR"></div></div>
 <script src="data-equipe.js?v=4"></script>
+<script src="relais.js?v=2"></script>
 <script>if(typeof DOC_CSS!=="undefined")document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
@@ -106,7 +107,7 @@ S.id=S.id||Math.random().toString(36).slice(2,10);if(!S.J)S.J=Jeu.neuf(Math.floo
 const J=()=>S.J;
 const save=()=>{S.log=S.log.slice(-60);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const st=(t,c)=>{$("st").textContent=t;$("st").className="st "+(c||"")};
-const pub=o=>TOPIC?fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)}).catch(()=>{}):Promise.resolve();
+const pub=o=>TOPIC?RELAIS.envoie(TOPIC,o).catch(()=>{}):Promise.resolve();
 const lead=()=>S.l||"Leader",fill=t=>remplit(t,lead(),S.n);
 let goSeen=false,tick=0;
 /* ---------- état envoyé à l'écran ---------- */
@@ -189,7 +190,7 @@ function teinte(){if(COUL[S.c])document.body.style.borderTop="10px solid "+COUL[
 $("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;$("je").value=COUL[S.c][0];coul()};
 if(S.c&&S.eq)$("je").value=S.eq;coul();teinte();
 if(!TOPIC){st("Scannez le QR code affiché par le formateur.","bad");$("aGo").hidden=false}
-else{try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");let op=false;
+else{try{const es=RELAIS.ecoute(TOPIC);let op=false;
  setTimeout(()=>{if(!op){st("Pas de connexion avec l’écran du formateur (réseau ?). Vous pourrez jouer quand même.","bad");$("aGo").hidden=false}},8000);
  es.onopen=()=>{op=true;st("Connecté à l’écran du formateur ✓","ok");if(S.eq){pub({k:"hi",id:S.id,c:S.c,eq:S.eq,l:S.l,n:S.n});if(S.t0)envoie("")}};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;

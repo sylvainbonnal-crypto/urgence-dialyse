@@ -142,19 +142,20 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 </section>
 </main>
 <div id="toast" hidden role="status"></div>
+<script src="relais.js?v=2"></script>
 <script>
 
 </script>
 <script src="qr.js"></script>
 <script src="data-chocs.js"></script>
-<script src="equipes.js?v=3"></script>
+<script src="equipes.js?v=4"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4000)};
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
 let SES="";try{SES=localStorage.getItem("chocs-ses")||""}catch(e){}if(!SES){SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(e){}}
-const topic=()=>"chocs-dialyse-"+SES.toLowerCase(),pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
+const topic=()=>"chocs-dialyse-"+SES.toLowerCase(),pub=o=>RELAIS.envoie(topic(),o).catch(()=>toast("Envoi impossible : vérifiez le Wi-Fi."));
 /* prénoms de la formation (espace formateur) : proposés sur les téléphones */
 const noms=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";return "#p="+f.p.map(p=>encodeURIComponent(p.p)).join(",")}catch(e){return ""}};
 const EQ=window.EQUIPES_FORMATION;
@@ -211,8 +212,8 @@ function msg(m,ts){
  draw()}
 window.JC_msg=msg;
 function connect(){if(es)es.close();T={R:vide(),B:vide()};GO=0;QRV=null;REV=0;VUE="live";opened=false;draw();
- $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi. Les téléphones peuvent jouer seuls et voir leur correction.";$("vS").className="vs bad"}},8000);
- try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){return}
+ $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au relais : vérifiez le Wi-Fi. Les téléphones peuvent jouer seuls et voir leur correction.";$("vS").className="vs bad"}},8000);
+ try{es=RELAIS.ecoute(topic())}catch(e){return}
  es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● écran connecté";$("vS").className="vs ok"};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m)msg(m,d.time||Date.now()/1000)}}
 setInterval(()=>{if(!GO){$("clk").textContent="";return}const fini=T.R.fin&&T.B.fin,end=fini?Math.max(T.R.tf,T.B.tf):Date.now()/1000-ecart,s=Math.max(0,Math.round(end-GO));$("clk").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);

@@ -126,6 +126,7 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 <div id="toast" hidden role="status"></div>
 <div id="tourne" role="dialog" aria-modal="true" aria-labelledby="tourneT"><div class="ph" aria-hidden="true">📱</div><h2 id="tourneT">Tournez le téléphone</h2><p>En paysage, les 4 chocs et toutes les cartes tiennent sur l’écran.</p><button type="button" id="bPay">Plein écran en paysage</button><button type="button" class="lt2" id="bVert">Rester en vertical</button></div>
 <script src="data-chocs.js"></script>
+<script src="relais.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -212,8 +213,8 @@ try{if(sessionStorage.getItem("chocs-vert"))document.body.classList.add("vert")}
 /* ---------- chrono ---------- */
 setInterval(()=>{if(!GO||REV){$("tm").textContent="";return}const s=Math.max(0,Math.round(Date.now()/1000-ecart-GO));$("tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")},1000);
 
-/* ---------- liaison avec l'écran (ntfy.sh) ---------- */
-const pub=o=>fetch("https://ntfy.sh/"+TOPIC,{method:"POST",body:JSON.stringify(o)});
+/* ---------- liaison avec l'écran (relais MQTT, relais.js) ---------- */
+const pub=o=>RELAIS.envoie(TOPIC,o);
 let eT=0;function envoi(now){if(!TOPIC||!S.ok)return;clearTimeout(eT);eT=setTimeout(()=>pub({k:"st",e:E(),id:S.id,n:S.noms,P:S.P,fin:S.fin}).catch(()=>st("Envoi impossible pour l’instant : vos réponses restent sur ce téléphone.","bad")),now?0:700)}
 /* bouton « Terminer et fermer » (terminer.js) : dernier envoi ; fin du jeu décidée à l'écran → écran « Merci » */
 window.TERMINER_AVANT=()=>envoi(true);
@@ -244,7 +245,7 @@ const auto=()=>{if(vu||$("jeu").hidden||S.fin||REV||CHOCS.some(c=>S.P[c.id].leng
 const r0=render;render=function(){r0();document.body.classList.toggle("enjeu",!$("jeu").hidden||!$("wait").hidden);auto()};
 if(TOPIC){
  const lien=setTimeout(()=>{if(!opened){offline=true;st("Pas de connexion avec l’écran (Wi-Fi ?). Jouez quand même : la correction sera sur ce téléphone.","bad");render()}},8000);
- try{const es=new EventSource("https://ntfy.sh/"+TOPIC+"/sse?since=all");
+ try{const es=RELAIS.ecoute(TOPIC);
   es.onopen=()=>{opened=true;offline=false;clearTimeout(lien);st("Connecté à l’écran ✓","ok");render();envoi(true)};
   es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(m&&msg(m,d.time||Date.now()/1000))es.close()}}
  catch(e){offline=true}

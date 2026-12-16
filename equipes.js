@@ -28,17 +28,20 @@ function videEquipes(f){var A=rd(KE);delete A[f||fid()];wr(KE,A)}
 /* score d'un jeu : jeu = "chocs" | "rvs" | "istat" | "equipe" | "kahoot" */
 function score(jeu,o,f,local){var A=rd(KS),id=f||fid();A[id]=A[id]||{};var av=JSON.stringify([A[id][jeu]&&A[id][jeu].R,A[id][jeu]&&A[id][jeu].B]);A[id][jeu]=Object.assign({},A[id][jeu]||{},o,{t:Date.now()});wr(KS,A);
  if(!local&&av!==JSON.stringify([o.R,o.B])){clearTimeout(attente[jeu]);enAttente[jeu]={k:"sc",jeu:jeu,o:o};attente[jeu]=setTimeout(function(){delete enAttente[jeu];envoi({k:"sc",jeu:jeu,o:o})},2500)}}
-/* ---------- partage entre appareils (ntfy.sh, gardé 12 h) : la page de fin de formation retrouve équipes et scores
+/* ---------- partage entre appareils (relais MQTT, messages retenus) : la page de fin de formation retrouve équipes et scores
    même si elle est ouverte sur un autre appareil que celui qui a projeté les jeux ---------- */
 var attente={};
 function sujet(d){return "atir-dialyse-recap-z8k3-"+String(d||jour()).replace(/[^0-9]/g,"")}
-function envoi(m){try{m.d=jour();fetch("https://ntfy.sh/"+sujet(),{method:"POST",body:JSON.stringify(m),keepalive:true}).catch(function(){})}catch(e){}}
+/* relais MQTT (relais.js, chargé tout seul si la page ne l'a pas) ; ntfy.sh abandonné le 16/12 (quota quotidien) */
+var me=document.currentScript,RB=(me&&me.src?me.src:location.href).split("?")[0].replace(/[^\/]*$/,""),RP=null;
+function relais(){if(window.RELAIS)return Promise.resolve(window.RELAIS);if(!RP)RP=new Promise(function(ok){var x=document.createElement("script");x.src=RB+"relais.js?v=2";x.onload=function(){ok(window.RELAIS)};document.head.appendChild(x)});return RP}
+function envoi(m){try{m.d=jour();var cle=m.k==="sc"?"sc-"+m.jeu:m.k==="eq"?"eq-"+m.e+"-"+(m.n||[]).join("_"):m.k;relais().then(function(R){return R.envoie(sujet(),m,cle)}).catch(function(){})}catch(e){}}
 /* bouton « Terminer » : envoie tout de suite les scores en attente (au lieu d'attendre 2,5 s) */
 var enAttente={};
 function envoieMaintenant(){Object.keys(enAttente).forEach(function(j){clearTimeout(attente[j]);envoi(enAttente[j]);delete enAttente[j]})}
 /* d = date AAAA-MM-JJ de la formation ; rend {R:[],B:[]} et {jeu:{R,B,…}} */
-function recupere(d){return fetch("https://ntfy.sh/"+sujet(d)+"/json?poll=1&since=all").then(function(r){return r.text()}).then(function(t){
- var q={R:[],B:[]},sc={};t.split("\n").forEach(function(l){var m;try{m=JSON.parse(JSON.parse(l).message)}catch(e){return}if(!m)return;
+function recupere(d){return relais().then(function(R){return R.historique(sujet(d))}).then(function(L){
+ var q={R:[],B:[]},sc={};L.forEach(function(l){var m;try{m=JSON.parse(l.message)}catch(e){return}if(!m)return;
   if(m.k==="eq"&&(m.e==="R"||m.e==="B")&&Array.isArray(m.n)){var o=m.e==="R"?"B":"R",n=propres(m.n);q[m.e]=propres(q[m.e].concat(n));q[o]=q[o].filter(function(p){return !n.some(function(x){return bas(x)===bas(p)})})}
   else if(m.k==="sc"&&m.jeu&&m.o)sc[m.jeu]=m.o});return {equipes:q,scores:sc}})}
 function scores(f){return rd(KS)[f||fid()]||{}}

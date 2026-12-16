@@ -96,9 +96,10 @@ button{font:inherit;font-weight:700;min-height:clamp(42px,5vh,56px);font-size:cl
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="salle.js?v=3"></script>
+<script src="relais.js?v=2"></script>
 <script>document.head.insertAdjacentHTML("beforeend","<style>"+Salle.css+"</style>")</script>
 <script src="data-equipe.js?v=4"></script>
-<script src="equipes.js?v=3"></script>
+<script src="equipes.js?v=4"></script>
 <script>if(typeof DOC_CSS!=="undefined")document.head.insertAdjacentHTML("beforeend","<style>"+DOC_CSS+"</style>")</script>
 <script>
 {
@@ -106,7 +107,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s||"").replace(/[&<>"']/g,c=
 let tt=0;const toast=t=>{$("toast").textContent=t;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4000)};
 const ABC="ABCDEFGHJKMNPQRSTUVWXYZ23456789",nv=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join("");
 let SES="";try{SES=localStorage.getItem("eq-ses")||""}catch(e){}if(!SES){SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(e){}}
-const topic=()=>"eq-dialyse-"+SES.toLowerCase(),pub=o=>fetch("https://ntfy.sh/"+topic(),{method:"POST",body:JSON.stringify(o)}).catch(()=>{});
+const topic=()=>"eq-dialyse-"+SES.toLowerCase(),pub=o=>RELAIS.envoie(topic(),o).catch(()=>{});
 const noms=()=>{try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);if(!f||!f.p.length)return "";return "#p="+f.p.map(p=>encodeURIComponent(p.p)).join(",")}catch(e){return ""}};
 const url=()=>{const h=noms(),q=window.EQUIPES_FORMATION?EQUIPES_FORMATION.hashEquipes():"";return new URL("jeu-equipe-tel.html",location.href.split("#")[0].split("?")[0]).href+"?s="+SES+(h||(q?"#p=":""))+q};
 const T=new Map();let go=0,es=null,opened=false,errT=0,FINAL=false,QRV=true;
@@ -120,8 +121,8 @@ function scene(root,seq,vit,l,n){if(!root.firstChild)root.innerHTML=Salle.html("
 const vitTxt=v=>v?`<span class="${v.fv?"fv":""}">${esc(v.r)}</span><span>FC ${esc(v.fc)}</span><span>SpO₂ ${esc(v.spo2)}</span><span>PA ${esc(v.pa)}</span><span>FR ${esc(v.fr)}</span>`:"Constantes : pas encore prises";
 /* ---------- connexion aux téléphones ---------- */
 function connect(){$("qr").innerHTML=makeQR(url(),260);$("qc").textContent="Partie "+SES;$("qm").textContent="Partie "+SES;if(es)es.close();T.clear();go=0;opened=false;draw();
- $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au service ntfy.sh : vérifiez le Wi-Fi";$("vS").className="vs bad"}},8000);
- try{es=new EventSource("https://ntfy.sh/"+topic()+"/sse?since=all")}catch(e){return}
+ $("vS").textContent="connexion…";$("vS").className="vs";clearTimeout(errT);errT=setTimeout(()=>{if(!opened){$("vS").textContent="⚠ pas de connexion au relais : vérifiez le Wi-Fi";$("vS").className="vs bad"}},8000);
+ try{es=RELAIS.ecoute(topic())}catch(e){return}
  es.onopen=()=>{opened=true;clearTimeout(errT);$("vS").textContent="● connecté";$("vS").className="vs ok"};
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;const ts=d.time||Date.now()/1000;
   if(m.k==="go"){go=ts;$("bGo").textContent="✓ Partie lancée";montre(false);draw();return}
