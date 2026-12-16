@@ -460,10 +460,11 @@ function pub(o){if(o.k==="rev")REV.add(o.c);garde();if(!R)return;
  if(o.k==="case"||o.k==="rev")R.pub(base()+"/etat",etatTel(),true);else R.pub(base()+"/etat",{k:o.k},true)}
 function setQR(){const u=gameUrl();qrEtat();$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
 function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
-function rebroadcast(){if(view)pub({k:"case",c:view.id})}
-function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
+/* un téléphone qui arrive (ou qui demande) reçoit l'état tout de suite, sans compter sur le message retenu du courtier */
+let rbT=0;function rebroadcast(){clearTimeout(rbT);rbT=setTimeout(()=>{if(view&&R)R.pub(base()+"/etat",etatTel(),true)},250)}
+function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;if(m.k==="q"){rebroadcast();return}const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
  const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
- if(m.k==="hi"){const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);garde();status();renderPeople();return}
+ if(m.k==="hi"){rebroadcast();const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);garde();status();renderPeople();return}
  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
  const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);p.x=p.x||new Map();p.x.set(c.id,Math.max(p.x.get(c.id)||0,Math.min(99,Math.max(0,+m.e||0))));if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
  garde();status();renderPeople();checkAll()}

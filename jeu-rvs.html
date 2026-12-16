@@ -120,6 +120,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid #4aa3df;outli
  .res{margin-bottom:8px;padding:10px 12px}.res .big{font-size:26px}
  .score{font-size:13px;flex:none}
 }
+/* bouton « Terminer et fermer » (terminer.js) : seulement quand tous les cas sont finis */
+body:not(.fini) #bTerm{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .noms{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:6px 0 8px;max-height:38vh;overflow:auto}.noms button{font-weight:700;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;cursor:pointer;font:inherit}
 </style>
@@ -223,6 +225,7 @@ $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!
 
 /* ---------- affichage du cas ---------- */
 function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.done[c.id]?"ok":""}">${i+1}</button>`).join("");
+ document.body.classList.toggle("fini",CASES.every(c=>isSolved(c.id)));
  const n=CASES.filter(c=>S.done[c.id]).length,x=Object.values(S.err).reduce((a,b)=>a+b,0),pt=n-x;
  /* +1 par équation résolue, −1 par mauvaise réponse */
  $("score").textContent=n+" / "+CASES.length+" équations résolues"+(x?" · "+x+" erreur"+(x>1?"s":""):"")+" · "+String(pt).replace("-","−")+" point"+(Math.abs(pt)>1?"s":"")+(n===CASES.length&&!x?" : bravo !":"")}
@@ -264,9 +267,11 @@ if(TOPIC){whoView();let opened=false,fini=false;
   if(m.k==="fin"){fini=true;R.fin();if(window.TERMINER)TERMINER.merci();return}
   if(m.k==="reset"){fini=true;R.fin();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
   /* état de l'écran : cas projeté + cas dont la solution a été montrée */
-  if(Array.isArray(m.rev)){let ch=false;m.rev.forEach(id=>{if(CASES.some(x=>x.id===id)&&!S.given[id]){S.given[id]=1;ch=true}});if(ch){save();if(cur&&S.given[cur])render()}}
+  if(Array.isArray(m.rev)){let ch=false;m.rev.forEach(id=>{if(CASES.some(x=>x.id===id)&&!S.given[id]){S.given[id]=1;ch=true}});if(ch){save();chips();if(cur&&S.given[cur])render()}}
   if(m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}};
- R=RELAIS.relie(c=>{c.subscribe(BASE+"/etat",{qos:1});if(!opened){opened=true;$("chips").hidden=true}
+ const demande=()=>{if(R&&!fini)R.pub(BASE+"/in",{k:"q",id:S.id})};
+ setInterval(()=>{if(!follow&&R&&R.co)demande()},3000);
+ R=RELAIS.relie(c=>{c.subscribe(BASE+"/etat",{qos:1},()=>demande());if(!opened){opened=true;$("chips").hidden=true}
    if(S.n){hello();CASES.forEach(x=>{if(S.first[x.id])send(x)})}else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")},
   recoit,(t,cl)=>{if(fini)return;if(cl==="bad")st("Connexion perdue : vérifiez le Wi-Fi. Vos réponses partiront au retour du réseau.","bad");else if(cl==="ok"&&S.n)st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")})}
 else st("Touchez le numéro du cas projeté.");
