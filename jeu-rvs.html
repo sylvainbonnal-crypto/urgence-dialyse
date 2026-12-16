@@ -218,12 +218,14 @@ $("pk").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!
  if(v===dirOf(c,k)){(S.found[c.id]=S.found[c.id]||{})[k]=1;pkK=null;$("pk").hidden=true;
   const left=c.hide.filter(x=>!S.found[c.id][x]);if(!left.length)S.done[c.id]=1;save();send(c);
   if(left.length)askTerm(left[0]);else{render();$("out").scrollTop=0}}
- else{S.err[c.id]=(S.err[c.id]||0)+1;save();send(c);const t=$("q-"+k);t.classList.remove("bad");void t.offsetWidth;t.classList.add("bad");$("pkF").textContent="Non. Regardez les autres données et réessayez."}
+ else{S.err[c.id]=(S.err[c.id]||0)+1;save();send(c);chips();const t=$("q-"+k);t.classList.remove("bad");void t.offsetWidth;t.classList.add("bad");$("pkF").textContent="Non : −1 point. Regardez les autres données et réessayez."}
  frame()});
 
 /* ---------- affichage du cas ---------- */
 function chips(){$("chips").innerHTML=CASES.map((c,i)=>`<button data-c="${c.id}" aria-pressed="${cur===c.id}" aria-label="Cas ${i+1}" class="${S.done[c.id]?"ok":""}">${i+1}</button>`).join("");
- const n=CASES.filter(c=>S.done[c.id]).length;$("score").textContent=n+" / "+CASES.length+" équations résolues"+(n===CASES.length?" : bravo !":"")}
+ const n=CASES.filter(c=>S.done[c.id]).length,x=Object.values(S.err).reduce((a,b)=>a+b,0),pt=n-x;
+ /* +1 par équation résolue, −1 par mauvaise réponse */
+ $("score").textContent=n+" / "+CASES.length+" équations résolues"+(x?" · "+x+" erreur"+(x>1?"s":""):"")+" · "+String(pt).replace("-","−")+" point"+(Math.abs(pt)>1?"s":"")+(n===CASES.length&&!x?" : bravo !":"")}
 function render(){chips();pkK=null;$("pk").hidden=true;
  /* le cas n'apparaît qu'une fois le prénom entré */
  const noName=!!TOPIC&&!S.n;$("main-cas").hidden=noName;if(noName)return;

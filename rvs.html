@@ -117,6 +117,7 @@ button,select{font:inherit;color:inherit;cursor:pointer}
 .pt th.cur{background:var(--blue);color:#fff;border-radius:6px 6px 0 0}
 .pt td.cur{background:var(--soft)}
 .pt td.an{color:var(--mut)}.pt td.y{color:var(--ok);font-weight:700;font-size:1.2em}
+.pt td .xe{display:block;font-size:.7em;font-weight:700;color:#d2302a;line-height:1}.pt td.pts{font-weight:800}.eqs em{font-style:normal}.eqs small{display:block;font-size:.8em;font-weight:400;opacity:.9}
 .pt td.nw{animation:fl 1.4s ease}@keyframes fl{0%{background:var(--okbg)}}
 .pt tfoot td{font-weight:700;border-bottom:0;color:var(--mut);font-size:15px}
 .lg{font-size:13px;color:var(--mut);margin:6px 0 0}
@@ -452,8 +453,8 @@ const gameUrl=()=>{const h=nomsJeu(),q=EQ?EQ.hashEquipes():"";return new URL("je
 const base=()=>"atir-urgence-dialyse/rvs/"+SES;
 const people=new Map();let R=null,opened=false,errT=0,REV=new Set();
 const KP=()=>"rvs-etat-"+SES;
-function garde(){try{localStorage.setItem(KP(),JSON.stringify({rev:[...REV],p:[...people].map(([id,p])=>[id,{n:p.n,e:p.e||"",c:[...p.c]}])}))}catch(e){}}
-function charge(){people.clear();REV=new Set();try{const o=JSON.parse(localStorage.getItem(KP())||"null");if(o){(o.rev||[]).forEach(x=>REV.add(x));(o.p||[]).forEach(([id,p])=>people.set(id,{n:p.n,e:p.e||undefined,c:new Map(p.c)}))}}catch(e){}}
+function garde(){try{localStorage.setItem(KP(),JSON.stringify({rev:[...REV],p:[...people].map(([id,p])=>[id,{n:p.n,e:p.e||"",c:[...p.c],x:[...(p.x||new Map())]}])}))}catch(e){}}
+function charge(){people.clear();REV=new Set();try{const o=JSON.parse(localStorage.getItem(KP())||"null");if(o){(o.rev||[]).forEach(x=>REV.add(x));(o.p||[]).forEach(([id,p])=>people.set(id,{n:p.n,e:p.e||undefined,c:new Map(p.c),x:new Map(p.x||[])}))}}catch(e){}}
 function etatTel(){return {c:view?view.id:null,rev:[...REV]}}
 function pub(o){if(o.k==="rev")REV.add(o.c);garde();if(!R)return;
  if(o.k==="case"||o.k==="rev")R.pub(base()+"/etat",etatTel(),true);else R.pub(base()+"/etat",{k:o.k},true)}
@@ -464,7 +465,7 @@ function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;co
  const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
  if(m.k==="hi"){const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);garde();status();renderPeople();return}
  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
- const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
+ const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);p.x=p.x||new Map();p.x.set(c.id,Math.max(p.x.get(c.id)||0,Math.min(99,Math.max(0,+m.e||0))));if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
  garde();status();renderPeople();checkAll()}
 function connect(){setQR();charge();renderPeople();
  if(R){if(R.co){R.sub(base()+"/in");R.pub(base()+"/etat",etatTel(),true)}status();return}
@@ -476,7 +477,9 @@ function checkAll(){if(!view||solved||!people.size)return;for(const p of people.
  $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
 /* équipes : 1 point par équation résolue par un membre de l’équipe */
-function parEquipe(){const o={R:{n:0,s:0},B:{n:0,s:0}};for(const p of people.values())if(o[p.e]){o[p.e].n++;for(const v of p.c.values())if(v===true)o[p.e].s++}return o}
+/* points : +1 par équation résolue, −1 par mauvaise réponse (16/12) */
+const okDe=p=>{let n=0;for(const v of p.c.values())if(v===true)n++;return n},errDe=p=>{let n=0;for(const v of (p.x||new Map()).values())n+=v;return n},ptsDe=p=>okDe(p)-errDe(p);
+function parEquipe(){const o={R:{n:0,s:0,ok:0,err:0},B:{n:0,s:0,ok:0,err:0}};for(const p of people.values())if(o[p.e]){const q=o[p.e];q.n++;q.ok+=okDe(p);q.err+=errDe(p);q.s=q.ok-q.err}return o}
 let QRF="",qrK="";
 let QRV=null;
 /* QR caché une fois le jeu lancé (cas 2 ou première réponse) ; bouton QR à côté du plein écran */
@@ -485,15 +488,16 @@ function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){docu
  const auto=nT===0?"G":nT===1||(att&&people.size<att)?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
  $("#qag").textContent=k==="P"?"toucher pour agrandir":"toucher pour réduire";const sz=k==="P"?190:500,u=gameUrl();if(qrK!==sz+u){qrK=sz+u;$("#qr").innerHTML=makeQR(u,sz)}}
 function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
- if(EQ&&(PE.R.n||PE.B.n))EQ.score("rvs",{lib:"PA = débit × RVS",R:PE.R.s,B:PE.B.s,max:CASES.length*Math.max(PE.R.n,PE.B.n),det:"1 point par équation résolue par un membre"});
- const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}">${e==="R"?"Rouge":"Bleue"} · ${PE[e].n} joueur${PE[e].n>1?"s":""}<b>${PE[e].s} ✓</b></span>`).join("")}</div>`:"";
+ if(EQ&&(PE.R.n||PE.B.n))EQ.score("rvs",{lib:"PA = débit × RVS",R:PE.R.s,B:PE.B.s,max:CASES.length*Math.max(PE.R.n,PE.B.n),det:"+1 par équation résolue, −1 par mauvaise réponse"});
+ const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}"><em>${e==="R"?"Rouge":"Bleue"} · ${PE[e].n} joueur${PE[e].n>1?"s":""}<small>${PE[e].ok} trouvée${PE[e].ok>1?"s":""} · ${PE[e].err} erreur${PE[e].err>1?"s":""}</small></em><b>${String(PE[e].s).replace("-","−")} pt${Math.abs(PE[e].s)>1?"s":""}</b></span>`).join("")}</div>`:"";
  if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et choisissent leur prénom.</p>`;return}
  const cur=view?view.id:null;
- let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}</tr></thead><tbody>`;
+ let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}<th>Points</th></tr></thead><tbody>`;
  for(const p of people.values()){h+=`<tr><td><span class="pe" style="--c:${p.e==="R"?"#d2302a":p.e==="B"?"#2b7bbb":"#9badbc"}"></span>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
-   if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓</td>`}
-   if(r===false)return `<td class="an${k}" title="cherche">●</td>`;return `<td class="${k.trim()}"></td>`}).join("")+"</tr>";p.fresh=null}
- h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}</tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
+   const x=(p.x&&p.x.get(c.id))||0,xe=x?`<small class="xe" title="${x} mauvaise${x>1?"s":""} réponse${x>1?"s":""}">−${x}</small>`:"";
+   if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓${xe}</td>`}
+   if(r===false)return `<td class="an${k}" title="cherche">●${xe}</td>`;return `<td class="${k.trim()}"></td>`}).join("")+`<td class="pts">${String(ptsDe(p)).replace("-","−")}</td></tr>`;p.fresh=null}
+ h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}<td></td></tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé (+1) · <b style="color:var(--red,#d2302a)">−1</b> par mauvaise réponse · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
  B.innerHTML=eqs+h}
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
