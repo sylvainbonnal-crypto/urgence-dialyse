@@ -71,7 +71,7 @@ body.fs .ehd .sub{display:none}
 <p class="al" id="pasG" hidden>Cet appareil n’est pas relié à la liste commune : les signatures ne pourraient pas être reçues. Ouvrez l’<a href="formateur.html">espace formateur</a>, onglet Sauvegarde, puis revenez ici.</p>
 <div class="ecols"><section><h2>1 · La formation</h2>
 <label>Formation<select id="fs"></select></label>
-<div class="r2"><label>Demi-journée<select id="fj"><option value="Matin">Matin</option><option value="Après-midi">Après-midi</option><option value="Journée">Journée entière</option></select></label>
+<div class="r2"><label>Demi-journée<select id="fj"><option value="Matin">Matin</option><option value="Après-midi">Après-midi</option></select></label>
 <label>Module<select id="fm"><option value="1">Module 1</option><option value="2">Module 2</option><option value="">Modules 1 et 2</option></select></label></div>
 <label>Formateurs <small style="font-weight:400">(séparés par une virgule)</small><input id="fa" maxlength="80" autocomplete="off" placeholder="Laure Bouye, Emmanuel Marteau"></label>
 <label>Lieu<input id="fl" maxlength="50" autocomplete="off" placeholder="Salle de formation ATIR"></label>
@@ -86,7 +86,8 @@ body.fs .ehd .sub{display:none}
 <p class="m" id="lt"></p>
 <button id="ac">Actualiser</button>
 <button class="go" id="pdf">Télécharger la fiche de présence signée (PDF)</button>
-<p class="m">Une signature par erreur (mauvais nom) : touchez ✕ pour la retirer, la personne pourra signer à nouveau. Les personnes qui n’ont pas signé apparaissent « absent(e) » sur le PDF.</p>
+<p class="m">Une seule fiche pour la journée : une colonne de signatures pour le matin, une pour l’après-midi.</p>
+<p class="m">Une signature par erreur (mauvais nom) : touchez ✕ pour la retirer, la personne pourra signer à nouveau. Sur le PDF, une personne qui n’a pas signé une demi-journée apparaît « absent(e) » dans cette colonne (seulement si quelqu’un a déjà signé cette demi-journée).</p>
 </section>
 </div></div>
 
@@ -238,9 +239,9 @@ function formateur(){$("vF").hidden=false;
  document.addEventListener("click",async e=>{const b=e.target.closest(".x[data-n]");if(!b)return;const n=b.dataset.n;
   if(!confirm("Retirer la signature de "+n+" ("+$("fj").value+") ? La personne pourra signer à nouveau."))return;
   try{const j=await poste(SY.u,{cle:SY.k,supEm:{f:cleF(),j:$("fj").value,nom:n}});if(!j||!j.ok)throw 0;toast("Signature retirée.");charge()}catch(_){toast("La signature n’a pas pu être retirée (réseau ?).")}});
- $("pdf").onclick=async()=>{const f=F();await charge();if(!ici().length)return toast("Aucune signature reçue pour cette demi-journée.");
+ $("pdf").onclick=async()=>{const f=F();await charge();if(!SIG.length)return toast("Aucune signature reçue pour cette formation.");
   $("pdf").disabled=true;$("pdf").textContent="Préparation du PDF…";
-  try{await chargePDF();faitPDF({d:f?f.d:t,m:$("fm").value,j:$("fj").value,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},ici())}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
+  try{await chargePDF();faitPDF({d:f?f.d:t,m:$("fm").value,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},SIG)}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
   $("pdf").disabled=false;$("pdf").textContent="Télécharger la fiche de présence signée (PDF)"};
  regle();
 }
@@ -251,30 +252,32 @@ const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').re
 /* taille réelle d'une image (pour garder ses proportions dans la case) */
 const dims=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth||3,i.naturalHeight||1]);i.onerror=()=>ok([3,1]);i.src=u});
 async function faitPDF(o,S){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=14,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
- const DIM={};for(const s of S)DIM[s.nom]=await dims(s.sig);
- const trouve=n=>S.find(s=>nrm(s.nom)===nrm(n));
- const nomsP=o.NP.slice(),hors=S.filter(s=>!o.NP.concat(o.NF).some(n=>nrm(n)===nrm(s.nom)));
- hors.filter(s=>s.r!=="f").forEach(s=>nomsP.push(s.nom));const nomsF=o.NF.concat(hors.filter(s=>s.r==="f").map(s=>s.nom));
- nomsP.sort((a,b)=>a.localeCompare(b,"fr"));
- const RH=17,C=[X,X+70,X+110,X+LW];/* colonnes : Nom | Signé à | Signature */
+ const DJ=["Matin","Après-midi"],DIM=new Map();for(const s of S)DIM.set(s,await dims(s.sig));
+ const trouve=(n,j)=>S.find(s=>nrm(s.nom)===nrm(n)&&nrm(s.j)===nrm(j));
+ const actif=DJ.map(j=>S.some(s=>nrm(s.j)===nrm(j)));/* « absent(e) » seulement pour une demi-journée déjà signée par quelqu'un */
+ const connus=o.NP.concat(o.NF),hors=[];S.forEach(s=>{if(!connus.some(n=>nrm(n)===nrm(s.nom))&&!hors.some(h=>nrm(h.nom)===nrm(s.nom)))hors.push(s)});
+ const nomsP=o.NP.concat(hors.filter(s=>s.r!=="f").map(s=>s.nom)).sort((a,b)=>a.localeCompare(b,"fr")),nomsF=o.NF.concat(hors.filter(s=>s.r==="f").map(s=>s.nom));
+ const RH=19,C=[X,X+62,X+62+(LW-62)/2,X+LW];/* colonnes : Nom | Matin | Après-midi */
  let y=0;
- const tete=()=>{doc.setFillColor(...BLEU);doc.rect(0,0,W,20,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("FEUILLE D'ÉMARGEMENT",X,13);
-  doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text(pdfT(o.j),W-X,13,{align:"right"});doc.setTextColor(20);y=29};
- const champs=()=>{doc.setFontSize(10.5);[["Formation",libM(o.m)],["Date",fr(o.d)],["Demi-journée",o.j],["Lieu",o.l||"-"],["Formateur(s)",o.fo||"-"]].forEach(([k,v])=>{doc.setFont("helvetica","normal");doc.setTextColor(...GRIS);doc.text(pdfT(k+" :"),X,y);doc.setFont("helvetica","bold");doc.setTextColor(20);doc.text(pdfT(v),X+32,y);y+=6});y+=3};
- const entete=titre=>{if(y>262){doc.addPage();tete()}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...BLEU);doc.text(pdfT(titre),X,y);y+=3;
-  doc.setFillColor(219,232,242);doc.rect(X,y,LW,7,"F");doc.setFontSize(9);doc.setTextColor(20);doc.text("Nom et prénom",C[0]+2,y+4.8);doc.text("Signé le",C[1]+2,y+4.8);doc.text("Signature",C[2]+2,y+4.8);y+=7};
- const rang=n=>{if(y+RH>280){doc.addPage();tete()}const s=trouve(n);doc.setDrawColor(190);doc.rect(X,y,LW,RH);doc.line(C[1],y,C[1],y+RH);doc.line(C[2],y,C[2],y+RH);
-  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(doc.splitTextToSize(pdfT(n),C[1]-C[0]-4),C[0]+2,y+7);
-  if(s){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...GRIS);doc.text(pdfT(s.le||""),C[1]+2,y+9.5);
-   const[w,h]=DIM[s.nom],bw=C[3]-C[2]-6,bh=RH-3,k=Math.min(bw/w,bh/h);try{doc.addImage(s.sig,"PNG",C[2]+3,y+1.5+(bh-h*k)/2,w*k,h*k)}catch(e){}}
-  else{doc.setFont("helvetica","italic");doc.setFontSize(10);doc.setTextColor(170,60,60);doc.text("absent(e)",C[2]+3,y+9.5)}
-  doc.setTextColor(20);y+=RH};
+ const tete=()=>{doc.setFillColor(...BLEU);doc.rect(0,0,W,20,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT("FEUILLE D'ÉMARGEMENT"),X,13);doc.setTextColor(20);y=29};
+ const champs=()=>{doc.setFontSize(10.5);[["Formation",libM(o.m)],["Date",fr(o.d)],["Lieu",o.l||"-"],["Formateur(s)",o.fo||"-"]].forEach(([k,v])=>{doc.setFont("helvetica","normal");doc.setTextColor(...GRIS);doc.text(pdfT(k+" :"),X,y);doc.setFont("helvetica","bold");doc.setTextColor(20);doc.text(pdfT(v),X+32,y);y+=6});y+=3};
+ const entete=titre=>{if(y>255){doc.addPage();tete()}doc.setFont("helvetica","bold");doc.setFontSize(11);doc.setTextColor(...BLEU);doc.text(pdfT(titre),X,y);y+=3;
+  doc.setFillColor(219,232,242);doc.rect(X,y,LW,7,"F");doc.setFontSize(9.5);doc.setTextColor(20);doc.text("Nom et prénom",C[0]+2,y+4.8);
+  doc.text("Signature du matin",(C[1]+C[2])/2,y+4.8,{align:"center"});doc.text(pdfT("Signature de l'après-midi"),(C[2]+C[3])/2,y+4.8,{align:"center"});y+=7};
+ const cellule=(s,k)=>{const x0=C[k+1],x1=C[k+2];
+  if(s){const[w,h]=DIM.get(s),bw=x1-x0-6,bh=RH-7,q=Math.min(bw/w,bh/h);try{doc.addImage(s.sig,"PNG",x0+(x1-x0-w*q)/2,y+1.5+(bh-h*q)/2,w*q,h*q)}catch(e){}
+   doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(...GRIS);doc.text(pdfT("signé le "+(s.le||"")),x1-1.5,y+RH-1.5,{align:"right"})}
+  else if(actif[k]){doc.setFont("helvetica","italic");doc.setFontSize(10);doc.setTextColor(170,60,60);doc.text("absent(e)",(x0+x1)/2,y+RH/2+1.5,{align:"center"})}};
+ const rang=n=>{if(y+RH>280){doc.addPage();tete()}doc.setDrawColor(190);doc.rect(X,y,LW,RH);doc.line(C[1],y,C[1],y+RH);doc.line(C[2],y,C[2],y+RH);
+  doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(doc.splitTextToSize(pdfT(n),C[1]-C[0]-4),C[0]+2,y+8);
+  DJ.forEach((j,k)=>cellule(trouve(n,j),k));doc.setTextColor(20);y+=RH};
  tete();champs();
- const nI=o.NP.filter(trouve).length,nH=hors.filter(s=>s.r!=="f").length;doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...GRIS);
- doc.text(pdfT("Participants présents : "+(o.NP.length?nI+" sur "+o.NP.length+" inscrit"+(o.NP.length>1?"s":""):"")+(nH?(o.NP.length?" + ":"")+nH+" hors liste":"")+". Signatures manuscrites recueillies sur écran tactile."),X,y);y+=7;
+ doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...GRIS);
+ const compte=j=>{const nI=o.NP.filter(n=>trouve(n,j)).length,nH=hors.filter(s=>s.r!=="f"&&trouve(s.nom,j)).length;return j.toLowerCase()+" "+(o.NP.length?nI+" / "+o.NP.length:"")+(nH?(o.NP.length?" + ":"")+nH+" hors liste":"")};
+ doc.text(pdfT("Participants présents : "+DJ.filter((j,k)=>actif[k]).map(compte).join("  ·  ")+". Signatures manuscrites recueillies sur écran tactile."),X,y);y+=7;
  entete("Formateurs");nomsF.forEach(rang);y+=6;entete("Participants");nomsP.forEach(rang);
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(pdfT("ATIR · Formation gestes d'urgence en dialyse · émargement électronique · édité le "+new Date().toLocaleDateString("fr-FR")+" à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})),X,290);doc.text(i+" / "+n,W-X,290,{align:"right"})}
- doc.save("emargement-"+o.d+"-"+nrm(o.j)+".pdf")}
+ doc.save("emargement-"+o.d+".pdf")}
 }
 </script><script src="commun.js?v=3"></script>
 </body></html>
