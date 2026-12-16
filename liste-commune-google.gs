@@ -22,7 +22,7 @@
  *   Le contenu complet est dans l'onglet caché « _simu » (une ligne par formation).
  * Onglet « Émargement » : la fiche de présence signée sur téléphone (une ligne par personne et par demi-journée ;
  *   la signature est rangée en image, texte « data:image/png… », lue par la page emargement.html pour le PDF).
- * Version du 16/12/2026 (8, Émargement). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Version du 16/12/2026 (9, Qui a joué quelle simulation : lecture pour le récapitulatif de fin de formation). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -63,6 +63,7 @@ function doPost(e){
   if(!o||o.cle!==CLE||CLE==='CHANGEZ-MOI')return rep({ok:false,err:'cle'});
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
   if(o.lireEm)return rep({ok:true,em:lireEm(String(o.lireEm))});
+  if(o.lireSim)return rep({ok:true,sim:lireSim(o.lireSim)});
   if(o.supEm){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(supEm(o.supEm))}finally{L.releaseLock()}}
   if(o.deb){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(debriefings(o.deb))}finally{L.releaseLock()}}
   if(o.sc){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(scenarios(o.sc))}finally{L.releaseLock()}}
@@ -297,6 +298,13 @@ function debriefings(a){
   if(change)resumeDEB(Object.keys(M).map(k=>M[k].o).filter(Boolean));
   const out={};(Array.isArray(a)?a:[]).forEach(r=>{const z=r&&M[r.id];if(z)out[z.id]=Object.assign({u:z.u},compteDEB(z.o))});
   return {ok:true,deb:out};
+}
+/* (9) récapitulatif de fin de formation : qui a joué quelle simulation (lecture seule, avec la clé).
+   { cle, lireSim:{fid, d} } → les simulations de cette formation (ou de ce jour si la télécommande n'avait pas de formation). */
+function lireSim(q){
+  const fid=String(q&&q.fid||''),d=String(q&&q.d||''),sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('_simu');
+  return lireDEB(sh).map(z=>z.o).filter(o=>o&&((fid&&o.fid===fid)||(!o.fid&&d&&o.date===d))).map(o=>({id:o.id,date:o.date,mod:o.mod,fid:o.fid,
+    sessions:(o.sessions||[]).map(s=>({sid:s.sid,at:s.at,hh:s.hh,short:s.short,title:s.title,dur:s.dur,learners:s.learners||[]}))}));
 }
 function resumeDEB(F){
   const t=v=>{const s=String(v==null?'':v);return /^[=+\-@']/.test(s)?"'"+s:s},fr=d=>d?d.split('-').reverse().join('/'):'';

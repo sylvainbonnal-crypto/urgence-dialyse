@@ -72,6 +72,10 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <div class="r2"><label>Prénom du gagnant<input id="kn" list="kl" maxlength="30" autocomplete="off" placeholder="ex. Marie"><datalist id="kl"></datalist></label>
 <div class="r2"><label>Son équipe<select id="ke"><option value="">?</option><option value="R">Rouge</option><option value="B">Bleue</option></select></label><label>Bonus<input id="kb" inputmode="numeric" maxlength="3"></label></div></div>
 </div>
+<div class="kh"><h3 style="margin-top:0">Les mises en situation : qui a joué quoi</h3>
+<p class="m">Repris du simulateur iM60 : une ligne par simulation (heure · scénario : participants). Corrigez à la main si besoin.</p>
+<textarea id="si" rows="5" placeholder="10 h 15 · Sc. 1 — Chute sous AVK : Marie Dupont (IDE — leader), Paul Martin (AS)"></textarea>
+<div class="acts"><button id="sir">↻ Reprendre les simulations du simulateur</button></div><p class="m" id="sit"></p></div>
 </section>
 
 <section style="--c:#e09a1a"><h2>4 · Questions restées en suspens</h2>
@@ -109,7 +113,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="liens.js?v=3"></script>
-<script src="equipes.js?v=5"></script>
+<script src="equipes.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -132,19 +136,39 @@ const merciDefaut=f=>`Merci à toutes et à tous pour votre participation et vot
 
 let F=null,S=null,PHOTO="";
 const fid=()=>F?F.id:EQ.fid(),cle=()=>"atir-fin-"+fid();
-function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
+function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],si:"",su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
  JEUX.forEach(([k])=>{const x=sc[k]||{};o.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""}});return o}
 function charge(){S=Object.assign(vide(),rd(cle(),{}));
  /* 16/12 : gagnant du quiz d’entrée (quiz-entree.html) repris tout seul s’il n’a pas été écrit à la main */
  let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
- $("fo").value=S.fo;$("li").value=S.li;$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
+ $("fo").value=S.fo;$("li").value=S.li;$("si").value=S.si||"";$("sit").textContent="";$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
  $("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";if(KQ){if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
- $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();distant(false)}
+ $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();distant(false);if(!S.si.trim())simus(false)}
 /* équipes et scores envoyés par les jeux, même depuis un autre appareil (gardés 12 h par le relais) */
 function distant(force){const f0=fid();return EQ.recupere(F?F.d:EQ.jour()).then(r=>{if(fid()!==f0)return 0;let n=0;
  JEUX.forEach(([k])=>{const x=r.scores[k],y=S.sc[k];if(!x||k==="kahoot")return;if(force||(y.R===""&&y.B==="")){S.sc[k]=Object.assign(y,{on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||y.d||"",max:x.max||""});EQ.score(k,x,fid(),true);n++}});
  ["R","B"].forEach(e=>{const l=r.equipes[e];if(l.length&&(force||!$("e"+e).value.trim())){$("e"+e).value=S["e"+e]=l.join(", ");n++}});
  if(n){tableau();garde();apercu()}return n}).catch(()=>0)}
+/* ---------- 16/12 : qui a joué quelle simulation (simulateur iM60) ----------
+   Trois sources, réunies par simulation (sid) : cet appareil (si c'est le téléphone de la télécommande),
+   le tableau Google (onglet caché _simu, si l'appareil est relié à la liste commune) et le relais du jour. */
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+" h "+String(d.getMinutes()).padStart(2,"0")};
+const lstr=l=>typeof l==="string"?l:`${l.name||""}${l.pro||l.role?` (${[l.pro,l.role].filter(Boolean).join(" — ")})`:""}`;
+function simLocal(d,f){const out=[];[rd("im60_day",null)].concat(rd("im60_days",[])).filter(x=>x&&x.date===d).forEach(x=>{const R={};(x.runs||[]).forEach(r=>R[r.id]=r.fid||"");
+ (x.sessions||[]).forEach(s=>out.push({sid:s.sid,at:s.at,short:s.short,title:s.title,fid:R[s.run]||x.fid||"",learners:(s.learners||[]).map(lstr)}))});return out}
+async function simGoogle(d,f){const sy=rd("atir-sync",{});if(!(sy.u&&sy.k&&/^https:\/\/script\.google(usercontent)?\.com\//.test(sy.u)))return {l:[],st:"lien"};
+ try{const r=await fetch(sy.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:sy.k,lireSim:{fid:f||"",d}})}),j=await r.json();
+  if(!j||!j.ok)return {l:[],st:j&&j.err==="cle"?"cle":"ko"};if(!Array.isArray(j.sim))return {l:[],st:"vieux"};
+  const out=[];j.sim.forEach(o=>(o.sessions||[]).forEach(s=>out.push(Object.assign({},s,{fid:o.fid||""}))));return {l:out,st:"ok"}}catch(e){return {l:[],st:"ko"}}}
+async function simus(force){const f0=fid(),d=F?F.d:EQ.jour(),f=F?F.id:"";$("sit").textContent="Recherche des simulations…";
+ const [g,r]=await Promise.all([simGoogle(d,f),EQ.recupere(d).catch(()=>({simu:[]}))]);if(fid()!==f0)return;
+ const M={};simLocal(d,f).concat(r.simu||[],g.l).forEach(s=>{if(!s||!s.sid)return;if(f&&s.fid&&s.fid!==f)return;const o=M[s.sid];if(!o||(s.learners||[]).length>=(o.learners||[]).length)M[s.sid]=s});
+ const A=Object.values(M).sort((a,b)=>(a.at||0)-(b.at||0)),L=A.map(s=>`${s.at?hm(s.at)+" · ":s.hh?s.hh.replace(":"," h ")+" · ":""}${s.short||s.title||"Simulation"} : ${(s.learners||[]).map(lstr).join(", ")||"participants non renseignés"}`);
+ const note=g.st==="vieux"?" Le programme Google n’est pas encore à jour (version 9) : seules les simulations de cet appareil et du relais sont reprises.":g.st==="cle"?" Liste commune : clé refusée.":g.st==="lien"?" Cet appareil n’est pas relié à la liste commune.":"";
+ if(!L.length){$("sit").textContent="Aucune simulation trouvée pour cette formation."+note+" Écrivez-les à la main si besoin.";return 0}
+ if(force||!$("si").value.trim()){$("si").value=S.si=L.join("\n");garde();apercu()}
+ $("sit").textContent=`${L.length} simulation${L.length>1?"s":""} trouvée${L.length>1?"s":""}.`+(A.some(s=>!(s.learners||[]).length)?" Sur la télécommande, touchez les noms de ceux qui jouent (Préparation › Équipe) pour qu’ils apparaissent ici.":"")+note;return L.length}
+$("sir").onclick=()=>simus(true);
 const garde=()=>{wr(cle(),S);GLOB.mc=$("mc").value;GLOB.mf=$("mf").value;wr("atir-fin",GLOB)};
 
 /* ---------- formation et participants ---------- */
@@ -177,7 +201,7 @@ $("ke").addEventListener("change",()=>{S.ke=$("ke").value;kahoot();tableau();gar
 $("kb").addEventListener("input",()=>{S.kbn=$("kb").value;kahoot();tableau();garde();apercu()});
 
 /* ---------- ce qu'on partage (tout coché au départ) ---------- */
-const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["kah","Le gagnant du Kahoot"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
+const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["kah","Le gagnant du Kahoot"],["sim","Qui a joué quelle simulation"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
 const on=k=>!S.part||S.part[k]!==false;
 function partage(){$("pa").innerHTML=PART.map(([k,l])=>`<label><input type="checkbox" data-p="${k}" ${on(k)?"checked":""}>${esc(l)}</label>`).join("");supListe()}
 /* un support = une case, avec son lien (13/12/2026) */
@@ -195,7 +219,7 @@ $("qa").addEventListener("input",e=>{const d=e.target.closest(".qa");if(!d)retur
 $("qa").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;S.qa.splice(+x.dataset.x,1);qas();garde();apercu()});
 
 /* ---------- champs simples ---------- */
-[["fo","fo"],["li","li"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();garde();apercu()}));
+[["fo","fo"],["li","li"],["si","si"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();garde();apercu()}));
 ["mc","mf"].forEach(id=>$(id).addEventListener("input",()=>{garde();apercu()}));
 $("sud").onclick=()=>{$("su").value=S.su=supDefaut(F&&F.m);supListe();garde();apercu()};
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||"";
@@ -211,12 +235,13 @@ const supOn=u=>!(S.supX&&S.supX[u]),sup=()=>supTous().filter(x=>supOn(x[1]));
 const noms=e=>$(e).value.split(",").map(s=>s.trim()).filter(Boolean);
 const lignesScores=()=>on("sc")?JEUX.filter(([k])=>S.sc[k].on&&!(String(S.sc[k].R)===""&&String(S.sc[k].B)==="")).map(([k,l])=>{const x=S.sc[k];return {l:k==="autre"&&x.d?x.d:l,R:num(x.R),B:num(x.B)}}):[];
 /* ce qui part dans le mail, le PDF et la page, selon les cases cochées */
-function C(){const c={t:tot(),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores(),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
+function C(){const c={t:tot(),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores(),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
 function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?c.merci+"\n\n":"");
  if(c.pers)s+=`Formation du ${fr(F.d)}${F.m?" (module "+F.m+")":""}${$("li").value.trim()?" · "+$("li").value.trim():""}${c.fo?"\nFormateurs : "+c.fo:""}\nParticipants : ${F.p.map(p=>p.p).join(", ")}\n\n`;
  if(c.bloc){s+=c.titreBloc.toUpperCase()+"\n";if(c.eq)s+=`Équipe rouge : ${noms("eR").join(", ")||"-"}\nÉquipe bleue : ${noms("eB").join(", ")||"-"}\n`;
   if(c.kah)s+=`Gagnant du Kahoot d’entrée : ${c.kah}\n`;
   if(c.Ls.length){c.Ls.forEach(x=>{s+=`- ${x.l} : rouge ${x.R} · bleue ${x.B}\n`});s+=`Total : rouge ${c.t.R} · bleue ${c.t.B}${gagnant()?"\n"+gagnant().replace("🏆 ",""):""}\n`}s+="\n"}
+ if(c.Si.length){s+="LES MISES EN SITUATION : QUI A JOUÉ QUOI\n";c.Si.forEach(x=>s+=`- ${x}\n`);s+="\n"}
  if(c.Q.length){s+="VOS QUESTIONS RESTÉES EN SUSPENS\n";c.Q.forEach(q=>{s+=`Q : ${q.q.trim()}\nR : ${q.r.trim()||"(réponse à venir)"}\n\n`})}
  if(c.L.length||c.vu){s+="LES SUPPORTS DE LA FORMATION\n";c.L.forEach(([a,u])=>s+=`- ${a} : ${u}\n`);if(c.vu)s+=`- ${c.vt} (vidéo) : ${c.vu}\n`;s+="\n"}
  s+="Bonne continuation à tous,\n"+(c.fo||"L’équipe de formation");return s}
@@ -231,6 +256,7 @@ function html(){const c=C(),id=ytId(c.vu);
   if(c.Ls.length)h+=`<table style="border-collapse:collapse;width:100%;font:14px Arial,sans-serif"><tr><th ${TH};text-align:left">Jeu</th><th ${TH};color:#d2302a">Rouge</th><th ${TH};color:#2b7bbb">Bleue</th></tr>`+
    c.Ls.map(x=>`<tr><td ${TD}">${esc(x.l)}</td><td ${TD};text-align:center">${x.R}</td><td ${TD};text-align:center">${x.B}</td></tr>`).join("")+
    `<tr><td style="padding:6px;font-weight:bold">Total</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.R}</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.B}</td></tr></table>`+(gagnant()?`<p style="font:bold 17px Arial,sans-serif;color:#0e3d61;margin:10px 0">${esc(gagnant())}</p>`:"")}
+ if(c.Si.length)h+=H("Les mises en situation : qui a joué quoi")+`<ul style="margin:0 0 10px;padding-left:20px">`+c.Si.map(x=>{const i=x.indexOf(" : ");return `<li>${i>0?`<b>${esc(x.slice(0,i))}</b> : ${esc(x.slice(i+3))}`:esc(x)}</li>`}).join("")+"</ul>";
  if(c.Q.length)h+=H("Vos questions restées en suspens")+c.Q.map(q=>`<p ${P}><b>${esc(q.q.trim())}</b><br>${esc(q.r.trim()||"(réponse à venir)").replace(/\n/g,"<br>")}</p>`).join("");
  if(c.L.length||c.vu){h+=H("Les supports de la formation");if(c.L.length)h+=`<ul style="margin:0 0 10px;padding-left:20px">`+c.L.map(([a,u])=>`<li><a href="${esc(u)}" style="color:#2b7bbb">${esc(a)}</a></li>`).join("")+"</ul>";
   if(c.vu)h+=`<p ${P}><a href="${esc(c.vu)}" style="color:#2b7bbb;text-decoration:none">${id?`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" style="width:320px;max-width:100%;border-radius:10px;display:block;margin-bottom:4px">`:""}▶ ${esc(c.vt)}</a></p>`}
@@ -269,6 +295,7 @@ $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas
   if(c.Ls.length){const ligne=(a,r,b,g)=>{saut(8);doc.setFont("helvetica",g?"bold":"normal");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(pdfT(a),X,y);doc.text(String(r),X+130,y,{align:"center"});doc.text(String(b),X+158,y,{align:"center"});doc.setDrawColor(214,224,232);doc.line(X,y+2,W-X,y+2);y+=7};
    doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(210,48,42);doc.text("Rouge",X+130,y,{align:"center"});doc.setTextColor(43,123,187);doc.text("Bleue",X+158,y,{align:"center"});y+=6;
    c.Ls.forEach(x=>ligne(x.l,x.R,x.B));ligne("Total",c.t.R,c.t.B,true);if(gagnant())para(gagnant(),13,"bold",BLEU)}}
+ if(c.Si.length){titre("Les mises en situation : qui a joué quoi");c.Si.forEach(x=>{const i=x.indexOf(" : ");if(i>0){para(x.slice(0,i),10.5,"bold",BLEU);y-=1.5;para(x.slice(i+3),10.5)}else para(x,10.5)})}
  if(c.Q.length){titre("Vos questions restées en suspens");c.Q.forEach(q=>{para(q.q.trim(),10.5,"bold");para(q.r.trim()||"(réponse à venir)",10.5)})}
  const L=c.L,vu=c.vu;if(L.length||vu){titre("Les supports de la formation");doc.setFontSize(10.5);
   L.forEach(([a,u])=>{saut(7);doc.setFont("helvetica","normal");doc.setTextColor(20);doc.text("•",X,y);doc.setTextColor(43,123,187);doc.textWithLink(pdfT(a),X+4,y,{url:u});y+=6.5});

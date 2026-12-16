@@ -43,9 +43,11 @@ var enAttente={};
 function envoieMaintenant(){Object.keys(enAttente).forEach(function(j){clearTimeout(attente[j]);envoi(enAttente[j]);delete enAttente[j]})}
 /* d = date AAAA-MM-JJ de la formation ; rend {R:[],B:[]} et {jeu:{R,B,…}} */
 function recupere(d){return relais().then(function(R){return R.historique(sujet(d))}).then(function(L){
- var q={R:[],B:[]},sc={};L.forEach(function(l){var m;try{m=JSON.parse(l.message)}catch(e){return}if(!m)return;
+ var q={R:[],B:[]},sc={},simu=[];L.forEach(function(l){var m;try{m=JSON.parse(l.message)}catch(e){return}if(!m)return;
   if(m.k==="eq"&&(m.e==="R"||m.e==="B")&&Array.isArray(m.n)){var o=m.e==="R"?"B":"R",n=propres(m.n);q[m.e]=propres(q[m.e].concat(n));q[o]=q[o].filter(function(p){return !n.some(function(x){return bas(x)===bas(p)})})}
-  else if(m.k==="sc"&&m.jeu&&m.o)sc[m.jeu]=m.o});return {equipes:q,scores:sc}})}
+  else if(m.k==="sc"&&m.jeu&&m.o)sc[m.jeu]=m.o
+  /* 16/12 : simulations jouées sur le simulateur iM60 (envoyées par la télécommande) */
+  else if(m.k==="simu"&&Array.isArray(m.s))m.s.forEach(function(x){if(x&&x.sid)simu.push(x)})});return {equipes:q,scores:sc,simu:simu}})}
 function scores(f){return rd(KS)[f||fid()]||{}}
 function setScores(o,f){var A=rd(KS);A[f||fid()]=o;wr(KS,A)}
 /* à ajouter après le #p=… du lien du QR code : composition des équipes déjà connue */

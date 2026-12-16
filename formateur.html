@@ -64,7 +64,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <label>Formation<select id="fs"></select></label>
 <div class="r2"><label>Date<input id="fd" type="date"></label><label>Formateurs<input id="fa" maxlength="60" placeholder="Laure, Emmanuel" autocomplete="off"></label></div>
 <div class="r2"><label>Nom<input id="ft" maxlength="40" placeholder="Module 2 matin" autocomplete="off"></label><label>Quiz à envoyer<select id="fm"><option value="">Modules 1 et 2</option><option value="1">Module 1</option><option value="2">Module 2</option></select></label></div>
-<div><button class="ln" id="fn">+ Nouvelle formation</button><button class="ln del" id="fx">Effacer cette formation</button></div>
+<div><button class="ln" id="fn">+ Nouvelle formation</button><button class="ln" id="ftest">🧪 Formation test fictive aujourd’hui</button><button class="ln del" id="fx">Effacer cette formation</button></div>
 </section>
 
 <section style="--c:#0e3d61"><h2>2 · Les participants <small id="nb"></small></h2>
@@ -1515,6 +1515,14 @@ $("ft").onchange=e=>{const f=F();f.t=e.target.value.trim().slice(0,40);bouge(f);
 $("qp").onchange=e=>{const f=F();f.q=okD(e.target.value);bouge(f);save()};$("qs").onchange=e=>{const f=F();f.qs=okD(e.target.value);bouge(f);save()};
 $("qz").onchange=e=>{const t=e.target,f=F(),x=f.p.find(y=>y.id===t.dataset.i);if(x){x[t.dataset.q]=okD(t.value);bouge(f);miroir();save()}};
 $("fn").onclick=()=>{if(!F().p.length){toast("La formation en cours est encore vide : changez sa date.");return}bouge(neuf());save();toast("Nouvelle formation créée.")};
+/* 16/12/2026 : formation test fictive datée d'aujourd'hui, pour essayer le simulateur, les jeux et le récapitulatif.
+   Participants inventés, absents de la liste des salariés (leur suivi n'est pas touché). À effacer après l'essai. */
+const TEST_T="TEST · formation fictive",TEST_P=[["IDE 1","ide"],["IDE 2","ide"],["IDE 3","ide"],["Agent 1","agent"],["Agent 2","agent"]];
+$("ftest").onclick=()=>{const t=iso(new Date());let f=D.l.find(x=>x.d===t&&x.t===TEST_T);
+ if(f){D.cur=f.id;save();toast("La formation test d’aujourd’hui existe déjà : elle est choisie.");return}
+ const z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0];
+ f={id:uid(),d:t,t:TEST_T,fo:z&&z.fo||"",m:"",p:TEST_P.map(([p,r])=>({id:uid(),p,n:"Test",e:"",r}))};bouge(f);D.l.push(f);D.cur=f.id;save();
+ toast("Formation test créée (5 participants fictifs). Choisissez le module, puis effacez-la après l’essai.")};
 $("fx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="Effacer cette formation"},3500);return}const f=F();D.l=D.l.filter(x=>x!==f);retire(f.id);D.cur="";F();D.cur=F().id;save()};
 const vide=()=>{if(F().p.length)return false;toast("Ajoutez d’abord des participants.");return true};
 $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(full({...f,p:f.p.map(({id,p,n,r})=>({id,p,n,r}))},true),600)}catch(e){toast("Liste trop longue pour un QR code : utilisez le rappel d’agenda.");return}$("qrov").hidden=false;$("qc").focus()};
