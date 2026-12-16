@@ -51,12 +51,20 @@
      RELAIS.envoie(sujet, objet[, cle])  ≈ fetch("https://ntfy.sh/"+sujet,{method:"POST",…}) : rend une promesse {ok:true}
      RELAIS.ecoute(sujet)                ≈ new EventSource("https://ntfy.sh/"+sujet+"/sse?since=all") : onopen, onmessage(e.data), onerror, close()
      RELAIS.historique(sujet)            ≈ fetch(".../json?poll=1&since=all") : promesse du tableau des messages {time, message}
-     L'historique de ntfy est remplacé par des messages retenus : chaque appareil garde, pour chaque sorte de message
-     (k + cas/question/équipe/jeu), son dernier message ; à l'abonnement on les reçoit tous, remis dans l'ordre du temps. */
-  var RAC = "atir-urgence-dialyse/n/", CO = null, FILE = [], ATT = [], ABO = {}, AUTO = null;
+     L'historique de ntfy est reconstitué SANS compter sur la mémoire du courtier (16/12 : le courtier public ne la garde pas toujours) :
+     chaque appareil garde, pour chaque sorte de message (k + cas/question/équipe/jeu), son dernier message envoyé ;
+     un appareil qui arrive envoie une demande (<sujet>/_q/<id>) et tous les appareils présents lui renvoient leurs messages.
+     Les messages sont aussi « retenus » : si le courtier les garde, c'est un bonus. */
+  var RAC = "atir-urgence-dialyse/n/", CO = null, FILE = [], ATT = [], ABO = {}, AUTO = null, MES = {}, QSUB = {}, RT = {};
   var moi = (function () { var k = "atir-relais-id", v = ""; try { v = localStorage.getItem(k) || ""; } catch (e) {} if (!v) { v = Math.random().toString(36).slice(2, 12); try { localStorage.setItem(k, v); } catch (e) {} } return v; })();
   var propre = function (s) { return String(s == null ? "" : s).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40); };
   function cleDe(o) { return propre(o && o.k) + "-" + ["c", "i", "e", "jeu"].map(function (f) { return o && o[f] != null ? propre(o[f]) : ""; }).join("-"); }
+  /* messages envoyés par cet appareil, gardés 12 h (renvoyés à qui les demande, même après un rechargement de la page) */
+  function mes(s) {
+    if (!MES[s]) { var o = {}; try { o = JSON.parse(localStorage.getItem("atir-relais-mes-" + s) || "{}") || {}; } catch (e) {} var lim = Date.now() / 1000 - 43200; for (var k in o) if (!o[k] || o[k].t < lim) delete o[k]; MES[s] = o; }
+    return MES[s];
+  }
+  function gardeMes(s) { try { localStorage.setItem("atir-relais-mes-" + s, JSON.stringify(MES[s] || {})); } catch (e) {} }
   function charge(cb) {
     if (window.mqtt) return cb();
     ATT.push(cb); if (AUTO) return;
@@ -65,16 +73,30 @@
     AUTO.onload = function () { var a = ATT; ATT = []; a.forEach(function (f) { f(); }); };
     document.head.appendChild(AUTO);
   }
+  function brut() { return CO && CO.r && CO.r.co ? CO.r._c() : null; }
+  /* répondre aux demandes sur un sujet où l'on a envoyé quelque chose */
+  function ecouteDemandes(s) { if (QSUB[s]) return; var c = brut(); if (!c) return; QSUB[s] = 1; c.subscribe(RAC + s + "/_q/+", { qos: 1 }); }
+  function repond(s) {
+    clearTimeout(RT[s]);
+    RT[s] = setTimeout(function () {
+      var c = brut(), o = mes(s); if (!c) return;
+      for (var k in o) c.publish(RAC + s + "/" + moi + "/" + k, JSON.stringify({ t: o[k].t, m: o[k].m, r: 1 }), { qos: 1, retain: true });
+    }, 150 + Math.random() * 450);
+  }
   function client() {
     if (CO) return CO;
     var o = { co: false, r: null };
     charge(function () {
       o.r = relie(function (c) {
-        o.co = true;
-        for (var s in ABO) ABO[s].forEach(function (x) { x._co(c); });
+        o.co = true; QSUB = {};
+        for (var s in MES) ecouteDemandes(s);
+        for (var s2 in ABO) ABO[s2].forEach(function (x) { x._co(c); });
         var f = FILE; FILE = []; f.forEach(function (x) { c.publish(x[0], x[1], { qos: 1, retain: true }, x[2]); });
       }, function (tp, m) {
-        for (var s in ABO) if (tp.indexOf(RAC + s + "/") === 0) ABO[s].forEach(function (x) { x._msg(m); });
+        if (tp.indexOf(RAC) !== 0) return;
+        var reste = tp.slice(RAC.length), i = reste.indexOf("/"), s = reste.slice(0, i), q = reste.slice(i + 1);
+        if (q.indexOf("_q/") === 0) { if (q.slice(3) !== moi) repond(s); return; }
+        (ABO[s] || []).forEach(function (x) { x._msg(tp, m); });
       }, function (t, cl) {
         if (cl !== "ok") { o.co = false; for (var s in ABO) ABO[s].forEach(function (x) { if (x.onerror) try { x.onerror({}); } catch (e) {} }); }
       });
@@ -82,47 +104,55 @@
     CO = o; return o;
   }
   function envoie(sujet, objet, cle) {
-    var o = client(), tp = RAC + propre(sujet) + "/" + moi + "/" + propre(cle || cleDe(objet)),
-        s = JSON.stringify({ t: Date.now() / 1000, m: objet });
+    var o = client(), s = propre(sujet), k = propre(cle || cleDe(objet)), tp = RAC + s + "/" + moi + "/" + k, t = Date.now() / 1000,
+        str = JSON.stringify({ t: t, m: objet });
+    mes(s)[k] = { t: t, m: objet }; gardeMes(s); ecouteDemandes(s);
     return new Promise(function (res, rej) {
       var fini = function (e) { if (e) rej(e); else res({ ok: true, status: 200 }); };
-      if (o.r && o.co && o.r.co) { try { o.r._c().publish(tp, s, { qos: 1, retain: true }, function (e) { fini(e); }); } catch (e) { rej(e); } return; }
+      var c = brut();
+      if (c) { try { c.publish(tp, str, { qos: 1, retain: true }, function (e) { fini(e); }); } catch (e) { rej(e); } return; }
       FILE = FILE.filter(function (x) { return x[0] !== tp; });
       var tm = setTimeout(function () { rej(new Error("hors ligne")); }, 8000);
-      FILE.push([tp, s, function (e) { clearTimeout(tm); fini(e); }]);
+      FILE.push([tp, str, function (e) { clearTimeout(tm); fini(e); }]);
     });
   }
   function ecoute(sujet) {
-    var s = propre(sujet), o = client(), ferme = false, tampon = null;
+    var s = propre(sujet), o = client(), ferme = false, tampon = null, vu = {};
+    mes(s);   /* nos anciens messages sur ce sujet : renvoyés à qui les demande */
     var es = { onopen: null, onmessage: null, onerror: null, readyState: 0,
-      close: function () { ferme = true; es.readyState = 2; ABO[s] = (ABO[s] || []).filter(function (x) { return x !== es; }); if (o.r && o.r.co && !ABO[s].length) o.r.unsub(RAC + s + "/#"); } };
+      close: function () { ferme = true; es.readyState = 2; ABO[s] = (ABO[s] || []).filter(function (x) { return x !== es; }); var c = brut(); if (c && !ABO[s].length) c.unsubscribe(RAC + s + "/+/+"); } };
     var donne = function (m, t) { if (ferme || !es.onmessage) return; try { es.onmessage({ data: JSON.stringify({ event: "message", time: t, message: JSON.stringify(m) }) }); } catch (e) { if (window.console) console.error(e); } };
-    es._msg = function (x) {
+    es._msg = function (tp, x) {
       if (ferme || !x || typeof x !== "object" || !("m" in x)) return;
-      if (tampon) tampon.push(x); else donne(x.m, Date.now() / 1000);
+      var id = tp + "|" + x.t; if (vu[id]) return; vu[id] = 1;   /* même message reçu deux fois (retenu + renvoyé) */
+      if (tampon) tampon.push(x);
+      else donne(x.m, x.r ? (x.t || Date.now() / 1000) : Date.now() / 1000);
     };
     es._co = function (c) {
       if (ferme) return;
-      /* les messages retenus arrivent d'un coup : on les remet dans l'ordre du temps, puis le direct */
+      /* ce qui existe déjà (messages retenus + réponses à notre demande) est remis dans l'ordre du temps, puis le direct */
       tampon = [];
-      c.subscribe(RAC + s + "/#", { qos: 1 }, function () {
+      c.subscribe(RAC + s + "/+/+", { qos: 1 }, function () {
+        c.publish(RAC + s + "/_q/" + moi, JSON.stringify({ q: 1 }), { qos: 1 });
         setTimeout(function () {
           var a = tampon || []; tampon = null; a.sort(function (x, y) { return (x.t || 0) - (y.t || 0); });
           es.readyState = 1; if (es.onopen) try { es.onopen({}); } catch (e) {}
           a.forEach(function (x) { donne(x.m, x.t || Date.now() / 1000); });
-        }, 700);
+        }, 1200);
       });
     };
     (ABO[s] = ABO[s] || []).push(es);
-    if (o.r && o.co && o.r.co) es._co(o.r._c());
+    var c0 = brut(); if (c0) es._co(c0);
     return es;
   }
+  /* répondre aux demandes sur ce sujet sans l'écouter (ex. scores de la journée) */
+  function repondre(sujet) { var s = propre(sujet); mes(s); client(); ecouteDemandes(s); }
   function historique(sujet) {
     return new Promise(function (res) {
       var l = [], es = ecoute(sujet), t = setTimeout(function () { es.close(); res(l); }, 9000);
       es.onmessage = function (e) { try { l.push(JSON.parse(e.data)); } catch (x) {} };
-      es.onopen = function () { setTimeout(function () { clearTimeout(t); es.close(); res(l); }, 300); };
+      es.onopen = function () { setTimeout(function () { clearTimeout(t); es.close(); res(l); }, 600); };
     });
   }
-  window.RELAIS = { relie: relie, brokers: brokers, envoie: envoie, ecoute: ecoute, historique: historique };
+  window.RELAIS = { relie: relie, brokers: brokers, envoie: envoie, ecoute: ecoute, historique: historique, repondre: repondre };
 })();

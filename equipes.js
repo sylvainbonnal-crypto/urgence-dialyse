@@ -34,7 +34,9 @@ var attente={};
 function sujet(d){return "atir-dialyse-recap-z8k3-"+String(d||jour()).replace(/[^0-9]/g,"")}
 /* relais MQTT (relais.js, chargé tout seul si la page ne l'a pas) ; ntfy.sh abandonné le 16/12 (quota quotidien) */
 var me=document.currentScript,RB=(me&&me.src?me.src:location.href).split("?")[0].replace(/[^\/]*$/,""),RP=null;
-function relais(){if(window.RELAIS)return Promise.resolve(window.RELAIS);if(!RP)RP=new Promise(function(ok){var x=document.createElement("script");x.src=RB+"relais.js?v=2";x.onload=function(){ok(window.RELAIS)};document.head.appendChild(x)});return RP}
+function relais(){if(window.RELAIS)return Promise.resolve(window.RELAIS);if(!RP)RP=new Promise(function(ok){var x=document.createElement("script");x.src=RB+"relais.js?v=3";x.onload=function(){ok(window.RELAIS)};document.head.appendChild(x)});return RP}
+/* cet appareil renvoie ses scores du jour à la page de fin de formation qui les demande (si la page du jeu est ouverte) */
+if(/jeu|rvs|istat|quiz/i.test(location.pathname))setTimeout(function(){relais().then(function(R){R.repondre(sujet())})},1500);
 function envoi(m){try{m.d=jour();var cle=m.k==="sc"?"sc-"+m.jeu:m.k==="eq"?"eq-"+m.e+"-"+(m.n||[]).join("_"):m.k;relais().then(function(R){return R.envoie(sujet(),m,cle)}).catch(function(){})}catch(e){}}
 /* bouton « Terminer » : envoie tout de suite les scores en attente (au lieu d'attendre 2,5 s) */
 var enAttente={};
