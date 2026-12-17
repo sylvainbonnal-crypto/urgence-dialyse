@@ -25,6 +25,7 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `data-equipe.js` | Les 7 phases du jeu d'équipe (actions, ordre, pièges, dialogues) : c'est ici qu'on modifie le jeu |
 | `salle.js` | La salle animée du quiz (lit, machine, scope, chariot, équipiers), réutilisée par le replay du jeu d'équipe |
 | `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
+| `appareils.js` | QR codes des appareils du simulateur (scope, télécommande, poste examens, téléphone d'appel, poste médecin) pour une session : sur les portails, la session du jour du module (matin / après-midi) ; sur l'accueil, au choix, plus une session test (PIN 0000). Chaque session a son PIN, calculé à partir de la session |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
 | `relais-im60.js` | Envoi vers la télécommande du simulateur (code de salon) : utilisé par les jeux pour le topo de la journée |
