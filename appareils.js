@@ -5,6 +5,8 @@
    - data-module="" (accueil) : choix libre parmi toutes les sessions, plus la session test.
    Chaque session a son propre code de salon (PIN), calculé à partir de la session : tous les appareils
    qui scannent ses QR codes se retrouvent ensemble, et deux sessions le même jour ne se mélangent pas.
+   Le QR code du Wi-Fi est en tête : nom du réseau et mot de passe sont saisis par le formateur et gardés
+   sur cet appareil seulement (atir-wifi). Ne JAMAIS les écrire dans ce fichier : le dépôt est public.
    La liste des sessions est celle de l'espace formateur (atir-equipe sur cet appareil). */
 (() => {
   const R = document.getElementById("appareils"); if (!R || typeof makeQR !== "function") return;
@@ -30,11 +32,62 @@
   .apx-d{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2px solid #e1e8ee;border-radius:14px;padding:10px}
   .apx-d button{border:0;background:none;padding:0;cursor:zoom-in;line-height:0}.apx-d svg{width:150px;height:150px}
   .apx-d b{font:800 17px Archivo,sans-serif}.apx-d small{color:#4f6070;font-size:13px;line-height:1.3}.apx-d a{font-size:14px;font-weight:700;color:#0e3d61}
+  .apx-d.wf{border-color:#1f7a4d;background:#f1faf5}.apx-d.wf .vide{width:150px;height:150px;border:2px dashed #1f7a4d;border-radius:12px;font:700 16px/1.3 inherit;color:#1f7a4d;cursor:pointer;padding:10px}
+  .apx-d .lien{font:inherit;font-size:14px;font-weight:700;color:#0e3d61;text-decoration:underline;cursor:pointer;line-height:1.3;min-height:32px;padding:4px 8px}
+  .apx-d small,.apx-ov span{overflow-wrap:anywhere;max-width:100%}
+  .apx-ov form{background:#fff;color:#11202d;border-radius:16px;padding:20px;width:min(94vw,440px);max-height:94vh;overflow:auto;text-align:left;display:grid;gap:12px}
+  .apx-ov form b{font-size:22px}.apx-ov form p{margin:0;font-size:14px;line-height:1.4;color:#4f6070}.apx-ov form p.apx-w{color:#9b1c14}.apx-ov form p:empty{display:none}
+  .apx-ov label{font-weight:700;font-size:15px}.apx-ov input[type=text]{display:block;box-sizing:border-box;width:100%;font:inherit;font-weight:400;font-size:17px;min-height:48px;border:2px solid #cfdae3;border-radius:10px;padding:6px 12px;margin-top:4px;background:#fff;color:#11202d}
+  .apx-ov .ck{display:flex;gap:10px;align-items:center;font-weight:400;min-height:32px}.apx-ov .ck input{width:22px;height:22px}
+  .apx-ov .bt{display:flex;flex-wrap:wrap;gap:8px;background:none;padding:0;border-radius:0;line-height:1.3}.apx-ov form button{border:2px solid #cfdae3;padding:8px 16px}.apx-ov form button.ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
   .apx-ov{position:fixed;inset:0;z-index:99;background:rgba(5,15,25,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
   .apx-ov div{background:#fff;border-radius:16px;padding:14px;line-height:0}.apx-ov svg{width:min(78vmin,620px);height:min(78vmin,620px)}
   .apx-ov b{font:800 28px Archivo,sans-serif}.apx-ov button{font:inherit;font-weight:700;min-height:48px;border-radius:11px;border:0;background:#fff;color:#0e3d61;padding:8px 22px;cursor:pointer}
   </style>`);
   const lire = () => { try { const o = JSON.parse(localStorage.getItem("atir-equipe")); if (o && Array.isArray(o.l)) return o; } catch (e) {} return { cur: "", l: [] }; };
+  /* ---------- Wi-Fi ---------- */
+  const WK = "atir-wifi";
+  const wifi = () => { try { const w = JSON.parse(localStorage.getItem(WK)); if (w && typeof w.s === "string" && w.s) return { s: w.s, p: String(w.p || ""), h: !!w.h }; } catch (e) {} return null; };
+  const wEsc = (t) => t.replace(/([\\;,:"])/g, "\\$1");
+  /* format reconnu par l'appareil photo des iPhone et des Android ; accents en UTF-8 */
+  const wQR = (w, px) => makeQR(unescape(encodeURIComponent("WIFI:T:" + (w.p ? "WPA" : "nopass") + ";S:" + wEsc(w.s) + ";" + (w.p ? "P:" + wEsc(w.p) + ";" : "") + (w.h ? "H:true;" : "") + ";")), px);
+  const wTuile = (w) => `<div class="apx-d wf">` + (w
+    ? `<button type="button" data-w="voir" aria-label="Agrandir le QR code du Wi-Fi">${wQR(w, 150)}</button><b>📶 1. Wi-Fi</b><small>À scanner en premier : réseau « ${esc(w.s)} »</small><button type="button" class="lien" data-w="regler">Modifier</button>`
+    : `<button type="button" class="vide" data-w="regler">＋ Entrer le Wi-Fi de la salle</button><b>📶 1. Wi-Fi</b><small>Nom du réseau et mot de passe, à entrer une fois sur cet appareil</small>`) + `</div>`;
+  function voile(html) {
+    const ov = document.createElement("div"); ov.className = "apx-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.innerHTML = html;
+    ov.addEventListener("keydown", (e) => { if (e.key === "Escape") ov.remove(); });
+    document.body.appendChild(ov); return ov;
+  }
+  function wVoir() {
+    const w = wifi(); if (!w) return wRegler();
+    const ov = voile(`<b>📶 Wi-Fi · ${esc(w.s)}</b><div>${wQR(w, 620)}</div><span>Scannez avec l'appareil photo, puis touchez « Rejoindre » ou « Se connecter ».</span>${w.p ? `<button type="button" data-p>Afficher le mot de passe</button>` : ``}<button type="button" data-f>Fermer</button>`);
+    ov.onclick = (e) => {
+      if (e.target === ov || e.target.closest("[data-f]")) return ov.remove();
+      const b = e.target.closest("[data-p]"); if (b) b.textContent = b.textContent.startsWith("Afficher") ? "Mot de passe : " + w.p : "Afficher le mot de passe";
+    };
+    ov.querySelector("[data-f]").focus();
+  }
+  function wRegler() {
+    const w = wifi() || { s: "", p: "", h: false };
+    const ov = voile(`<form autocomplete="off"><b>📶 Wi-Fi de la salle</b>
+      <label>Nom du réseau<input type="text" name="reseau" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(w.s)}"></label>
+      <label>Mot de passe<input type="text" name="cle-wifi" maxlength="63" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(w.p)}" placeholder="vide si réseau ouvert"></label>
+      <label class="ck"><input type="checkbox" name="cache"${w.h ? " checked" : ""}>Réseau masqué (son nom n'apparaît pas dans la liste)</label>
+      <p>Respectez les majuscules et les espaces. Ces informations restent sur cet appareil, elles ne sont pas mises en ligne. Toute personne qui scanne le QR code obtient le mot de passe.</p><p class="apx-w" role="alert"></p>
+      <div class="bt"><button class="ok">Enregistrer</button><button type="button" data-f>Annuler</button>${w.s ? `<button type="button" data-x>Effacer</button>` : ``}</div></form>`);
+    const F = ov.querySelector("form"), er = (t) => { F.querySelector(".apx-w").textContent = t; };
+    F.onsubmit = (e) => {
+      e.preventDefault(); const s = F.elements.reseau.value.trim(), p = F.elements["cle-wifi"].value.trim();
+      if (!s) return er("Entrez le nom du réseau.");
+      if (p && p.length < 8) return er("Un mot de passe Wi-Fi a au moins 8 caractères.");
+      try { localStorage.setItem(WK, JSON.stringify({ s, p, h: F.elements.cache.checked })); } catch (x) { return er("Cet appareil n'enregistre pas (navigation privée ?)."); }
+      ov.remove(); rendu(true);
+    };
+    F.querySelector("[data-f]").onclick = () => ov.remove();
+    const x = F.querySelector("[data-x]"); if (x) x.onclick = () => { try { localStorage.removeItem(WK); } catch (e) {} ov.remove(); rendu(true); };
+    F.elements.reseau.focus();
+  }
   let choix = "", cle = "", curVu = null;
   const nom = (f) => (f.id === TEST ? "Session test" : (f.t || (f.m ? "Module " + f.m : "Session")) + " · " + fr(f.d));
   function sessions(D) {
@@ -63,9 +116,10 @@
       <select aria-label="Session">${L.map((x) => `<option value="${esc(x.id)}"${x.id === id ? " selected" : ""}>${esc(nom(x))}</option>`).join("")}</select>
       <span class="apx-pin" title="Code de salon">PIN ${P}</span></div>
       <p class="apx-m">Scannez avec l'appareil photo de chaque appareil : il s'ouvre déjà connecté à la session « <b>${esc(nom(f))}</b> ». Chaque session a son propre code : le matin et l'après-midi ne se mélangent pas.${id === TEST ? " La session test sert aux essais (même code pour tous)." : ""}</p>${vide}
-      <div class="apx-g">${DEV.map(([r, t, s, ic]) => `<div class="apx-d"><button type="button" data-r="${r}" aria-label="Agrandir le QR code ${esc(t)}">${makeQR(url(r), 150)}</button><b>${ic} ${esc(t)}</b><small>${esc(s)}</small><a href="${esc(url(r))}" target="_blank" rel="noopener">Ouvrir sur cet appareil</a></div>`).join("")}</div></div>`;
+      <div class="apx-g">${wTuile(wifi())}${DEV.map(([r, t, s, ic]) => `<div class="apx-d"><button type="button" data-r="${r}" aria-label="Agrandir le QR code ${esc(t)}">${makeQR(url(r), 150)}</button><b>${ic} ${esc(t)}</b><small>${esc(s)}</small><a href="${esc(url(r))}" target="_blank" rel="noopener">Ouvrir sur cet appareil</a></div>`).join("")}</div></div>`;
     R.querySelector("select").onchange = (e) => { choix = e.target.value; rendu(true); };
-    R.querySelectorAll(".apx-d button").forEach((b) => b.onclick = () => {
+    R.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => (b.dataset.w === "voir" ? wVoir() : wRegler()));
+    R.querySelectorAll(".apx-d button[data-r]").forEach((b) => b.onclick = () => {
       const r = b.dataset.r, d = DEV.find((x) => x[0] === r);
       const ov = document.createElement("div"); ov.className = "apx-ov";
       ov.innerHTML = `<b>${d[3]} ${esc(d[1])} · PIN ${P}</b><div>${makeQR(url(r), 620)}</div><span>${esc(nom(f))}</span><button type="button">Fermer</button>`;
@@ -75,5 +129,5 @@
   }
   rendu(true);
   setInterval(() => rendu(false), 2000);
-  addEventListener("storage", (e) => { if (e.key === "atir-equipe") rendu(false); });
+  addEventListener("storage", (e) => { if (e.key === "atir-equipe") rendu(false); if (e.key === WK) rendu(true); });
 })();
