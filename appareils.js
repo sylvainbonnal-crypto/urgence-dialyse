@@ -54,6 +54,33 @@
   const wTuile = (w) => `<div class="apx-d wf">` + (w
     ? `<button type="button" data-w="voir" aria-label="Agrandir le QR code du Wi-Fi">${wQR(w, 150)}</button><b>📶 1. Wi-Fi</b><small>À scanner en premier : réseau « ${esc(w.s)} »</small><button type="button" class="lien" data-w="regler">Modifier</button>`
     : `<button type="button" class="vide" data-w="regler">＋ Entrer le Wi-Fi de la salle</button><b>📶 1. Wi-Fi</b><small>Nom du réseau et mot de passe, à entrer une fois sur cet appareil</small>`) + `</div>`;
+  /* lecture d'une image de QR code Wi-Fi (celle du partage Wi-Fi d'un téléphone) : tout se fait sur l'appareil, rien n'est envoyé */
+  const wLire = (t) => {
+    if (!/^WIFI:/i.test(t)) return null; const o = {}; let k = "", v = "", enK = true;
+    for (let i = 5; i < t.length; i++) { const c = t[i];
+      if (enK) { if (c === ":") enK = false; else if (c !== ";") k += c; }
+      else if (c === "\\" && i + 1 < t.length) v += t[++i];
+      else if (c === ";") { o[k.toUpperCase()] = v; k = v = ""; enK = true; } else v += c; }
+    return o.S ? { s: o.S, p: o.P || "", h: /^true$/i.test(o.H || ""), t: (o.T || "").toUpperCase(), eap: !!(o.E || o.I) } : null;
+  };
+  const jsqr = () => window.jsQR ? Promise.resolve() : new Promise((ok, ko) => { const x = document.createElement("script"); x.src = "jsqr.js"; x.onload = ok; x.onerror = ko; document.head.appendChild(x); });
+  async function wImage(fichier) {
+    const u = URL.createObjectURL(fichier);
+    try {
+      const im = new Image(); im.src = u; await im.decode(); await jsqr();
+      /* les QR codes à points ronds ne sont lus qu'un peu floutés : on essaie plusieurs tailles et flous */
+      for (const l of [500, 400, 700, 300, 1000]) for (const flou of [0, 1, 2, 3]) {
+        const e = l / Math.max(im.naturalWidth, im.naturalHeight), W = Math.max(1, Math.round(im.naturalWidth * e)), H = Math.max(1, Math.round(im.naturalHeight * e));
+        const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, W, H);
+        const d = x.getImageData(0, 0, W, H); let g = new Float32Array(W * H);
+        for (let i = 0; i < g.length; i++) g[i] = .3 * d.data[4 * i] + .59 * d.data[4 * i + 1] + .11 * d.data[4 * i + 2];
+        for (let n = 0; n < flou * 2; n++) for (const pas of [1, W]) { const b = g.slice(); for (let i = pas; i < g.length - pas; i++) b[i] = (g[i - pas] + g[i] + g[i + pas]) / 3; g = b; }
+        for (let i = 0; i < g.length; i++) d.data[4 * i] = d.data[4 * i + 1] = d.data[4 * i + 2] = g[i];
+        const q = window.jsQR(d.data, W, H); if (q && q.data) return q.data;
+      }
+      return "";
+    } finally { URL.revokeObjectURL(u); }
+  }
   function voile(html) {
     const ov = document.createElement("div"); ov.className = "apx-ov"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.innerHTML = html;
     ov.addEventListener("keydown", (e) => { if (e.key === "Escape") ov.remove(); });
@@ -71,12 +98,24 @@
   function wRegler() {
     const w = wifi() || { s: "", p: "", h: false };
     const ov = voile(`<form autocomplete="off"><b>📶 Wi-Fi de la salle</b>
+      <input type="file" accept="image/*" hidden><button type="button" data-i>🖼️ Choisir l'image du QR code Wi-Fi</button><p data-m>Ou tapez les informations :</p>
       <label>Nom du réseau<input type="text" name="reseau" maxlength="32" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(w.s)}"></label>
       <label>Mot de passe<input type="text" name="cle-wifi" maxlength="63" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(w.p)}" placeholder="vide si réseau ouvert"></label>
       <label class="ck"><input type="checkbox" name="cache"${w.h ? " checked" : ""}>Réseau masqué (son nom n'apparaît pas dans la liste)</label>
       <p>Respectez les majuscules et les espaces. Ces informations restent sur cet appareil, elles ne sont pas mises en ligne. Toute personne qui scanne le QR code obtient le mot de passe.</p><p class="apx-w" role="alert"></p>
       <div class="bt"><button class="ok">Enregistrer</button><button type="button" data-f>Annuler</button>${w.s ? `<button type="button" data-x>Effacer</button>` : ``}</div></form>`);
     const F = ov.querySelector("form"), er = (t) => { F.querySelector(".apx-w").textContent = t; };
+    const fi = F.querySelector("[type=file]"), me = F.querySelector("[data-m]");
+    F.querySelector("[data-i]").onclick = () => fi.click();
+    fi.onchange = async () => {
+      const f = fi.files[0]; fi.value = ""; if (!f) return; er(""); me.textContent = "Lecture de l'image…";
+      let t = "", w2 = null; try { t = await wImage(f); w2 = wLire(t); } catch (e) {}
+      me.textContent = "Ou tapez les informations :";
+      if (!w2) return er(t ? "Ce QR code n'est pas celui d'un réseau Wi-Fi." : "QR code illisible : essayez une capture d'écran nette, ou tapez les informations.");
+      if (w2.eap || w2.t === "WEP") return er("Ce type de réseau n'est pas pris en charge.");
+      F.elements.reseau.value = w2.s; F.elements["cle-wifi"].value = w2.p; F.elements.cache.checked = w2.h;
+      me.textContent = "✓ QR code lu : vérifiez, puis touchez « Enregistrer ».";
+    };
     F.onsubmit = (e) => {
       e.preventDefault(); const s = F.elements.reseau.value.trim(), p = F.elements["cle-wifi"].value.trim();
       if (!s) return er("Entrez le nom du réseau.");
