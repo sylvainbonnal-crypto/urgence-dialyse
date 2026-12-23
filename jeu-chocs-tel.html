@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("tablette.html")</script>
 <title>Quel traitement pour quel choc ? — équipe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -222,7 +223,7 @@ let eT=0;function envoi(now){if(!TOPIC||!S.ok)return;clearTimeout(eT);eT=setTime
 window.TERMINER_AVANT=()=>envoi(true);
 function msg(m,ts){
  if(m.k==="fin"){if(window.TERMINER)TERMINER.merci();return true}
- if(m.k==="reset"){try{localStorage.removeItem(KEY)}catch(x){}document.querySelector("main").innerHTML=`<div class="wait"><h2>Nouvelle partie</h2><p>Scannez le <b>nouveau QR code</b> de votre équipe à l’écran.</p></div>`;return true}
+ if(m.k==="reset"){try{localStorage.removeItem(KEY)}catch(x){}document.querySelector("main").innerHTML=`<div class="wait"><h2>Nouvelle partie</h2><p>La nouvelle partie s’ouvre toute seule.</p></div>`;return true}
  if((m.k==="st"||m.k==="hi")&&(m.e==="R"||m.e==="B")&&typeof m.id==="string"&&m.id!==S.id){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.e]=m.id;if(!S.ok)rejoindre()}
  if(m.k==="go"){GO=ts;render();if(Date.now()/1000-ts<30){buzz([60,60,60]);toast("C’est parti !")}}
  else if(m.k==="rev"){const n=Math.max(0,Math.min(4,+m.n||0));if(n!==REV){REV=n;openWhy=null;render();if(n)buzz(30)}}

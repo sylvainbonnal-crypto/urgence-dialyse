@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("tablette.html")</script>
 <title>Quiz PA = débit × RVS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -258,7 +259,7 @@ if(TOPIC){if(S.n&&S.e&&(!TAB||S.e===E0))whoView();else{S.n="";rejoint()}let open
  setTimeout(()=>{if(!opened&&!fini){$("chips").hidden=false;st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")}},9000);
  const recoit=(tp,m)=>{if(fini||tp!==BASE+"/etat"||!m)return;
   if(m.k==="fin"){fini=true;R.fin();if(window.TERMINER)TERMINER.merci();return}
-  if(m.k==="reset"){fini=true;R.fin();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Sur une tablette d’équipe, la nouvelle partie s’ouvre toute seule. Sinon, scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
+  if(m.k==="reset"){fini=true;R.fin();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>La nouvelle partie s’ouvre toute seule.</p></div>`;return}
   /* état de l'écran : cas projeté + cas dont la solution a été montrée */
   if(Array.isArray(m.rev)){let ch=false;m.rev.forEach(id=>{if(CASES.some(x=>x.id===id)&&!S.given[id]){S.given[id]=1;ch=true}});if(ch){save();chips();if(cur&&S.given[cur])render()}}
   if(m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}};

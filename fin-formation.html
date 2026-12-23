@@ -179,11 +179,12 @@ function parts(){const p=F?F.p:[];$("pn").textContent=p.length?"("+p.length+")":
  $("pl").innerHTML=p.length?p.map(x=>`<span class="${okMail(x.e||"")?"":"x"}" title="${esc(x.e||"pas d’e-mail")}">${esc(x.p)} ${esc((x.n||"")[0]||"")}</span>`).join(""):`<span>Personne</span>`}
 
 /* ---------- scores ---------- */
+const vir=n=>String(n).replace(".",",");/* 3,5 et non 3.5 */
 const num=v=>{const n=parseFloat(String(v).replace(",","."));return Number.isFinite(n)?n:0};
 function tableau(){$("sb").innerHTML=JEUX.map(([k,l])=>{const x=S.sc[k];return `<tr data-k="${k}"><td>${esc(l)}${x.d?`<small>${esc(x.d)}${x.max?" · max "+x.max:""}</small>`:x.max?`<small>max ${x.max}</small>`:""}</td><td><input type="checkbox" data-f="on" ${x.on?"checked":""} aria-label="Inclure ${esc(l)}" style="width:22px;height:22px"></td><td><input data-f="R" inputmode="decimal" value="${esc(x.R)}" aria-label="${esc(l)} : équipe rouge"></td><td><input data-f="B" inputmode="decimal" value="${esc(x.B)}" aria-label="${esc(l)} : équipe bleue"></td></tr>`}).join("");totaux()}
 function tot(){let R=0,B=0;JEUX.forEach(([k])=>{const x=S.sc[k];if(x.on){R+=num(x.R);B+=num(x.B)}});return {R,B}}
 function gagnant(){const t=tot();return t.R===t.B?(t.R?"Égalité parfaite entre les deux équipes !":""):`🏆 L’équipe ${t.R>t.B?"rouge":"bleue"} gagne !`}
-function totaux(){const t=tot();$("tR").textContent=t.R;$("tB").textContent=t.B;$("wn").textContent=gagnant()}
+function totaux(){const t=tot();$("tR").textContent=vir(t.R);$("tB").textContent=vir(t.B);$("wn").textContent=gagnant()}
 $("sb").addEventListener("input",e=>{const r=e.target.closest("tr"),f=e.target.dataset.f;if(!r||!f)return;const x=S.sc[r.dataset.k];if(f==="on")x.on=e.target.checked;else{x[f]=e.target.value;if(e.target.value!=="")x.on=true;r.querySelector('[data-f="on"]').checked=x.on}totaux();garde();apercu()});
 $("rs").onclick=()=>{const sc=EQ.scores(fid());let n=0;JEUX.forEach(([k])=>{const x=sc[k];if(x&&(x.R!=null||x.B!=null)){S.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""};n++}});
  const q=EQ.equipes(fid());if(q.R.length&&!$("eR").value.trim())$("eR").value=S.eR=q.R.join(", ");if(q.B.length&&!$("eB").value.trim())$("eB").value=S.eB=q.B.join(", ");
@@ -235,7 +236,7 @@ const supOn=u=>!(S.supX&&S.supX[u]),sup=()=>supTous().filter(x=>supOn(x[1]));
 const noms=e=>$(e).value.split(",").map(s=>s.trim()).filter(Boolean);
 const lignesScores=()=>on("sc")?JEUX.filter(([k])=>S.sc[k].on&&!(String(S.sc[k].R)===""&&String(S.sc[k].B)==="")).map(([k,l])=>{const x=S.sc[k];return {l:k==="autre"&&x.d?x.d:l,R:num(x.R),B:num(x.B)}}):[];
 /* ce qui part dans le mail, le PDF et la page, selon les cases cochées */
-function C(){const c={t:tot(),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores(),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
+function C(){const c={t:(t=>({R:vir(t.R),B:vir(t.B)}))(tot()),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores().map(x=>Object.assign({},x,{R:vir(x.R),B:vir(x.B)})),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
 function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?c.merci+"\n\n":"");
  if(c.pers)s+=`Formation du ${fr(F.d)}${F.m?" (module "+F.m+")":""}${$("li").value.trim()?" · "+$("li").value.trim():""}${c.fo?"\nFormateurs : "+c.fo:""}\nParticipants : ${F.p.map(p=>p.p).join(", ")}\n\n`;
  if(c.bloc){s+=c.titreBloc.toUpperCase()+"\n";if(c.eq)s+=`Équipe rouge : ${noms("eR").join(", ")||"-"}\nÉquipe bleue : ${noms("eB").join(", ")||"-"}\n`;

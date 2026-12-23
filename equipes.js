@@ -21,6 +21,8 @@ function propres(l){var v=[];(l||[]).forEach(function(s){s=String(s||"").trim().
 /* toute l'équipe d'un coup (jeux à un téléphone par équipe) */
 function setEquipe(e,noms,f){if(e!=="R"&&e!=="B")return;var n=propres(noms);if(!n.length)return;var A=rd(KE),id=f||fid(),x=A[id]||{R:[],B:[]},o=e==="R"?"B":"R";var av=JSON.stringify([x.R,x.B]);
  x[e]=propres((x[e]||[]).concat(n));x[o]=(x[o]||[]).filter(function(p){return !n.some(function(q){return bas(q)===bas(p)})});x.u=Date.now();A[id]=x;wr(KE,A);if(av!==JSON.stringify([x.R,x.B]))envoi({k:"eq",e:e,n:n})}
+/* l'équipe telle qu'elle est sur sa tablette : remplace l'ancienne liste (un prénom retiré ne revient pas au jeu suivant) */
+function remplaceEquipe(e,noms,f){var n=propres(noms);if((e!=="R"&&e!=="B")||!n.length)return;var A=rd(KE),id=f||fid(),x=A[id];if(x&&x[e]){x[e]=x[e].filter(function(p){return n.some(function(q){return bas(q)===bas(p)})});wr(KE,A)}setEquipe(e,n,f)}
 /* une personne (jeux où chacun joue sur son téléphone) */
 function ajoute(e,nom,f){setEquipe(e,[nom],f)}
 function equipeDe(nom,f){var q=equipes(f);return q.R.some(function(x){return bas(x)===bas(nom)})?"R":q.B.some(function(x){return bas(x)===bas(nom)})?"B":""}
@@ -83,7 +85,7 @@ function rejoindre(o){var E=COUL[o.e]?o.e:"",N=(o.noms||[]).slice(),P=listeHash(
  if(!N.length&&E)N=listeHash(E.toLowerCase());
  if(o.tab&&E&&N.length&&!o.changer){o.fin(E,propres(N).slice(0,10));return}
  css();var ov=document.createElement("div");ov.className="eqf-ov eqf-rj";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
- ov.innerHTML="<div class='eqf-w'><h2>1 · Votre couleur</h2><div class='eqf-b'><button type='button' data-e='R'>Équipe rouge</button><button type='button' data-e='B'>Équipe bleue</button></div><h2>2 · Vos prénoms</h2><p>Touchez les prénoms de votre équipe. Un seul appareil par équipe.</p><div class='eqf-n'></div><form><input maxlength='20' autocomplete='off' autocapitalize='words' placeholder='Ajouter un prénom' aria-label='Ajouter un prénom'><button>Ajouter</button></form><button type='button' class='eqf-ok'>Rejoindre</button></div>";
+ ov.innerHTML="<div class='eqf-w'><h2>1 · Votre couleur</h2><div class='eqf-b'><button type='button' data-e='R'>Équipe rouge</button><button type='button' data-e='B'>Équipe bleue</button></div><h2>2 · Vos prénoms</h2><p>Touchez les prénoms de votre équipe. Une seule fois : elle est gardée pour les jeux suivants.</p><div class='eqf-n'></div><form><input maxlength='20' autocomplete='off' autocapitalize='words' placeholder='Ajouter un prénom' aria-label='Ajouter un prénom'><button>Ajouter</button></form><button type='button' class='eqf-ok'>Rejoindre</button></div>";
  var q=function(s){return ov.querySelector(s)};
  function dessine(){ov.querySelectorAll("[data-e]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.e===E)});var L=q(".eqf-n");L.textContent="";
   propres(P.concat(N)).forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.setAttribute("aria-pressed",N.indexOf(n)>=0);b.onclick=function(){N=N.indexOf(n)>=0?N.filter(function(x){return x!==n}):N.concat([n]).slice(0,10);dessine()};L.appendChild(b)});
@@ -102,6 +104,6 @@ function boutonQR(clic){if(document.getElementById("bQr"))return document.getEle
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm-3 3h3v2h-3zm5-6h3v3h-3zm0 5h3v3h-3z"/></svg>';
  b.onclick=clic;document.body.appendChild(b);return b}
 function etatBoutonQR(vis){var b=document.getElementById("bQr");if(!b)return;b.setAttribute("aria-pressed",vis?"true":"false");b.title=vis?"Cacher le QR code":"Afficher le QR code";b.setAttribute("aria-label",b.title)}
-window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
+window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,remplaceEquipe:remplaceEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
  score:score,scores:scores,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,rejoindre:rejoindre,pastille:pastille};
 })();

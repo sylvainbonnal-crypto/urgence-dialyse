@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("tablette.html")</script>
 <title>Jeu d’équipe — du fauteuil au choc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -83,7 +84,7 @@ details.tout summary{cursor:pointer;font-size:14px;color:#0e3d61;font-weight:700
 <div class="r2"><label>Agent 1<input id="jA1" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Moana"></label><label>Agent 2<input id="jA2" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Tino"></label></div>
 <p class="m" id="jnh" hidden style="margin:0">Touchez un prénom : il remplit la case suivante.</p><div class="noms" id="jn"></div>
 <button class="pri" type="submit">Rejoindre la partie</button>
-<p class="m" style="margin-top:8px">Un seul téléphone par équipe. Discutez ensemble avant de toucher une action : chaque erreur compte.</p></form>
+<p class="m" style="margin-top:8px">Discutez ensemble avant de toucher une action : chaque erreur compte.</p></form>
 </div>
 <div id="vA" hidden><div class="card"><p style="margin:0 0 4px;color:#1d7a4c;font-weight:700">✓ Équipe inscrite</p><h2 id="aT"></h2><p id="aM">Votre équipe apparaît sur l’écran du formateur. <b>Le jeu démarre quand le formateur touche « ▶ Lancer la partie »</b> sur l’écran projeté.</p><p class="m">Pendant ce temps : qui lit les actions à voix haute ? qui touche l’écran ? Le livret TAZAR est-il à portée de main ?</p><button id="aGo" hidden class="go">Commencer sans l’écran du formateur</button><button id="aCh" style="margin-top:8px">Changer de couleur ou de prénoms</button></div></div>
 <div id="vP" hidden>
@@ -199,10 +200,12 @@ else{try{const es=RELAIS.ecoute(TOPIC);let op=false;
   if((m.k==="hi"||m.k==="st")&&(m.c==="R"||m.c==="B")&&typeof m.id==="string"){for(const k in PRIS)if(PRIS[k]===m.id)delete PRIS[k];PRIS[m.c]=m.id;coul()}
   if(m.k==="go"){goSeen=true;if(S.eq&&!S.t0&&!$("vA").hidden)demarre()}
   if(m.k==="fin"){es.close();if(window.TERMINER)TERMINER.merci();return}
-  if(m.k==="reset"){es.close();try{localStorage.removeItem(K)}catch(x){}document.querySelector("main").innerHTML='<div class="card"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>';$("tz").hidden=true}}}
+  if(m.k==="reset"){es.close();try{localStorage.removeItem(K)}catch(x){}document.querySelector("main").innerHTML='<div class="card"><h2>Le formateur a relancé le jeu</h2><p>La nouvelle partie s’ouvre toute seule.</p></div>';$("tz").hidden=true}}}
  catch(e){$("aGo").hidden=false}}
 /* bouton « Terminer et fermer » (terminer.js) : dernier envoi de l'état de l'équipe */
 window.TERMINER_AVANT=()=>{if(S.eq&&S.t0)envoie("")};
+/* équipe déjà faite à un jeu précédent : rien à redemander ; le premier prénom est leader, « Changer » reste possible avant le départ */
+if(E0&&!S.eq&&/[#&][rb]=/.test(location.hash)){const q=(location.hash.match(new RegExp("[#&]"+E0.toLowerCase()+"=[^&]+"))?NOMS:[]);if(q.length){S.c=E0;S.eq=COUL[E0][0];S.l=q[0];S.n={};["I2","I3","A1","A2"].forEach((k,i)=>{if(q[i+1])S.n[k]=q[i+1]});save();coul();teinte()}}
 if(J().fin)fin();else if(S.t0&&S.eq)demarre();else if(S.eq)attente();
 }
 </script><script src="terminer.js?v=1" data-role="tel"></script><script src="commun.js?v=3"></script>

@@ -268,7 +268,6 @@ body.qrH .qrc{display:none!important}
   <label class="sr" for="sel" style="position:absolute;left:-9999px">Aller au cas</label>
   <select id="sel"></select>
   <span class="sp"></span>
-  <button class="qb" id="qg2">QR code</button>
   <button class="qb rs" id="qn">↺ Réinitialiser le jeu</button>
   <button class="sol" id="rev">Donner la solution</button>
  </nav>
@@ -339,7 +338,7 @@ function makeQR(text,px){if(typeof qrcode!=="function")return "<p style=\"color:
 <script src="relais-im60.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="relais.js?v=3"></script>
-<script src="equipes.js?v=5"></script>
+<script src="equipes.js?v=6"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -465,7 +464,7 @@ let rbT=0;function rebroadcast(){clearTimeout(rbT);rbT=setTimeout(()=>{if(view&&
 function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;if(m.k==="q"){rebroadcast();return}const eq=m.eq==="R"||m.eq==="B"?m.eq:"";if(!eq)return;
  /* jeu d’équipe (23/12) : une ligne par couleur, même si l’équipe change d’appareil */
  const id="eq-"+eq,n=eq==="R"?"Équipe rouge":"Équipe bleue",ns=(Array.isArray(m.ns)?m.ns:[]).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
- if(m.k==="hi"){rebroadcast();const p=people.get(id)||{n,c:new Map()};p.n=n;p.e=eq;if(ns.length){p.ns=ns;if(EQ)EQ.setEquipe(eq,ns)}people.set(id,p);garde();status();renderPeople();return}
+ if(m.k==="hi"){rebroadcast();const p=people.get(id)||{n,c:new Map()};p.n=n;p.e=eq;if(ns.length){p.ns=ns;if(EQ)EQ.remplaceEquipe(eq,ns)}people.set(id,p);garde();status();renderPeople();return}
  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
  const p=people.get(id)||{n,c:new Map()};p.n=n;p.e=eq;if(ns.length)p.ns=ns;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);p.x=p.x||new Map();p.x.set(c.id,Math.max(p.x.get(c.id)||0,Math.min(99,Math.max(0,+m.e||0))));if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
  garde();status();renderPeople();checkAll()}
@@ -484,15 +483,15 @@ const okDe=p=>{let n=0;for(const v of p.c.values())if(v===true)n++;return n},err
 function parEquipe(){const o={R:{n:0,s:0,ok:0,err:0},B:{n:0,s:0,ok:0,err:0}};for(const p of people.values())if(o[p.e]){const q=o[p.e];q.n++;q.ok+=okDe(p);q.err+=errDe(p);q.s=q.ok-q.err}return o}
 let QRF="",qrK="";
 let QRV=null;
-/* QR caché une fois le jeu lancé (cas 2 ou première réponse) ; bouton QR à côté du plein écran */
-function qrVisible(){if(QRV!==null)return QRV;const lance=(view&&CASES.indexOf(view)>0)||[...people.values()].some(p=>p.c.size);return !lance}
+/* 23/12 : jeu sur les tablettes d’équipe seulement (tablettes.js), plus de QR code pour les téléphones */
+function qrVisible(){return false}
 function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qrH");return}document.body.classList.remove("qrH");const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);
  const auto=nT===0?"G":nT===1?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
  $("#qag").textContent=k==="P"?"toucher pour agrandir":"toucher pour réduire";const sz=k==="P"?190:500,u=gameUrl();if(qrK!==sz+u){qrK=sz+u;$("#qr").innerHTML=makeQR(u,sz)}}
 function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
  if(EQ&&(PE.R.n||PE.B.n))EQ.score("rvs",{lib:"PA = débit × RVS",R:PE.R.s,B:PE.B.s,max:CASES.length*Math.max(PE.R.n,PE.B.n),det:"+1 par équation résolue, −1 par mauvaise réponse"});
  const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}"><em>${e==="R"?"Rouge":"Bleue"} · ${PE[e].n?esc(((people.get("eq-"+e)||{}).ns||[]).join(", "))||"prête":"en attente"}<small>${PE[e].ok} trouvée${PE[e].ok>1?"s":""} · ${PE[e].err} erreur${PE[e].err>1?"s":""}</small></em><b>${String(PE[e].s).replace("-","−")} pt${Math.abs(PE[e].s)>1?"s":""}</b></span>`).join("")}</div>`:"";
- if(!people.size){B.innerHTML=`<p class="wait">Aucune équipe pour l’instant. Le jeu s’ouvre tout seul sur les deux tablettes ; sinon, un téléphone par équipe scanne le QR code.</p>`;return}
+ if(!people.size){B.innerHTML=`<p class="wait">En attente des tablettes. Le jeu s’y ouvre tout seul.</p>`;return}
  const cur=view?view.id:null;
  let h=`<table class="pt"><thead><tr><th>Équipe</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}<th>Points</th></tr></thead><tbody>`;
  for(const p of people.values()){h+=`<tr><td><span class="pe" style="--c:${p.e==="R"?"#d2302a":p.e==="B"?"#2b7bbb":"#9badbc"}"></span>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
@@ -503,8 +502,6 @@ function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
  B.innerHTML=eqs+h}
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
-$("#qg2").onclick=bigQR;
-if(EQ)EQ.boutonQR(()=>{QRV=!qrVisible();qrEtat()});
 $(".qrc").addEventListener("click",()=>{const cur=document.body.classList.contains("qrP")?"P":"G";QRF=cur==="P"?"G":"P";qrEtat()});
 const closeOv=()=>{$("#qrov").hidden=true;if(lastFocus)lastFocus.focus()};
 $("#qclose").onclick=closeOv;addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#qrov").hidden)closeOv()});
@@ -513,7 +510,7 @@ $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirm
  armed=0;b.textContent=RS;b.classList.remove("arm");
  QRV=null;pub({k:"reset"}); /* les téléphones de l'ancienne session affichent « rescannez » */
  if(R)R.unsub(base()+"/in");try{localStorage.removeItem(KP())}catch(e){}
- SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();open(CASES[0].id);bigQR()};
+ SES=newCode();try{localStorage.setItem("rvs-ses",SES)}catch(e){}connect();open(CASES[0].id)};
 
 /* menu */
 {const b=$("#tnb"),l=$("#tnl");const menu=o=>{l.hidden=!o;b.setAttribute("aria-expanded",o)};b.onclick=()=>menu(l.hidden);document.addEventListener("click",e=>{if(!e.target.closest(".fm"))menu(false)});document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)})}
@@ -531,7 +528,6 @@ window.TAB_JEU={j:"rvs",url:gameUrl};
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);
-if(location.hash==="#qr")bigQR();
 }
 </script>
 <script src="terminer.js?v=1" data-role="ecran" data-module="1"></script>
