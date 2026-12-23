@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("tablette.html")</script>
 <title>Jeu d’équipe — du fauteuil au choc</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -188,7 +187,7 @@ const NOMS=(()=>{const g=k=>{const m=location.hash.match(new RegExp("[#&]"+k+"=(
 $("jn").innerHTML=NOMS.map(n=>`<button type="button">${esc(n)}</button>`).join("");$("jnh").hidden=!NOMS.length;$("jn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const c=["jl","jI2","jI3","jA1","jA2"].map($).find(x=>!x.value.trim());if(c){c.value=b.textContent;b.disabled=true}};
 /* couleur de l'équipe : rouge ou bleue ; une couleur prise par un autre téléphone est grisée */
 const COUL={R:["Équipe rouge","#d2302a"],B:["Équipe bleue","#2b7bbb"]},PRIS={};
-function coul(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset.k,pris=PRIS[k]&&PRIS[k]!==S.id;b.setAttribute("aria-pressed",S.c===k);b.disabled=!!pris;b.querySelector("small").textContent=pris?"déjà prise":""})}
+function coul(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset.k,pris=PRIS[k]&&PRIS[k]!==S.id;b.setAttribute("aria-pressed",S.c===k);b.querySelector("small").textContent=pris?"remplacer la tablette":""})}
 function teinte(){if(COUL[S.c])document.body.style.borderTop="10px solid "+COUL[S.c][1]}
 $("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;$("je").value=COUL[S.c][0];coul()};
 if(E0&&!S.eq){S.c=E0;$("je").value=COUL[E0][0]}if(S.c&&S.eq)$("je").value=S.eq;coul();teinte();

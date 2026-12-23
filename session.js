@@ -38,6 +38,9 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),cap=s=>s.trim().replace(/\s+/g," ").replace(/(^|[\s-])(\p{L})(\p{L}*)/gu,(m,a,b,c)=>a+b.toUpperCase()+c.toLowerCase());
 const same=(a,b)=>nrm(a.p)===nrm(b.p)&&nrm(a.n)===nrm(b.n),okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?s:"",okI=s=>/^\w{1,12}$/.test(s||"")?s:"";
 const auj=()=>iso(new Date());
+/* formateurs prévus (Sylvain, 23/12) : mis sur les sessions de ces dates si le champ est vide ou n'a pas été modifié depuis ; un changement fait après reste */
+const FOP={"2026-12-28":"Emmanuel Marteau, Sylvain Bonnal","2026-12-29":"Emmanuel Marteau, Sylvain Bonnal","2026-12-30":"Emmanuel Marteau, Sylvain Bonnal"},FOT=Date.UTC(2026,11,23,7);
+const formateursPrevus=()=>{let n=0;D.l.forEach(f=>{const v=FOP[f.d];if(v&&f.fo!==v&&(!f.fo||(f.u||0)<FOT)){f.fo=v;f.u=Date.now();n++}});return n};
 /* ===== COMMUN : identique dans la page et dans le programme Google (Apps Script) ===== */
 /* tout ce qui arrive (fichier, lien, Google) est vérifié avant d'entrer dans la liste */
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
@@ -79,7 +82,7 @@ const etat=(t,c)=>{const e=$(".s-sy");if(e){e.textContent=t;e.className="s-sy"+(
 function planSync(){if(!SY.u)return;clearTimeout(syT);syT=setTimeout(sync,1500)}
 async function sync(){if(!SY.u)return;if(syEn){syRe=true;return}syEn=true;etat("⟳ Liste commune : synchronisation…");
  try{const r=await fetch(SY.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:SY.k,d:{s:D.s,l:D.l,x:D.x||[]}})}),j=await r.json();
-  if(!j||!j.ok)throw j&&(j.err==="cle"||j.err==="lecture")?j.err:"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:D.cur;SYNC_EN=true;save();SYNC_EN=false;
+  if(!j||!j.ok)throw j&&(j.err==="cle"||j.err==="lecture")?j.err:"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:D.cur;const nf=formateursPrevus();SYNC_EN=true;save();SYNC_EN=false;if(nf)syRe=true;
   etat("✓ Liste commune à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}
  catch(e){etat(e==="cle"?"⚠ Liste commune : clé refusée (espace formateur, onglet Sauvegarde).":e==="lecture"?"⚠ Le tableau Google n’a pas pu être relu : rien n’y a été écrit.":"⚠ Liste commune injoignable : les changements partiront à la prochaine connexion.","ko")}
  syEn=false;if(syRe){syRe=false;planSync()}}
@@ -122,7 +125,7 @@ function drawL(){const f=F();if(!f||$(".s-ad").hidden)return;const q=nrm($(".s-r
  $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
 /* ---------- actions ---------- */
 $(".s-fs").onchange=e=>{if(!e.target.value)return;D.cur=e.target.value;save()};
-$(".s-nf").onclick=()=>{const t=auj(),z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],f={id:uid(),d:t,fo:z&&z.fo||"",t:MOD?"Module "+MOD:"",m:MOD,q:"",qs:"",p:[],u:Date.now()};D.l.push(f);D.cur=f.id;save();$(".s-ad").hidden=false;$(".s-ch").setAttribute("aria-expanded","true");drawL();$(".s-rc").focus()};
+$(".s-nf").onclick=()=>{const t=auj(),z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],f={id:uid(),d:t,fo:FOP[t]||z&&z.fo||"",t:MOD?"Module "+MOD:"",m:MOD,q:"",qs:"",p:[],u:Date.now()};D.l.push(f);D.cur=f.id;save();$(".s-ad").hidden=false;$(".s-ch").setAttribute("aria-expanded","true");drawL();$(".s-rc").focus()};
 $(".s-fa").onchange=e=>{const f=F();if(!f)return;f.fo=e.target.value.trim().slice(0,60);bouge(f);save()};
 $(".s-ft").onchange=e=>{const f=F();if(!f)return;f.t=e.target.value.trim().slice(0,40);bouge(f);save()};
 $(".s-ch").onclick=()=>{const h=!$(".s-ad").hidden;$(".s-ad").hidden=h;$(".s-ch").setAttribute("aria-expanded",String(!h));if(!h){$(".s-rc").value="";drawL();$(".s-rc").focus()}};
@@ -140,8 +143,8 @@ $(".s-ok").onclick=()=>{if(!F()){$(".s-fs").focus();return}if(F().p.length)progr
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&Array.isArray(o.s)){const c=D.cur;fusion(propre(o));D.maj=o.maj;D.im=o.im;D.cur=D.l.some(f=>f.id===c)?c:o.cur;draw()}}catch(x){}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 /* ouverte tant que la session n'est pas validée aujourd'hui, repliée ensuite */
-const c0=D.cur;if(!valide())choixDuJour();
-if(D.cur!==c0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
+const c0=D.cur,nf0=formateursPrevus();if(!valide())choixDuJour();
+if(D.cur!==c0||nf0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
 ses.open=!valide();draw();addEventListener("load",drawQ);
 etat(SY.u?"":"Cet appareil n’est pas relié à la liste commune.");sync();
 })();

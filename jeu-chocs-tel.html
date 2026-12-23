@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
-<script>/* jeu d’équipe : sur les tablettes d’équipe seulement (ouvert par tablette.html, &tab=1) */if(!new URLSearchParams(location.search).get("tab"))location.replace("tablette.html")</script>
 <title>Quel traitement pour quel choc ? — équipe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -171,7 +170,7 @@ function foot(){
 function scoreView(){const r=score(S.P,REV),max=CHOCS.slice(0,REV).reduce((a,c)=>a+c.ok.length,0);
  $("sc").hidden=!REV;$("lg").hidden=!REV;$("pk").hidden=!!REV||!!S.fin;
  if(REV)$("sc").innerHTML=`<b>${r.s} / ${max}</b><span>${REV<4?`après ${REV} choc${REV>1?"s":""} sur 4 · `:"score final · "}${r.ok} bonne${r.ok>1?"s":""} carte${r.ok>1?"s":""}, ${r.non} fausse${r.non>1?"s":""}</span>`}
-function rejoindre(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset.k,p=PRIS[k]&&PRIS[k]!==S.id;b.disabled=!!p;b.setAttribute("aria-pressed",S.c===k);b.querySelector("small").textContent=p?"déjà prise":""});
+function rejoindre(){$("jc").querySelectorAll("button").forEach(b=>{const k=b.dataset.k,p=PRIS[k]&&PRIS[k]!==S.id;/* téléphone de secours : il peut remplacer la tablette */b.setAttribute("aria-pressed",S.c===k);b.querySelector("small").textContent=p?"remplacer la tablette":""});
  const tous=[...new Set([...NOMS,...(S.c?EQH[S.c]:[]),...S.noms])];$("jh").textContent=tous.length?"Touchez les prénoms des membres de votre équipe.":"Ajoutez les prénoms des membres de votre équipe.";
  $("jn").innerHTML=tous.map(n=>`<button type="button" aria-pressed="${S.noms.includes(n)}">${esc(n)}</button>`).join("");
  $("bJ").textContent=S.c?`Rejoindre : ${EQUIPES[S.c].n}${S.noms.length?" ("+S.noms.length+")":""}`:"Rejoindre la partie"}
@@ -233,7 +232,7 @@ window.JC_msg=msg;
 $("jc").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;S.c=b.dataset.k;if(!S.noms.length&&EQH[S.c].length)S.noms=EQH[S.c].slice(0,10);save();teinte();rejoindre()};
 $("jn").onclick=e=>{const b=e.target.closest("button");if(!b)return;const n=b.textContent;S.noms=S.noms.includes(n)?S.noms.filter(x=>x!==n):[...S.noms,n].slice(0,10);save();rejoindre()};
 $("ja").onsubmit=e=>{e.preventDefault();const v=$("ji").value.trim().slice(0,20);if(v&&!S.noms.includes(v))S.noms=[...S.noms,v].slice(0,10);$("ji").value="";save();rejoindre()};
-$("bJ").onclick=()=>{if(S.c&&S.noms.length&&!(PRIS[S.c]&&PRIS[S.c]!==S.id))paysage();if(!S.c){toast("Touchez d’abord votre couleur : rouge ou bleue.");return}if(PRIS[S.c]&&PRIS[S.c]!==S.id){toast("Cette couleur est déjà prise par l’autre équipe.");return}if(!S.noms.length){toast("Touchez ou ajoutez au moins un prénom.");return}S.ok=1;save();render();envoi(true)};
+$("bJ").onclick=()=>{if(S.c&&S.noms.length)paysage();if(!S.c){toast("Touchez d’abord votre couleur : rouge ou bleue.");return}if(!S.noms.length){toast("Touchez ou ajoutez au moins un prénom.");return}S.ok=1;save();render();envoi(true)};
 $("bChg").onclick=()=>{S.ok=0;save();render()};
 /* démonstration : une carte monte toute seule jusqu'à un choc, avec un doigt */
 function montrer(){const c=document.querySelector('[data-c="remp"]'),z=document.querySelector('[data-z="hyp"]');if(!c||!z||$("jeu").hidden)return;

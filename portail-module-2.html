@@ -51,8 +51,9 @@ footer{margin-top:34px;padding-bottom:70px;color:#a9c7dc;font-size:14px}
 <h1>Module 2</h1>
 <p class="sub">Infirmiers et agents · Organisation, communication, plan dur, RCP</p>
 
-<div id="session" data-module="2"></div>
+<div id="depart" data-module="2"></div>
 <div id="tablettes"></div>
+<div id="session" data-module="2"></div>
 
 <section style="--c:#e09a1a" aria-labelledby="s1">
 <h2 id="s1">2 · Introduction et présentation</h2>
@@ -108,10 +109,10 @@ document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{cons
  if(/^https:\/\//.test(u))a.href=u;else{a.classList.add("off");a.removeAttribute("target");a.setAttribute("aria-disabled","true");a.querySelector(".w").hidden=false}});
 </script>
 <script>document.addEventListener("click",e=>{const a=e.target.closest("a[data-fin]");if(!a)return;let id="";try{id=(JSON.parse(localStorage.getItem("atir-equipe")||"null")||{}).cur||""}catch(x){}if(id)a.href=(a.dataset.fin==="quiz"?"formateur.html":"fin-formation.html")+"#o="+encodeURIComponent(id)},true);</script>
-<script src="session.js?v=3"></script>
+<script src="session.js?v=4"></script>
 <script src="a-faire.js?v=4" data-liste="2"></script>
 <script>/* bouton « Terminer » des jeux : revenir ici */try{localStorage.setItem("atir-retour","portail-module-2.html")}catch(e){}</script>
 <script src="commun.js?v=3"></script>
 <script src="qr.js"></script><script src="appareils.js?v=4"></script>
-<script src="relais.js?v=3"></script><script src="tablettes.js?v=1"></script>
+<script src="relais.js?v=3"></script><script src="tablettes.js?v=1"></script><script src="depart.js?v=1"></script>
 </body></html>

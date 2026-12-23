@@ -125,7 +125,7 @@ function connect(){$("qm").textContent="Partie "+SES;if(es)es.close();T.clear();
  es.onmessage=e=>{let d,m;try{d=JSON.parse(e.data);if(d.event&&d.event!=="message")return;m=JSON.parse(d.message)}catch(x){return}if(!m)return;const ts=d.time||Date.now()/1000;
   if(m.k==="go"){go=ts;$("bGo").textContent="✓ Partie lancée";montre(false);draw();return}
   if(typeof m.id!=="string")return;const id=m.id.slice(0,12),t=T.get(id)||{id,eq:"",l:"",lv:0,pts:100,bon:0,seq:[],vit:null,sit:"",pen:[],feed:[],fin:false};
-  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);if(m.c==="R"||m.c==="B")t.c=m.c;t.l=String(m.l||t.l||"").slice(0,20);
+  t.eq=String(m.eq||t.eq||"Équipe").slice(0,20);if(m.c==="R"||m.c==="B")t.c=m.c;if(t.c)for(const[k,x]of[...T])if(k!==id&&x.c===t.c)T.delete(k);/* un téléphone de secours remplace la tablette de même couleur */t.l=String(m.l||t.l||"").slice(0,20);
   if(m.n&&typeof m.n==="object"){t.n={};["I2","I3","A1","A2"].forEach(k=>{if(typeof m.n[k]==="string"&&m.n[k].trim())t.n[k]=m.n[k].trim().slice(0,20)})}
   if(m.k==="st"){t.lv=Math.max(0,Math.min(NIVEAUX.length,+m.lv||0));t.fini=!!m.fini;t.pts=+m.pts||0;t.bon=+m.bon||0;if(Array.isArray(m.seq))t.seq=m.seq.map(String).slice(0,120);t.vit=m.vit&&typeof m.vit==="object"?m.vit:null;t.sit=String(m.sit||"").slice(0,160);
    t.pen=Array.isArray(m.pen)?m.pen.map(String).slice(-40):t.pen;if(!t.start)t.start=ts;if(m.fin&&!t.fin){t.fin=true;t.tf=ts}

@@ -21,7 +21,7 @@
   if (!/^[\w-]{22}$/.test(CLE)) { CLE = btoa(String.fromCharCode.apply(null, crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); ecrit("atir-tab-cle", CLE); }
   function pin() { var p = lit("atir-im60-pin"); return /^\d{4}$/.test(p) ? p : "0000"; }
   function envoie(o, force) {
-    if (!KL) return;
+    if (!KL) { setTimeout(function () { envoie(o, force); }, 300); return; }
     o.k = "cmd"; o.n = Math.max(Date.now(), CMD.n + 1); if (force) o.f = 1;
     CMD = o; DER = ""; garde(); rendu();
     window.TABCLE.ferme(KL.c, o).then(function (m) { return R.envoie(KL.s, m); }).catch(function () { DER = "Envoi impossible : vérifiez le Wi-Fi."; rendu(); });
@@ -34,6 +34,12 @@
   function session() { try { return new URL(J.url()).searchParams.get("s") || ""; } catch (e) { return ""; } }
   function lanceJeu(force) { if (!J) return; var u = new URL(J.url()); envoie({ j: J.j, s: u.searchParams.get("s"), h: u.hash }, force); }
   function codeEm() { try { return (window.TAB_EMARG.lien(true) || "").split("#s=")[1] || ""; } catch (e) { return ""; } }
+  /* feuille d'émargement en cours (code #s=…) et demi-journées terminées */
+  function lisEm(s) { try { return JSON.parse(new TextDecoder().decode(u8(String(s).replace(/-/g, "+").replace(/_/g, "/")))); } catch (e) { return null; } }
+  var u8 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+  function marque(s, fini) { var e = lisEm(s), o = {}; if (!e) return; try { o = JSON.parse(lit("atir-em-fini")) || {}; } catch (x) {} if (fini) { var h = new Date(); o[e.f + "|" + e.j] = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); } else delete o[e.f + "|" + e.j]; ecrit("atir-em-fini", JSON.stringify(o)); }
+  function emargement(s, c) { marque(s, false); envoie({ j: "emarg", c: c || "", s: s }); }
+  function finEmargement() { if (CMD.j === "emarg") { marque(CMD.s, true); envoie({ j: "att" }); } }
   function recoit(m) {
     if (m.k === "cmd" && m.n > CMD.n && m.n > Date.now() - MAX) { CMD = m; garde(); rendu(); }
     if (m.k === "tab" && (m.c === "R" || m.c === "B")) {
@@ -70,9 +76,10 @@
     "@media(max-width:620px){.tbx{grid-template-columns:1fr}}@media print{.tbp,.tbx{display:none}}";
   document.head.appendChild(css);
   var lien = function () { return BASE + "tablette.html#k=" + CLE; };
-  function qrGrand() {
+  function qrGrand(u, ti, tx) {
+    if (typeof u !== "string") u = "";
     var o = document.createElement("div"); o.className = "tbo"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
-    o.innerHTML = "<b>Les deux tablettes</b><div>" + makeQR(lien(), 600) + "</div><span>Le même QR code pour les deux, une seule fois. Puis touchez la couleur : rouge ou bleue.</span><button type='button'>Fermer</button>";
+    o.innerHTML = "<b>" + (ti || "Les deux tablettes") + "</b><div>" + makeQR(u || lien(), 600) + "</div><span>" + (tx || "Le même QR code pour les deux, une seule fois. Puis touchez la couleur : rouge ou bleue.") + "</span><button type='button'>Fermer</button>";
     o.onclick = function (e) { if (e.target === o || e.target.tagName === "BUTTON") o.remove(); };
     o.onkeydown = function (e) { if (e.key === "Escape") o.remove(); };
     document.body.appendChild(o); o.querySelector("button").focus();
@@ -96,16 +103,17 @@
       em.innerHTML = "<div class='tbm'><h3>Signer sur les tablettes</h3>" + puces + "<div class='tbb'>" + bt("", "Les deux tablettes") + bt("R", "Rouge") + bt("B", "Bleue") + (on ? "<button type='button' data-c='x'>Terminer l’émargement</button>" : "") + "<button type='button' data-c='q'>QR tablettes</button></div><p class='m'>Chacun touche son nom et signe. La tablette revient toute seule à la liste pour la personne suivante.</p>" + er + "</div>";
       em.onclick = function (e) {
         var x = e.target.closest("[data-c]"); if (!x) return; var c = x.dataset.c;
-        if (c === "q") return qrGrand(); if (c === "x") return envoie({ j: "att" });
-        if (!window.TAB_EMARG.lien()) return; envoie({ j: "emarg", c: c, s: codeEm() });
+        if (c === "q") return qrGrand(); if (c === "x") return finEmargement();
+        if (!window.TAB_EMARG.lien()) return; emargement(codeEm(), c);
       };
     }
     if (J) {
       if (!pil) { pil = document.createElement("div"); pil.className = "tbp"; document.body.classList.add("tbj"); document.body.appendChild(pil); }
       var ici = CMD.j === J.j && CMD.s === session(), pt = function (e, c, n) { return "<span><i class='" + (e.n ? "on" : "") + "' style='--c:" + c + "'></i>" + n + "</span>"; };
       pil.innerHTML = "<span>Tablettes</span>" + pt(r, "#c22822", "rouge" + (r.n ? " ✓" : " –")) + pt(b, "#22659d", "bleue" + (b.n ? " ✓" : " –")) +
-        "<button type='button' data-a='jeu'>" + (ici ? "Renvoyer" : occupe("simu") ? "Quitter le simulateur, envoyer ce jeu" : occupe("emarg") ? "Terminer l’émargement, envoyer ce jeu" : "Envoyer ce jeu") + "</button><button type='button' data-a='qr'>QR tablettes</button>";
-      pil.querySelector("[data-a=jeu]").onclick = function () { lanceJeu(true); };
+        "<button type='button' data-a='jeu'>" + (ici ? "Renvoyer" : occupe("simu") ? "Quitter le simulateur, envoyer ce jeu" : occupe("emarg") ? "Terminer l’émargement, envoyer ce jeu" : "Envoyer ce jeu") + "</button><button type='button' data-a='qr'>QR tablettes</button><button type='button' data-a='tel'>Secours : téléphone</button>";
+      pil.querySelector("[data-a=tel]").onclick = function () { qrGrand(J.url(), "Jouer sur un téléphone", "Au cas où : un téléphone par équipe. Il remplace la tablette de la couleur choisie."); };
+      pil.querySelector("[data-a=jeu]").onclick = function () { if (CMD.j === "emarg") marque(CMD.s, true); lanceJeu(true); };
       pil.querySelector("[data-a=qr]").onclick = qrGrand;
     }
   }
@@ -122,7 +130,7 @@
     var avant = window.TERMINER_AVANT;
     window.TERMINER_AVANT = function () { try { if (avant) avant(); } finally { fini = true; if (CMD.j === J.j) envoie({ j: "att" }); } };
   }
-  window.TABLETTES = { redessine: rendu };
+  window.TABLETTES = { redessine: rendu, emargement: emargement, finEmargement: finEmargement, enCours: function () { return CMD.j === "emarg" ? lisEm(CMD.s) : null; } };
   function debut() { window.TABCLE.cles(CLE).then(function (k) { KL = k; relie(); rendu(); }); }
   if (window.TABCLE) debut(); else { var x = document.createElement("script"); x.src = BASE + "tablettes-cle.js?v=1"; x.onload = debut; document.head.appendChild(x); }
 })();

@@ -24,6 +24,7 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `jeu-equipe.html` + `jeu-equipe-tel.html` | Jeu d'équipe « Du fauteuil au 4e choc » : écran projeté (QR, équipes en direct, classement, pièges, replay en BD avec scope) et téléphone d'équipe |
 | `data-equipe.js` | Les 7 phases du jeu d'équipe (actions, ordre, pièges, dialogues) : c'est ici qu'on modifie le jeu |
 | `salle.js` | La salle animée du quiz (lit, machine, scope, chariot, équipiers), réutilisée par le replay du jeu d'équipe |
+| `depart.js` | En tête des portails : « Commencer la formation » (module marqué sélectionné, aussi sur l'accueil ; émargement ouvert sur les deux tablettes ; matin puis après-midi au module 1, matin ou après-midi au module 2) |
 | `tablette.html` + `tablettes.js` + `tablettes-cle.js` | Les deux tablettes d'équipe : un seul QR code, scanné une seule fois, puis choix de la couleur. Rouge = équipe rouge et poste examens, bleue = équipe bleue et scope. `tablettes.js` (portails, accueil, émargement, écrans des jeux) lance l'émargement, les jeux ou le simulateur sur les tablettes depuis le PC. Messages chiffrés avec la clé du QR code |
 | `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
 | `appareils.js` | QR codes des appareils du simulateur (scope, télécommande, poste examens, téléphone d'appel, poste médecin) pour une session : sur les portails, la session du jour du module (matin / après-midi) ; sur l'accueil, au choix, plus une session test (PIN 0000). Chaque session a son PIN, calculé à partir de la session |
