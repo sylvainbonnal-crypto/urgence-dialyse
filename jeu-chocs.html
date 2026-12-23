@@ -223,15 +223,17 @@ $("bRev").onclick=()=>{if(REV>=4)return;if(REV===0&&!(T.R.fin&&T.B.fin)&&!$("bRe
 $("teams").addEventListener("click",e=>{const c=e.target.closest("[data-e]");if(!c)return;FOCUS=FOCUS===c.dataset.e?"":c.dataset.e;teams()});
 $("bVue").onclick=()=>{VUE=VUE==="live"?"rev":"live";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
- pub({k:"reset"});SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : chaque équipe scanne son nouveau QR code.")};
+ pub({k:"reset"});SES=nv();try{localStorage.setItem("chocs-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";connect();toast("Nouvelle partie : les tablettes suivent toutes seules, les téléphones scannent le nouveau QR code.")};
 if(EQ)EQ.boutonQR(()=>{const vis=QRV!==null?QRV:!GO;QRV=!vis;if(!vis)FOCUS="";draw()});
 /* bouton « Terminer le jeu » (terminer.js) : score complet enregistré même si tout n'est pas révélé, téléphones prévenus, nouvelle session la prochaine fois */
 window.TERMINER_AVANT=()=>{if(EQ&&(T.R.on||T.B.on)){const sR=score(T.R.P,4),sB=score(T.B.P,4),P1=premier(),max=CHOCS.reduce((a,c)=>a+c.ok.length,0);
   EQ.score("chocs",{lib:"Quel traitement pour quel choc ?",R:sR.s+(P1==="R"?1:0),B:sB.s+(P1==="B"?1:0),max:max+1})}
  pub({k:"fin"});try{localStorage.removeItem("chocs-ses")}catch(e){}};
+/* tablettes d'équipe (tablettes.js) : ce jeu s'ouvre tout seul sur les tablettes rouge et bleue */
+window.TAB_JEU={j:"chocs",url};
 connect();
 }
 </script>
 <script src="terminer.js?v=1" data-role="ecran" data-module="1"></script>
-<script src="commun.js?v=3"></script>
+<script src="tablettes.js?v=1"></script><script src="commun.js?v=3"></script>
 </body></html>

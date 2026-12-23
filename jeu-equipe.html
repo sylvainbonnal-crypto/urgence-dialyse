@@ -164,7 +164,7 @@ function noteScore(){const E=window.EQUIPES_FORMATION;if(!E)return;const L=rang(
 window.TERMINER_AVANT=()=>{noteScore();pub({k:"fin"});try{localStorage.removeItem("eq-ses")}catch(e){}};
 $("bFin").onclick=()=>{FINAL=!FINAL;if(FINAL)noteScore();$("bFin").textContent=FINAL?"Vue en direct":"Classement final";draw()};
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle partie"},3500);return}
- pub({k:"reset"});SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";FINAL=false;$("bGo").textContent="▶ Lancer la partie";$("bFin").textContent="Classement final";montre(true);connect();toast("Nouvelle partie : les équipes scannent le nouveau QR code.")};
+ pub({k:"reset"});SES=nv();try{localStorage.setItem("eq-ses",SES)}catch(x){}b.dataset.ok="";b.textContent="↺ Nouvelle partie";FINAL=false;$("bGo").textContent="▶ Lancer la partie";$("bFin").textContent="Classement final";montre(true);connect();toast("Nouvelle partie : les tablettes suivent toutes seules, les téléphones scannent le nouveau QR code.")};
 /* =================== la bonne séquence, rejouée =================== */
 let RN={l:"",n:{}};const fill=t=>remplit(t,RN.l||"Leader",RN.n);
 function bulles(out){return out.filter(o=>!["MED","FIN","!","?"].includes(o[0])).map((d,i)=>{const w=d[0],del=`style="animation-delay:${i*.7}s"`;
@@ -194,8 +194,10 @@ function anim(ts){if($("rp").hidden)return;requestAnimationFrame(anim);if(!ts)re
  const W=cv.width,H=cv.height,v=VIT||{fc:0},fc=+v.fc||0,sp=220;for(let k=0;k<dt*sp;k++){const t=ph-(dt*sp-k)/sp;let y;
   if(v.fv)y=.45*Math.sin(t*2*Math.PI*5.3)+.25*Math.sin(t*2*Math.PI*3.1+1)+.12*Math.sin(t*2*Math.PI*8.7);else if(fc)y=ecg(t,fc);else y=0;
   const Y=H*.62-y*H*.45;cx.fillStyle="#05121c";cx.fillRect(x0,0,8,H);if(py!==null&&x0>0){cx.strokeStyle="#3ddc84";cx.lineWidth=2.5;cx.beginPath();cx.moveTo(x0-1,py);cx.lineTo(x0,Y);cx.stroke()}py=Y;x0=(x0+1)%W}}
+/* tablettes d'équipe (tablettes.js) : ce jeu s'ouvre tout seul sur les tablettes rouge et bleue */
+window.TAB_JEU={j:"equipe",url};
 connect();
 if(window.EQUIPES_FORMATION)EQUIPES_FORMATION.boutonQR(()=>montre(!QRV));
 }
-</script><script src="terminer.js?v=1" data-role="ecran"></script><script src="commun.js?v=3"></script>
+</script><script src="terminer.js?v=1" data-role="ecran"></script><script src="tablettes.js?v=1"></script><script src="commun.js?v=3"></script>
 </body></html>

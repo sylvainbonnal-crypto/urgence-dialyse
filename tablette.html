@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Tablette d’équipe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Tablette d'équipe (23/12/2026) : un seul QR code pour les deux tablettes, scanné une fois par session.
+   Rouge = équipe rouge aux jeux, poste examens au simulateur. Bleue = équipe bleue aux jeux, scope au simulateur.
+   Cette page reste ouverte ; ce que le PC lance (tablettes.js) s'affiche dedans, dans un cadre. */
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#0e3d61;color:#fff;font:19px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden}
+main{height:100dvh;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:24px;text-align:center}
+h1{font:800 clamp(30px,5vw,54px)/1.08 Archivo,sans-serif;margin:0}p{margin:0;max-width:34em}
+.m{color:#d3e6f3}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;width:min(900px,100%)}
+.ch button{font:800 clamp(28px,4vw,42px)/1.1 Archivo,sans-serif;min-height:min(34vh,240px);border-radius:20px;border:4px solid transparent;color:#fff;cursor:pointer;padding:18px}
+.ch small{display:block;font:400 18px/1.35 "Atkinson Hyperlegible",sans-serif;margin-top:10px}
+[data-c=R]{background:#c22822}[data-c=B]{background:#22659d}
+body.R{background:#a3201b}body.B{background:#1d5a8c}body.R .m,body.B .m{color:#fff}
+.b{font:700 18px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:52px;border-radius:12px;border:2px solid #fff;background:#fff;color:#0e3d61;padding:8px 22px;cursor:pointer}
+.b.l{background:none;color:#fff}
+.bs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+#et{font-weight:700}#et.bad{background:#ffd27a;color:#0b1c2b;border-radius:10px;padding:6px 14px}
+#cadre{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0e3d61}
+:focus-visible{outline:4px solid #ffd27a;outline-offset:3px}
+</style></head><body>
+<main id="choix" hidden><h1>Quelle tablette ?</h1><p class="m">Touchez la couleur de cette tablette. Elle s’en souviendra.</p>
+<div class="ch"><button type="button" data-c="R">Tablette rouge<small>Jeux : équipe rouge<br>Simulateur : poste examens</small></button><button type="button" data-c="B">Tablette bleue<small>Jeux : équipe bleue<br>Simulateur : scope</small></button></div></main>
+<main id="attente" hidden><h1 id="ti"></h1><p id="ro" class="m"></p><p>Le jeu ou le simulateur s’ouvrira ici tout seul, quand le formateur le lancera.</p><p id="et" role="status">connexion…</p>
+<div class="bs"><button class="b" id="pe" type="button">⛶ Plein écran</button><button class="b l" id="cg" type="button">Changer de couleur</button></div></main>
+<main id="perdu" hidden><h1>QR code à scanner</h1><p>Scannez le QR code « Les deux tablettes » affiché sur le PC de formation.</p></main>
+<script src="relais.js?v=3"></script>
+<script>
+{
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),lit=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},ecrit=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const PIN=/^\d{4}$/.test(Q.get("s")||"")?Q.get("s"):/^\d{4}$/.test(lit("tab-pin"))?lit("tab-pin"):"";
+if(PIN)ecrit("tab-pin",PIN);
+const ID=lit("tab-id")||Math.random().toString(36).slice(2,10);ecrit("tab-id",ID);
+let C=/^[RB]$/.test(lit("tab-couleur"))?lit("tab-couleur"):"",CMD={j:"att",n:0},VU="",F=null,es=null;
+const SUJET="tab-dialyse-"+PIN,JEUX={chocs:"jeu-chocs-tel.html",equipe:"jeu-equipe-tel.html"},broker=Q.get("broker");
+
+/* ---------- plein écran, paysage, écran toujours allumé (à chaque toucher, ici ou dans le cadre) ---------- */
+const el=document.documentElement,plein=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let quitte=false;
+async function geste(){veille();if(quitte||plein())return;try{const f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)await f.call(el,{navigationUI:"hide"})}catch(e){}try{await screen.orientation.lock("landscape")}catch(e){}}
+let wl=null;async function veille(){if(document.visibilityState!=="visible"||(wl&&!wl.released))return;try{wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{veille();if(document.visibilityState==="visible")dit()});
+$("pe").hidden=!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+$("pe").onclick=()=>{if(plein()){quitte=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{quitte=false;geste()}};
+const majPe=()=>{$("pe").textContent=plein()?"Quitter le plein écran":"⛶ Plein écran"};["fullscreenchange","webkitfullscreenchange"].forEach(e=>document.addEventListener(e,majPe));
+
+/* ---------- adresse à ouvrir : construite ici, jamais reçue telle quelle (le relais est public) ---------- */
+function adresse(){
+ if(CMD.j==="simu"){const u=new URL("../Simu-im60/",location.href);u.search="?role="+(C==="R"?"exam":"monitor")+"&pin="+PIN+"&embed=1";return u.href}
+ if(!JEUX[CMD.j]||!/^[A-Z0-9]{4,8}$/.test(CMD.s||""))return "";
+ const u=new URL(JEUX[CMD.j],location.href);u.search="?s="+CMD.s+"&e="+C+"&tab=1"+(broker?"&broker="+encodeURIComponent(broker):"");
+ if(typeof CMD.h==="string"&&CMD.h[0]==="#")u.hash=CMD.h.slice(0,4000);return u.href}
+function affiche(force){
+ document.body.className=C;$("perdu").hidden=!!PIN;$("choix").hidden=!PIN||!!C;
+ const u=PIN&&C?adresse():"";$("attente").hidden=!PIN||!C||!!u;
+ if(C){$("ti").textContent=C==="R"?"Tablette rouge":"Tablette bleue";$("ro").textContent=C==="R"?"Jeux : équipe rouge · Simulateur : poste examens":"Jeux : équipe bleue · Simulateur : scope";document.title=$("ti").textContent}
+ /* même partie déjà ouverte : on n'y touche pas (sauf « Renvoyer »), l'équipe garde ses réponses */
+ const cle=u.split("#")[0];if(cle===VU&&!force)return;VU=cle;
+ if(F){F.remove();F=null}
+ if(!u)return;
+ F=document.createElement("iframe");F.id="cadre";F.title="Activité lancée par le formateur";F.allow="autoplay; screen-wake-lock; fullscreen 'none'";
+ F.onload=()=>{try{const d=F.contentDocument;d.addEventListener("pointerup",geste,true);if(CMD.j!=="simu"){const s=d.createElement("style");s.textContent="#bTerm{display:none!important}";d.head.appendChild(s)}}catch(e){}};
+ F.src=u;document.body.appendChild(F)}
+
+/* ---------- liaison avec le PC ---------- */
+function dit(){if(PIN&&C)RELAIS.envoie(SUJET,{k:"tab",id:ID,c:C,j:CMD.j}).catch(()=>{})}
+function recoit(m){
+ if(m.k==="qui")return dit();
+ if(m.k!=="cmd"||!(m.n>CMD.n)||m.n<Date.now()-432e5)return;
+ CMD={j:String(m.j),n:m.n,s:m.s,h:m.h};affiche(!!m.f);dit()}
+if(PIN){
+ es=RELAIS.ecoute(SUJET);const et=(t,c)=>{$("et").textContent=t;$("et").className=c||""};
+ es.onopen=()=>{et("✓ Reliée au PC de formation (code "+PIN+")");dit()};
+ es.onerror=()=>et("Connexion perdue : vérifiez le Wi-Fi","bad");
+ es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(x){return}if(m)recoit(m)};
+ setTimeout(()=>{if($("et").textContent==="connexion…")et("Pas de connexion : vérifiez le Wi-Fi","bad")},9000);
+ setInterval(dit,8000)}
+$("choix").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;C=b.dataset.c;ecrit("tab-couleur",C);geste();affiche();dit()};
+$("cg").onclick=()=>{C="";ecrit("tab-couleur","");affiche()};
+affiche();
+}
+</script>
+</body></html>

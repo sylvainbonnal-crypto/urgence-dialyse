@@ -140,6 +140,8 @@ const NOMS=(()=>{const m=location.hash.match(/^#p=([^&]*)/);if(!m)return [];try{
 const vide=()=>Object.fromEntries(CHOCS.map(c=>[c.id,[]]));
 let S={id:Math.random().toString(36).slice(2,10),c:E0,noms:[],ok:0,P:vide(),fin:0,pis:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id&&s.P)S=Object.assign(S,s)}catch(e){}
+/* tablette d'équipe (tablette.html, &tab=1) : couleur déjà choisie ; si l'équipe est connue d'un jeu précédent, elle rejoint toute seule */
+if(Q.get("tab")&&E0&&!S.ok){S.c=E0;if(!S.noms.length&&EQH[E0].length){S.noms=EQH[E0].slice(0,10);S.ok=1}}
 CHOCS.forEach(c=>{if(!Array.isArray(S.P[c.id]))S.P[c.id]=[]});if(!Array.isArray(S.noms))S.noms=[];
 const E=()=>S.c==="B"?"B":"R",PRIS={};
 function teinte(){const q=EQUIPES[S.c];document.documentElement.style.setProperty("--eq",q?q.c:"#0e3d61");$("eqN").innerHTML=q&&S.ok?esc(q.n)+(S.noms.length?`<small>${esc(S.noms.join(", "))}</small>`:""):"Quel traitement pour quel choc ?";if(q)document.title=q.n+" — quel traitement pour quel choc ?"}
