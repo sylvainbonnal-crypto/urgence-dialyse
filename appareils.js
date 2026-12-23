@@ -7,6 +7,9 @@
    qui scannent ses QR codes se retrouvent ensemble, et deux sessions le même jour ne se mélangent pas.
    Le QR code du Wi-Fi est en tête : nom du réseau et mot de passe sont saisis par le formateur et gardés
    sur cet appareil seulement (atir-wifi). Ne JAMAIS les écrire dans ce fichier : le dépôt est public.
+   Clés (23/12/2026, choix de Sylvain) : si CET appareil est déjà relié (atir-sync, im60_ia), le QR du téléphone d'appel porte la clé IA et
+   celui de la télécommande la clé IA + le tableau Google. Seule la télécommande a besoin du tableau (données des collègues) : son QR
+   reste masqué tant qu'on ne le touche pas. Scope, poste examens et poste médecin marchent sans clé. Même format que linkHash (Simu-im60).
    La liste des sessions est celle de l'espace formateur (atir-equipe sur cet appareil). */
 (() => {
   const R = document.getElementById("appareils"); if (!R || typeof makeQR !== "function") return;
@@ -32,7 +35,8 @@
   .apx-d{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2px solid #e1e8ee;border-radius:14px;padding:10px}
   .apx-d button{border:0;background:none;padding:0;cursor:zoom-in;line-height:0}.apx-d svg{width:150px;height:150px}
   .apx-d b{font:800 17px Archivo,sans-serif}.apx-d small{color:#4f6070;font-size:13px;line-height:1.3}.apx-d a{font-size:14px;font-weight:700;color:#0e3d61}
-  .apx-d.wf{border-color:#1f7a4d;background:#f1faf5}.apx-d.wf .vide{width:150px;height:150px;border:2px dashed #1f7a4d;border-radius:12px;font:700 16px/1.3 inherit;color:#1f7a4d;cursor:pointer;padding:10px}
+  .apx-d.wf{border-color:#1f7a4d;background:#f1faf5}.apx-d.wf .vide{width:150px;height:150px;border:2px dashed #1f7a4d;border-radius:12px;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;color:#1f7a4d;cursor:pointer;padding:10px}
+  .apx-d button.cache{width:150px;height:150px;border:2px dashed #0e3d61;border-radius:12px;font-family:inherit;font-size:16px;font-weight:700;line-height:1.3;color:#0e3d61;cursor:pointer;padding:10px}
   .apx-d .lien{font:inherit;font-size:14px;font-weight:700;color:#0e3d61;text-decoration:underline;cursor:pointer;line-height:1.3;min-height:32px;padding:4px 8px}
   .apx-d small,.apx-ov span{overflow-wrap:anywhere;max-width:100%}
   .apx-ov form{background:#fff;color:#11202d;border-radius:16px;padding:20px;width:min(94vw,440px);max-height:94vh;overflow:auto;text-align:left;display:grid;gap:12px}
@@ -127,6 +131,16 @@
     const x = F.querySelector("[data-x]"); if (x) x.onclick = () => { try { localStorage.removeItem(WK); } catch (e) {} ov.remove(); rendu(true); };
     F.elements.reseau.focus();
   }
+  /* ---------- clés mises dans les QR codes (lues sur cet appareil, jamais écrites ici) ---------- */
+  const lj = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const cles = () => { const g = lj("atir-sync"), i = lj("im60_ia"); return { ia: String(i.key || ""), g: /^https:\/\/script\.google(usercontent)?\.com\/[\w\/.-]+$/.test(g.u || "") && g.k ? g : null }; };
+  const GB = "https://script.google.com/", E = encodeURIComponent;
+  const suite = (r) => {
+    const c = cles(), p = [];
+    if (c.ia && (r === "phone" || r === "remote")) p.push("ia=" + E(c.ia));
+    if (c.g && r === "remote") p.push("gs=" + E(c.g.u.startsWith(GB) ? c.g.u.slice(GB.length) : c.g.u), "gk=" + E(c.g.k));
+    return p.length ? "#" + p.join("&") : "";
+  };
   let choix = "", cle = "", curVu = null;
   const nom = (f) => (f.id === TEST ? "Session test" : (f.t || (f.m ? "Module " + f.m : "Session")) + " · " + fr(f.d));
   function sessions(D) {
@@ -146,7 +160,7 @@
   function rendu(force) {
     const D0 = lire(); if (curVu !== null && D0.cur !== curVu) choix = ""; curVu = D0.cur;
     const D = D0, L = sessions(D), id = defaut(D, L), f = L.find((x) => x.id === id), P = pinOf(id);
-    const k = JSON.stringify([id, L.map((x) => x.id + x.t + x.d)]);
+    const C = cles(), k = JSON.stringify([id, L.map((x) => x.id + x.t + x.d), C.ia, C.g]);
     if (!force && k === cle) return; cle = k;
     try { localStorage.setItem("atir-im60-pin", P); } catch (e) {}
     const url = (r) => SIM + "?role=" + r + "&pin=" + P + (r === "remote" && (f.m || MOD) ? "&m=" + (f.m || MOD) : "");
@@ -154,19 +168,20 @@
     R.innerHTML = `<div class="apx"><div class="apx-h"><b>QR codes des appareils</b>
       <select aria-label="Session">${L.map((x) => `<option value="${esc(x.id)}"${x.id === id ? " selected" : ""}>${esc(nom(x))}</option>`).join("")}</select>
       <span class="apx-pin" title="Code de salon">PIN ${P}</span></div>
-      <p class="apx-m">Scannez avec l'appareil photo de chaque appareil : il s'ouvre déjà connecté à la session « <b>${esc(nom(f))}</b> ». Chaque session a son propre code : le matin et l'après-midi ne se mélangent pas.${id === TEST ? " La session test sert aux essais (même code pour tous)." : ""}</p>${vide}
-      <div class="apx-g">${wTuile(wifi())}${DEV.map(([r, t, s, ic]) => `<div class="apx-d"><button type="button" data-r="${r}" aria-label="Agrandir le QR code ${esc(t)}">${makeQR(url(r), 150)}</button><b>${ic} ${esc(t)}</b><small>${esc(s)}</small><a href="${esc(url(r))}" target="_blank" rel="noopener">Ouvrir sur cet appareil</a></div>`).join("")}</div></div>`;
+      <p class="apx-m">Scannez avec l'appareil photo de chaque appareil : il s'ouvre déjà connecté à la session « <b>${esc(nom(f))}</b> ». Chaque session a son propre code : le matin et l'après-midi ne se mélangent pas.${id === TEST ? " La session test sert aux essais (même code pour tous)." : ""}</p>
+      <p class="apx-m">${C.ia ? "✓ Clé IA" : "✗ Clé IA"} · ${C.g ? "✓ Tableau Google" : "✗ Tableau Google"}${C.ia && C.g ? " : un appareil neuf est relié tout seul en scannant." : " : ces QR codes ne relient pas tout. Sur cet appareil, ouvrez la télécommande, touchez « 🔗 Relier un appareil » et complétez les lignes ✗."}</p>${vide}
+      <div class="apx-g">${wTuile(wifi())}${DEV.map(([r, t, s, ic]) => `<div class="apx-d"><button type="button" data-r="${r}" aria-label="Agrandir le QR code ${esc(t)}"${r === "remote" && C.g ? ` class="cache">🔒 Toucher pour afficher (formateurs)` : `>${makeQR(url(r) + suite(r), 150)}`}</button><b>${ic} ${esc(t)}</b><small>${esc(s)}</small><a href="${esc(url(r))}" target="_blank" rel="noopener">Ouvrir sur cet appareil</a></div>`).join("")}</div></div>`;
     R.querySelector("select").onchange = (e) => { choix = e.target.value; rendu(true); };
     R.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => (b.dataset.w === "voir" ? wVoir() : wRegler()));
     R.querySelectorAll(".apx-d button[data-r]").forEach((b) => b.onclick = () => {
       const r = b.dataset.r, d = DEV.find((x) => x[0] === r);
       const ov = document.createElement("div"); ov.className = "apx-ov";
-      ov.innerHTML = `<b>${d[3]} ${esc(d[1])} · PIN ${P}</b><div>${makeQR(url(r), 620)}</div><span>${esc(nom(f))}</span><button type="button">Fermer</button>`;
+      ov.innerHTML = `<b>${d[3]} ${esc(d[1])} · PIN ${P}</b><div>${makeQR(url(r) + suite(r), 620)}</div><span>${esc(nom(f))}${r === "remote" && C.g ? "<br>Réservé aux formateurs : ce QR code donne accès au tableau Google." : ""}</span><button type="button">Fermer</button>`;
       ov.onclick = (e) => { if (e.target === ov || e.target.tagName === "BUTTON") ov.remove(); };
       document.body.appendChild(ov); ov.querySelector("button").focus();
     });
   }
   rendu(true);
   setInterval(() => rendu(false), 2000);
-  addEventListener("storage", (e) => { if (e.key === "atir-equipe") rendu(false); if (e.key === WK) rendu(true); });
+  addEventListener("storage", (e) => { if (e.key === "atir-equipe") rendu(false); if (e.key === "atir-sync" || e.key === "im60_ia") rendu(false); if (e.key === WK) rendu(true); });
 })();
