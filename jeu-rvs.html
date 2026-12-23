@@ -163,7 +163,7 @@ body:not(.fini) #bTerm{display:none!important}
 </div>
 </main>
 <script src="data-rvs.js"></script>
-<script src="equipes.js?v=5"></script>
+<script src="equipes.js?v=6"></script>
 <script src="mqtt.min.js"></script>
 <script src="relais.js?v=3"></script>
 <script>
@@ -248,31 +248,24 @@ const st=(t,c)=>{$("st").textContent=t;$("st").className="st "+(c||"")};
 const BASE="atir-urgence-dialyse/rvs/"+SES;let R=null;
 /* envoyé tout de suite si connecté, sinon gardé et envoyé à la reconnexion */
 function pub(o){if(R)R.pub(BASE+"/in",o)}
-function hello(){if(!TOPIC||!S.n)return;pub({k:"hi",id:S.id,n:S.n,eq:S.e||""});if(R&&R.co)st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")}
-function send(c){if(!TOPIC||!S.n)return;pub({k:"ans",id:S.id,n:S.n,eq:S.e||"",c:c.id,a:S.first[c.id]||{},ok:!!S.done[c.id],e:S.err[c.id]||0})}
-function whoView(){if(!TOPIC)return;$("who").hidden=false;const has=!!S.n;$("wf").hidden=has;$("wd").hidden=!has;
- if(has){$("wd").innerHTML='Joueur : <b></b> <button class="lk" type="button" id="wc">changer</button>';$("wd").querySelector("b").textContent=S.n;$("wc").onclick=()=>{S.n="";S.e="";save();whoView();render()};
-  const EQF=window.EQUIPES_FORMATION;if(EQF&&S.e)$("wd").appendChild(EQF.pastille(S.e,()=>EQF.choisirTel("rvs-"+SES,S.n,e=>{S.e=e;save();whoView();hello()},true)))}
- else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")}
-$("wf").addEventListener("submit",e=>{e.preventDefault();const v=$("wn").value.trim().slice(0,20);if(!v)return;S.n=v;save();
- /* équipe rouge ou bleue : retrouvée toute seule si elle est connue, sinon on la demande */
- const go=()=>{whoView();render();hello();CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})};
- const EQF=window.EQUIPES_FORMATION;if(EQF&&TOPIC)EQF.choisirTel("rvs-"+SES,v,x=>{S.e=x;save();go()});else go()});
-/* liste de l'espace formateur, reçue dans le QR code : on touche son prénom */
-const NOMS=(()=>{const m=location.hash.match(/^#p=([^&]*)/);if(!m)return [];try{return m[1].split(",").map(x=>decodeURIComponent(x).trim().slice(0,20)).filter(Boolean).slice(0,40)}catch(e){return []}})();
-if(NOMS.length){const f=$("wf"),l=f.querySelector("label"),d=document.createElement("div");d.className="noms";NOMS.forEach(n=>{const b=document.createElement("button");b.type="button";b.textContent=n;b.onclick=()=>{$("wn").value=n;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{cancelable:true}))};d.appendChild(b)});const t=document.createElement("b");t.textContent="Touchez votre prénom";l.textContent="Pas dans la liste ? Entrez votre prénom";f.prepend(t,d);if(S.n&&!NOMS.includes(S.n)&&!Object.keys(S.first).length)S.n=""}
-if(TOPIC){whoView();let opened=false,fini=false;
+function hello(){if(!TOPIC||!S.n)return;pub({k:"hi",id:S.id,n:S.n,eq:S.e||"",ns:S.ns||[]});if(R&&R.co)st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")}
+function send(c){if(!TOPIC||!S.n)return;pub({k:"ans",id:S.id,n:S.n,eq:S.e||"",ns:S.ns||[],c:c.id,a:S.first[c.id]||{},ok:!!S.done[c.id],e:S.err[c.id]||0})}
+/* jeu d'équipe (23/12) : un appareil par équipe ; couleur puis prénoms (equipes.js), rien à toucher sur une tablette d'équipe déjà connue */
+const Q=new URLSearchParams(location.search),TAB=!!Q.get("tab"),E0=/^[RB]$/.test(Q.get("e")||"")?Q.get("e"):"",EQF=window.EQUIPES_FORMATION;
+function rejoint(changer){EQF.rejoindre({tab:TAB,changer,e:S.e||E0,noms:S.ns||[],fin:(e,noms)=>{S.e=e;S.ns=noms;S.n=EQF.COUL[e].n;save();whoView();render();hello();CASES.forEach((c,i)=>{if(S.first[c.id])setTimeout(()=>send(c),400*(i+1))})}})}
+function whoView(){$("who").hidden=false;$("wf").hidden=true;$("wd").hidden=false;$("wd").innerHTML='<b></b> <button class="lk" type="button" id="wc">changer</button>';$("wd").querySelector("b").textContent=(S.ns||[]).join(", ");$("wd").prepend(EQF.pastille(S.e)," ");$("wc").onclick=()=>rejoint(true)}
+if(TOPIC){if(S.n&&S.e&&(!TAB||S.e===E0))whoView();else{S.n="";rejoint()}let opened=false,fini=false;
  setTimeout(()=>{if(!opened&&!fini){$("chips").hidden=false;st("Pas de connexion avec l’écran du formateur (réseau ?). Jouez quand même : touchez le numéro du cas projeté.","bad")}},9000);
  const recoit=(tp,m)=>{if(fini||tp!==BASE+"/etat"||!m)return;
   if(m.k==="fin"){fini=true;R.fin();if(window.TERMINER)TERMINER.merci();return}
-  if(m.k==="reset"){fini=true;R.fin();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
+  if(m.k==="reset"){fini=true;R.fin();$("chips").hidden=true;$("who").hidden=true;$("scene").hidden=true;$("out").innerHTML="";st("");$("top").innerHTML=`<div class="card rz"><h2>Le formateur a relancé le jeu</h2><p>Sur une tablette d’équipe, la nouvelle partie s’ouvre toute seule. Sinon, scannez le <b>nouveau QR code</b> affiché à l’écran.</p></div>`;return}
   /* état de l'écran : cas projeté + cas dont la solution a été montrée */
   if(Array.isArray(m.rev)){let ch=false;m.rev.forEach(id=>{if(CASES.some(x=>x.id===id)&&!S.given[id]){S.given[id]=1;ch=true}});if(ch){save();chips();if(cur&&S.given[cur])render()}}
   if(m.c&&CASES.some(x=>x.id===m.c)&&m.c!==follow){follow=m.c;cur=m.c;render()}};
  const demande=()=>{if(R&&!fini)R.pub(BASE+"/in",{k:"q",id:S.id})};
  setInterval(()=>{if(!follow&&R&&R.co)demande()},3000);
  R=RELAIS.relie(c=>{c.subscribe(BASE+"/etat",{qos:1},()=>demande());if(!opened){opened=true;$("chips").hidden=true}
-   if(S.n){hello();CASES.forEach(x=>{if(S.first[x.id])send(x)})}else st("Entrez votre prénom pour apparaître sur l’écran du formateur.")},
+   if(S.n){hello();CASES.forEach(x=>{if(S.first[x.id])send(x)})}else st("Touchez votre couleur et vos prénoms.")},
   recoit,(t,cl)=>{if(fini)return;if(cl==="bad")st("Connexion perdue : vérifiez le Wi-Fi. Vos réponses partiront au retour du réseau.","bad");else if(cl==="ok"&&S.n)st("Connecté à l’écran du formateur ✓ · "+S.n,"ok")})}
 else st("Touchez le numéro du cas projeté.");
 render();

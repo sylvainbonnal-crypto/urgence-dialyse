@@ -4,7 +4,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Tablette d'équipe (23/12/2026) : un seul QR code pour les deux tablettes, scanné une fois par session.
+/* Tablette d'équipe (23/12/2026) : un seul QR code pour les deux tablettes, scanné une seule fois (la clé du PC est gardée ici).
    Rouge = équipe rouge aux jeux, poste examens au simulateur. Bleue = équipe bleue aux jeux, scope au simulateur.
    Cette page reste ouverte ; ce que le PC lance (tablettes.js) s'affiche dedans, dans un cadre. */
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -27,18 +27,19 @@ body.R{background:#a3201b}body.B{background:#1d5a8c}body.R .m,body.B .m{color:#f
 </style></head><body>
 <main id="choix" hidden><h1>Quelle tablette ?</h1><p class="m">Touchez la couleur de cette tablette. Elle s’en souviendra.</p>
 <div class="ch"><button type="button" data-c="R">Tablette rouge<small>Jeux : équipe rouge<br>Simulateur : poste examens</small></button><button type="button" data-c="B">Tablette bleue<small>Jeux : équipe bleue<br>Simulateur : scope</small></button></div></main>
-<main id="attente" hidden><h1 id="ti"></h1><p id="ro" class="m"></p><p>Le jeu ou le simulateur s’ouvrira ici tout seul, quand le formateur le lancera.</p><p id="et" role="status">connexion…</p>
+<main id="attente" hidden><h1 id="ti"></h1><p id="ro" class="m"></p><p>L’émargement, les jeux et le simulateur s’ouvriront ici tout seuls, quand le formateur les lancera.</p><p id="et" role="status">connexion…</p>
 <div class="bs"><button class="b" id="pe" type="button">⛶ Plein écran</button><button class="b l" id="cg" type="button">Changer de couleur</button></div></main>
 <main id="perdu" hidden><h1>QR code à scanner</h1><p>Scannez le QR code « Les deux tablettes » affiché sur le PC de formation.</p></main>
-<script src="relais.js?v=3"></script>
+<script src="relais.js?v=3"></script><script src="tablettes-cle.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),lit=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}},ecrit=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const PIN=/^\d{4}$/.test(Q.get("s")||"")?Q.get("s"):/^\d{4}$/.test(lit("tab-pin"))?lit("tab-pin"):"";
-if(PIN)ecrit("tab-pin",PIN);
+const H=(location.hash.match(/^#k=([\w-]{22})$/)||[])[1]||"",PIN=H||(/^[\w-]{22}$/.test(lit("tab-cle"))?lit("tab-cle"):"");   /* clé du PC */
+if(H){ecrit("tab-cle",H);history.replaceState(null,"",location.pathname+location.search)}
+addEventListener("hashchange",()=>location.reload());
 const ID=lit("tab-id")||Math.random().toString(36).slice(2,10);ecrit("tab-id",ID);
-let C=/^[RB]$/.test(lit("tab-couleur"))?lit("tab-couleur"):"",CMD={j:"att",n:0},VU="",F=null,es=null;
-const SUJET="tab-dialyse-"+PIN,JEUX={chocs:"jeu-chocs-tel.html",equipe:"jeu-equipe-tel.html"},broker=Q.get("broker");
+let C=/^[RB]$/.test(lit("tab-couleur"))?lit("tab-couleur"):"",CMD={j:"att",n:0},VU="",F=null,es=null,KL=null;
+const JEUX={rvs:"jeu-rvs.html",chocs:"jeu-chocs-tel.html",istat:"../jeux-istat/jeu-istat.html",equipe:"jeu-equipe-tel.html"},broker=Q.get("broker");
 
 /* ---------- plein écran, paysage, écran toujours allumé (à chaque toucher, ici ou dans le cadre) ---------- */
 const el=document.documentElement,plein=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -52,7 +53,8 @@ const majPe=()=>{$("pe").textContent=plein()?"Quitter le plein écran":"⛶ Plei
 
 /* ---------- adresse à ouvrir : construite ici, jamais reçue telle quelle (le relais est public) ---------- */
 function adresse(){
- if(CMD.j==="simu"){const u=new URL("../Simu-im60/",location.href);u.search="?role="+(C==="R"?"exam":"monitor")+"&pin="+PIN+"&embed=1";return u.href}
+ if(CMD.j==="emarg"){if((CMD.c&&CMD.c!==C)||!/^[\w-]{20,6000}$/.test(CMD.s||""))return "";return new URL("emargement.html?tab=1#s="+CMD.s,location.href).href}
+ if(CMD.j==="simu"){if(!/^\d{4}$/.test(CMD.p||""))return "";const u=new URL("../Simu-im60/",location.href);u.search="?role="+(C==="R"?"exam":"monitor")+"&pin="+CMD.p+"&embed=1";return u.href}
  if(!JEUX[CMD.j]||!/^[A-Z0-9]{4,8}$/.test(CMD.s||""))return "";
  const u=new URL(JEUX[CMD.j],location.href);u.search="?s="+CMD.s+"&e="+C+"&tab=1"+(broker?"&broker="+encodeURIComponent(broker):"");
  if(typeof CMD.h==="string"&&CMD.h[0]==="#")u.hash=CMD.h.slice(0,4000);return u.href}
@@ -61,26 +63,24 @@ function affiche(force){
  const u=PIN&&C?adresse():"";$("attente").hidden=!PIN||!C||!!u;
  if(C){$("ti").textContent=C==="R"?"Tablette rouge":"Tablette bleue";$("ro").textContent=C==="R"?"Jeux : équipe rouge · Simulateur : poste examens":"Jeux : équipe bleue · Simulateur : scope";document.title=$("ti").textContent}
  /* même partie déjà ouverte : on n'y touche pas (sauf « Renvoyer »), l'équipe garde ses réponses */
- const cle=u.split("#")[0];if(cle===VU&&!force)return;VU=cle;
+ const cle=CMD.j==="emarg"?u:u.split("#")[0];if(cle===VU&&!force)return;VU=cle;
  if(F){F.remove();F=null}
  if(!u)return;
  F=document.createElement("iframe");F.id="cadre";F.title="Activité lancée par le formateur";F.allow="autoplay; screen-wake-lock; fullscreen 'none'";
- F.onload=()=>{try{const d=F.contentDocument;d.addEventListener("pointerup",geste,true);if(CMD.j!=="simu"){const s=d.createElement("style");s.textContent="#bTerm{display:none!important}";d.head.appendChild(s)}}catch(e){}};
+ F.onload=()=>{try{const d=F.contentDocument;d.addEventListener("pointerup",geste,true);if(CMD.j!=="simu"&&CMD.j!=="emarg"){const s=d.createElement("style");s.textContent="#bTerm{display:none!important}";d.head.appendChild(s)}}catch(e){}};
  F.src=u;document.body.appendChild(F)}
 
 /* ---------- liaison avec le PC ---------- */
-function dit(){if(PIN&&C)RELAIS.envoie(SUJET,{k:"tab",id:ID,c:C,j:CMD.j}).catch(()=>{})}
+function dit(){if(KL&&C)TABCLE.ferme(KL.c,{k:"tab",id:ID,c:C,j:F?CMD.j:"att",n:Date.now()}).then(m=>RELAIS.envoie(KL.s,m)).catch(()=>{})}
 function recoit(m){
- if(m.k==="qui")return dit();
  if(m.k!=="cmd"||!(m.n>CMD.n)||m.n<Date.now()-432e5)return;
- CMD={j:String(m.j),n:m.n,s:m.s,h:m.h};affiche(!!m.f);dit()}
-if(PIN){
- es=RELAIS.ecoute(SUJET);const et=(t,c)=>{$("et").textContent=t;$("et").className=c||""};
- es.onopen=()=>{et("✓ Reliée au PC de formation (code "+PIN+")");dit()};
+ CMD={j:String(m.j),n:m.n,s:m.s,h:m.h,p:m.p,c:m.c};affiche(!!m.f);dit()}
+if(PIN)TABCLE.cles(PIN).then(k=>{KL=k;es=RELAIS.ecoute(KL.s);const et=(t,c)=>{$("et").textContent=t;$("et").className=c||""};
+ es.onopen=()=>{et("✓ Reliée au PC de formation");dit()};
  es.onerror=()=>et("Connexion perdue : vérifiez le Wi-Fi","bad");
- es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(x){return}if(m)recoit(m)};
+ es.onmessage=e=>{let m;try{m=JSON.parse(JSON.parse(e.data).message)}catch(x){return}if(!m)return;if(m.k==="qui")dit();else if(m.k==="cmd")TABCLE.ouvre(KL.c,m).then(recoit).catch(()=>{})};
  setTimeout(()=>{if($("et").textContent==="connexion…")et("Pas de connexion : vérifiez le Wi-Fi","bad")},9000);
- setInterval(dit,8000)}
+ setInterval(dit,8000)});
 $("choix").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;C=b.dataset.c;ecrit("tab-couleur",C);geste();affiche();dit()};
 $("cg").onclick=()=>{C="";ecrit("tab-couleur","");affiche()};
 affiche();

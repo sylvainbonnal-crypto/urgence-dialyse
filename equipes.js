@@ -61,6 +61,9 @@ function css(){if(document.getElementById("eqf-css"))return;var s=document.creat
  ".eqf-ov h2{margin:0;font:800 26px/1.15 Archivo,system-ui,sans-serif}.eqf-ov p{margin:0;color:#d3e6f3}"+
  ".eqf-b{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(440px,100%)}.eqf-b button{font:800 21px Archivo,system-ui,sans-serif;min-height:96px;border-radius:16px;border:3px solid transparent;color:#fff;cursor:pointer}"+
  ".eqf-b [data-e=R]{background:#d2302a}.eqf-b [data-e=B]{background:#2b7bbb}.eqf-b button:focus-visible{border-color:#ffd27a;outline:none}"+
+ ".eqf-rj{overflow:auto;justify-content:flex-start}.eqf-w{margin:auto;width:min(720px,100%);display:grid;gap:12px;justify-items:center}.eqf-rj .eqf-b{width:100%}.eqf-rj .eqf-b button{min-height:72px}.eqf-rj .eqf-b button[aria-pressed=true]{border-color:#ffd27a;box-shadow:0 0 0 3px #ffd27a}"+
+ ".eqf-n{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.eqf-n button,.eqf-rj form button{font:700 18px/1.2 inherit;font-family:inherit;min-height:48px;padding:6px 18px;border-radius:99px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}.eqf-n button[aria-pressed=true]{background:#ffd27a;border-color:#ffd27a;color:#0b1c2b}"+
+ ".eqf-rj form{display:flex;gap:8px;width:min(440px,100%)}.eqf-rj input{flex:1;min-width:0;font:inherit;min-height:48px;border-radius:10px;border:0;padding:6px 14px;color:#11202d;background:#fff}.eqf-ok{font:800 21px Archivo,system-ui,sans-serif;min-height:60px;width:min(440px,100%);border:0;border-radius:14px;background:#1d7a4c;color:#fff;cursor:pointer}.eqf-ok:disabled{background:#4f6070}.eqf-rj button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}"+
  ".eqf-pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;color:#fff;font-weight:700;font-size:14px;vertical-align:middle}"+
  ".eqf-pill button{font:inherit;font-size:13px;background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0 2px;min-height:28px}";
  document.head.appendChild(s)}
@@ -74,6 +77,21 @@ function choisirTel(cle,nom,fin,forcer){var K="eqf-"+cle,mem={};try{mem=JSON.par
  ov.innerHTML="<h2>Votre équipe ?</h2><p>Les équipes restent les mêmes toute la formation.</p><div class='eqf-b'><button type='button' data-e='R'>Équipe<br>rouge</button><button type='button' data-e='B'>Équipe<br>bleue</button></div>";
  ov.onclick=function(ev){var t=ev.target.closest("[data-e]");if(!t)return;ov.remove();garde(t.dataset.e)};
  document.body.appendChild(ov);ov.querySelector("button").focus()}
+/* jeux à un appareil par équipe (PA = débit × RVS, gaz du sang) : 1 · couleur, 2 · prénoms (23/12/2026).
+   o = {tab: tablette d'équipe, e: couleur déjà connue, noms, fin(e, noms)}. Tablette + équipe déjà connue : on entre sans rien demander. */
+function rejoindre(o){var E=COUL[o.e]?o.e:"",N=(o.noms||[]).slice(),P=listeHash("p");
+ if(!N.length&&E)N=listeHash(E.toLowerCase());
+ if(o.tab&&E&&N.length&&!o.changer){o.fin(E,propres(N).slice(0,10));return}
+ css();var ov=document.createElement("div");ov.className="eqf-ov eqf-rj";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+ ov.innerHTML="<div class='eqf-w'><h2>1 · Votre couleur</h2><div class='eqf-b'><button type='button' data-e='R'>Équipe rouge</button><button type='button' data-e='B'>Équipe bleue</button></div><h2>2 · Vos prénoms</h2><p>Touchez les prénoms de votre équipe. Un seul appareil par équipe.</p><div class='eqf-n'></div><form><input maxlength='20' autocomplete='off' autocapitalize='words' placeholder='Ajouter un prénom' aria-label='Ajouter un prénom'><button>Ajouter</button></form><button type='button' class='eqf-ok'>Rejoindre</button></div>";
+ var q=function(s){return ov.querySelector(s)};
+ function dessine(){ov.querySelectorAll("[data-e]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.e===E)});var L=q(".eqf-n");L.textContent="";
+  propres(P.concat(N)).forEach(function(n){var b=document.createElement("button");b.type="button";b.textContent=n;b.setAttribute("aria-pressed",N.indexOf(n)>=0);b.onclick=function(){N=N.indexOf(n)>=0?N.filter(function(x){return x!==n}):N.concat([n]).slice(0,10);dessine()};L.appendChild(b)});
+  q(".eqf-ok").disabled=!E||!N.length;q(".eqf-ok").textContent=!E?"Touchez votre couleur":!N.length?"Touchez au moins un prénom":"Rejoindre : "+COUL[E].n+" ("+N.length+")"}
+ q(".eqf-b").onclick=function(ev){var b=ev.target.closest("[data-e]");if(!b)return;E=b.dataset.e;if(!N.length)N=listeHash(E.toLowerCase());dessine()};
+ q("form").onsubmit=function(ev){ev.preventDefault();var i=q("input"),v=i.value.trim();if(v)N=propres(N.concat([v])).slice(0,10);i.value="";dessine()};
+ q(".eqf-ok").onclick=function(){ov.remove();o.fin(E,N)};
+ dessine();document.body.appendChild(ov)}
 function pastille(e,surChange){css();var s=document.createElement("span");s.className="eqf-pill";if(!COUL[e])return s;s.style.background=COUL[e].c;s.textContent=COUL[e].n+" ";
  if(surChange){var b=document.createElement("button");b.type="button";b.textContent="changer";b.onclick=surChange;s.appendChild(b)}return s}
 
@@ -85,5 +103,5 @@ function boutonQR(clic){if(document.getElementById("bQr"))return document.getEle
  b.onclick=clic;document.body.appendChild(b);return b}
 function etatBoutonQR(vis){var b=document.getElementById("bQr");if(!b)return;b.setAttribute("aria-pressed",vis?"true":"false");b.title=vis?"Cacher le QR code":"Afficher le QR code";b.setAttribute("aria-label",b.title)}
 window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
- score:score,scores:scores,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,pastille:pastille};
+ score:score,scores:scores,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,rejoindre:rejoindre,pastille:pastille};
 })();

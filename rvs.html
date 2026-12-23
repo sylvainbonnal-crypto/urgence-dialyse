@@ -316,7 +316,7 @@ body.qrH .qrc{display:none!important}
  <aside class="rgt">
   <section class="solu card" id="solu" hidden aria-live="polite"></section>
   <section class="card pp" aria-labelledby="pT">
-   <div class="vh"><h3 id="pT">Participants</h3><span class="vs" id="vS"></span><button class="tp" id="tp" type="button" title="Ajoute qui a trouvé quel cas au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
+   <div class="vh"><h3 id="pT">Équipes</h3><span class="vs" id="vS"></span><button class="tp" id="tp" type="button" title="Ajoute qui a trouvé quel cas au topo de la journée, sur la télécommande du simulateur">→ Topo du simulateur</button></div>
    <div id="pB"></div>
   </section>
   <section class="card qrc" aria-labelledby="qT">
@@ -453,20 +453,21 @@ const gameUrl=()=>{const h=nomsJeu(),q=EQ?EQ.hashEquipes():"";return new URL("je
 const base=()=>"atir-urgence-dialyse/rvs/"+SES;
 const people=new Map();let R=null,opened=false,errT=0,REV=new Set();
 const KP=()=>"rvs-etat-"+SES;
-function garde(){try{localStorage.setItem(KP(),JSON.stringify({rev:[...REV],p:[...people].map(([id,p])=>[id,{n:p.n,e:p.e||"",c:[...p.c],x:[...(p.x||new Map())]}])}))}catch(e){}}
-function charge(){people.clear();REV=new Set();try{const o=JSON.parse(localStorage.getItem(KP())||"null");if(o){(o.rev||[]).forEach(x=>REV.add(x));(o.p||[]).forEach(([id,p])=>people.set(id,{n:p.n,e:p.e||undefined,c:new Map(p.c),x:new Map(p.x||[])}))}}catch(e){}}
+function garde(){try{localStorage.setItem(KP(),JSON.stringify({rev:[...REV],p:[...people].map(([id,p])=>[id,{n:p.n,e:p.e||"",ns:p.ns||[],c:[...p.c],x:[...(p.x||new Map())]}])}))}catch(e){}}
+function charge(){people.clear();REV=new Set();try{const o=JSON.parse(localStorage.getItem(KP())||"null");if(o){(o.rev||[]).forEach(x=>REV.add(x));(o.p||[]).forEach(([id,p])=>people.set(id,{n:p.n,e:p.e||undefined,ns:p.ns||[],c:new Map(p.c),x:new Map(p.x||[])}))}}catch(e){}}
 function etatTel(){return {c:view?view.id:null,rev:[...REV]}}
 function pub(o){if(o.k==="rev")REV.add(o.c);garde();if(!R)return;
  if(o.k==="case"||o.k==="rev")R.pub(base()+"/etat",etatTel(),true);else R.pub(base()+"/etat",{k:o.k},true)}
 function setQR(){const u=gameUrl();qrEtat();$("#qc").textContent="Session "+SES;$("#qu").textContent=u.split("#")[0];$("#qr").classList.toggle("nm",u.includes("#p="));$("#qw").hidden=location.protocol==="https:"}
-function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" participant"+(people.size>1?"s":"")}
+function status(){const v=$("#vS");if(!opened)return;v.className="vs ok";v.textContent="● connecté · "+people.size+" équipe"+(people.size>1?"s":"")}
 /* un téléphone qui arrive (ou qui demande) reçoit l'état tout de suite, sans compter sur le message retenu du courtier */
 let rbT=0;function rebroadcast(){clearTimeout(rbT);rbT=setTimeout(()=>{if(view&&R)R.pub(base()+"/etat",etatTel(),true)},250)}
-function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;if(m.k==="q"){rebroadcast();return}const id=m.id.slice(0,16),n=typeof m.n==="string"&&m.n.trim()?m.n.trim().slice(0,20):"Anonyme";
- const eq=m.eq==="R"||m.eq==="B"?m.eq:"";
- if(m.k==="hi"){rebroadcast();const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq){p.e=eq;if(EQ)EQ.ajoute(eq,n)}people.set(id,p);garde();status();renderPeople();return}
+function recoit(tp,m){if(tp!==base()+"/in"||!m||typeof m.id!=="string")return;if(m.k==="q"){rebroadcast();return}const eq=m.eq==="R"||m.eq==="B"?m.eq:"";if(!eq)return;
+ /* jeu d’équipe (23/12) : une ligne par couleur, même si l’équipe change d’appareil */
+ const id="eq-"+eq,n=eq==="R"?"Équipe rouge":"Équipe bleue",ns=(Array.isArray(m.ns)?m.ns:[]).map(x=>String(x).trim().slice(0,20)).filter(Boolean).slice(0,10);
+ if(m.k==="hi"){rebroadcast();const p=people.get(id)||{n,c:new Map()};p.n=n;p.e=eq;if(ns.length){p.ns=ns;if(EQ)EQ.setEquipe(eq,ns)}people.set(id,p);garde();status();renderPeople();return}
  if(m.k!=="ans")return;const c=CASES.find(x=>x.id===m.c);if(!c)return;
- const p=people.get(id)||{n,c:new Map()};p.n=n;if(eq)p.e=eq;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);p.x=p.x||new Map();p.x.set(c.id,Math.max(p.x.get(c.id)||0,Math.min(99,Math.max(0,+m.e||0))));if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
+ const p=people.get(id)||{n,c:new Map()};p.n=n;p.e=eq;if(ns.length)p.ns=ns;const was=p.c.get(c.id);p.c.set(c.id,!!m.ok||was===true);p.x=p.x||new Map();p.x.set(c.id,Math.max(p.x.get(c.id)||0,Math.min(99,Math.max(0,+m.e||0))));if(m.ok&&!was)p.fresh=c.id;people.set(id,p);
  garde();status();renderPeople();checkAll()}
 function connect(){setQR();charge();renderPeople();
  if(R){if(R.co){R.sub(base()+"/in");R.pub(base()+"/etat",etatTel(),true)}status();return}
@@ -475,30 +476,30 @@ function connect(){setQR();charge();renderPeople();
  R=RELAIS.relie(c=>{c.subscribe(base()+"/in",{qos:1});if(view)c.publish(base()+"/etat",JSON.stringify(etatTel()),{qos:1,retain:true})},recoit,
   (t,cl)=>{if(cl==="ok"){opened=true;clearTimeout(errT);status()}else{opened=false;const v=$("#vS");v.textContent=(cl==="bad"?"⚠ ":"")+t;v.className="vs "+cl}})}
 function checkAll(){if(!view||solved||!people.size)return;for(const p of people.values())if(p.c.get(view.id)!==true)return;
- $("#cap").textContent="Tout le monde a trouvé !";setTimeout(reveal,900)}
+ $("#cap").textContent="Toutes les équipes ont trouvé !";setTimeout(reveal,900)}
 /* pas de classement : on montre seulement qui a trouvé (✓) et qui cherche (●) */
-/* équipes : 1 point par équation résolue par un membre de l’équipe */
 /* points : +1 par équation résolue, −1 par mauvaise réponse (16/12) */
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const okDe=p=>{let n=0;for(const v of p.c.values())if(v===true)n++;return n},errDe=p=>{let n=0;for(const v of (p.x||new Map()).values())n+=v;return n},ptsDe=p=>okDe(p)-errDe(p);
 function parEquipe(){const o={R:{n:0,s:0,ok:0,err:0},B:{n:0,s:0,ok:0,err:0}};for(const p of people.values())if(o[p.e]){const q=o[p.e];q.n++;q.ok+=okDe(p);q.err+=errDe(p);q.s=q.ok-q.err}return o}
 let QRF="",qrK="";
 let QRV=null;
 /* QR caché une fois le jeu lancé (cas 2 ou première réponse) ; bouton QR à côté du plein écran */
 function qrVisible(){if(QRV!==null)return QRV;const lance=(view&&CASES.indexOf(view)>0)||[...people.values()].some(p=>p.c.size);return !lance}
-function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qrH");return}document.body.classList.remove("qrH");const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);let att=0;try{const D=JSON.parse(localStorage.getItem("atir-equipe")||"null"),f=D&&D.l.find(x=>x.id===D.cur);att=f?f.p.length:0}catch(e){}
- const auto=nT===0?"G":nT===1||(att&&people.size<att)?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
+function qrEtat(){const vis=qrVisible();if(EQ)EQ.etatBoutonQR(vis);if(!vis){document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qrH");return}document.body.classList.remove("qrH");const o=parEquipe(),nT=(o.R.n?1:0)+(o.B.n?1:0);
+ const auto=nT===0?"G":nT===1?"M":"P",k=QRF||auto;document.body.classList.remove("qrG","qrM","qrP");document.body.classList.add("qr"+k);
  $("#qag").textContent=k==="P"?"toucher pour agrandir":"toucher pour réduire";const sz=k==="P"?190:500,u=gameUrl();if(qrK!==sz+u){qrK=sz+u;$("#qr").innerHTML=makeQR(u,sz)}}
 function renderPeople(){const B=$("#pB");qrEtat();const PE=parEquipe();
  if(EQ&&(PE.R.n||PE.B.n))EQ.score("rvs",{lib:"PA = débit × RVS",R:PE.R.s,B:PE.B.s,max:CASES.length*Math.max(PE.R.n,PE.B.n),det:"+1 par équation résolue, −1 par mauvaise réponse"});
- const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}"><em>${e==="R"?"Rouge":"Bleue"} · ${PE[e].n} joueur${PE[e].n>1?"s":""}<small>${PE[e].ok} trouvée${PE[e].ok>1?"s":""} · ${PE[e].err} erreur${PE[e].err>1?"s":""}</small></em><b>${String(PE[e].s).replace("-","−")} pt${Math.abs(PE[e].s)>1?"s":""}</b></span>`).join("")}</div>`:"";
- if(!people.size){B.innerHTML=`<p class="wait">Personne pour l’instant. Les participants scannent le QR code et choisissent leur prénom.</p>`;return}
+ const eqs=PE.R.n||PE.B.n?`<div class="eqs">${["R","B"].map(e=>`<span style="--c:${EQ?EQ.COUL[e].c:e==="R"?"#d2302a":"#2b7bbb"}"><em>${e==="R"?"Rouge":"Bleue"} · ${PE[e].n?esc(((people.get("eq-"+e)||{}).ns||[]).join(", "))||"prête":"en attente"}<small>${PE[e].ok} trouvée${PE[e].ok>1?"s":""} · ${PE[e].err} erreur${PE[e].err>1?"s":""}</small></em><b>${String(PE[e].s).replace("-","−")} pt${Math.abs(PE[e].s)>1?"s":""}</b></span>`).join("")}</div>`:"";
+ if(!people.size){B.innerHTML=`<p class="wait">Aucune équipe pour l’instant. Le jeu s’ouvre tout seul sur les deux tablettes ; sinon, un téléphone par équipe scanne le QR code.</p>`;return}
  const cur=view?view.id:null;
- let h=`<table class="pt"><thead><tr><th>Participant</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}<th>Points</th></tr></thead><tbody>`;
+ let h=`<table class="pt"><thead><tr><th>Équipe</th>${CASES.map((c,i)=>`<th${c.id===cur?' class="cur"':""}>${i+1}</th>`).join("")}<th>Points</th></tr></thead><tbody>`;
  for(const p of people.values()){h+=`<tr><td><span class="pe" style="--c:${p.e==="R"?"#d2302a":p.e==="B"?"#2b7bbb":"#9badbc"}"></span>${p.n.replace(/[<>&"]/g,"")}</td>`+CASES.map(c=>{const r=p.c.get(c.id),k=c.id===cur?" cur":"";
    const x=(p.x&&p.x.get(c.id))||0,xe=x?`<small class="xe" title="${x} mauvaise${x>1?"s":""} réponse${x>1?"s":""}">−${x}</small>`:"";
    if(r===true){const nw=p.fresh===c.id?" nw":"";return `<td class="y${k}${nw}" title="a trouvé">✓${xe}</td>`}
    if(r===false)return `<td class="an${k}" title="cherche">●${xe}</td>`;return `<td class="${k.trim()}"></td>`}).join("")+`<td class="pts">${String(ptsDe(p)).replace("-","−")}</td></tr>`;p.fresh=null}
- h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}<td></td></tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé (+1) · <b style="color:var(--red,#d2302a)">−1</b> par mauvaise réponse · ● cherche · la solution s’affiche quand tout le monde a trouvé</p>`;
+ h+=`</tbody><tfoot><tr><td>Ont trouvé</td>${CASES.map(c=>{let n=0;for(const p of people.values())if(p.c.get(c.id)===true)n++;return `<td>${n||""}</td>`}).join("")}<td></td></tr></tfoot></table><p class="lg"><b style="color:var(--ok)">✓</b> a trouvé (+1) · <b style="color:var(--red,#d2302a)">−1</b> par mauvaise réponse · ● cherche · la solution s’affiche quand les équipes connectées ont trouvé</p>`;
  B.innerHTML=eqs+h}
 let lastFocus=null;
 const bigQR=()=>{lastFocus=document.activeElement;const u=gameUrl();$("#qbig").innerHTML=makeQR(u,600);$("#qcode").textContent="Session "+SES;$("#qurl").textContent=u.split("#")[0];$("#qrov").hidden=false;$("#qclose").focus()};
@@ -519,12 +520,14 @@ $("#qn").onclick=()=>{const b=$("#qn");if(!armed){armed=1;b.textContent="Confirm
 
 addEventListener("storage",e=>{if(e.key==="atir-equipe")setQR()});
 /* résultats vers le topo de la journée (télécommande du simulateur iM60) : qui a trouvé quel cas, sans classement */
-$("#tp").onclick=()=>{if(!people.size){$("#vS").textContent="Aucun participant à envoyer.";return}
+$("#tp").onclick=()=>{if(!people.size){$("#vS").textContent="Aucune équipe à envoyer.";return}
  const items=CASES.map((c,i)=>({k:c.id,l:"Cas "+(i+1),t:c.t}));
- const pp=[...people.values()].map(p=>({n:p.n,ok:CASES.filter(c=>p.c.get(c.id)===true).map(c=>c.id),tr:CASES.filter(c=>p.c.get(c.id)===false).map(c=>c.id)}));
+ const pp=[...people.values()].flatMap(p=>(p.ns&&p.ns.length?p.ns:[p.n]).map(n=>({p,n}))).map(({p,n})=>({n,ok:CASES.filter(c=>p.c.get(c.id)===true).map(c=>c.id),tr:CASES.filter(c=>p.c.get(c.id)===false).map(c=>c.id)}));
  relaisIm60({type:"GAME_RES",game:"rvs",title:"PA = débit × RVS",items,people:pp},"GAME_ACK",(t,e)=>{const v=$("#vS");v.textContent=t;v.className="vs"+(e==="ok"?" ok":e==="err"?" bad":"")})};
 /* bouton « Terminer le jeu » (terminer.js) : scores des équipes enregistrés, téléphones prévenus, nouvelle session la prochaine fois */
 window.TERMINER_AVANT=()=>{renderPeople();pub({k:"fin"});try{localStorage.removeItem(KP());localStorage.removeItem("rvs-ses");localStorage.removeItem("rvs-cur")}catch(e){}};
+/* tablettes d'équipe (tablettes.js) */
+window.TAB_JEU={j:"rvs",url:gameUrl};
 connect();
 let start=CASES[0].id;try{const s=localStorage.getItem("rvs-cur");if(CASES.some(c=>c.id===s))start=s}catch(e){}
 open(start);
@@ -532,6 +535,7 @@ if(location.hash==="#qr")bigQR();
 }
 </script>
 <script src="terminer.js?v=1" data-role="ecran" data-module="1"></script>
+<script src="tablettes.js?v=1"></script>
 <script src="commun.js?v=3"></script>
 </body>
 </html>

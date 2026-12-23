@@ -78,6 +78,7 @@ body.fs .ehd .sub{display:none}
 <p class="m" id="fi"></p>
 <button class="pri" id="qr">Afficher le QR code</button>
 <div class="r2"><button id="cl">Copier le lien</button><button id="ici">Signer sur cet appareil</button></div>
+<div id="tabEm"></div>
 <p class="m">« Signer sur cet appareil » : pour un formateur, ou pour un participant sans téléphone (la page s’ouvre dans un nouvel onglet).</p>
 </section>
 <section style="--c:#1d7a4c"><h2>2 · Les signatures <span id="nr" style="font:400 15px 'Atkinson Hyperlegible'"></span></h2>
@@ -157,9 +158,11 @@ function telephone(code){let E;try{E=u64(code);if(!okU(E.u)||!okI(E.f)||!okD(E.d
   $("aN").hidden=true;$("aM").hidden=true;$("aS").hidden=false;$("ae").hidden=true;scrollTo(0,0);requestAnimationFrame(()=>{taille();efface()})};
  $("aN").onclick=e=>{const b=e.target.closest("[data-i]");if(b)choisir((b.dataset.r==="f"?NF:NP)[+b.dataset.i],b.dataset.r)};
  $("alok").onclick=()=>{if($("al").value.trim().length<3)return toast("Écrivez votre prénom et votre nom.");choisir($("al").value,roleAut)};
- const retour=()=>{$("aS").hidden=true;$("aM").hidden=true;$("aN").hidden=false;noms();scrollTo(0,0)};
+ /* tablette d'équipe (?tab=1) : après une signature, retour tout seul à la liste des noms */
+ const TAB=!!new URLSearchParams(location.search).get("tab");let suite=0;if(TAB)$("aRet").hidden=true,$("aRet").style.display="none";
+ const retour=()=>{clearTimeout(suite);$("aS").hidden=true;$("aM").hidden=true;$("aN").hidden=false;noms();scrollTo(0,0)};
  $("chg").onclick=retour;$("autre").onclick=()=>{$("al").value="";retour()};
- $("mod").onclick=()=>choisir(nom,role);
+ $("mod").onclick=()=>{clearTimeout(suite);choisir(nom,role)};
 
  /* ---------- le cadre de signature ---------- */
  const cv=$("cv"),cx=cv.getContext("2d");let traits=[],tr=null,long=0;
@@ -189,7 +192,7 @@ function telephone(code){let E;try{E=u64(code);if(!okU(E.u)||!okI(E.f)||!okD(E.d
   try{const j=await poste(E.u,{em:{f:E.f,d:E.d,m:E.m||"",j:E.j||"",l:E.l||"",fo:E.fo||"",r:role,nom,sig}});
    if(!j||!j.ok)throw j&&j.err;
    if(!FAIT.some(x=>nrm(x)===nrm(nom)))FAIT.push(nom);garde();
-   $("aS").hidden=true;$("aM").hidden=false;$("amt").textContent=nom+", votre signature est transmise aux formateurs.";$("sigOk").innerHTML=`<img alt="Votre signature" src="${sig}">`;scrollTo(0,0)}
+   $("aS").hidden=true;$("aM").hidden=false;$("amt").textContent=nom+", votre signature est transmise aux formateurs.";$("sigOk").innerHTML=`<img alt="Votre signature" src="${sig}">`;scrollTo(0,0);if(TAB){$("al").value="";clearTimeout(suite);suite=setTimeout(retour,5000)}}
   catch(e){$("ae").hidden=false;$("ae").textContent=e==="json"?"La signature a été refusée : effacez, signez à nouveau puis validez.":"L’envoi n’a pas abouti (réseau, ou tableau des formateurs pas encore prêt). Votre signature reste dans le cadre : touchez « Valider ma signature » à nouveau dans un instant, ou prévenez le formateur."}
   enCours=false;$("env").disabled=false;$("env").textContent="Valider ma signature"};
 }
@@ -218,10 +221,12 @@ function formateur(){$("vF").hidden=false;
   $("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone, avec celui des formateurs."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur.";SIG=[];dessine();charge()};
  $("fs").onchange=regle;
  $("fj").onchange=()=>{memo();SIG=[];dessine();charge()};$("fm").onchange=$("fa").oninput=$("fl").oninput=()=>{memo();dessine()};
- const lien=()=>{const f=F();if(!okU(SY.u)){toast("Reliez d’abord cet appareil à la liste commune (espace formateur, onglet Sauvegarde).");return null}
+ const lien=muet=>{const f=F();if(!okU(SY.u)){if(muet!==true)toast("Reliez d’abord cet appareil à la liste commune (espace formateur, onglet Sauvegarde).");return null}
   const o={u:SY.u,f:cleF(),d:f?f.d:t,m:$("fm").value,j:$("fj").value,l:$("fl").value.trim().slice(0,50),fo:$("fa").value.trim().slice(0,80),n:noms(f)};return SITE+"emargement.html#s="+b64(o)};
  $("qr").onclick=()=>{const u=lien();if(!u)return;try{$("qb").innerHTML=makeQR(u,700)}catch(e){toast("Trop de participants pour un seul QR code : utilisez « Copier le lien ».");return}
   $("qrt").textContent=$("fj").value+" · scannez, touchez votre nom, signez avec le doigt.";$("qrov").hidden=false;$("qc").focus()};
+ /* émargement sur les tablettes d'équipe : boutons dessinés par tablettes.js dans #tabEm */
+ window.TAB_EMARG={lien};if(window.TABLETTES)TABLETTES.redessine();
  $("qc").onclick=()=>{$("qrov").hidden=true;charge()};addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
  $("cl").onclick=()=>{const u=lien();if(!u)return;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast("Lien copié.")).catch(()=>prompt("Copiez ce lien :",u))};
  $("ici").onclick=()=>{const u=lien();if(u)window.open(u,"_blank","noopener")};
@@ -283,5 +288,6 @@ async function faitPDF(o,S){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",f
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(pdfT("ATIR · Formation gestes d'urgence en dialyse · émargement électronique · édité le "+new Date().toLocaleDateString("fr-FR")+" à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})),X,290);doc.text(i+" / "+n,W-X,290,{align:"right"})}
  doc.save("emargement-"+o.d+(DJ.length>1?"":"-"+nrm(DJ[0]))+".pdf")}
 }
-</script><script src="commun.js?v=3"></script>
+</script>
+<script src="relais.js?v=3"></script><script src="tablettes.js?v=1"></script><script src="commun.js?v=3"></script>
 </body></html>
