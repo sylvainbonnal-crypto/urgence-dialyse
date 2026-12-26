@@ -1,0 +1,10 @@
+.fiche{overflow-wrap:anywhere}
+.fiche h2{font-size:clamp(26px,4vw,36px);margin:0 0 6px}.fiche h3{font-size:21px;margin:28px 0 8px;color:var(--blood)}
+.fiche .meta{color:var(--soft);font-size:14px;margin:0 0 14px}
+.fiche p,.fiche li{max-width:70ch}.fiche p{margin:0 0 10px}.fiche ul,.fiche ol{margin:0;padding-left:22px}.fiche li{margin-bottom:6px}
+.fiche .bref{background:var(--tint);padding:18px;border-radius:12px;font-size:19px;line-height:1.45}
+.warn{border:2px solid var(--blood);border-radius:12px;padding:14px 16px;margin:16px 0}.fiche h3+.warn{margin-top:0}
+.ref{font-size:13px;font-weight:700;text-decoration:none;padding:2px 3px}
+.fiche .src{list-style:none;padding:0}.fiche .src li{margin-bottom:10px}.src small{display:block;color:var(--soft);font-size:14px}
+.opts{display:grid;gap:8px;max-width:640px}.opts button{text-align:left;font-weight:500}
+.opts .ok{border:2px solid var(--blue)}.opts .ko{border:2px dashed var(--blood)}.qz{margin-bottom:20px}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fiches pour les stagiaires</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#11202d;--soft:#4f6070;--blood:#a3142b;--blue:#0a5cad;--tint:#eaf3fa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:900px;margin:auto;padding:28px max(4vw,16px) 60px}
+h1,h2,h3{font-family:Archivo,sans-serif;font-weight:800;line-height:1.1}h1{font-size:clamp(30px,5vw,44px);margin:18px 0 6px}
+button,.b,input{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #b9cbd8;background:#fff;color:#0e3d61;font-weight:700;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+input{width:100%;font-weight:400;cursor:text;margin:14px 0}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}[hidden]{display:none!important}
+#liste{display:grid;gap:10px}#liste a{background:#fff;color:#11202d;border-radius:14px;padding:16px 18px;text-decoration:none;font-weight:700}#liste small{display:block;font-weight:400;color:var(--soft)}
+#carte{background:#fff;color:var(--ink);border-radius:16px;padding:clamp(18px,4vw,34px)}#carte a{color:var(--blue)}.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+@media print{body{background:#fff}.np,h1,#sous{display:none!important}main,#carte{padding:0;max-width:none}}
+</style><link rel="stylesheet" href="fiche.css"></head><body><main>
+<a class="b np" href="index.html">← Accueil</a>
+<h1>Fiches pour les stagiaires</h1><p id="sous">Des fiches relues par les formateurs, avec leurs sources.</p>
+<div id="vue"><input id="r" type="search" aria-label="Chercher une fiche" placeholder="Chercher une fiche"><p id="etat">Chargement…</p><div id="liste"></div></div>
+<div id="une" hidden><div class="row np"><a class="b" href="#">← Toutes les fiches</a><button id="pdf">Télécharger en PDF</button><button id="imp">Imprimer</button><span id="m" role="status"></span></div><div id="carte"><div class="fiche" id="f"></div><p><small id="pied"></small></p></div></div>
+</main>
+<script src="fiche.js?v=1"></script>
+<script>
+{const $=i=>document.getElementById(i);let F=[],c=null;
+const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function liste(){const r=plat($('r').value.trim()),v=F.filter(f=>!r||plat(ficheTexte(f)).includes(r));
+ $('etat').hidden=!!v.length;$('etat').textContent=F.length?'Aucune fiche ne correspond.':'Les premières fiches sont en cours de relecture. Reviens bientôt.';
+ $('liste').innerHTML=v.map(f=>`<a href="#${esc(f.id)}">${esc(f.titre)}<small>${esc(f.theme)}, ${etat(f)}</small></a>`).join('')}
+function route(){c=F.find(f=>f.id===location.hash.slice(1));$('une').hidden=!c;$('vue').hidden=!!c;if(c){$('f').innerHTML=ficheHTML(c);ficheQuiz($('f'),c);$('pied').textContent=pied(c);$('m').textContent=''}scrollTo(0,0)}
+$('r').oninput=liste;addEventListener('hashchange',route);$('imp').onclick=()=>print();
+$('pdf').onclick=async()=>{$('m').textContent='Préparation…';try{const a=document.createElement('a');a.href=URL.createObjectURL(await fichePDF(c));a.download=fichier(c);a.click();$('m').textContent=''}catch{$('m').textContent='PDF impossible sans réseau. Essaie « Imprimer ».'}};
+fetch('fiches.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{F=j.map(f=>({...fix(f),id:f.id})).filter(f=>f.relue);liste();route()}).catch(()=>$('etat').textContent='Les fiches ne se chargent pas. Vérifie le réseau.')}
+</script></body></html>
