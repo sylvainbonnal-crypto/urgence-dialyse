@@ -58,14 +58,15 @@ dl{margin:0;display:grid;gap:12px}dt{font-weight:700;color:var(--bleu)}dd{margin
 <style>
 table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:clamp(6px,.55vw,14px) 12px;border-bottom:2px solid var(--champ)}thead th{color:var(--bleu)}tbody th button{white-space:nowrap}tr.on{background:var(--doux)}
 .mots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 28px}
-main.large .vue{padding-block:14px;gap:12px}
+main.large .vue{padding-block:8px;gap:8px}main.large table{font-size:.95em;line-height:1.3}main.large .cle{padding-block:8px}main.large th,main.large td{padding-block:clamp(4px,.4vw,12px)}.ref{font-size:14px}
 .cle{background:var(--champ);padding:clamp(12px,1.3vw,22px);border-radius:12px}
 @media(max-width:820px){thead{display:none}tr{display:grid;gap:4px;padding:14px 0;border-bottom:2px solid var(--champ)}th,td{border:0;padding:0 6px}.mots{grid-template-columns:minmax(0,1fr)!important}td::before{content:attr(data-l) " : ";font-weight:700;color:var(--bleu)}}
 </style>
 <div class="vue" data-v="2" hidden><h2>OAP ou pneumonie ? Regardez le côté, le poids et la température</h2>
 <table><thead><tr><th>Écouter</th><th>Le bruit</th><th>Où</th><th>Ce qui oriente</th></tr></thead><tbody id="tab"></tbody></table>
 <div class="mots"><p><button data-s="oap">Crépitants</button> <b>Ça craque.</b> Des pas dans la neige, à l’inspiration.</p><p><button data-s="ronchi">Ronchi</button> <b>Ça ronfle.</b> Grave et continu. Change souvent après la toux.</p><p><button data-s="asthme">Sibilants</button> <b>Ça siffle.</b> Aigu et continu, surtout à l’expiration.</p></div>
-<p class="cle"><b>Le stéthoscope oriente, il ne tranche pas.</b> Un OAP et une pneumonie peuvent coexister. Une auscultation normale n'élimine ni un sepsis, ni une surcharge.</p></div>
+<p class="cle"><b>Le stéthoscope oriente, il ne tranche pas.</b> Un OAP et une pneumonie peuvent coexister. Une auscultation normale n'élimine ni un sepsis, ni une surcharge.</p>
+<p class="ref">Références : <a href="https://cep.splf.fr/wp-content/uploads/2014/12/Referentiel_National_Semiologie_Respiratoire_30_MAI_10.pdf">Collège des enseignants de pneumologie, 2009</a> · <a href="https://publications.ersnet.org/content/erj/47/3/724.full">European Respiratory Society, 2016</a> · <a href="https://www.infectiologie.com/UserFiles/File/infectio-dpc/bua-en-consultation-durgence-2025/region-lilloise/7-infections-respiratoires.pdf">SPILF, formation 2025 (pneumonies)</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8967614">Étude LUST, 2016</a></p></div>
 
 <div class="vue" data-v="3" hidden><p id="num"></p><h2 id="q"></h2><p id="ind" class="cle" hidden></p>
 <div class="rang"><button class="plein play"></button><button id="bi">Voir l'indice</button></div>
@@ -83,7 +84,7 @@ const $=i=>document.getElementById(i),A=s=>[...document.querySelectorAll(s)];
 const P=[[132,292],[268,292],[146,244],[254,244],[166,180],[234,180],[168,120],[232,120]];
 const H=['base gauche','base droite','sous l’omoplate, à gauche','sous l’omoplate, à droite','milieu, à gauche','milieu, à droite','sommet gauche','sommet droit'];
 const N='normal',C=[
-{k:'Normal',z:Array(8).fill(N),d:0,t:'Un souffle doux et régulier, pareil des deux côtés',f:[['À retenir','C’est votre référence. On cherche ce qui change.']]},
+{k:'Normal',z:Array(8).fill(N),d:0,b:'Souffle doux et régulier',o:'Pareil des deux côtés',i:'<b>La référence</b> : on cherche ce qui change.',t:'Un souffle doux et régulier, pareil des deux côtés',f:[['À retenir','C’est votre référence. On cherche ce qui change.']]},
 {k:'OAP',z:['oap','oap','oap','oap',N,N,N,N],d:0,t:'Des crépitants, aux deux bases',b:'<b>Crépitants</b> fins, à l’inspiration',o:'Les deux bases',i:'Prise de poids, tension haute, gêne allongé. En général sans fièvre.',f:[['Comme','Des pas dans la neige fraîche : plein de petits craquements séparés, quand le patient inspire.'],['Ce qui oriente','Prise de poids, tension haute, ne supporte pas d’être allongé.'],['Réflexe','Asseoir, constantes, appeler le néphrologue.']]},
 {k:'Pneumonie, sepsis',z:[N,'pneu',N,'pneu',N,N,N,N],d:1,t:'Des crépitants, d’un seul côté',b:'<b>Crépitants</b>. Des ronchi en plus si encombré',o:'Un seul côté, le plus souvent',i:'Fièvre ou frissons, toux, crachats. Tension basse, confusion : sepsis.',f:[['Comme','Des pas dans la neige, comme l’OAP : c’est le côté qui change.'],['Ce qui oriente','Fièvre, hypothermie ou frissons, toux, crachats sales.'],['Réflexe','Tension basse, confusion ou marbrures : penser sepsis, appeler tout de suite.']]},
 {k:'BPCO',z:Array(8).fill('bpco'),d:0,t:'Des sibilants ou des ronchi, chez un malade connu',b:'<b>Sibilants</b> ou <b>ronchi</b>, souffle faible',o:'Les deux côtés',i:'BPCO connue, tabac, crachats. Comparer à son état habituel.',f:[['Comme','Sibilants : du vent sous une porte. Ronchi : quelqu’un qui ronfle. À l’oreille seule, difficile à distinguer de l’asthme.'],['Ce qui oriente','BPCO connue, tabac. Les ronchi peuvent changer après la toux.'],['Réflexe','Prévenir le médecin et lui demander l’objectif de saturation : il est plus bas que d’habitude.']]},
@@ -91,7 +92,7 @@ const N='normal',C=[
 {k:'Asthme',z:Array(8).fill('asthme'),d:0,t:'Des sibilants, quand le patient souffle',b:'<b>Sibilants</b> aigus, à l’expiration',o:'Partout, des deux côtés',i:'Crise soudaine, asthme connu. En séance : penser à l’anaphylaxie.',f:[['Comme','Du vent qui siffle sous une porte.'],['Ce qui oriente','Asthme connu, crise soudaine. En séance avec urticaire ou tension basse : anaphylaxie.'],['Réflexe','Appeler. Si le patient lutte et que ça ne siffle plus, c’est une urgence vitale.']]},
 {k:'Encombrement',z:['ronchi','ronchi','ronchi','ronchi',N,N,N,N],d:0,t:'Des ronchi : ça ronfle',f:[['Comme','Quelqu’un qui ronfle : un bruit grave et continu.'],['Ce qui oriente','Toux grasse, crachats. Faites tousser : le bruit change souvent. Bronchite, BPCO, parfois pneumopathie.'],['Réflexe','Avec de la fièvre, cherchez aussi des crépitants d’un seul côté.']]}];
 const Q=[[1,'Lundi, 4 kg au-dessus du poids sec, tension 180/100. Il refuse de s’allonger.'],[2,'38,9 °C, frissons, crachats sales depuis deux jours, tension 85/50.'],[4,'Essoufflé un peu plus chaque semaine, sans fièvre. Un côté ne s’entend pas comme l’autre.'],[5,'Asthme connu. Gêne apparue en quelques minutes, il finit mal ses phrases.'],[3,'Ancien gros fumeur, tousse tous les matins, plus essoufflé que d’habitude.']];
-let e=0,cas=0,pt=0,n=0,fait=0,ctx,src,gain,tick,lec=0;const buf={};
+let mot='',e=0,cas=0,pt=0,n=0,fait=0,ctx,src,gain,tick,lec=0;const buf={};
 const cur=()=>C[e==0?0:e==3?Q[n][0]:cas];
 function stop(){lec++;if(src){try{src.stop()}catch(x){}src=null}bout()}
 function bout(){A('.play').forEach(b=>b.textContent=src?'Arrêter':'Écouter');$('halo').style.display=src?'':'none'}
@@ -101,18 +102,18 @@ async function joue(s){const z=s||cur().z[pt],id=++lec;ctx??=new(window.AudioCon
 function dessine(){$('pts').innerHTML=P.map(([x,y],i)=>`<g class="pt${i==pt?' on':''}" data-p="${i}" tabindex="0" role="button" aria-label="Point ${i+1}, ${H[i]}"><circle cx="${x}" cy="${y}" r="21"/><text x="${x}" y="${y+7}">${i+1}</text></g>`).join('');
  const[x,y]=P[pt],d=pt%2?1:-1;$('tube').setAttribute('d',`M${x} ${y}q${d*70} 10 ${d*78} 60t${d*30} 90`);$('halo').setAttribute('cx',x);$('halo').setAttribute('cy',y);$('ou').textContent=`Point ${pt+1} : ${H[pt]}`}
 function fiche(){const c=C[cas];$('cas').innerHTML=C.map((q,i)=>`<button data-c="${i}" aria-pressed="${i==cas}">${q.k}</button>`).join('');$('titre').textContent=c.t;$('fiche').innerHTML=c.f.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}
-function table(){A('[data-s]').forEach(b=>b.setAttribute('aria-pressed',!!src&&cas==0&&mot==b.dataset.s));$('tab').innerHTML=C.slice(1,6).map((c,i)=>`<tr class="${src&&cas==i+1?'on':''}"><th><button data-t="${i+1}" aria-pressed="${!!src&&cas==i+1}">${c.k}</button></th><td data-l="Bruit">${c.b}</td><td data-l="Où">${c.o}</td><td data-l="Oriente">${c.i}</td></tr>`).join('')}
+function table(){A('[data-s]').forEach(b=>b.setAttribute('aria-pressed',!!src&&cas==0&&mot==b.dataset.s));$('tab').innerHTML=C.slice(0,6).map((c,i)=>`<tr class="${src&&!mot&&cas==i?'on':''}"><th><button data-t="${i}" aria-pressed="${!!src&&!mot&&cas==i}">${c.k}</button></th><td data-l="Bruit">${c.b}</td><td data-l="Où">${c.o}</td><td data-l="Oriente">${c.i}</td></tr>`).join('')}
 function quiz(){fait=0;pt=0;$('num').textContent=`Cas ${n+1} sur ${Q.length}`;$('q').textContent='Écoutez les points 1 et 2. Que se passe-t-il ?';$('ind').hidden=true;$('ind').textContent=Q[n][1];$('bi').hidden=false;$('ver').textContent='';$('suiv').hidden=true;$('rep').innerHTML=C.slice(1,6).map((c,i)=>`<button data-r="${i+1}">${c.k}</button>`).join('')}
-function etape(i){clearInterval(tick);stop();e=i;pt=0;A('.vue').forEach(v=>v.hidden=v.dataset.v!=i);A('#nav button').forEach((b,j)=>j==i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('main').classList.toggle('large',i==2);if(i==1){pt=C[cas].d;fiche()}if(i==2)table();if(i==3)quiz();dessine();scrollTo(0,0)}
+function etape(i){mot='';clearInterval(tick);stop();e=i;pt=0;A('.vue').forEach(v=>v.hidden=v.dataset.v!=i);A('#nav button').forEach((b,j)=>j==i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));$('main').classList.toggle('large',i==2);if(i==1){pt=C[cas].d;fiche()}if(i==2)table();if(i==3)quiz();dessine();scrollTo(0,0)}
 const pose=async i=>{clearInterval(tick);pt=i;dessine();await joue()};
 $('nav').addEventListener('click',x=>{const b=x.target.closest('[data-e]');if(b)etape(+b.dataset.e)});
 $('pts').addEventListener('click',x=>{const g=x.target.closest('[data-p]');if(g)pose(+g.dataset.p)});
 $('pts').addEventListener('keydown',x=>{const g=x.target.closest('[data-p]');if(g&&(x.key=='Enter'||x.key==' ')){x.preventDefault();const i=+g.dataset.p;pose(i);$('pts').children[i].focus()}});
 A('.play').forEach(b=>b.addEventListener('click',()=>src?stop():joue()));
-let mot='';A('[data-s]').forEach(b=>b.addEventListener('click',async()=>{if(src&&mot==b.dataset.s)stop();else{mot=b.dataset.s;cas=0;await joue(mot)}table()}));
+A('[data-s]').forEach(b=>b.addEventListener('click',async()=>{if(src&&mot==b.dataset.s)stop();else{mot=b.dataset.s;cas=0;await joue(mot)}table()}));
 $('tour').addEventListener('click',()=>{clearInterval(tick);let i=0;pt=0;dessine();joue();tick=setInterval(()=>{if(++i>7){clearInterval(tick);stop();return}pt=i;dessine()},2200)});
 $('cas').addEventListener('click',x=>{const b=x.target.closest('[data-c]');if(!b)return;cas=+b.dataset.c;pt=C[cas].d;fiche();dessine();joue();$('cas').children[cas].focus()});
-$('tab').addEventListener('click',async x=>{const b=x.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t;if(src&&cas==i)stop();else{cas=i;pt=C[i].d;await joue()}table();A('#tab button')[i-1].focus()});
+$('tab').addEventListener('click',async x=>{const b=x.target.closest('[data-t]');if(!b)return;const i=+b.dataset.t;if(src&&!mot&&cas==i)stop();else{mot='';cas=i;pt=C[i].d;await joue()}table();A('#tab button')[i].focus()});
 $('bi').addEventListener('click',()=>{$('ind').hidden=false;$('bi').hidden=true});
 $('rep').addEventListener('click',x=>{const b=x.target.closest('[data-r]');if(!b||fait)return;const r=Q[n][0],j=+b.dataset.r;
  if(j==r){fait=1;b.setAttribute('aria-pressed','true');$('ind').hidden=false;$('bi').hidden=true;$('q').textContent=C[r].k+' : '+C[r].t[0].toLowerCase()+C[r].t.slice(1);$('ver').textContent=C[r].f[2][1];$('suiv').hidden=false;$('suiv').textContent=n<Q.length-1?'Cas suivant':'Recommencer'}
