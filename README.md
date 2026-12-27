@@ -28,6 +28,7 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `tablette.html` + `tablettes.js` + `tablettes-cle.js` | Les deux tablettes d'équipe : un seul QR code, scanné une seule fois, puis choix de la couleur. Rouge = équipe rouge et poste examens, bleue = équipe bleue et scope. `tablettes.js` (portails, accueil, émargement, écrans des jeux) lance l'émargement, les jeux ou le simulateur sur les tablettes depuis le PC. Messages chiffrés avec la clé du QR code |
 | `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
 | `appareils.js` | QR codes des appareils du simulateur (scope, télécommande, poste examens, téléphone d'appel, poste médecin) pour une session : sur les portails, la session du jour du module (matin / après-midi) ; sur l'accueil, au choix, plus une session test (PIN 0000). Chaque session a son PIN, calculé à partir de la session |
+| `comment-agir.html` | « Comment agir ? » (diaporama d'introduction) : arbre de décision animé, du moins grave au plus grave |
 | `rvs.html` | PA = débit × RVS (page projetée) : équation à résoudre, animation, cas clinique, QR code, votes en direct |
 | `jeu-rvs.html` | Page téléphone des participants (ouverte par le QR code) |
 | `relais-im60.js` | Envoi vers la télécommande du simulateur (code de salon) : utilisé par les jeux pour le topo de la journée |
