@@ -133,7 +133,7 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 
 <section id="live">
  <div class="teams" id="teams"></div>
- <div class="rule"><b>La règle :</b> sous chaque choc, posez les traitements de référence en première intention. Une carte peut servir sous plusieurs chocs. Il y a des cartes pièges. <b>+1</b> par bonne carte, <b>−1</b> par carte fausse, <b>+1 ⚡</b> pour l’équipe qui termine la première. <span class="vs" id="vS">connexion…</span></div>
+ <div class="rule"><b>La règle :</b> sous chaque choc, posez les traitements de référence en première intention. Une carte peut servir sous plusieurs chocs. Il y a une carte piège. <b>+1</b> par bonne carte, <b>−1</b> par carte fausse, <b>+1 ⚡</b> pour l’équipe qui termine la première. <span class="vs" id="vS">connexion…</span></div>
 </section>
 <section id="rev" hidden>
  <div class="def" id="def" hidden><span>Un <b>choc</b>, c’est</span><span>une insuffisance d’apport d’O₂ aux cellules</span><span>→</span><span>un fonctionnement dégradé</span><span>→</span><span>le métabolisme anaérobie</span><span>→</span><span>des <b>lactates</b></span></div>
@@ -147,7 +147,7 @@ a.back{margin-left:52px}@media(max-width:900px){.top{flex-wrap:wrap;padding:0 0 
 
 </script>
 <script src="qr.js"></script>
-<script src="data-chocs.js"></script>
+<script src="data-chocs.js?v=2"></script>
 <script src="equipes.js?v=6"></script>
 <script>
 {
@@ -188,7 +188,9 @@ function correction(){const sR=score(T.R.P,REV),sB=score(T.B.P,REV),max=CHOCS.sl
  $("scores").innerHTML=box("R",sR)+`<div class="win">${w}</div>`+box("B",sB);
  $("cols").innerHTML=CHOCS.map((c,i)=>{if(i>=REV)return `<div class="col hid"><h3>${c.ic} ${esc(c.t)}<small>${esc(c.s)}</small></h3><div class="q">?</div></div>`;
   const dot=(e,y)=>`<span class="dot ${y?"y":"n"}" style="--c:${EQUIPES[e].c}" title="${EQUIPES[e].n} : ${y?"trouvé":"oublié"}">${y?"✓":""}</span>`;
-  const bons=c.ok.map(id=>{const r=T.R.P[c.id].includes(id),b=T.B.P[c.id].includes(id);return `<div class="it${r&&b?" g":""}"><span>${esc(CARTE[id].t)}</span>${dot("R",r)}${dot("B",b)}</div>`}).join("");
+  /* deux médicaments donnés ensemble = une ligne : ✓ les deux, ½ un seul */
+  const duo=(window.DUO||{})[c.id],nd=e=>duo.ids.filter(x=>T[e].P[c.id].includes(x)).length,dd=e=>{const n=nd(e);return n===1?`<span class="dot n" style="--c:${EQUIPES[e].c};color:${EQUIPES[e].c}" title="${EQUIPES[e].n} : un seul des deux">½</span>`:dot(e,n===2)};
+  const bons=c.ok.map(id=>{if(duo&&duo.ids.includes(id))return id!==duo.ids[0]?"":`<div class="it${nd("R")===2&&nd("B")===2?" g":""}"><span style="white-space:normal;overflow:visible">${esc(duo.t)}<small style="display:block;white-space:normal;font-weight:400;opacity:.8">${esc(duo.d)}</small></span>${dd("R")}${dd("B")}</div>`;const r=T.R.P[c.id].includes(id),b=T.B.P[c.id].includes(id);return `<div class="it${r&&b?" g":""}"><span>${esc(CARTE[id].t)}</span>${dot("R",r)}${dot("B",b)}</div>`}).join("");
   const autres={};["R","B"].forEach(e=>T[e].P[c.id].forEach(id=>{if(!c.ok.includes(id))(autres[id]=autres[id]||[]).push(e)}));
   const ids=Object.keys(autres).sort((a,b)=>(verdict(c.id,a)==="non"?0:1)-(verdict(c.id,b)==="non"?0:1));
   const err=ids.map(id=>{const v=verdict(c.id,id);return `<div class="er ${v}"><b>${v==="non"?"✗":"~"} ${esc(CARTE[id].t)} ${autres[id].map(e=>`<span class="tg" style="background:${EQUIPES[e].c}">${EQUIPES[e].n.split(" ")[1]}</span>`).join("")}</b><p>${esc(pourquoi(c.id,id))}</p></div>`}).join("");

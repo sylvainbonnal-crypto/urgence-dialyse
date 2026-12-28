@@ -12,7 +12,7 @@ window.CHOCS=[
   ok:["remp","foyer","atb","nora","o2"],
   piste:"Une infection et des vaisseaux trop dilatés (RVS ↓) : trouver la cause, la traiter, resserrer les vaisseaux."},
  {id:"car",t:"Choc cardiogénique",s:"la pompe",ic:"🫀",
-  ok:["dobu","spec","nora","o2"],
+  ok:["dobu","nora","spec","o2"],
   piste:"Le cœur pompe mal : le renforcer, et traiter ce qui l’a abîmé."},
  {id:"ana",t:"Choc anaphylactique",s:"allergie",ic:"🐝",
   ok:["remp","allerg","adre","o2"],
@@ -41,17 +41,12 @@ window.CARTES=[
   non:"Seulement si une allergie est en cause : c’est le choc anaphylactique."},
  {id:"adre",t:"Adrénaline",d:"Anapen 300 µg IM",
   non:"Sur la diapo, l’adrénaline est le traitement du choc anaphylactique. Pour remonter la pression dans les autres chocs, on utilise la noradrénaline."},
- /* cartes pièges (aucune n'est sur la diapo 13) */
- {id:"hea",t:"Macromolécules",d:"Voluven, Plasmion",
-  non:"Pas en première intention (diapo 15) : on remplit avec du sérum physiologique ou le soluté on-line."},
- {id:"nati",t:"Natispray",d:"trinitrine",
-  non:"La trinitrine fait baisser la pression artérielle : dangereuse en état de choc."},
+ /* carte piège (pas sur la diapo 13). 28/12 : jamais d'Isuprel dans un choc (Sylvain) */
  {id:"isu",t:"Isuprel",d:"isoprénaline",
-  non:"L’isoprénaline fait chuter les résistances vasculaires (RVS ⬊⬊⬊, diapo 14) : la PA baisse encore.",
-  bof:{car:"Utilisé pour certaines bradycardies, mais ce n’est pas le traitement du choc cardiogénique de la diapo."}},
- {id:"gluca",t:"Gluconate de calcium",d:"stabilise la membrane",
-  non:"Le calcium, c’est pour l’hyperkaliémie menaçante (diapo 42), pas pour le choc."}
+  non:"On n’en met pas dans un état de choc : l’isoprénaline fait chuter les résistances vasculaires (RVS ⬊⬊⬊, diapo 14), la PA baisse encore."}
 ];
+/* 28/12 (Sylvain) : dans le choc cardiogénique, dobutamine et noradrénaline vont ensemble : une seule ligne à la correction (toujours 2 cartes, 2 points) */
+window.DUO={car:{ids:["dobu","nora"],t:"Dobutamine + noradrénaline",d:"la noradrénaline compense la baisse de tension due à la dobutamine"}};
 window.CARTE=Object.fromEntries(CARTES.map(c=>[c.id,c]));
 window.MAXSCORE=CHOCS.reduce((n,c)=>n+c.ok.length,0);
 /* verdict d'une carte posée sous un choc : "ok" | "bof" | "non" */

@@ -114,7 +114,7 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
  <div class="jc"><h2>2 · Vos prénoms</h2><p class="m" id="jh">Touchez les prénoms des membres de votre équipe.</p><div class="nm" id="jn"></div><form id="ja"><input id="ji" maxlength="20" autocomplete="off" autocapitalize="words" placeholder="Ajouter un prénom" aria-label="Ajouter un prénom"><button aria-label="Ajouter">+</button></form></div>
  <button class="big" id="bJ" type="button">Rejoindre la partie</button>
 </div>
-<div class="wait" id="wait" hidden><h2>Prêts ?</h2><p>Le formateur va donner le <b>top départ</b> sur l’écran.</p><p class="st">Votre mission : poser sous chaque choc les traitements de référence en première intention. Une même carte peut servir sous plusieurs chocs. Attention aux cartes pièges !</p><button class="chg" id="bChg" type="button">Changer de couleur ou de prénoms</button></div>
+<div class="wait" id="wait" hidden><h2>Prêts ?</h2><p>Le formateur va donner le <b>top départ</b> sur l’écran.</p><p class="st">Votre mission : poser sous chaque choc les traitements de référence en première intention. Une même carte peut servir sous plusieurs chocs. Attention à la carte piège !</p><button class="chg" id="bChg" type="button">Changer de couleur ou de prénoms</button></div>
 <div id="jeu" hidden>
  <div class="zones" id="zones"></div>
  <div class="sc" id="sc" hidden></div>
@@ -125,7 +125,7 @@ button.lt{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border
 </main>
 <div id="toast" hidden role="status"></div>
 <div id="tourne" role="dialog" aria-modal="true" aria-labelledby="tourneT"><div class="ph" aria-hidden="true">📱</div><h2 id="tourneT">Tournez le téléphone</h2><p>En paysage, les 4 chocs et toutes les cartes tiennent sur l’écran.</p><button type="button" id="bPay">Plein écran en paysage</button><button type="button" class="lt2" id="bVert">Rester en vertical</button></div>
-<script src="data-chocs.js"></script>
+<script src="data-chocs.js?v=2"></script>
 <script src="relais.js?v=3"></script>
 <script>
 {
@@ -140,6 +140,8 @@ const NOMS=(()=>{const m=location.hash.match(/^#p=([^&]*)/);if(!m)return [];try{
 const vide=()=>Object.fromEntries(CHOCS.map(c=>[c.id,[]]));
 let S={id:Math.random().toString(36).slice(2,10),c:E0,noms:[],ok:0,P:vide(),fin:0,pis:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.id&&s.P)S=Object.assign(S,s)}catch(e){}
+/* cartes retirées depuis (28/12) : oubliées si ce téléphone en avait gardé */
+CHOCS.forEach(c=>{S.P[c.id]=(S.P[c.id]||[]).filter(id=>CARTE[id])});
 /* tablette d'équipe (tablette.html, &tab=1) : couleur déjà choisie ; si l'équipe est connue d'un jeu précédent, elle rejoint toute seule */
 if(Q.get("tab")&&E0&&!S.ok){S.c=E0;if(!S.noms.length&&EQH[E0].length){S.noms=EQH[E0].slice(0,10);S.ok=1}}
 CHOCS.forEach(c=>{if(!Array.isArray(S.P[c.id]))S.P[c.id]=[]});if(!Array.isArray(S.noms))S.noms=[];
@@ -155,8 +157,10 @@ const buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 const court=c=>{const t=c.t.replace(/^Choc /,"");return t[0].toUpperCase()+t.slice(1)};
 function zones(){
  $("zones").innerHTML=CHOCS.map((c,i)=>{const rev=i<REV,P=S.P[c.id];let li;
-  if(rev){li=P.map(id=>{const v=verdict(c.id,id),k=`${c.id}:${id}`;return `<div class="chip r ${v}" data-w="${k}"><span>${v==="ok"?"✓":v==="non"?"✗":"~"} ${esc(CARTE[id].t)}</span></div>`+(openWhy===k&&v!=="ok"?`<p class="why" style="color:${v==="non"?"var(--no)":"var(--bof)"}">${esc(pourquoi(c.id,id))}</p>`:"")}).join("")
-    +c.ok.filter(id=>!P.includes(id)).map(id=>`<div class="chip miss"><span>oublié : ${esc(CARTE[id].t)}</span></div>`).join("");
+  if(rev){const duo=(window.DUO||{})[c.id],D=duo?duo.ids:[],np=D.filter(x=>P.includes(x)).length,ens=duo&&np!==1,nom=id=>ens&&id===D[0]?duo.t:CARTE[id].t,saute=id=>ens&&D.indexOf(id)>0;
+   li=P.filter(id=>!saute(id)).map(id=>{const v=verdict(c.id,id),k=`${c.id}:${id}`;return `<div class="chip r ${v}" data-w="${k}"><span>${v==="ok"?"✓":v==="non"?"✗":"~"} ${esc(nom(id))}</span></div>`+(openWhy===k&&v!=="ok"?`<p class="why" style="color:${v==="non"?"var(--no)":"var(--bof)"}">${esc(pourquoi(c.id,id))}</p>`:"")}).join("")
+    +c.ok.filter(id=>!P.includes(id)&&!saute(id)).map(id=>`<div class="chip miss"><span>oublié : ${esc(nom(id))}</span></div>`).join("")
+    +(duo?`<p class="why" style="color:inherit">${esc(duo.t)} : ${esc(duo.d)}.</p>`:"");
    const r=score({[c.id]:P},4);
    return `<div class="z rev"><div class="zh"><span class="ic">${c.ic}</span><b title="${esc(c.t)}">${esc(court(c))}<small>${esc(c.s)}</small></b></div><div class="ch">${li}</div><p class="zf">${r.ok} / ${c.ok.length} trouvé${r.ok>1?"s":""}${r.non?` · ${r.non} faux`:""}</p></div>`}
   li=P.map(id=>`<div class="chip${NEW===c.id+":"+id?" new":""}"><span>${esc(CARTE[id].t)}</span>${S.fin?"":`<button data-x="${c.id}:${id}" aria-label="Retirer ${esc(CARTE[id].t)}">✕</button>`}</div>`).join("");
