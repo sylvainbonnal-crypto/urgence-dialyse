@@ -46,7 +46,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 </style></head><body><main>
 <div class="top"><h1>Fin de formation : le récapitulatif</h1><a class="back" href="formateur.html">← Espace formateur</a></div>
 <section id="finb" hidden style="--c:#1d7a4c;margin-bottom:16px" role="status"><h2>✓ Formation terminée</h2><p id="fint" style="margin:0"></p><p class="m">Rien n’est parti : relisez, puis envoyez chaque mail.</p>
-<div class="acts"><button class="pri" id="fin1">1 · Mail à la DRH et aux cadres ↓</button><button class="pri" id="fin2">2 · Mail aux participants ↓</button></div></section>
+<div class="acts"><button class="pri" id="fin1">1 · Mail à la DRH et aux cadres ↓</button><button class="pri" id="fin2">2 · Mail aux participants ↓</button><a class="b" id="fin3" href="formateur.html">3 · Programmer le quiz dans Gmail →</a></div></section>
 <div class="lay"><div>
 
 <section><h2>1 · La formation</h2>
@@ -380,8 +380,8 @@ if(FIN&&F){history.replaceState(null,"","#o="+F.id);
  JEUX.forEach(([k])=>{const x=sc[k];if(!x||k==="kahoot"||(x.R==null&&x.B==null))return;S.sc[k]={on:S.sc[k].on!==false,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""};n++});
  ["R","B"].forEach(e=>{if(!$("e"+e).value.trim()&&q[e].length)$("e"+e).value=S["e"+e]=q[e].join(", ")});
  tableau();garde();apercu();$("finb").hidden=false;
- $("fint").textContent=(n?`Équipes et scores enregistrés (${n} jeu${n>1?"x":""}). `:"Aucun score de jeu trouvé sur cet appareil pour l’instant. ")+(F.qs?"Quiz déjà envoyé.":FIN==="q"?`Rappel d’envoi du quiz programmé${F.q?" pour le "+fr(F.q):""}, dans la liste À faire.`:"Le quiz n’a pas pu être programmé : faites-le sur le portail, « La session du jour ».");
- $("dp").click()}
+ $("fint").textContent=(n?`Équipes et scores enregistrés (${n} jeu${n>1?"x":""}). `:"Aucun score de jeu trouvé sur cet appareil pour l’instant. ")+(F.qs?(F.qs>EQ.jour()?"Quiz déjà programmé dans Gmail.":"Quiz déjà envoyé."):FIN==="q"?`Rappel d’envoi du quiz programmé${F.q?" pour le "+fr(F.q):""}, dans la liste À faire.`:"Le quiz n’a pas pu être programmé : faites-le sur le portail, « La session du jour ».");
+ $("fin3").href="formateur.html#o="+F.id;$("fin3").hidden=!!F.qs;$("dp").click()}
 }
 </script>
 <script src="commun.js?v=3"></script>

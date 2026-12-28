@@ -62,7 +62,7 @@
     var e = EV && EV.f === f.id ? EV.n : -1;
     li += "<li class='" + (e >= 0 && e < n ? "ko" : "") + "'>" + (e < 0 ? "… Évaluations : nombre inconnu pour l’instant" : (e < n ? "⚠" : "✓") + " Évaluations reçues : " + e + " sur " + n) + (e < 0 || e < n ? " · <a href='evaluation.html?m=" + MOD + "'>afficher le QR code</a>" : "") + "</li>";
     return "<div class='dfi'><div class='pan'><b class='h'>Avant de terminer</b><ul>" + li + "</ul>" +
-      (f.qs ? "<p>✓ Le quiz est déjà noté envoyé.</p>" : "<label>Quiz à envoyer le<input type='date' data-q min='" + esc(f.d) + "' value='" + esc(QD || qDef(f)) + "'></label>") +
+      (f.qs ? "<p>✓ " + (f.qs > auj() ? "Le quiz est déjà programmé dans Gmail." : "Le quiz est déjà noté envoyé.") + "</p>" : "<label>Quiz à envoyer le<input type='date' data-q min='" + esc(f.d) + "' value='" + esc(QD || qDef(f)) + "'></label>") +
       "<div class='bts'><button type='button' class='g' data-a='clore2'>Terminer et préparer les mails</button><button type='button' data-a='annule'>Annuler</button></div></div></div>";
   }
   function clore(f) {

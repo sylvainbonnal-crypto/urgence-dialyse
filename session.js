@@ -119,7 +119,7 @@ function draw(){const f=F(),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),t=
 function drawQ(){const f=F(),z=$(".s-qz");z.hidden=!f;if(!f)return;const d=qp(f),dd=jour(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
  if(document.activeElement!==$(".s-qp"))$(".s-qp").value=d;$(".s-qp").disabled=!!f.qs;
  const prog=AF()&&AF().aQuiz(f.id);$(".s-pq").hidden=!!f.qs||!!prog;$(".s-pq").disabled=!AF();
- $(".s-qi").innerHTML=f.qs?`<b>✓ Quiz envoyé le ${esc(jour(f.qs).toLocaleDateString("fr-FR"))}.</b>`:prog?`<b>✓ Envoi programmé</b> pour le ${esc(dd)}, dans la liste À faire. <button type="button" class="s-va">Voir la liste</button>`:`Pas encore programmé. Il le sera aussi en touchant « C’est bon pour aujourd’hui ».`}
+ $(".s-qi").innerHTML=f.qs?`<b>✓ Quiz ${f.qs>auj()?"programmé dans Gmail pour le":"envoyé le"} ${esc(jour(f.qs).toLocaleDateString("fr-FR"))}.</b>`:prog?`<b>✓ Envoi programmé</b> pour le ${esc(dd)}, dans la liste À faire. <button type="button" class="s-va">Voir la liste</button>`:`Pas encore programmé. Il le sera aussi en touchant « C’est bon pour aujourd’hui ».`}
 function drawL(){const f=F();if(!f||$(".s-ad").hidden)return;const q=nrm($(".s-rc").value);
  const A=D.s.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&(!q||nrm(x.p+x.n).includes(q)||nrm(x.n+x.p).includes(q))).sort(alpha);
  $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
