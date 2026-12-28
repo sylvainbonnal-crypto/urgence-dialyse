@@ -45,6 +45,8 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style></head><body><main>
 <div class="top"><h1>Fin de formation : le récapitulatif</h1><a class="back" href="formateur.html">← Espace formateur</a></div>
+<section id="finb" hidden style="--c:#1d7a4c;margin-bottom:16px" role="status"><h2>✓ Formation terminée</h2><p id="fint" style="margin:0"></p><p class="m">Rien n’est parti : relisez, puis envoyez chaque mail.</p>
+<div class="acts"><button class="pri" id="fin1">1 · Mail à la DRH et aux cadres ↓</button><button class="pri" id="fin2">2 · Mail aux participants ↓</button></div></section>
 <div class="lay"><div>
 
 <section><h2>1 · La formation</h2>
@@ -148,13 +150,14 @@ const pageFormateur=u=>/\/urgence-dialyse\/(index\.html|portail-module-\d\.html|
 const nettoie=t=>String(t||"").split("\n").filter(l=>!pageFormateur(l.slice(l.lastIndexOf("|")+1).trim())).map(l=>l.replace(/(\/(?:rvs|equilibre|volemie|volemie-biais)\.html)\s*$/,"$1?p=1")).join("\n");
 const supDefaut=m=>(m==="2"?SUP["2"]:m==="1"?SUP["1"]:SUP["1"].concat(SUP["2"])).map(x=>x.join(" | ")).join("\n");
 const VID={t:LC.videoTitre||"Vidéo de la formation",u:LC.video||"https://youtu.be/go5c1RRuMTQ"};
-const merciDefaut=f=>`Merci à toutes et à tous pour votre participation et votre bonne humeur pendant la formation « Gestes d’urgence en dialyse »${f&&f.d?" du "+fr(f.d):""}.\nVous trouverez ci-dessous le récapitulatif de la journée : les équipes, les scores des jeux, les réponses aux questions restées en suspens et le lien vers les supports et la vidéo.\nLe quiz vous sera envoyé dans une quinzaine de jours.`;
+const quizLe=f=>"Le quiz vous sera envoyé "+(f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours")+".";
+const merciDefaut=f=>`Merci à toutes et à tous pour votre participation et votre bonne humeur pendant la formation « Gestes d’urgence en dialyse »${f&&f.d?" du "+fr(f.d):""}.\nVous trouverez ci-dessous le récapitulatif de la journée : les équipes, les scores des jeux, les réponses aux questions restées en suspens et le lien vers les supports et la vidéo.\n${quizLe(f)}`;
 
 let F=null,S=null,PHOTO="",DR={};
 const fid=()=>F?F.id:EQ.fid(),cle=()=>"atir-fin-"+fid();
 function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],si:"",su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
  JEUX.forEach(([k])=>{const x=sc[k]||{};o.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""}});return o}
-function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=nettoie(S.su);DR={};
+function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=nettoie(S.su);S.me=S.me.replace(/^Le quiz vous sera envoyé (dans une quinzaine de jours|le \d+ \S+ \d{4})\.$/m,quizLe(F));DR={};
  /* 16/12 : gagnant du quiz d’entrée (quiz-entree.html) repris tout seul s’il n’a pas été écrit à la main */
  let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
  $("fo").value=S.fo;$("li").value=S.li;$("si").value=S.si||"";$("sit").textContent="";$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
@@ -313,7 +316,7 @@ function drhTexte(){const f=F,n=f?f.p.length:0,em=DR.em,ev=DR.ev,fait=DR.fait,fo
  if(!fait||ev)J.push(`- l’évaluation de la formation : la synthèse des notes et des remarques, puis la fiche de chaque participant${ev?` (${ev.reponses} réponse${ev.reponses>1?"s":""}, moyenne générale ${ev.moyenne} sur 5)`:""}`);
  return `Bonjour,\n\nLa formation « Gestes d’urgence en dialyse »${f&&f.m?" (module "+f.m+")":""} a eu lieu${f?" le "+fr(f.d):""}${fo?", animée par "+fo:""}. ${em?`${em.presents} participant${em.presents>1?"s ont":" a"} signé la feuille de présence${n?` (${n} inscrit${n>1?"s":""})`:""}. `:n?`${n} participant${n>1?"s étaient inscrits":" était inscrit"}. `:""}Merci d’avoir permis aux équipes d’y participer.\n\n`+
   (J.length?`Vous trouverez en pièce${J.length>1?"s":""} jointe${J.length>1?"s":""} :\n${J.join(" ;\n")}.\n\n`:"")+
-  `Un quiz sera envoyé aux participants ${f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours"}, pour voir ce qu’ils ont retenu.\n\nNous restons à votre disposition pour toute question ou pour parler des améliorations proposées.\n\nCordialement,\n${fo||"Les formateurs urgence"}`}
+  `Un quiz sera envoyé aux participants ${f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours"}.\n\nNous restons à votre disposition pour toute question ou pour parler des améliorations proposées.\n\nCordialement,\n${fo||"Les formateurs urgence"}`}
 function drh(){$("dd").textContent=`À : ${drhA().join(", ")||"(DRH et cadres : adresses à remplir)"} · Cc : ${drhCc().join(", ")||"(formateurs)"}. Les adresses des cadres et des formateurs viennent de la section 2.`;$("dob").value=S.dob||drhObjet();$("dt").value=S.dt||drhTexte()}
 const PIECES=[["em","emargement.html","Feuille d’émargement"],["ev","evaluation.html","Évaluation de la formation"]];
 const ERR={vide:{em:"aucune signature reçue pour cette formation",ev:"aucune évaluation reçue pour cette formation"},lien:"cet appareil n’est pas relié à la liste commune (espace formateur, onglet Sauvegarde)",cle:"la clé de la liste commune est refusée",formation:"formation introuvable sur cet appareil"};
@@ -368,6 +371,17 @@ $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas
  doc.save(nomFich("pdf"))};
 
 charge();
+/* 28/12 : on arrive du bouton « Terminer la formation » du portail (#o=…&fin=1, ou fin=q si le quiz est programmé) :
+   scores et équipes des jeux enregistrés pour cette formation, puis les 2 PDF préparés tout seuls */
+const va=e=>e.scrollIntoView({behavior:"smooth",block:"start"});$("fin1").onclick=()=>va($("drh"));$("fin2").onclick=()=>va($("mail").closest(".apercu"));
+const FIN=(location.hash.match(/&fin=(\w)/)||[])[1];
+if(FIN&&F){history.replaceState(null,"","#o="+F.id);
+ const sc=EQ.scores(fid()),q=EQ.equipes(fid());let n=0;
+ JEUX.forEach(([k])=>{const x=sc[k];if(!x||k==="kahoot"||(x.R==null&&x.B==null))return;S.sc[k]={on:S.sc[k].on!==false,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""};n++});
+ ["R","B"].forEach(e=>{if(!$("e"+e).value.trim()&&q[e].length)$("e"+e).value=S["e"+e]=q[e].join(", ")});
+ tableau();garde();apercu();$("finb").hidden=false;
+ $("fint").textContent=(n?`Équipes et scores enregistrés (${n} jeu${n>1?"x":""}). `:"Aucun score de jeu trouvé sur cet appareil pour l’instant. ")+(F.qs?"Quiz déjà envoyé.":FIN==="q"?`Rappel d’envoi du quiz programmé${F.q?" pour le "+fr(F.q):""}, dans la liste À faire.`:"Le quiz n’a pas pu être programmé : faites-le sur le portail, « La session du jour ».");
+ $("dp").click()}
 }
 </script>
 <script src="commun.js?v=3"></script>
