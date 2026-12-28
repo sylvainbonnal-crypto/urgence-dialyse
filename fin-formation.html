@@ -283,7 +283,16 @@ function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?
  if(c.L.length||c.vu){s+="LES SUPPORTS DE LA FORMATION\n";c.L.forEach(([a,u])=>s+=`- ${a} : ${u}\n`);if(c.vu)s+=`- ${c.vt} (vidéo) : ${c.vu}\n`;s+="\n"}
  s+="Bonne continuation à tous,\n"+(c.fo||"L’équipe de formation");return s}
 const P='style="margin:0 0 10px"',H=t=>`<h3 style="font:800 16px Arial,sans-serif;color:#0e3d61;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em">${t}</h3>`,TD='style="padding:6px;border-bottom:1px solid #d6e0e8',TH='style="padding:6px;border-bottom:2px solid #0e3d61';
-function html(){const c=C(),id=ytId(c.vu);
+/* 29/12 : miniatures cliquables. Images du dossier vignettes/ (adresse publique obligatoire : une messagerie n'affiche pas une image de l'appareil).
+   Image bloquée par la messagerie : le titre, cliquable aussi, reste dessous. Nouveau support du site : ajouter vignettes/<nom de la page>.jpg et son nom dans VIGN. */
+const VIGN=["equilibre","volemie","volemie-biais","rvs"];
+function vign(a,u,vid){const y=ytId(u);if(y&&/youtu/.test(u))return `https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
+ const pg=(u.match(/github\.io\/.*?([\w-]+)\.html/)||[])[1],pt=(a.match(/partie\s*([123])/i)||[])[1];
+ return SITE+"vignettes/"+(vid?"video":VIGN.includes(pg)?pg:/docs\.google\.com\/presentation/.test(u)?(pt?"dia-"+pt:/module\s*2/i.test(a)?"dia-m2":"dia"):"lien")+".jpg"}
+function vignettes(l){let h='<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:660px;table-layout:fixed">';
+ for(let i=0;i<l.length;i+=2)h+="<tr>"+[l[i],l[i+1]].map(x=>x?`<td width="50%" valign="top" style="width:50%;padding:0 8px 16px 0;vertical-align:top"><a href="${esc(x[1])}" target="_blank" style="color:#1f5f94;text-decoration:none;font:bold 15px/1.35 Arial,sans-serif"><img src="${esc(x[2])}" alt="" width="310" style="display:block;width:100%;max-width:310px;height:auto;border:1px solid #c5d2dc;border-radius:8px;margin-bottom:6px">${esc(x[0])}</a></td>`:'<td width="50%"></td>').join("")+"</tr>";
+ return h+"</table>"}
+function html(){const c=C();
  let h=`<div style="font:15px/1.5 Arial,sans-serif;color:#11202d;max-width:680px"><div style="background:#0e3d61;color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px"><div style="font:800 20px Arial,sans-serif">Gestes d’urgence en dialyse</div><div>${F?esc(fr(F.d))+(F.m?" · module "+F.m:""):"Récapitulatif de la formation"}</div></div>`;
  h+=`<p ${P}>Bonjour à toutes et à tous,</p>`+(c.merci?c.merci.split(/\n+/).map(p=>`<p ${P}>${esc(p)}</p>`).join(""):"");
  if(c.photo)h+=`<p ${P}><img src="${c.photo}" alt="Photo de groupe" style="max-width:100%;border-radius:10px"></p>`;
@@ -295,8 +304,7 @@ function html(){const c=C(),id=ytId(c.vu);
    `<tr><td style="padding:6px;font-weight:bold">Total</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.R}</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.B}</td></tr></table>`+(gagnant()?`<p style="font:bold 17px Arial,sans-serif;color:#0e3d61;margin:10px 0">${esc(gagnant())}</p>`:"")}
  if(c.Si.length)h+=H("Les mises en situation : qui a joué quoi")+`<ul style="margin:0 0 10px;padding-left:20px">`+c.Si.map(x=>{const i=x.indexOf(" : ");return `<li>${i>0?`<b>${esc(x.slice(0,i))}</b> : ${esc(x.slice(i+3))}`:esc(x)}</li>`}).join("")+"</ul>";
  if(c.Q.length)h+=H("Vos questions restées en suspens")+c.Q.map(q=>`<p ${P}><b>${esc(q.q.trim())}</b><br>${esc(q.r.trim()||"(réponse à venir)").replace(/\n/g,"<br>")}</p>`).join("");
- if(c.L.length||c.vu){h+=H("Les supports de la formation");if(c.L.length)h+=`<ul style="margin:0 0 10px;padding-left:20px">`+c.L.map(([a,u])=>`<li><a href="${esc(u)}" style="color:#2b7bbb">${esc(a)}</a></li>`).join("")+"</ul>";
-  if(c.vu)h+=`<p ${P}><a href="${esc(c.vu)}" style="color:#2b7bbb;text-decoration:none">${id?`<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" style="width:320px;max-width:100%;border-radius:10px;display:block;margin-bottom:4px">`:""}▶ ${esc(c.vt)}</a></p>`}
+ if(c.L.length||c.vu)h+=H("Les supports de la formation")+`<p ${P}>Touchez une image pour ouvrir le support.</p>`+vignettes(c.L.map(([a,u])=>[a,u,vign(a,u)]).concat(c.vu?[["▶ "+c.vt,c.vu,vign(c.vt,c.vu,1)]]:[]));
  h+=`<p style="margin:16px 0 0">Bonne continuation à tous,<br><b>${esc(c.fo||"L’équipe de formation")}</b></p></div>`;return h}
 const cciP=()=>F?[...new Set(F.p.map(p=>p.e||"").filter(okMail))]:[];
 $("bg").onclick=async()=>{const to=mails($("mc").value),cc=mails($("mf").value),b=cciP();if(!to.length&&!cc.length&&!b.length){toast("Ajoutez au moins une adresse e-mail.");return}
