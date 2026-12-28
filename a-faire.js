@@ -6,7 +6,7 @@
    Stockage : atir-a-faire sur l'appareil ; partagé entre formateurs par la liste commune Google (programme version 5 et plus).
    Une note supprimée devient une « tombe » (del) pour que la suppression parte aussi chez les autres. */
 (()=>{
-const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire",GA=!!(ME&&ME.dataset.cote==="gauche"),TOUT=!!(ME&&ME.dataset.tout==="1");
+const ME=document.currentScript,DEF=(ME&&ME.dataset.liste)||"g",KEY="atir-a-faire",GA=!!(ME&&ME.dataset.cote==="gauche"),TOUT=!!(ME&&ME.dataset.tout==="1"),PAGE=!!(ME&&ME.dataset.page==="1");
 const LISTES={"1":"Module 1","2":"Module 2",g:"Générale"},ORDRE=TOUT?["t","1","2","g"]:DEF==="g"?["g","1","2"]:[DEF,"g",DEF==="1"?"2":"1"],NOMS=Object.assign({t:"Tout"},LISTES);
 const CATS={cor:["Corriger","#b3261e","#fbe0dd"],mod:["Modifier","#7a4a00","#fdeccb"],rec:["Rechercher","#0e5a8a","#dcecf8"],env:["Envoyer","#14603a","#d9f2e3"],aut:["Autre","#4f6070","#e8eef3"]};
 const SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
@@ -16,7 +16,7 @@ const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?s:"",okI=s=>/^\w{1,12}$/.test(s||""
 /* même contrôle que le programme Google */
 const okAF=a=>(Array.isArray(a)?a:[]).slice(0,3000).filter(z=>z&&/^[\w-]{1,40}$/.test(z.id||"")).map(z=>({id:z.id,l:["1","2","g"].includes(z.l)?z.l:"g",x:z.del?"":String(z.x||"").slice(0,2000),c:CATS[z.c]?z.c:"",t:num(z.t),u:num(z.u)||num(z.t),f:num(z.f),d:!!z.d,del:!!z.del,e:okD(z.e),fid:okI(z.fid)}));
 const fusionAF=(A,B)=>{const M={};A.forEach(z=>M[z.id]=z);B.forEach(z=>{const a=M[z.id];if(!a||z.u>a.u)M[z.id]=z});const vx=Date.now()-90*864e5;return Object.values(M).filter(z=>!(z.del&&z.u<vx))};
-let L=[],cur=TOUT?"t":DEF,cat="",edit="";
+let L=[],cur=(PAGE&&(()=>{try{return localStorage.getItem("atir-notes-liste")}catch(e){}})())||(TOUT?"t":DEF),cat="",edit="";
 const lit=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"null");L=okAF(o&&o.i)}catch(e){L=[]}};
 const ecrit=quiet=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,i:L}))}catch(e){}if(!quiet)planSync()};
 const vis=()=>L.filter(x=>!x.del);
@@ -72,9 +72,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .af-ln{font:inherit;border:0;background:none;color:#b3261e;text-decoration:underline;min-height:44px;cursor:pointer}
 .af-p :focus-visible,.af-fab:focus-visible{outline:3px solid #e09a1a;outline-offset:2px}
 .af-g.af-fab{right:auto;left:max(16px,env(safe-area-inset-left))}.af-g.af-p{right:auto;left:0;box-shadow:10px 0 40px rgba(0,0,0,.35)}
+.af-pg.af-fab,.af-pg .af-x{display:none}.af-pg.af-p{left:0;right:0;width:auto;box-shadow:none}.af-pg .af-tb,.af-pg .af-ad,.af-pg .af-ls{width:100%;max-width:760px;box-sizing:border-box;margin-left:auto;margin-right:auto}.af-pg .af-ad{width:calc(100% - 28px)}
+.af-qr{position:fixed;inset:0;z-index:60;background:rgba(10,20,30,.95);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;font:18px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif}.af-qr svg{width:min(52vh,80vw);height:auto;background:#fff;border-radius:12px}.af-qr p{margin:0;max-width:34em}.af-qr button{font:inherit;font-weight:700;min-height:50px;padding:8px 22px;border-radius:11px;border:0;background:#ffd27a;color:#11202d;cursor:pointer}
 </style>`);
-document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fab${GA?" af-g":""}" aria-haspopup="dialog" aria-controls="af-p">📝 À faire <b class="af-n"></b></button>
-<div class="af-p${GA?" af-g":""}" id="af-p" role="dialog" aria-modal="false" aria-labelledby="af-t" hidden>
+document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fab${GA?" af-g":""}${PAGE?" af-pg":""}" aria-haspopup="dialog" aria-controls="af-p">📝 À faire <b class="af-n"></b></button>
+<div class="af-p${GA?" af-g":""}${PAGE?" af-pg":""}" id="af-p" role="dialog" aria-modal="false" aria-labelledby="af-t" hidden>
 <div class="af-hd"><h2 id="af-t">À faire<small class="af-sy"></small></h2><button type="button" class="af-x" aria-label="Fermer">✕</button></div>
 <div class="af-tb${TOUT?" af-4":""}" role="tablist">${ORDRE.map(k=>`<button type="button" role="tab" data-l="${k}"></button>`).join("")}</div>
 <div class="af-ad"><textarea class="af-in" rows="2" placeholder="Une correction, une recherche, un envoi…" aria-label="Nouvelle note"></textarea>
@@ -83,7 +85,7 @@ document.body.insertAdjacentHTML("beforeend",`<button type="button" class="af-fa
 <div class="af-ac"><button type="button" class="af-mic" aria-pressed="false">🎤 Dicter</button><button type="button" class="af-go">Ajouter</button></div>
 <p class="af-st" role="status"></p></div>
 <div class="af-ls"></div>
-<div class="af-ft"><button type="button" class="af-cp">Copier la liste</button><button type="button" class="af-ml">Envoyer par mail</button></div>
+<div class="af-ft"><button type="button" class="af-cp">Copier la liste</button><button type="button" class="af-ml">Envoyer par mail</button>${PAGE?"":`<button type="button" class="af-tl2" style="grid-column:1/-1">📱 Noter depuis mon téléphone</button>`}</div>
 </div>`);
 const P=document.getElementById("af-p"),q=s=>P.querySelector(s),fab=document.querySelector(".af-fab"),IN=q(".af-in");
 const quand=t=>{const d=new Date(t);return d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")};
@@ -103,8 +105,8 @@ function draw(){const A=de(cur),aF=A.filter(x=>!x.d).sort((a,b)=>(echeance(a)||"
  const e=q("[data-e]");if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
 const ouvre=()=>{if(cur==="t")IN.placeholder="Nouvelle note (liste générale)…";else IN.placeholder="Une correction, une recherche, un envoi…";P.hidden=false;fab.hidden=true;auto();draw();IN.focus();sync()},ferme=()=>{stopMic();finEdit();P.hidden=true;fab.hidden=false;fab.focus()};
 fab.onclick=ouvre;q(".af-x").onclick=ferme;
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!P.hidden){if(edit){edit="";draw()}else ferme()}});
-q(".af-tb").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;finEdit();cur=b.dataset.l;IN.placeholder=cur==="t"?"Nouvelle note (liste générale)…":"Une correction, une recherche, un envoi…";draw()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!P.hidden){if(edit){edit="";draw()}else if(!PAGE)ferme()}});
+q(".af-tb").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;finEdit();cur=b.dataset.l;if(PAGE)try{localStorage.setItem("atir-notes-liste",cur)}catch(e){}IN.placeholder=cur==="t"?"Nouvelle note (liste générale)…":"Une correction, une recherche, un envoi…";draw()};
 const setCat=c=>{cat=c;q(".af-ct").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.c===cat)))};
 q(".af-ct").onclick=e=>{const b=e.target.closest("[data-c]");if(b)setCat(cat===b.dataset.c?"":b.dataset.c)};
 const st=t=>q(".af-st").textContent=t;
@@ -170,5 +172,16 @@ window.AFaire={
  echeance:fid=>{const f=forms().find(y=>y.id===fid);return f?okD(f.q)||j15(f):""},
  ouvre(l){if(l&&LISTES[l])cur=l;ouvre()}
 };
+/* 28/12 : noter ailleurs que sur le PC projeté. QR code vers notes.html ; il porte la liaison à la liste commune (adresse + clé),
+   donc seulement après une confirmation, et il se ferme tout seul au bout d'une minute. */
+if(!PAGE)q(".af-tl2").onclick=()=>{const S=SYc();if(!S.u||!S.k){st("Reliez d’abord ce PC à la liste commune (espace formateur, onglet Sauvegarde).");return}
+ const o=document.createElement("div");o.className="af-qr";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");let t=0;
+ const fin=()=>{clearTimeout(t);o.remove()};
+ o.innerHTML='<p><b>Les apprenants voient-ils cet écran ?</b></p><p>Ce QR code donne accès aux listes des formateurs. Affichez-le seulement quand vous êtes entre formateurs. À faire une seule fois par téléphone.</p><button type="button" class="ok">Afficher le QR code</button><button type="button" class="no">Annuler</button>';
+ o.querySelector(".no").onclick=fin;o.querySelector(".ok").onclick=()=>{const u=SITE+"notes.html#c="+btoa(JSON.stringify({u:S.u,k:S.k}).replace(/[\u0080-\uffff]/g,c=>"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const va=()=>{o.innerHTML='<p><b>Scannez avec votre téléphone</b></p><div class="z"></div><p>La page « Notes » s’ouvre : gardez-la en favori. Ce QR code se ferme dans une minute.</p><button type="button">Fermer</button>';o.querySelector(".z").innerHTML=window.makeQR(u,600);o.querySelector("button").onclick=fin;t=setTimeout(fin,60000)};
+  if(window.makeQR)va();else{const s=document.createElement("script");s.src="qr.js";s.onload=va;s.onerror=()=>{fin();st("Le QR code n’a pas pu s’afficher.")};document.head.appendChild(s)}};
+ document.body.appendChild(o);o.querySelector(".no").focus()};
 auto();draw();sync();
+if(PAGE){P.hidden=false;fab.hidden=true;setInterval(()=>{if(!document.hidden&&!edit)sync()},20000)}
 })();

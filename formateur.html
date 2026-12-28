@@ -5,6 +5,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+.adr{display:grid;gap:6px;margin:8px 0}.adr>div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--soft,#eef3f7);border-radius:10px;padding:6px 10px}.adr span{overflow-wrap:anywhere;font-size:14px;max-height:4.6em;overflow:auto}.adr button{min-height:40px;width:auto;margin:0;padding:4px 12px;font-size:15px}.adr p{margin:0;font-size:14px;color:#9b1c14;font-weight:700}
 #gmd ol{list-style:decimal}#gmd li{display:list-item;border:0;padding:3px 0}
 body{margin:0;min-height:100vh;background:#0e3d61;color:#fff;font:17px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:18px max(4vw,14px) 60px}
@@ -100,6 +101,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <p><b>Sur l’ordinateur</b></p><ol style="margin:4px 0 10px;padding-left:22px"><li>Touchez « Ouvrir Gmail avec le mail du quiz prêt ».</li><li>Vérifiez en haut à droite que c’est bien votre compte du <b>travail</b>, et que les participants sont en <b>Cci</b>.</li><li>Ne touchez pas « Envoyer » : touchez la <b>petite flèche ▾</b> juste à côté, puis <b>« Programmer l’envoi »</b>.</li><li>« Choisir la date et l’heure » : <b id="gmj"></b>, 8 h, puis « Programmer l’envoi ».</li><li>Revenez ici et touchez <b>« Programmé dans Gmail »</b>.</li></ol>
 <p><b>Sur téléphone ou tablette (application Gmail)</b></p><p class="m">« Copier le message » ci-dessous, nouveau mail dans Gmail, collez, participants en Cci, puis <b>⋮</b> en haut à droite › « Programmer l’envoi ».</p>
 <p class="m">Le mail part tout seul, même ordinateur éteint. Pour le changer ou l’annuler avant : dossier <b>« Programmé »</b> de Gmail.</p></details>
+<h3 style="margin:12px 0 4px">À copier dans Gmail</h3><div class="adr" id="ad3"></div>
 <button class="w" id="ml">Ouvrir dans une autre messagerie</button>
 <button class="w" id="cp">Copier le message (liens cliquables)</button>
 <p class="m">À coller dans Outlook ou Gmail : les liens deviennent des boutons.</p>
@@ -1470,6 +1472,9 @@ function parMod(x){const t=iso(new Date()),V={};formsDe(x).filter(f=>f.d<=t).for
 const formsDe=x=>D.l.filter(f=>f.p.some(y=>y.id===x.id)).sort((a,b)=>b.d.localeCompare(a.d)),dern=x=>{const t=iso(new Date());return (formsDe(x).find(f=>f.d<=t)||{}).d||""};
 function suivi(x){const A=D.l.map(f=>({f,y:f.p.find(y=>y.id===x.id)})).filter(o=>o.y).sort((a,b)=>b.f.d.localeCompare(a.f.d)),t=iso(new Date()),pa=A.find(o=>o.f.d<=t),av=A.filter(o=>o.f.d>t).pop(),q=m=>A.map(o=>o.y[m]||"").sort().pop(),r=[];
  r.push(pa?"Formé(e) le "+crt(pa.f.d):"Jamais formé(e)");if(av)r.push("prévu(e) le "+crt(av.f.d)+(av.f.t?" ("+esc(av.f.t)+")":""));if(x.r==="ide"&&q("q1"))r.push("quiz 1 le "+crt(q("q1")));if(q("q2"))r.push((x.r==="ide"?"quiz 2 le ":"quiz le ")+crt(q("q2")));return {t:r.join(" · "),jamais:!pa}}
+/* 28/12 : listes à copier-coller dans Gmail, une par case du mail */
+function listeAdr(z,R,sans){z.innerHTML=R.map(([k,v],i)=>`<div><b>${esc(k)}</b><span>${esc(v||"(vide)")}</span><button type="button" data-i="${i}" ${v?"":"disabled"} aria-label="Copier : ${esc(k)}">📋 Copier</button></div>`).join("")+(sans&&sans.length?`<p>⚠ Sans e-mail : ${esc(sans.join(", "))}</p>`:"");
+ z.onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;const[k,v]=R[+b.dataset.i];(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast(k+" : copié. Collez dans Gmail.")).catch(()=>prompt("Copiez :",v))}}
 function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Date())))/864e5);let T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d));
  $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))}${x.fo?" · "+esc(x.fo):""} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";if(document.activeElement!==$("fa"))$("fa").value=f.fo||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
 const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.querySelectorAll(".ans").forEach(e=>{const v=e.value;e.innerHTML='<option value="">Toutes</option>'+ys.map(y=>`<option${y===v?" selected":""}>${y}</option>`).join("")});
@@ -1482,7 +1487,7 @@ const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.quer
  $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small>${vieux(f)?"":`<button class="ck${f.qs||p.qe?" on":""}" data-qe="${p.id}">${f.qs>iso(new Date())&&!p.qe?"✓ Quiz programmé":f.qs||p.qe?"✓ Quiz envoyé":"Quiz envoyé ?"}</button><button class="ck${fait(f,p)?" on":""}" data-qr="${p.id}">${fait(f,p)?"✓ Reçu":"Reçu ?"}</button>`}</span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
  const sv=[...new Set(sans.map(p=>p.p))];$("vx").innerHTML=sv.length?`<p class="al">Voix à créer avant le quiz : <b>${sv.map(esc).join(", ")}</b>. Sans elle, les équipiers disent « leader ».<br><button class="ln" id="vc">Copier la demande pour Claude</button></p>`:"";
  if(sv.length)$("vc").onclick=()=>copie("Crée la voix des prénoms pour le quiz : "+sv.join(", "));
- $("gmj").textContent=fr(d);$("qd").innerHTML=f.qs>iso(new Date())?`<b>✓ Quiz programmé pour le ${fr(jour(f.qs))}</b> (envoi automatique par Gmail). Annulé dans Gmail ? Effacez la date « Envoyé le ».`:vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:f.p.some(x=>x.qe)?`<b>Quiz envoyé à ${f.p.filter(x=>x.qe).length} / ${n}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
+ listeAdr($("ad3"),[["Cci",[...new Set(f.p.map(p=>p.e||"").filter(okMail))].join(", ")],["Objet",SUJ]],f.p.filter(p=>!okMail(p.e||"")).map(p=>(p.p+" "+(p.n||"")).trim()));$("gmj").textContent=fr(d);$("qd").innerHTML=f.qs>iso(new Date())?`<b>✓ Quiz programmé pour le ${fr(jour(f.qs))}</b> (envoi automatique par Gmail). Annulé dans Gmail ? Effacez la date « Envoyé le ».`:vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:f.p.some(x=>x.qe)?`<b>Quiz envoyé à ${f.p.filter(x=>x.qe).length} / ${n}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
  const sm=f.p.filter(p=>!okMail(p.e||""));$("sm").innerHTML=n&&sm.length?`<p class="al">Sans e-mail, donc pas dans le mail : ${sm.map(p=>esc(label(p,f))).join(", ")}.</p>`:"";
  $("lp").innerHTML=f.p.map(p=>`<li><span class="i">${esc(label(p,f))}</span>${okMail(p.e||"")?`<button class="ln" data-ma="${p.id}">Mail</button>`:""}<button class="ln" data-co="${p.id}">Copier</button></li>`).join("")
  $("qn").textContent=n?"("+f.p.filter(x=>fait(f,x)).length+" / "+n+")":"";
@@ -1661,6 +1666,6 @@ D.cur=F().id;recoit();if(repare)save(true);draw();syEtat("");sync();
 fetch("prenoms-liste.json").then(r=>r.ok?r.json():Promise.reject()).then(l=>{VOIX=new Set(l);draw()}).catch(()=>{});
 }
 </script>
-<script src="a-faire.js?v=4" data-liste="g"></script>
+<script src="a-faire.js?v=5" data-liste="g"></script>
 <script src="commun.js?v=3"></script>
 </body></html>
