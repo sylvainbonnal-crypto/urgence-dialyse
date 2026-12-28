@@ -102,13 +102,13 @@ body.fs .ehd .sub{display:none}
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;padding:8px 0">Mon nom n’est pas dans la liste</summary><label>Prénom et nom<input id="al" maxlength="60" autocomplete="name"></label><button class="pri" id="alok">Continuer</button></details></section>
 <div id="aF" hidden>
 <section><p style="margin:0">Nom : <b id="anom"></b> <button id="chg" style="display:inline;width:auto;min-height:36px;padding:2px 10px;margin:0 0 0 6px;font-size:14px">changer</button></p></section>
-<section><p class="m">Notez chaque affirmation de <b>1</b> (insatisfaisant) à <b>5</b> (satisfaisant). Vos réponses servent à améliorer les formations suivantes.</p><div id="aq"></div></section>
+<section><p class="m">Notez chaque affirmation de <b>1</b> (insatisfaisant) à <b>5</b> (satisfaisant). Vos réponses servent à améliorer les formations suivantes. Elles sont transmises, <b>avec votre nom</b>, aux formateurs, à la DRH et aux cadres.</p><div id="aq"></div></section>
 <section><h2>Quels étaient les points forts de cette formation ?</h2><textarea id="pf" maxlength="2000" aria-label="Points forts"></textarea>
 <h2 style="margin-top:16px">Si vous deviez suivre à nouveau cette formation, que proposeriez-vous pour l’améliorer ?</h2><textarea id="am" maxlength="2000" aria-label="Propositions d’amélioration"></textarea></section>
 <p class="al" id="ae" hidden></p>
 <button class="go" id="env">Valider et envoyer</button>
 </div>
-<section id="aM" hidden style="--c:#1d7a4c"><h2>Merci !</h2><p class="ok" id="amt">Votre évaluation est transmise aux formateurs.</p><button id="mod">Modifier mon évaluation</button></section>
+<section id="aM" hidden style="--c:#1d7a4c"><h2>Merci !</h2><p class="ok" id="amt">Votre évaluation est transmise aux formateurs, à la DRH et aux cadres.</p><button id="mod">Modifier mon évaluation</button></section>
 </div>
 </main>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code de l’évaluation"><h2>Évaluation de la formation</h2><p style="margin:0;font-size:clamp(16px,2.4vw,22px)">Scannez, touchez votre nom, remplissez la fiche.</p><div id="qb"></div><button class="pri" id="qc">Fermer</button></div>
@@ -161,7 +161,7 @@ function apprenant(code){let E;try{E=u64(code);if(!okU(E.u)||!okI(E.f)||!okD(E.d
   if(m.length){m.forEach(i=>$("q"+i).classList.add("manque"));$("q"+m[0]).scrollIntoView({behavior:"smooth",block:"center"});toast(m.length>1?"Il manque "+m.length+" notes (surlignées).":"Il manque une note (surlignée).");return}
   if(enCours)return;enCours=true;$("env").disabled=true;$("env").textContent="Envoi…";$("ae").hidden=true;
   try{const j=await poste(E.u,{ev:{f:E.f,d:E.d,m:E.m||"",fo:E.fo||"",nom,r:R,pf:$("pf").value,am:$("am").value}});
-   if(!j||!j.ok)throw j&&j.err;st.ok=Date.now();garde();$("aF").hidden=true;$("aM").hidden=false;$("amt").textContent="Votre évaluation est transmise aux formateurs.";scrollTo(0,0)}
+   if(!j||!j.ok)throw j&&j.err;st.ok=Date.now();garde();$("aF").hidden=true;$("aM").hidden=false;$("amt").textContent="Votre évaluation est transmise aux formateurs, à la DRH et aux cadres.";scrollTo(0,0)}
   catch(e){$("ae").hidden=false;$("ae").textContent=e==="cle"?"Le tableau des formateurs n’accepte pas encore les évaluations. Vos réponses restent sur ce téléphone : prévenez le formateur, puis touchez « Valider et envoyer » à nouveau.":"L’envoi n’a pas abouti (réseau ?). Vos réponses restent sur ce téléphone : touchez « Valider et envoyer » à nouveau dans un instant."}
   enCours=false;$("env").disabled=false;$("env").textContent="Valider et envoyer"}
  $("env").onclick=envoie;
