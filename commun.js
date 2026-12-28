@@ -64,6 +64,9 @@
       "background:rgba(255,255,255,.9);border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.2);opacity:.9;pointer-events:none}" +
       ".pe-dec{margin-left:56px!important}.pe-decd{margin-right:56px!important}" +
       "@media print{#logoAtir{display:none}}";
+    /* 28/12 : support ouvert depuis le mail de conclusion (?p=1) : pas de menu du site ni de « Terminer »
+       (ils mènent aux portails et à l'espace formateur) */
+    if (/[?&]p=1(&|$)/.test(location.search)) st.textContent += "nav.fm,#bTerm{display:none!important}";
     d.head.appendChild(st);
 
     /* bandeau ECG : un seul tracé qui défile en haut de l'écran (comme le bandeau des quiz) */

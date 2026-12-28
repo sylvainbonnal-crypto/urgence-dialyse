@@ -203,13 +203,17 @@ function formateur(){$("vF").hidden=false;
   try{await chargePDF();faitPDF(f,$("fm").value,$("fa").value.trim(),REP,noms(f).length)}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
   $("pdf").disabled=false;$("pdf").textContent="Télécharger le PDF pour la direction"};
  regle();
+ /* 28/12 : fin-formation.html ouvre cette page dans un cadre caché et demande le PDF pour le mail à la DRH */
+ window.PDF_DIRECTION=async id=>{const f=L.find(x=>x.id===id);if(!f)throw "formation";if(!okU(SY.u))throw "lien";$("fs").value=id;regle();
+  const j=await poste(SY.u,{cle:SY.k,lireEv:id});if(!j||!j.ok)throw j&&j.err==="cle"?"cle":"ko";if(!Array.isArray(j.ev))throw "ko";if(!j.ev.length)throw "vide";
+  await chargePDF();return faitPDF(f,$("fm").value,$("fa").value.trim(),j.ev,noms(f).length,true)};
 }
 
 /* =================== PDF =================== */
 function chargePDF(){return window.jspdf?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 /* polices standard du PDF : on remplace les rares signes qu'elles n'ont pas */
 const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/[^\n\x20-\x7e\xa0-\xff€]/g,"");
-function faitPDF(f,m,fo,REP,nInscrits){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=18,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
+function faitPDF(f,m,fo,REP,nInscrits,rend){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=18,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
  const Q=[];QS.forEach(([t,L])=>L.forEach(q=>{const[a,b]=qLib(q);Q.push({t,a,b})}));
  const R=REP.slice().sort((a,b)=>a.nom.localeCompare(b.nom,"fr")),moy=i=>R.reduce((s,r)=>s+r.r[i],0)/R.length,f1=x=>x.toFixed(1).replace(".",",");
  const tete=titre=>{doc.setFillColor(...BLEU);doc.rect(0,0,W,22,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfT(titre),X,14);doc.setTextColor(20);return 32};
@@ -239,7 +243,9 @@ function faitPDF(f,m,fo,REP,nInscrits){const{jsPDF}=window.jspdf,doc=new jsPDF({
   const txt=(titre,v)=>{y+=3;doc.setFont("helvetica","bold");doc.setFontSize(10.5);doc.setTextColor(...BLEU);doc.text(pdfT(titre),X,y);y+=5.5;doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(v.trim()?20:150);
    doc.splitTextToSize(pdfT(v.trim()||"(pas de réponse)"),LW).forEach(x=>{if(y>282){doc.addPage();y=20}doc.text(x,X,y);y+=4.4})};
   txt("Quels étaient les points forts de cette formation ?",r.pf);txt("Si vous deviez suivre à nouveau cette formation, que proposeriez-vous pour l'améliorer ?",r.am)});
- pied();doc.save("evaluation-formation-"+(m?"module-"+m:"modules-1-2")+"-"+f.d+".pdf")}
+ pied();const nomF="evaluation-formation-"+(m?"module-"+m:"modules-1-2")+"-"+f.d+".pdf";
+ if(rend)return {blob:doc.output("blob"),nom:nomF,reponses:R.length,moyenne:f1(Q.reduce((s,_,i)=>s+moy(i),0)/Q.length)};
+ doc.save(nomF)}
 }
 </script><script src="commun.js?v=3"></script>
 </body></html>

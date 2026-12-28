@@ -104,6 +104,18 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <label>Remerciements<textarea id="me" rows="5"></textarea></label>
 </section>
 
+<section style="--c:#1d7a4c" id="drh"><h2>8 · Le mail à la DRH et aux cadres</h2>
+<p class="m">Un mail à part, avec deux PDF : la feuille d’émargement signée et l’évaluation de la formation. Les scores des jeux n’y sont pas.</p>
+<label>E-mail de la DRH<input id="md" placeholder="drh@atir.nc" autocomplete="off"></label>
+<p class="m" id="dd"></p>
+<div class="acts"><button class="pri" id="dp">1 · Préparer les 2 PDF</button></div>
+<div id="df" aria-live="polite"></div>
+<label>Objet<input id="dob" maxlength="160"></label>
+<label>Message<textarea id="dt" rows="15"></textarea></label>
+<div class="acts"><button class="go" id="ds" hidden>2 · Partager avec les PDF</button><button id="dl" hidden>⬇ Télécharger les PDF</button><button id="dm">✉ Ouvrir dans la messagerie</button><button id="da">📋 Copier les adresses</button><button id="dc">📋 Copier le message</button><button id="dr">↺ Remettre le message proposé</button></div>
+<p class="m">Tablette ou téléphone : « Partager avec les PDF », choisissez votre messagerie, puis collez les adresses. PC : « Télécharger les PDF », « Ouvrir dans la messagerie », puis glissez les 2 fichiers dans le mail (une page web ne peut pas les joindre toute seule).</p>
+</section>
+
 </div>
 <div class="apercu" aria-live="polite"><h2>Aperçu du mail <span class="acts" style="margin:0"><button class="go" id="bm">✉ Ouvrir dans la messagerie</button><button class="pri" id="bc">📋 Copier le mail</button><button id="bp">📄 PDF</button><button id="bh">🌐 Page HTML</button></span></h2>
 <p class="m">Conseil : « Copier le mail » puis coller dans Outlook garde la mise en forme ; joindre le PDF (il contient la photo).</p>
@@ -128,22 +140,26 @@ const GLOB=rd("atir-fin",{});
 /* les jeux comptés dans le récap (ordre de la formation) */
 const JEUX=[["kahoot","Kahoot d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
 const SUP={
- "1":[["Portail du module 1",SITE+"portail-module-1.html"],["Diaporama · partie 1","https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link"],["Diaporama · partie 2","https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link"],["Diaporama · partie 3","https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"],["Équilibre acido-basique","https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html"],["Volémie en dialyse","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html"],["PA = débit × RVS",SITE+"rvs.html"]],
- "2":[["Portail du module 2",SITE+"portail-module-2.html"],["Présentation du module 2","https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link"]]};
+ "1":[["Diaporama · partie 1","https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link"],["Diaporama · partie 2","https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link"],["Diaporama · partie 3","https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"],["Équilibre acido-basique","https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html?p=1"],["Volémie en dialyse","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html?p=1"],["PA = débit × RVS",SITE+"rvs.html?p=1"]],
+ "2":[["Présentation du module 2","https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link"]]};
+/* 28/12 : jamais de page de formateur (portails, espace formateur, accueil…) dans ce qui est envoyé, même dans une liste enregistrée avant ;
+   les supports du site s'ouvrent en mode participant (?p=1 : sans menu, voir commun.js) */
+const pageFormateur=u=>/\/urgence-dialyse\/(index\.html|portail-module-\d\.html|formateur\.html|fin-formation\.html|emargement\.html|evaluation\.html|tablette\.html)?([?#].*)?$/.test(u)||/\/jeux-istat\/(index\.html)?([?#].*)?$/.test(u);
+const nettoie=t=>String(t||"").split("\n").filter(l=>!pageFormateur(l.slice(l.lastIndexOf("|")+1).trim())).map(l=>l.replace(/(\/(?:rvs|equilibre|volemie|volemie-biais)\.html)\s*$/,"$1?p=1")).join("\n");
 const supDefaut=m=>(m==="2"?SUP["2"]:m==="1"?SUP["1"]:SUP["1"].concat(SUP["2"])).map(x=>x.join(" | ")).join("\n");
 const VID={t:LC.videoTitre||"Vidéo de la formation",u:LC.video||"https://youtu.be/go5c1RRuMTQ"};
 const merciDefaut=f=>`Merci à toutes et à tous pour votre participation et votre bonne humeur pendant la formation « Gestes d’urgence en dialyse »${f&&f.d?" du "+fr(f.d):""}.\nVous trouverez ci-dessous le récapitulatif de la journée : les équipes, les scores des jeux, les réponses aux questions restées en suspens et le lien vers les supports et la vidéo.\nLe quiz vous sera envoyé dans une quinzaine de jours.`;
 
-let F=null,S=null,PHOTO="";
+let F=null,S=null,PHOTO="",DR={};
 const fid=()=>F?F.id:EQ.fid(),cle=()=>"atir-fin-"+fid();
 function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],si:"",su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
  JEUX.forEach(([k])=>{const x=sc[k]||{};o.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""}});return o}
-function charge(){S=Object.assign(vide(),rd(cle(),{}));
+function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=nettoie(S.su);DR={};
  /* 16/12 : gagnant du quiz d’entrée (quiz-entree.html) repris tout seul s’il n’a pas été écrit à la main */
  let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
  $("fo").value=S.fo;$("li").value=S.li;$("si").value=S.si||"";$("sit").textContent="";$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
- $("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";if(KQ){if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
- $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();distant(false);if(!S.si.trim())simus(false)}
+ $("md").value=GLOB.md||"";$("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";if(KQ){if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
+ $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();fichiers();drh();distant(false);if(!S.si.trim())simus(false)}
 /* équipes et scores envoyés par les jeux, même depuis un autre appareil (gardés 12 h par le relais) */
 function distant(force){const f0=fid();return EQ.recupere(F?F.d:EQ.jour()).then(r=>{if(fid()!==f0)return 0;let n=0;
  JEUX.forEach(([k])=>{const x=r.scores[k],y=S.sc[k];if(!x||k==="kahoot")return;if(force||(y.R===""&&y.B==="")){S.sc[k]=Object.assign(y,{on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||y.d||"",max:x.max||""});EQ.score(k,x,fid(),true);n++}});
@@ -169,7 +185,7 @@ async function simus(force){const f0=fid(),d=F?F.d:EQ.jour(),f=F?F.id:"";$("sit"
  if(force||!$("si").value.trim()){$("si").value=S.si=L.join("\n");garde();apercu()}
  $("sit").textContent=`${L.length} simulation${L.length>1?"s":""} trouvée${L.length>1?"s":""}.`+(A.some(s=>!(s.learners||[]).length)?" Sur la télécommande, touchez les noms de ceux qui jouent (Préparation › Équipe) pour qu’ils apparaissent ici.":"")+note;return L.length}
 $("sir").onclick=()=>simus(true);
-const garde=()=>{wr(cle(),S);GLOB.mc=$("mc").value;GLOB.mf=$("mf").value;wr("atir-fin",GLOB)};
+const garde=()=>{wr(cle(),S);GLOB.md=$("md").value;GLOB.mc=$("mc").value;GLOB.mf=$("mf").value;wr("atir-fin",GLOB)};
 
 /* ---------- formation et participants ---------- */
 $("fs").innerHTML=(L.length?L.map(f=>`<option value="${esc(f.id)}">${esc(fr(f.d))} · ${esc(f.t||(f.m?"Module "+f.m:"Formation"))} (${f.p.length})</option>`).join(""):"")+`<option value="">Sans formation choisie (aujourd’hui)</option>`;
@@ -202,7 +218,7 @@ $("ke").addEventListener("change",()=>{S.ke=$("ke").value;kahoot();tableau();gar
 $("kb").addEventListener("input",()=>{S.kbn=$("kb").value;kahoot();tableau();garde();apercu()});
 
 /* ---------- ce qu'on partage (tout coché au départ) ---------- */
-const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["kah","Le gagnant du Kahoot"],["sim","Qui a joué quelle simulation"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
+const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["xp","L’explication des points"],["kah","Le gagnant du Kahoot"],["sim","Qui a joué quelle simulation"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
 const on=k=>!S.part||S.part[k]!==false;
 function partage(){$("pa").innerHTML=PART.map(([k,l])=>`<label><input type="checkbox" data-p="${k}" ${on(k)?"checked":""}>${esc(l)}</label>`).join("");supListe()}
 /* un support = une case, avec son lien (13/12/2026) */
@@ -210,7 +226,7 @@ const hote=u=>{try{const h=new URL(u).hostname.replace(/^www\./,"");return /gith
 function supListe(){const l=supTous(),vu=$("vu").value.trim();$("psl").classList.toggle("off",!on("sup"));
  $("ps").innerHTML=(l.length?l.map(([a,u])=>`<label><input type="checkbox" data-u="${esc(u)}" ${supOn(u)?"checked":""} ${on("sup")?"":"disabled"}><span>${esc(a)}</span><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Ouvrir ↗ · ${esc(hote(u))}</a></label>`).join(""):`<p class="m">Aucun support avec une adresse en https:// dans la section 5.</p>`)+
  (/^https?:\/\//.test(vu)?`<label><input type="checkbox" data-p="vid" ${on("vid")?"checked":""}><span>▶ ${esc($("vt").value.trim()||"La vidéo")}</span><a href="${esc(vu)}" target="_blank" rel="noopener" title="${esc(vu)}">Ouvrir ↗ · ${esc(hote(vu))}</a></label>`:"")}
-$("ps").addEventListener("change",e=>{const u=e.target.dataset.u,k=e.target.dataset.p;if(u){S.supX=S.supX||{};if(e.target.checked)delete S.supX[u];else S.supX[u]=true}else if(k){S.part=S.part||{};S.part[k]=e.target.checked;partage()}else return;garde();apercu()});
+$("ps").addEventListener("change",e=>{const u=e.target.dataset.u,k=e.target.dataset.p;if(u){S.supX=S.supX||{};if(e.target.checked){delete S.supX[u];delete S.supX[u.replace(/\?p=1$/,"")]}else S.supX[u]=true}else if(k){S.part=S.part||{};S.part[k]=e.target.checked;partage()}else return;garde();apercu()});
 $("pa").addEventListener("change",e=>{const k=e.target.dataset.p;if(!k)return;S.part=S.part||{};S.part[k]=e.target.checked;supListe();garde();apercu()});
 
 /* ---------- questions ---------- */
@@ -220,8 +236,8 @@ $("qa").addEventListener("input",e=>{const d=e.target.closest(".qa");if(!d)retur
 $("qa").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)return;S.qa.splice(+x.dataset.x,1);qas();garde();apercu()});
 
 /* ---------- champs simples ---------- */
-[["fo","fo"],["li","li"],["si","si"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();garde();apercu()}));
-["mc","mf"].forEach(id=>$(id).addEventListener("input",()=>{garde();apercu()}));
+[["fo","fo"],["li","li"],["si","si"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();if(id==="fo")drh();garde();apercu()}));
+["mc","mf","md"].forEach(id=>$(id).addEventListener("input",()=>{garde();apercu();drh()}));
 $("sud").onclick=()=>{$("su").value=S.su=supDefaut(F&&F.m);supListe();garde();apercu()};
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||"";
 function video(){const id=ytId($("vu").value);$("vv").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc($("vt").value)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`:`<p class="m" style="color:#fff;padding:12px">Adresse YouTube non reconnue.</p>`}
@@ -231,17 +247,28 @@ $("pf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image()
  $("ph").innerHTML=`<img src="${PHOTO}" alt="Photo de groupe"><button id="phx" style="margin-top:6px">Retirer la photo</button>`;$("phx").onclick=()=>{PHOTO="";$("ph").innerHTML="";$("pf").value="";apercu()};apercu()};im.src=URL.createObjectURL(f)};
 
 /* ---------- le mail ---------- */
-const supTous=()=>$("su").value.split("\n").map(l=>{const i=l.lastIndexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l.trim(),l.trim()]}).filter(x=>/^https?:\/\//.test(x[1]));
-const supOn=u=>!(S.supX&&S.supX[u]),sup=()=>supTous().filter(x=>supOn(x[1]));
+const supTous=()=>$("su").value.split("\n").map(l=>{const i=l.lastIndexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l.trim(),l.trim()]}).filter(x=>/^https?:\/\//.test(x[1])&&!pageFormateur(x[1]));
+const supOn=u=>!(S.supX&&(S.supX[u]||S.supX[u.replace(/\?p=1$/,"")])),sup=()=>supTous().filter(x=>supOn(x[1]));
 const noms=e=>$(e).value.split(",").map(s=>s.trim()).filter(Boolean);
-const lignesScores=()=>on("sc")?JEUX.filter(([k])=>S.sc[k].on&&!(String(S.sc[k].R)===""&&String(S.sc[k].B)==="")).map(([k,l])=>{const x=S.sc[k];return {l:k==="autre"&&x.d?x.d:l,R:num(x.R),B:num(x.B)}}):[];
+const lignesScores=()=>on("sc")?JEUX.filter(([k])=>S.sc[k].on&&!(String(S.sc[k].R)===""&&String(S.sc[k].B)==="")).map(([k,l])=>{const x=S.sc[k];return {x:on("xp")&&REGLE[k]?REGLE[k]():"",l:k==="autre"&&x.d?x.d:l,R:num(x.R),B:num(x.B)}}):[];
+/* 28/12 : comment les points ont été comptés. À tenir à jour avec le barème de chaque jeu
+   (data-chocs.js, rvs.html, jeux-istat/istat.html, jeu-equipe.html : noteScore). */
+const pts=n=>vir(n)+" point"+(num(n)>1?"s":"");
+const maxi=(k,d)=>" Maximum : "+pts(S.sc[k].max||d)+".";
+const REGLE={
+ kahoot:()=>`Le gagnant du quiz d’entrée${S.k1?" ("+S.k1+")":""} rapporte ${pts(num(S.kbn))} de bonus à son équipe.`,
+ chocs:()=>"Associer à chacun des 4 chocs ses traitements : +1 point par bonne carte, −1 par carte fausse, +1 pour l’équipe qui termine la première."+maxi("chocs",19),
+ rvs:()=>"Dire comment évolue la pression artérielle dans chaque situation : +1 point par situation trouvée, −1 par mauvaise réponse."+maxi("rvs",4),
+ istat:()=>"Interpréter 5 tickets de gaz du sang : 1 point si c’est juste du premier coup, 0,5 après une erreur, 0 à la deuxième erreur."+maxi("istat",5)+((String(S.sc.istat.d||"").match(/équipe (rouge|bleue) plus rapide/)||[])[1]?` À égalité, l’équipe ${S.sc.istat.d.match(/équipe (rouge|bleue) plus rapide/)[1]} gagne ce jeu car elle a fini la première, sans point en plus.`:""),
+ equipe:()=>"Prendre en charge un patient en équipe, jusqu’à l’arrêt cardiaque : chaque équipe part de 100 %, perd des points à chaque erreur et en gagne pour les bonnes prescriptions. Ce pourcentage est divisé par 10 (90 % = 9 points), puis +2 points pour l’équipe classée première."+maxi("equipe",14)};
+const INTRO="Chaque jeu rapporte des points à l’équipe rouge et à l’équipe bleue, et on les additionne : le plus grand total gagne. Les points comparent les équipes, pas les personnes.";
 /* ce qui part dans le mail, le PDF et la page, selon les cases cochées */
 function C(){const c={t:(t=>({R:vir(t.R),B:vir(t.B)}))(tot()),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores().map(x=>Object.assign({},x,{R:vir(x.R),B:vir(x.B)})),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
 function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?c.merci+"\n\n":"");
  if(c.pers)s+=`Formation du ${fr(F.d)}${F.m?" (module "+F.m+")":""}${$("li").value.trim()?" · "+$("li").value.trim():""}${c.fo?"\nFormateurs : "+c.fo:""}\nParticipants : ${F.p.map(p=>p.p).join(", ")}\n\n`;
  if(c.bloc){s+=c.titreBloc.toUpperCase()+"\n";if(c.eq)s+=`Équipe rouge : ${noms("eR").join(", ")||"-"}\nÉquipe bleue : ${noms("eB").join(", ")||"-"}\n`;
   if(c.kah)s+=`Gagnant du Kahoot d’entrée : ${c.kah}\n`;
-  if(c.Ls.length){c.Ls.forEach(x=>{s+=`- ${x.l} : rouge ${x.R} · bleue ${x.B}\n`});s+=`Total : rouge ${c.t.R} · bleue ${c.t.B}${gagnant()?"\n"+gagnant().replace("🏆 ",""):""}\n`}s+="\n"}
+  if(c.Ls.length){if(on("xp"))s+=INTRO+"\n";c.Ls.forEach(x=>{s+=`- ${x.l} : rouge ${x.R} · bleue ${x.B}\n${x.x?"  "+x.x+"\n":""}`});s+=`Total : rouge ${c.t.R} · bleue ${c.t.B}${gagnant()?"\n"+gagnant().replace("🏆 ",""):""}\n`}s+="\n"}
  if(c.Si.length){s+="LES MISES EN SITUATION : QUI A JOUÉ QUOI\n";c.Si.forEach(x=>s+=`- ${x}\n`);s+="\n"}
  if(c.Q.length){s+="VOS QUESTIONS RESTÉES EN SUSPENS\n";c.Q.forEach(q=>{s+=`Q : ${q.q.trim()}\nR : ${q.r.trim()||"(réponse à venir)"}\n\n`})}
  if(c.L.length||c.vu){s+="LES SUPPORTS DE LA FORMATION\n";c.L.forEach(([a,u])=>s+=`- ${a} : ${u}\n`);if(c.vu)s+=`- ${c.vt} (vidéo) : ${c.vu}\n`;s+="\n"}
@@ -254,8 +281,8 @@ function html(){const c=C(),id=ytId(c.vu);
  if(c.pers)h+=`<p ${P}>${c.fo?`<b>Formateurs :</b> ${esc(c.fo)}<br>`:""}<b>Participants :</b> ${esc(F.p.map(p=>p.p).join(", "))}</p>`;
  if(c.bloc){h+=H(c.titreBloc);if(c.eq)h+=`<p ${P}><b style="color:#d2302a">Équipe rouge :</b> ${esc(noms("eR").join(", ")||"-")}<br><b style="color:#2b7bbb">Équipe bleue :</b> ${esc(noms("eB").join(", ")||"-")}</p>`;
   if(c.kah)h+=`<p ${P}>🏅 <b>Gagnant du Kahoot d’entrée :</b> ${esc(c.kah)}</p>`;
-  if(c.Ls.length)h+=`<table style="border-collapse:collapse;width:100%;font:14px Arial,sans-serif"><tr><th ${TH};text-align:left">Jeu</th><th ${TH};color:#d2302a">Rouge</th><th ${TH};color:#2b7bbb">Bleue</th></tr>`+
-   c.Ls.map(x=>`<tr><td ${TD}">${esc(x.l)}</td><td ${TD};text-align:center">${x.R}</td><td ${TD};text-align:center">${x.B}</td></tr>`).join("")+
+  if(c.Ls.length)h+=(on("xp")?`<p ${P}>${esc(INTRO)}</p>`:"")+`<table style="border-collapse:collapse;width:100%;font:14px Arial,sans-serif"><tr><th ${TH};text-align:left">Jeu</th><th ${TH};color:#d2302a">Rouge</th><th ${TH};color:#2b7bbb">Bleue</th></tr>`+
+   c.Ls.map(x=>`<tr><td ${TD}"><b>${esc(x.l)}</b>${x.x?`<br><span style="font-size:13px;color:#4f6070">${esc(x.x)}</span>`:""}</td><td ${TD};text-align:center">${x.R}</td><td ${TD};text-align:center">${x.B}</td></tr>`).join("")+
    `<tr><td style="padding:6px;font-weight:bold">Total</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.R}</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.B}</td></tr></table>`+(gagnant()?`<p style="font:bold 17px Arial,sans-serif;color:#0e3d61;margin:10px 0">${esc(gagnant())}</p>`:"")}
  if(c.Si.length)h+=H("Les mises en situation : qui a joué quoi")+`<ul style="margin:0 0 10px;padding-left:20px">`+c.Si.map(x=>{const i=x.indexOf(" : ");return `<li>${i>0?`<b>${esc(x.slice(0,i))}</b> : ${esc(x.slice(i+3))}`:esc(x)}</li>`}).join("")+"</ul>";
  if(c.Q.length)h+=H("Vos questions restées en suspens")+c.Q.map(q=>`<p ${P}><b>${esc(q.q.trim())}</b><br>${esc(q.r.trim()||"(réponse à venir)").replace(/\n/g,"<br>")}</p>`).join("");
@@ -277,9 +304,43 @@ const nomFich=ext=>"Fin de formation "+(F?F.d:new Date().toISOString().slice(0,1
 const telecharge=(blob,n)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)};
 $("bh").onclick=()=>telecharge(new Blob([`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc($("ob").value)}</title></head><body style="margin:0;padding:20px;background:#eef3f7">${html()}</body></html>`],{type:"text/html"}),nomFich("html"));
 
+/* ---------- 28/12 : mail à la DRH et aux cadres, avec l'émargement et l'évaluation en PDF ----------
+   Les PDF sont faits par emargement.html et evaluation.html (window.PDF_DIRECTION), ouvertes dans un cadre caché. */
+const drhA=()=>[...new Set(mails($("md").value).concat(mails($("mc").value)))],drhCc=()=>mails($("mf").value).filter(x=>!drhA().includes(x));
+const drhObjet=()=>`Formation gestes d’urgence en dialyse${F?" du "+fr(F.d)+(F.m?" (module "+F.m+")":""):""} : ${!DR.fait||(DR.em&&DR.ev)||!(DR.em||DR.ev)?"émargement et évaluation":DR.em?"émargement":"évaluation"}`;
+function drhTexte(){const f=F,n=f?f.p.length:0,em=DR.em,ev=DR.ev,fait=DR.fait,fo=$("fo").value.trim(),J=[];
+ if(!fait||em)J.push("- la feuille d’émargement signée, pour le suivi des présences");
+ if(!fait||ev)J.push(`- l’évaluation de la formation : la synthèse des notes et des remarques, puis la fiche de chaque participant${ev?` (${ev.reponses} réponse${ev.reponses>1?"s":""}, moyenne générale ${ev.moyenne} sur 5)`:""}`);
+ return `Bonjour,\n\nLa formation « Gestes d’urgence en dialyse »${f&&f.m?" (module "+f.m+")":""} a eu lieu${f?" le "+fr(f.d):""}${fo?", animée par "+fo:""}. ${em?`${em.presents} participant${em.presents>1?"s ont":" a"} signé la feuille de présence${n?` (${n} inscrit${n>1?"s":""})`:""}. `:n?`${n} participant${n>1?"s étaient inscrits":" était inscrit"}. `:""}Merci d’avoir permis aux équipes d’y participer.\n\n`+
+  (J.length?`Vous trouverez en pièce${J.length>1?"s":""} jointe${J.length>1?"s":""} :\n${J.join(" ;\n")}.\n\n`:"")+
+  `Un quiz sera envoyé aux participants ${f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours"}, pour voir ce qu’ils ont retenu.\n\nNous restons à votre disposition pour toute question ou pour parler des améliorations proposées.\n\nCordialement,\n${fo||"Les formateurs urgence"}`}
+function drh(){$("dd").textContent=`À : ${drhA().join(", ")||"(DRH et cadres : adresses à remplir)"} · Cc : ${drhCc().join(", ")||"(formateurs)"}. Les adresses des cadres et des formateurs viennent de la section 2.`;$("dob").value=S.dob||drhObjet();$("dt").value=S.dt||drhTexte()}
+const PIECES=[["em","emargement.html","Feuille d’émargement"],["ev","evaluation.html","Évaluation de la formation"]];
+const ERR={vide:{em:"aucune signature reçue pour cette formation",ev:"aucune évaluation reçue pour cette formation"},lien:"cet appareil n’est pas relié à la liste commune (espace formateur, onglet Sauvegarde)",cle:"la clé de la liste commune est refusée",formation:"formation introuvable sur cet appareil"};
+const pieces=()=>PIECES.map(([k])=>DR[k]&&DR[k].file).filter(Boolean),peutPartager=()=>{try{const f=pieces();return !!(f.length&&navigator.canShare&&navigator.canShare({files:f}))}catch(e){return false}};
+function fichiers(){const n=pieces().length;$("df").innerHTML=DR.fait?PIECES.map(([k,,l])=>`<p class="m">${DR[k]?"✓ <b>"+l+"</b> · "+esc(DR[k].file.name):"⚠ <b>"+l+"</b> : "+esc(DR.err[k])}</p>`).join(""):"";$("dl").hidden=!n;$("ds").hidden=!peutPartager()}
+async function piece(page,id){const c=document.createElement("iframe");c.setAttribute("aria-hidden","true");c.tabIndex=-1;c.style.cssText="position:fixed;left:-3000px;top:0;width:1000px;height:800px;border:0;visibility:hidden";c.src=page;
+ try{await new Promise((ok,ko)=>{c.onload=ok;c.onerror=()=>ko("ko");setTimeout(()=>ko("ko"),20000);document.body.appendChild(c)});
+  const w=c.contentWindow;if(!w.PDF_DIRECTION)throw "ko";
+  const r=await Promise.race([w.PDF_DIRECTION(id),new Promise((_,ko)=>setTimeout(()=>ko("ko"),45000))]);
+  return Object.assign({},r,{blob:null,file:new File([await r.blob.arrayBuffer()],r.nom,{type:"application/pdf"})})}
+ finally{c.remove()}}
+$("dp").onclick=async()=>{if(!F){toast("Choisissez d’abord la formation (section 1).");return}const f0=fid(),b=$("dp");b.disabled=true;b.textContent="Préparation des PDF…";const N={fait:true,err:{}};
+ await Promise.all(PIECES.map(([k,p])=>piece(p,F.id).then(r=>{N[k]=r}).catch(e=>{const m=typeof e==="string"&&ERR[e];if(!m)console.error(e);N.err[k]=m?(typeof m==="string"?m:m[k]):"le PDF n’a pas pu être préparé (connexion internet ?)"})));
+ b.disabled=false;b.textContent="1 · Préparer les 2 PDF";if(fid()!==f0)return;DR=N;fichiers();drh();
+ const n=pieces().length;toast(n===2?"Les 2 PDF sont prêts."+(S.dt?" Votre message modifié n’a pas été changé.":""):n?"Un seul PDF est prêt : voyez le détail.":"Aucun PDF : voyez le détail.")};
+$("dob").addEventListener("input",()=>{S.dob=$("dob").value;garde()});$("dt").addEventListener("input",()=>{S.dt=$("dt").value;garde()});
+$("dr").onclick=()=>{S.dt=S.dob="";garde();drh()};
+$("dl").onclick=()=>pieces().forEach((f,i)=>setTimeout(()=>telecharge(f,f.name),i*700));
+$("ds").onclick=()=>navigator.share({files:pieces(),title:$("dob").value,text:$("dt").value}).catch(e=>{if(e&&e.name!=="AbortError")toast("Le partage n’a pas marché : téléchargez les PDF et joignez-les au mail.")});
+$("dm").onclick=()=>{const a=drhA();if(!a.length){toast("Ajoutez l’e-mail de la DRH ou des cadres.");return}const cc=drhCc();location.href="mailto:"+a.join(",")+"?"+(cc.length?"cc="+encodeURIComponent(cc.join(","))+"&":"")+"subject="+encodeURIComponent($("dob").value)+"&body="+encodeURIComponent($("dt").value.replace(/\n/g,"\r\n"))};
+const copieT=(t,m)=>(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m)).catch(()=>prompt("Copiez :",t));
+$("da").onclick=()=>{const a=drhA().concat(drhCc());if(!a.length){toast("Aucune adresse remplie.");return}copieT(a.join("; "),"Adresses copiées.")};
+$("dc").onclick=()=>copieT($("dt").value,"Message copié.");
+
 /* ---------- PDF (jsPDF) ---------- */
 const chargePDF=()=>window.jspdf?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
-const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/₂/g,"2").replace(/[^\n\x20-\x7e\xa0-\xff€]/g,"").trim();
+const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/₂/g,"2").replace(/−/g,"-").replace(/[^\n\x20-\x7e\xa0-\xff€]/g,"").trim();
 const qrPng=u=>new Promise(ok=>{const svg=makeQR(u,300),im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=300;c.getContext("2d").drawImage(im,0,0,300,300);ok(c.toDataURL("image/png"))};im.onerror=()=>ok("");im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
 $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas pu être créé (connexion internet ?).");return}
  const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=18,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120],t=tot(),fo=$("fo").value.trim();let y;
@@ -293,9 +354,9 @@ $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas
  if(c.pers){c.fo&&para("Formateurs : "+c.fo,10);para("Participants : "+F.p.map(p=>p.p).join(", "),10)}
  if(c.bloc){titre(c.titreBloc);if(c.eq){para("Équipe rouge : "+(noms("eR").join(", ")||"-"),10.5,"bold",[210,48,42]);para("Équipe bleue : "+(noms("eB").join(", ")||"-"),10.5,"bold",[43,123,187])}
   if(c.kah)para("Gagnant du Kahoot d'entrée : "+c.kah,11,"bold",BLEU);
-  if(c.Ls.length){const ligne=(a,r,b,g)=>{saut(8);doc.setFont("helvetica",g?"bold":"normal");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(pdfT(a),X,y);doc.text(String(r),X+130,y,{align:"center"});doc.text(String(b),X+158,y,{align:"center"});doc.setDrawColor(214,224,232);doc.line(X,y+2,W-X,y+2);y+=7};
+  if(c.Ls.length){if(on("xp"))para(INTRO,10);const ligne=(a,r,b,g,x)=>{const E=x?(doc.setFont("helvetica","normal"),doc.setFontSize(9),doc.splitTextToSize(pdfT(x),116)):[];saut(8+E.length*4);doc.setFont("helvetica",g?"bold":"normal");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(pdfT(a),X,y);doc.text(String(r),X+130,y,{align:"center"});doc.text(String(b),X+158,y,{align:"center"});if(E.length){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...GRIS);E.forEach(l=>{y+=4;doc.text(l,X,y)})}doc.setDrawColor(214,224,232);doc.line(X,y+2,W-X,y+2);y+=7};
    doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(210,48,42);doc.text("Rouge",X+130,y,{align:"center"});doc.setTextColor(43,123,187);doc.text("Bleue",X+158,y,{align:"center"});y+=6;
-   c.Ls.forEach(x=>ligne(x.l,x.R,x.B));ligne("Total",c.t.R,c.t.B,true);if(gagnant())para(gagnant(),13,"bold",BLEU)}}
+   c.Ls.forEach(x=>ligne(x.l,x.R,x.B,!!x.x,x.x));ligne("Total",c.t.R,c.t.B,true);if(gagnant())para(gagnant(),13,"bold",BLEU)}}
  if(c.Si.length){titre("Les mises en situation : qui a joué quoi");c.Si.forEach(x=>{const i=x.indexOf(" : ");if(i>0){para(x.slice(0,i),10.5,"bold",BLEU);y-=1.5;para(x.slice(i+3),10.5)}else para(x,10.5)})}
  if(c.Q.length){titre("Vos questions restées en suspens");c.Q.forEach(q=>{para(q.q.trim(),10.5,"bold");para(q.r.trim()||"(réponse à venir)",10.5)})}
  const L=c.L,vu=c.vu;if(L.length||vu){titre("Les supports de la formation");doc.setFontSize(10.5);

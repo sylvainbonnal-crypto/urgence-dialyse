@@ -253,6 +253,12 @@ function formateur(){$("vF").hidden=false;
   try{await chargePDF();faitPDF({d:f?f.d:t,m:$("fm").value,DJ:dj,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},S)}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
   $("pdf").disabled=false;$("pdf").textContent="Télécharger la fiche de présence signée (PDF)"};
  regle();
+ /* 28/12 : fin-formation.html ouvre cette page dans un cadre caché et demande la fiche signée pour le mail à la DRH.
+    Module 2 : la ou les demi-journées réellement signées (pas celle devinée avec l'heure). */
+ window.PDF_DIRECTION=async id=>{const f=L.find(x=>x.id===id);if(!f)throw "formation";if(!okU(SY.u))throw "lien";$("fs").value=id;regle();
+  const j=await poste(SY.u,{cle:SY.k,lireEm:id});if(!j||!j.ok)throw j&&j.err==="cle"?"cle":"ko";if(!Array.isArray(j.em))throw "ko";const S=j.em;if(!S.length)throw "vide";
+  let dj=["Matin","Après-midi"];if($("fm").value==="2"){const x=dj.filter(d=>S.some(s=>nrm(s.j)===nrm(d)));if(x.length)dj=x}
+  await chargePDF();return faitPDF({d:f.d,m:$("fm").value,DJ:dj,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},S,true)};
 }
 
 /* =================== PDF =================== */
@@ -260,7 +266,7 @@ function chargePDF(){return window.jspdf?Promise.resolve():new Promise((ok,ko)=>
 const pdfT=s=>String(s||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/…/g,"...").replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/[^\n\x20-\x7e\xa0-\xff€]/g,"");
 /* taille réelle d'une image (pour garder ses proportions dans la case) */
 const dims=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok([i.naturalWidth||3,i.naturalHeight||1]);i.onerror=()=>ok([3,1]);i.src=u});
-async function faitPDF(o,S){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=14,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
+async function faitPDF(o,S,rend){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),W=210,X=14,LW=W-2*X,BLEU=[14,61,97],GRIS=[90,105,120];
  const DJ=o.DJ,DIM=new Map();for(const s of S)DIM.set(s,await dims(s.sig));
  const trouve=(n,j)=>S.find(s=>nrm(s.nom)===nrm(n)&&nrm(s.j)===nrm(j));
  const actif=DJ.map(j=>S.some(s=>nrm(s.j)===nrm(j)));/* « absent(e) » seulement pour une demi-journée déjà signée par quelqu'un */
@@ -286,7 +292,9 @@ async function faitPDF(o,S){const{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",f
  doc.text(pdfT("Participants présents : "+DJ.filter((j,k)=>actif[k]).map(compte).join("  ·  ")+". Signatures manuscrites recueillies sur écran tactile."),X,y);y+=7;
  entete("Formateurs");nomsF.forEach(rang);y+=6;entete("Participants");nomsP.forEach(rang);
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(pdfT("ATIR · Formation gestes d'urgence en dialyse · émargement électronique · édité le "+new Date().toLocaleDateString("fr-FR")+" à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})),X,290);doc.text(i+" / "+n,W-X,290,{align:"right"})}
- doc.save("emargement-"+o.d+(DJ.length>1?"":"-"+nrm(DJ[0]))+".pdf")}
+ const nomF="emargement-"+o.d+(DJ.length>1?"":"-"+nrm(DJ[0]))+".pdf";
+ if(rend)return {blob:doc.output("blob"),nom:nomF,presents:nomsP.filter(n=>DJ.some(j=>trouve(n,j))).length};
+ doc.save(nomF)}
 }
 </script>
 <script src="relais.js?v=3"></script><script src="tablettes.js?v=1"></script><script src="commun.js?v=3"></script>
