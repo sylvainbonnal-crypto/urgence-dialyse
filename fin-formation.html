@@ -144,12 +144,12 @@ const GLOB=rd("atir-fin",{});
 /* les jeux comptés dans le récap (ordre de la formation) */
 const JEUX=[["kahoot","Kahoot d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
 const SUP={
- "1":[["Diaporama · partie 1","https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link"],["Diaporama · partie 2","https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link"],["Diaporama · partie 3","https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"],["Équilibre acido-basique","https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html?p=1"],["Volémie en dialyse","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html?p=1"],["PA = débit × RVS",SITE+"rvs.html?p=1"]],
+ "1":[["Diaporama · partie 1","https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link"],["Diaporama · partie 2","https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link"],["Diaporama · partie 3","https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"],["Comment agir ?",SITE+"comment-agir.html?p=1"],["PA = débit × RVS",SITE+"rvs.html?p=1"],["Volémie en dialyse","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html?p=1"],["Volémie : biais et limites","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html?p=1"],["Équilibre acido-basique","https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html?p=1"],["Auscultation pulmonaire",SITE+"auscultation.html?p=1"]],
  "2":[["Présentation du module 2","https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link"]]};
 /* 28/12 : jamais de page de formateur (portails, espace formateur, accueil…) dans ce qui est envoyé, même dans une liste enregistrée avant ;
    les supports du site s'ouvrent en mode participant (?p=1 : sans menu, voir commun.js) */
 const pageFormateur=u=>/\/urgence-dialyse\/(index\.html|portail-module-\d\.html|formateur\.html|fin-formation\.html|emargement\.html|evaluation\.html|tablette\.html)?([?#].*)?$/.test(u)||/\/jeux-istat\/(index\.html)?([?#].*)?$/.test(u);
-const nettoie=t=>String(t||"").split("\n").filter(l=>!pageFormateur(l.slice(l.lastIndexOf("|")+1).trim())).map(l=>l.replace(/(\/(?:rvs|equilibre|volemie|volemie-biais)\.html)\s*$/,"$1?p=1")).join("\n");
+const nettoie=t=>String(t||"").split("\n").filter(l=>!pageFormateur(l.slice(l.lastIndexOf("|")+1).trim())).map(l=>l.replace(/(\/(?:rvs|equilibre|volemie|volemie-biais|auscultation|comment-agir)\.html)\s*$/,"$1?p=1")).join("\n");
 const supDefaut=m=>(m==="2"?SUP["2"]:m==="1"?SUP["1"]:SUP["1"].concat(SUP["2"])).map(x=>x.join(" | ")).join("\n");
 const VID={t:LC.videoTitre||"Vidéo de la formation",u:LC.video||"https://youtu.be/go5c1RRuMTQ"};
 const quizLe=f=>"Le quiz vous sera envoyé "+(f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours")+".";
@@ -163,7 +163,7 @@ let F=null,S=null,PHOTO="",DR={};
 const fid=()=>F?F.id:EQ.fid(),cle=()=>"atir-fin-"+fid();
 function vide(){const j="jour-"+(F?F.d:EQ.jour()),sc=Object.assign({},EQ.scores(j),EQ.scores(fid())),q0=EQ.equipes(fid()),q1=EQ.equipes(j),q=q0.R.length||q0.B.length?q0:q1,o={sc:{},kn:"",ke:"",kbn:"3",part:{},eR:q.R.join(", "),eB:q.B.join(", "),qa:[],si:"",su:supDefaut(F&&F.m),vt:VID.t,vu:VID.u,me:merciDefaut(F),ob:"",fo:F&&F.fo||"",li:"",k1:""};
  JEUX.forEach(([k])=>{const x=sc[k]||{};o.sc[k]={on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""}});return o}
-function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=nettoie(S.su);S.me=S.me.replace(/^Le quiz vous sera envoyé (dans une quinzaine de jours|le \d+ \S+ \d{4})\.$/m,quizLe(F));DR={};
+function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=supAjour(nettoie(S.su),F&&F.m);S.me=S.me.replace(/^Le quiz vous sera envoyé (dans une quinzaine de jours|le \d+ \S+ \d{4})\.$/m,quizLe(F));DR={};
  /* 16/12 : gagnant du quiz d’entrée (quiz-entree.html) repris tout seul s’il n’a pas été écrit à la main */
  let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
  $("fo").value=S.fo;$("li").value=S.li;$("si").value=S.si||"";$("sit").textContent="";$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
@@ -256,6 +256,9 @@ $("pf").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image()
  $("ph").innerHTML=`<img src="${PHOTO}" alt="Photo de groupe"><button id="phx" style="margin-top:6px">Retirer la photo</button>`;$("phx").onclick=()=>{PHOTO="";$("ph").innerHTML="";$("pf").value="";apercu()};apercu()};im.src=URL.createObjectURL(f)};
 
 /* ---------- le mail ---------- */
+/* 29/12 : une formation déjà enregistrée avec l'ancienne liste complète, jamais modifiée, reçoit les supports ajoutés depuis */
+const SUP_NEUF=/\/(?:comment-agir|volemie-biais|auscultation)\.html/;
+const supAjour=(t,m)=>{const tri=x=>x.split("\n").map(l=>l.trim()).filter(Boolean).sort().join("\n"),n=supDefaut(m);return tri(t)===tri(n.split("\n").filter(l=>!SUP_NEUF.test(l)).join("\n"))?n:t};
 const supTous=()=>$("su").value.split("\n").map(l=>{const i=l.lastIndexOf("|");return i>0?[l.slice(0,i).trim(),l.slice(i+1).trim()]:[l.trim(),l.trim()]}).filter(x=>/^https?:\/\//.test(x[1])&&!pageFormateur(x[1]));
 const supOn=u=>!(S.supX&&(S.supX[u]||S.supX[u.replace(/\?p=1$/,"")])),sup=()=>supTous().filter(x=>supOn(x[1]));
 const noms=e=>$(e).value.split(",").map(s=>s.trim()).filter(Boolean);
@@ -285,7 +288,7 @@ function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?
 const P='style="margin:0 0 10px"',H=t=>`<h3 style="font:800 16px Arial,sans-serif;color:#0e3d61;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em">${t}</h3>`,TD='style="padding:6px;border-bottom:1px solid #d6e0e8',TH='style="padding:6px;border-bottom:2px solid #0e3d61';
 /* 29/12 : miniatures cliquables. Images du dossier vignettes/ (adresse publique obligatoire : une messagerie n'affiche pas une image de l'appareil).
    Image bloquée par la messagerie : le titre, cliquable aussi, reste dessous. Nouveau support du site : ajouter vignettes/<nom de la page>.jpg et son nom dans VIGN. */
-const VIGN=["equilibre","volemie","volemie-biais","rvs"];
+const VIGN=["equilibre","volemie","volemie-biais","rvs","auscultation","comment-agir"];
 function vign(a,u,vid){const y=ytId(u);if(y&&/youtu/.test(u))return `https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
  const pg=(u.match(/github\.io\/.*?([\w-]+)\.html/)||[])[1],pt=(a.match(/partie\s*([123])/i)||[])[1];
  return SITE+"vignettes/"+(vid?"video":VIGN.includes(pg)?pg:/docs\.google\.com\/presentation/.test(u)?(pt?"dia-"+pt:/module\s*2/i.test(a)?"dia-m2":"dia"):"lien")+".jpg"}

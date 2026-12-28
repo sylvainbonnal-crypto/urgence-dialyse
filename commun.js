@@ -66,7 +66,7 @@
       "@media print{#logoAtir{display:none}}";
     /* 28/12 : support ouvert depuis le mail de conclusion (?p=1) : pas de menu du site ni de « Terminer »
        (ils mènent aux portails et à l'espace formateur) */
-    if (/[?&]p=1(&|$)/.test(location.search)) st.textContent += "nav.fm,#bTerm{display:none!important}";
+    if (/[?&]p=1(&|$)/.test(location.search)) st.textContent += "nav.fm,#bTerm,a[href^=portail-module],.fo{display:none!important}";
     d.head.appendChild(st);
 
     /* bandeau ECG : un seul tracé qui défile en haut de l'écran (comme le bandeau des quiz) */
