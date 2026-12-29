@@ -19,9 +19,9 @@
   const fr = (s) => { const [a, b, c] = s.split("-"); return new Date(+a, b - 1, +c).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }); };
   const pinOf = (id) => { if (id === TEST) return "0000"; let h = 5381; for (const ch of "atir:" + id) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0; return String(1000 + (h % 9000)); };
   const DEV = [
-    ["monitor", "Scope", "Tablette du scope (moniteur EDAN iM60)", "📟"],
+    ["monitor", "Scope", "Secours : déjà fait par la tablette bleue", "📟"],
     ["remote", "Télécommande", "Téléphone du formateur", "🎛️"],
-    ["exam", "Poste examens", "Tablette des apprenants : ECG EDAN SE-301 + EDAN i15", "🧪"],
+    ["exam", "Poste examens", "Secours : déjà fait par la tablette rouge (ECG + i15)", "🧪"],
     ["phone", "Téléphone d'appel", "Le téléphone posé pour « appeler le médecin »", "📞"],
     ["doctor", "Poste médecin", "Formateur qui joue le médecin (si besoin)", "🩺"]
   ];
@@ -31,6 +31,8 @@
   .apx-h b{font:800 21px/1.15 Archivo,sans-serif}.apx-pin{font:800 20px Archivo,sans-serif;letter-spacing:.12em;background:#11202d;color:#fff;border-radius:8px;padding:2px 10px}
   .apx select{font:inherit;min-height:46px;border:2px solid #cfdae3;border-radius:10px;padding:6px 10px;background:#fff;color:#11202d;max-width:100%}
   .apx-m{color:#4f6070;font-size:15px;margin:6px 0 0}.apx-w{color:#9b1c14;font-weight:700}
+  .apx-p{border:2px solid #cfdae3;border-radius:14px;padding:4px 16px;margin-top:12px;font-size:16px;line-height:1.45}.apx-p summary{font:800 18px/1.3 Archivo,sans-serif;cursor:pointer;padding:10px 0;color:#0e3d61}
+  .apx-p ol{margin:0 0 10px;padding-left:26px}.apx-p li{margin:0 0 6px}.apx-p p{margin:0 0 10px;padding-top:8px;border-top:1px solid #e1e8ee}
   .apx-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
   .apx-d{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2px solid #e1e8ee;border-radius:14px;padding:10px}
   .apx-d button{border:0;background:none;padding:0;cursor:zoom-in;line-height:0}.apx-d svg{width:150px;height:150px}
@@ -141,6 +143,19 @@
     if (c.g && r === "remote") p.push("gs=" + E(c.g.u.startsWith(GB) ? c.g.u.slice(GB.length) : c.g.u), "gk=" + E(c.g.k));
     return p.length ? "#" + p.join("&") : "";
   };
+  /* ---------- procédure de connexion (30/12/2026, demande de Sylvain) : ouverte d'office, son état est gardé sur l'appareil ---------- */
+  const PK = "atir-proc", ferme = () => { try { return localStorage.getItem(PK) === "0"; } catch (e) { return false; } };
+  const PROC = `<ol>
+    <li><b>Ce PC</b> : ouvrez le portail du module et touchez « ▶ Commencer la formation ». Gardez cette page ouverte toute la journée.</li>
+    <li><b>📶 Wi-Fi</b> : chaque appareil scanne la tuile « Wi-Fi ».</li>
+    <li><b>Les deux tablettes</b> : elles scannent le <b>même</b> QR code, « Les deux tablettes ». Sur chacune, touchez sa couleur : <b>bleue = scope</b>, <b>rouge = poste examens</b>.</li>
+    <li><b>🎛️ Télécommande</b> (votre téléphone) : sur la tuile, « 🔒 Toucher pour afficher », puis scannez.</li>
+    <li><b>📞 Téléphone d'appel</b> : scannez, touchez l'écran une fois, acceptez le micro.</li>
+    <li><b>🩺 Poste médecin</b> : seulement si un formateur joue le médecin.</li>
+    <li><b>Simulateur</b> : sur ce PC, touchez « Simulateur : examens + scope ». Sur la télécommande, onglet Préparation, vérifiez les appareils connectés, puis « 📞 Tester l'appel ».</li></ol>
+    <p><b>Faut-il rescanner ?</b> Non, ni entre deux simulations, ni entre le matin et l'après-midi : au changement de formation sur ce PC, les appareils suivent tout seuls. Écran éteint : rallumez-le, rouvrez la page.</p>
+    <p><b>Un appareil ne répond plus ?</b> 1. Vérifiez son Wi-Fi. 2. Rechargez sa page. 3. Rescannez son QR code. Le PIN doit être le même partout.</p>
+    <p><b>Après une mise à jour du simulateur</b>, hors simulation : rechargez la page des téléphones. Pour les tablettes, touchez « Mettre en attente », puis « Simulateur : examens + scope ». Pas besoin de rescanner.</p>`;
   let choix = "", cle = "", curVu = null;
   const nom = (f) => (f.id === TEST ? "Session test" : (f.t || (f.m ? "Module " + f.m : "Session")) + " · " + fr(f.d));
   function sessions(D) {
@@ -170,8 +185,10 @@
       <span class="apx-pin" title="Code de salon">PIN ${P}</span></div>
       <p class="apx-m">Scannez avec l'appareil photo de chaque appareil : il s'ouvre déjà connecté à la session « <b>${esc(nom(f))}</b> ». Chaque session a son propre code : le matin et l'après-midi ne se mélangent pas.${id === TEST ? " La session test sert aux essais (même code pour tous)." : ""}</p>
       <p class="apx-m">${C.ia ? "✓ Clé IA" : "✗ Clé IA"} · ${C.g ? "✓ Tableau Google" : "✗ Tableau Google"}${C.ia && C.g ? " : un appareil neuf est relié tout seul en scannant." : " : ces QR codes ne relient pas tout. Sur cet appareil, ouvrez la télécommande, touchez « 🔗 Relier un appareil » et complétez les lignes ✗."}</p>${vide}
+      <details class="apx-p"${ferme() ? "" : " open"}><summary>📋 Connecter tous les appareils : la procédure</summary>${PROC}</details>
       <div class="apx-g">${wTuile(wifi())}${DEV.map(([r, t, s, ic]) => `<div class="apx-d"><button type="button" data-r="${r}" aria-label="Agrandir le QR code ${esc(t)}"${r === "remote" && C.g ? ` class="cache">🔒 Toucher pour afficher (formateurs)` : `>${makeQR(url(r) + suite(r), 150)}`}</button><b>${ic} ${esc(t)}</b><small>${esc(s)}</small><a href="${esc(url(r))}" target="_blank" rel="noopener">Ouvrir sur cet appareil</a></div>`).join("")}</div></div>`;
     R.querySelector("select").onchange = (e) => { choix = e.target.value; rendu(true); };
+    const pr = R.querySelector(".apx-p"); pr.ontoggle = () => { try { localStorage.setItem(PK, pr.open ? "1" : "0"); } catch (e) {} };
     R.querySelectorAll("[data-w]").forEach((b) => b.onclick = () => (b.dataset.w === "voir" ? wVoir() : wRegler()));
     R.querySelectorAll(".apx-d button[data-r]").forEach((b) => b.onclick = () => {
       const r = b.dataset.r, d = DEV.find((x) => x[0] === r);
