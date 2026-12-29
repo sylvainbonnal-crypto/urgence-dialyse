@@ -89,7 +89,9 @@ async function sync(){if(!SY.u)return;if(syEn){syRe=true;return}syEn=true;etat("
 /* ---------- choix par défaut en début de journée : la formation d'aujourd'hui (du bon module si possible) ---------- */
 const valide=()=>{try{return localStorage.getItem(JK)===auj()}catch(e){return false}};
 function choixDuJour(){const t=auj(),A=D.l.filter(f=>f.d===t),f=F();if(f&&f.d===t)return;
- const b=A.find(f=>f.m===MOD)||A.find(f=>!f.m)||A[0];if(b)D.cur=b.id}
+ const b=JOURF.choix(A,MOD);if(b)D.cur=b.id}
+/* 29/12 : à l'ouverture, une formation en cours passe devant ; une formation terminée laisse la place à la suivante du jour */
+function apresFin(){const f=F(),A=JOURF.duJour(D.l,MOD),c=A.find(x=>x.id===JOURF.enCours());if(c){D.cur=c.id;return}if(f&&f.d===auj()&&JOURF.finie(f)&&A.some(x=>!JOURF.finie(x)))D.cur=JOURF.choix(A,MOD).id}
 /* ---------- affichage ---------- */
 R.innerHTML=`<details class="ses"><summary><span class="s-h">1 · La session du jour</span><span class="s-r"></span><span class="s-o" aria-hidden="true"></span></summary>
 <div class="s-b">
@@ -106,8 +108,8 @@ R.innerHTML=`<details class="ses"><summary><span class="s-h">1 · La session du 
 <p class="s-m"><span class="s-sy"></span> <a href="formateur.html">Espace formateur</a> : e-mails, quiz, historique.</p>
 </div></details>`;
 const ses=$(".ses");
-function draw(){const f=F(),T=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),t=auj();
- $(".s-fs").innerHTML=(f?"":'<option value="">— Choisir la formation —</option>')+T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))}${x.d===t?" (aujourd’hui)":""}${x.fo?" · "+esc(x.fo):""} · ${x.p.length} pers.</option>`).join("");
+function draw(){const f=F(),T=D.l.slice().sort(JOURF.cmp),t=auj();
+ $(".s-fs").innerHTML=(f?"":'<option value="">— Choisir la formation —</option>')+T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${JOURF.marque(x)}${esc(nomF(x))}${x.d===t?" (aujourd’hui)":""}${x.fo?" · "+esc(x.fo):""} · ${x.p.length} pers.</option>`).join("");
  const n=f?f.p.length:0;
  $(".s-r").innerHTML=f?`<b>${esc(f.t||modN(f))}</b> · ${f.d===t?"aujourd’hui":esc(jour(f.d).toLocaleDateString("fr-FR"))} · ${n} participant${n>1?"s":""}${f.fo?" · "+esc(f.fo):""}`:"Aucune formation choisie";
  $(".s-r").classList.toggle("s-wa",!!f&&f.d!==t);
@@ -124,7 +126,7 @@ function drawL(){const f=F();if(!f||$(".s-ad").hidden)return;const q=nrm($(".s-r
  const A=D.s.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&(!q||nrm(x.p+x.n).includes(q)||nrm(x.n+x.p).includes(q))).sort(alpha);
  $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
 /* ---------- actions ---------- */
-$(".s-fs").onchange=e=>{if(!e.target.value)return;D.cur=e.target.value;save()};
+$(".s-fs").onchange=e=>{if(!e.target.value)return;const x=D.l.find(y=>y.id===e.target.value);if(!e.jf&&!JOURF.permis(x)){draw();return}D.cur=e.target.value;save()};
 $(".s-nf").onclick=()=>{const t=auj(),z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],f={id:uid(),d:t,fo:FOP[t]||z&&z.fo||"",t:MOD?"Module "+MOD:"",m:MOD,q:"",qs:"",p:[],u:Date.now()};D.l.push(f);D.cur=f.id;save();$(".s-ad").hidden=false;$(".s-ch").setAttribute("aria-expanded","true");drawL();$(".s-rc").focus()};
 $(".s-fa").onchange=e=>{const f=F();if(!f)return;f.fo=e.target.value.trim().slice(0,60);bouge(f);save()};
 $(".s-ft").onchange=e=>{const f=F();if(!f)return;f.t=e.target.value.trim().slice(0,40);bouge(f);save()};
@@ -143,7 +145,7 @@ $(".s-ok").onclick=()=>{if(!F()){$(".s-fs").focus();return}if(F().p.length)progr
 addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);if(o&&Array.isArray(o.s)){const c=D.cur;fusion(propre(o));D.maj=o.maj;D.im=o.im;D.cur=D.l.some(f=>f.id===c)?c:o.cur;draw()}}catch(x){}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 /* ouverte tant que la session n'est pas validée aujourd'hui, repliée ensuite */
-const c0=D.cur,nf0=formateursPrevus();if(!valide())choixDuJour();
+const c0=D.cur,nf0=formateursPrevus();if(!valide())choixDuJour();apresFin();
 if(D.cur!==c0||nf0)try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
 ses.open=!valide();draw();addEventListener("load",drawQ);
 etat(SY.u?"":"Cet appareil n’est pas relié à la liste commune.");sync();

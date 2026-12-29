@@ -30,7 +30,7 @@
     ["1", "2"].forEach(function (m) {
       var a = document.querySelector('.big a[href="portail-module-' + m + '.html"]'); if (!a) return; var on = !!L && L.m === m, b = a.querySelector(".lance-b");
       a.classList.toggle("lance", on); if (on && !b) { a.insertAdjacentHTML("afterbegin", '<span class="lance-b"></span>'); b = a.querySelector(".lance-b"); } if (!on && b) b.remove();
-      if (on) b.textContent = L.fin ? "✓ Formation terminée aujourd’hui" : "✓ Module sélectionné aujourd’hui";
+      if (on) b.textContent = L.fin ? "✓ Formation terminée aujourd’hui" : "● En cours : " + ((lj("atir-equipe").l || []).find(function (f) { return f.id === L.f; }) || { t: "module " + L.m }).t;
     });
   }
   if (!R) { accueil(); addEventListener("storage", accueil); addEventListener("pageshow", accueil); return; }
@@ -53,16 +53,33 @@
     var s = SY(); EV = null; if (!s) return;
     try { var r = await fetch(s.u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ cle: s.k, lireEv: f.id }) }), o = await r.json(); if (o && o.ok && Array.isArray(o.ev)) { EV = { f: f.id, n: o.ev.length }; rendu(); } } catch (e) {}
   }
-  /* 29/12 : formation du matin terminée → l'autre formation du jour en un appui (avant, il fallait la chercher dans « La session du jour ») */
-  function suite(f) {
-    var A = (lj("atir-equipe").l || []).filter(function (x) { return x.d === auj() && x.id !== f.id && (!x.m || x.m === MOD); });
-    if (!A.length) return "";
-    return "<div style='margin-top:14px'><p><b>L’autre formation du jour :</b></p><div class='bts'>" + A.map(function (x) { return "<button type='button' class='g' data-a='suite' data-f='" + esc(x.id) + "'>▶ Commencer : " + esc(x.t || "Module " + MOD) + " (" + (x.p || []).length + " participants)</button>"; }).join("") + "</div><p style='margin-top:8px'>Pensez aussi à la télécommande du simulateur : Préparation › « Terminer la formation », puis « ▶ Module " + MOD + " ».</p></div>";
+  /* 29/12 : les formations du jour, matin puis après-midi : laquelle est en cours, laquelle est finie, et passer de l'une à l'autre (jour.js) */
+  var SUR = "";
+  function bande(f) {
+    var l = lj("atir-equipe").l || [], L = lance(), prise = L && L.m === MOD;
+    return window.JOURF.cartes({ l: l, m: MOD, vu: f && f.id, bouton: function (x, z) { return SUR === x.id ? "Toucher encore pour confirmer" : z ? "Rouvrir cette formation…" : prise ? (L.fin ? "▶ Commencer celle-ci" : "▶ Passer à celle-ci") : "Choisir celle-ci"; },
+      extra: function (x, z) { return z ? "<a href='fin-formation.html#o=" + esc(x.id) + "'>✉ Mails de fin de formation</a>" : ""; } });
+  }
+  function passe(id) {
+    var J = window.JOURF, x = (lj("atir-equipe").l || []).find(function (y) { return y.id === id; }), L = lance(), sl = document.querySelector("#session .s-fs"); if (!x || !sl) return;
+    var z = J.finie(x), quitte = L && L.m === MOD && !L.fin && L.f !== id;
+    /* formation terminée, ou formation en cours qu'on quitte : deux appuis */
+    if ((z || quitte) && SUR !== id) { SUR = id; rendu(); setTimeout(function () { if (SUR === id) { SUR = ""; rendu(); } }, 4000); return; }
+    SUR = ""; if (z) J.rouvre(id);
+    sl.value = id; var ev = new Event("change"); ev.jf = 1; sl.dispatchEvent(ev); moment = ""; PAN = false; QD = ""; EV = null;
+    var f = formation(); if (!f || f.id !== id) return;
+    if (L && L.m === MOD) { if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement(); commence(f, !z); } else rendu();
+  }
+  function commence(f, ouvre) {
+    ecrit(LK, { d: auj(), m: MOD, f: f.id }); var v = document.querySelector("#session .s-ok"); if (v) v.click();
+    var E = lj("atir-em-fini"), j = MOD === "1" ? (new Date().getHours() < 12 || !E[f.id + "|Matin"] ? "Matin" : "Après-midi") : moment || devine(f);
+    if (ouvre && !E[f.id + "|" + j]) emarge(formation() || f, j);   /* émargement déjà fait : on ne le relance pas */
+    scrollTo({ top: 0, behavior: "smooth" }); compte(); rendu();
   }
   function fin(f, J, fini) {
     var L = lance(), n = (f.p || []).length;
     if (ENC) return "<div class='dfi'><p><b>⟳ Enregistrement… les mails s’ouvrent dans un instant.</b></p></div>";
-    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>Reprendre la formation</button></div>" + suite(f) + "</div>";
+    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>" + (SUR === f.id ? "Toucher encore pour confirmer" : "Reprendre la formation") + "</button></div><p style='margin-top:10px'>Pensez aussi à la télécommande du simulateur : Préparation › « Terminer la formation ».</p></div>";
     if (!PAN) return "<div class='dfi'><button type='button' class='g' data-a='clore'>■ Terminer la formation</button></div>";
     var li = J.map(function (j) { var c = SIG.f === f.id ? Object.keys(SIG[nrm(j)] || {}).length : 0, ok = c > 0 || fini[f.id + "|" + j]; return "<li class='" + (ok ? "" : "ko") + "'>" + (ok ? "✓" : "⚠") + " Émargement " + j.toLowerCase() + " : " + (c ? c + " signature" + (c > 1 ? "s" : "") : ok ? "terminé" : "aucune signature vue") + "</li>"; }).join("");
     var e = EV && EV.f === f.id ? EV.n : -1;
@@ -75,7 +92,7 @@
     var S = document.getElementById("session"), i = S && S.querySelector(".s-qp"), b = S && S.querySelector(".s-pq"), d = QD || qDef(f);
     if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement();
     if (!f.qs) { if (i && /^20\d\d-\d\d-\d\d$/.test(d) && d >= f.d) { i.value = d; i.dispatchEvent(new Event("change")); } if (b) b.click(); }
-    var h = new Date(), L = lance(); L.fin = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); ecrit(LK, L); ENC = true; PAN = false; QD = "";
+    var h = new Date(), L = lance(); L.fin = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); ecrit(LK, L); window.JOURF.finit(f.id, L.fin); ENC = true; PAN = false; QD = "";
     var ok = !f.qs && window.AFaire && window.AFaire.aQuiz(f.id), t0 = Date.now(), tx = function (q) { var e = document.querySelector(q); return e ? e.textContent : ""; };
     /* on laisse partir la liste commune et la note du quiz (1,5 s après le changement) avant de changer de page ; 8 s au plus */
     var iv = setInterval(function () { var t = Date.now() - t0; if (t < 3500 || (t < 8000 && /⟳/.test(tx("#session .s-sy")))) return; clearInterval(iv); ENC = false; location.href = "fin-formation.html#o=" + f.id + "&fin=" + (ok ? "q" : "1"); }, 250);
@@ -87,16 +104,16 @@
   }
   function rendu() {
     var f = formation(), L = lance(), on = !!(f && L && L.m === MOD && L.f === f.id), t = auj(), T = window.TABLETTES, em = T ? T.enCours() : null, fini = lj("atir-em-fini"), s = SY();
-    var j0 = moment || devine(f), k = JSON.stringify([f, L, em, fini, !!s, SIG, moment, j0, !!T, PAN, EV, ENC]); if (k === cle) return; cle = k;
+    var j0 = moment || devine(f), k = JSON.stringify([f, L, em, fini, !!s, SIG, moment, j0, !!T, PAN, EV, ENC, SUR, lj("atir-fin-jour"), (lj("atir-equipe").l || []).filter(function (x) { return x.d === t; })]); if (k === cle) return; cle = k;
     var coul = MOD === "1" ? "#1d7a4c" : "#7b3fb3", h = "";
     if (!on) {
       var pb = !f ? "Choisissez ou créez la session du jour, juste en dessous." : f.d !== t ? "La session choisie n’est pas datée d’aujourd’hui : choisissez la bonne, juste en dessous." : f.m && f.m !== MOD ? "La session choisie est un module " + f.m + " : choisissez une session du module " + MOD + ", juste en dessous." : "";
-      h = "<h3>Module " + MOD + "</h3>" + (L && L.m !== MOD ? "<p class='al'>Le module " + esc(L.m) + " est sélectionné aujourd’hui. Commencer ici le remplacera.</p>" : "") +
+      h = "<h3>Module " + MOD + "</h3>" + (L && L.m !== MOD ? "<p class='al'>Le module " + esc(L.m) + " est sélectionné aujourd’hui. Commencer ici le remplacera.</p>" : L && !L.fin && L.f && f && L.f !== f.id ? "<p class='al'>⚠ Une autre formation est en cours (carte verte au-dessus). Commencer ici la remplacera.</p>" : "") +
         (pb ? "<p class='al'>" + pb + "</p>" : "<p>" + esc(f.t || "Session du jour") + " · " + (f.p || []).length + " participants" + (f.fo ? " · Formateurs : " + esc(f.fo) : "") + ". Le bouton ouvre aussi l’émargement sur les deux tablettes.</p>") +
         "<button type='button' class='g' data-a='go'" + (pb ? " disabled" : "") + ">▶ Commencer la formation</button>";
     } else {
       var J = MOD === "1" ? ["Matin", "Après-midi"] : [j0], tot = (f.p || []).length + String(f.fo || "").split(/\s*(?:,|;|&|\bet\b|\/)\s*/).filter(Boolean).length;
-      h = "<h3>✓ Module " + MOD + " sélectionné</h3><p>" + esc(f.t || "Session du jour") + " · " + (f.p || []).length + " participants" + (f.fo ? " · Formateurs : " + esc(f.fo) : "") + "</p>" + (s ? "" : "<p class='al'>Cet appareil n’est pas relié au tableau Google : l’émargement ne peut pas être reçu. Reliez-le dans l’espace formateur, onglet Sauvegarde.</p>") +
+      h = "<h3>" + (L.fin ? "✓ Terminée" : "● En cours") + " : " + esc(f.t || "Module " + MOD) + "</h3><p>Module " + MOD + " · " + (f.p || []).length + " participants" + (f.fo ? " · Formateurs : " + esc(f.fo) : "") + "</p>" + (s ? "" : "<p class='al'>Cet appareil n’est pas relié au tableau Google : l’émargement ne peut pas être reçu. Reliez-le dans l’espace formateur, onglet Sauvegarde.</p>") +
         "<div class='dem'>" + J.map(function (j) {
           var cours = em && em.f === f.id && em.j === j, ok = fini[f.id + "|" + j], n = SIG.f === f.id ? Object.keys(SIG[nrm(j)] || {}).length : 0, nb = n ? " · " + n + " signature" + (n > 1 ? "s" : "") + " sur " + tot : "";
           return "<div><b>Émargement · " + j + "</b><span class='" + (cours ? "cours" : ok ? "fait" : "") + "'>" + (cours ? "● En cours sur les tablettes" : ok ? "✓ Terminé à " + esc(ok) : "À faire") + nb + "</span>" +
@@ -104,20 +121,17 @@
             (cours ? "<button type='button' class='g2' data-a='fin'>Terminer l’émargement</button>" : "<button type='button' data-a='em' data-j='" + j + "'" + (s ? "" : " disabled") + ">" + (ok ? "Rouvrir" : "Lancer sur les tablettes") + "</button>") + "</div>";
         }).join("") + "</div>" + fin(f, J, fini);
     }
-    R.innerHTML = "<div class='dep" + (on ? " on" : "") + "' style='--c:" + coul + "'>" + h + "</div>";
+    R.innerHTML = bande(f) + "<div class='dep" + (on ? " on" : "") + "' style='--c:" + coul + "'>" + h + "</div>";
   }
   R.addEventListener("input", function (e) { if (e.target.matches("[data-q]")) QD = e.target.value; });
   R.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-a]"), f = formation(); if (!b || !f) return; var a = b.dataset.a;
-    if (a === "suite") { var sl = document.querySelector("#session .s-fs"); if (sl) { sl.value = b.dataset.f; sl.dispatchEvent(new Event("change")); moment = ""; PAN = false; QD = ""; EV = null;
-      if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement();
-      f = formation(); if (f && f.id === b.dataset.f) a = "go"; } }
-    if (a === "go") { ecrit(LK, { d: auj(), m: MOD, f: f.id }); var v = document.querySelector("#session .s-ok"); if (v) v.click(); emarge(formation() || f, MOD === "1" ? (new Date().getHours() < 12 || !lj("atir-em-fini")[f.id + "|Matin"] ? "Matin" : "Après-midi") : moment || devine(f)); scrollTo({ top: 0, behavior: "smooth" }); compte(); }
+    var jb = e.target.closest("[data-jf]"); if (jb) { passe(jb.dataset.jf); return; } var b = e.target.closest("[data-a]"), f = formation(); if (!b || !f) return; var a = b.dataset.a;
+    if (a === "go") { if (window.TABLETTES && window.TABLETTES.enCours() && window.TABLETTES.enCours().f !== f.id) window.TABLETTES.finEmargement(); window.JOURF.rouvre(f.id); commence(f, true); }
     if (a === "em") emarge(f, b.dataset.j);
     if (a === "clore") { PAN = true; QD = ""; evals(f); compte(); }
     if (a === "annule") { PAN = false; QD = ""; }
     if (a === "clore2") clore(f);
-    if (a === "rouvrir") { var l = lance(); if (l) { delete l.fin; ecrit(LK, l); } }
+    if (a === "rouvrir") { if (SUR !== f.id) { SUR = f.id; setTimeout(function () { SUR = ""; rendu(); }, 4000); } else { SUR = ""; window.JOURF.rouvre(f.id); } }
     if (a === "fin") window.TABLETTES.finEmargement();
     if (a === "demi") moment = (moment || devine(f)) === "Matin" ? "Après-midi" : "Matin";
     rendu();

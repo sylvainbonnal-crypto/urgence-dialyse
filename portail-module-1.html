@@ -130,10 +130,10 @@ document.querySelectorAll("[data-lien]:not([data-lien=video])").forEach(a=>{cons
 <script src="qr.js"></script><script src="liens.js?v=4"></script>
 <script>/* tuiles « Envoi du quiz » et « Mail de conclusion » : ouvrent la formation du jour */
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-fin]");if(!a)return;let id="";try{id=(JSON.parse(localStorage.getItem("atir-equipe")||"null")||{}).cur||""}catch(x){}if(id)a.href=(a.dataset.fin==="quiz"?"formateur.html":"fin-formation.html")+"#o="+encodeURIComponent(id)},true);</script>
-<script src="session.js?v=5"></script>
+<script src="jour.js?v=1"></script><script src="session.js?v=6"></script>
 <script src="a-faire.js?v=5" data-liste="1"></script>
 <script>/* bouton « Terminer » des jeux : revenir ici */try{localStorage.setItem("atir-retour","portail-module-1.html")}catch(e){}</script>
 <script src="commun.js?v=3"></script>
 <script src="appareils.js?v=4"></script>
-<script src="relais.js?v=3"></script><script src="tablettes.js?v=2"></script><script src="depart.js?v=4"></script>
+<script src="relais.js?v=3"></script><script src="tablettes.js?v=2"></script><script src="depart.js?v=5"></script>
 </body></html>

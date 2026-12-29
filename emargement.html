@@ -68,6 +68,7 @@ body.fs .ehd .sub{display:none}
 <div class="ehd"><a class="back" id="ret" href="index.html">← Accueil de la formation</a>
 <h1>Émargement</h1>
 <p class="sub">La fiche de présence sur téléphone : participants et formateurs scannent le QR code, touchent leur nom et signent au doigt. Les signatures arrivent dans le tableau Google (onglet « Émargement ») et le PDF de la fiche signée se télécharge ici.</p></div>
+<div id="jfz"></div>
 <p class="al" id="pasG" hidden>Cet appareil n’est pas relié à la liste commune : les signatures ne pourraient pas être reçues. Ouvrez l’<a href="formateur.html">espace formateur</a>, onglet Sauvegarde, puis revenez ici.</p>
 <div class="ecols"><section><h2>1 · La formation</h2>
 <label>Formation<select id="fs"></select></label>
@@ -120,7 +121,7 @@ body.fs .ehd .sub{display:none}
 </main>
 <div id="qrov" hidden role="dialog" aria-modal="true" aria-label="QR code de l’émargement"><h2>Émargement</h2><p style="margin:0;font-size:clamp(16px,2.4vw,22px)" id="qrt">Scannez, touchez votre nom, signez avec le doigt.</p><div id="qb"></div><button class="pri" id="qc">Fermer</button></div>
 <div id="toast" hidden role="status"></div>
-<script src="qr.js"></script>
+<script src="qr.js"></script><script src="jour.js?v=1"></script>
 <script>
 {
 const LIB="Gestes d’urgence en dialyse",libM=m=>LIB+" — "+(m?"Module "+m:"Modules 1 et 2");
@@ -206,11 +207,11 @@ function formateur(){$("vF").hidden=false;
  const P=new URLSearchParams(location.search),MOD=["1","2"].includes(P.get("m"))?P.get("m"):null;
  if(MOD)$("ret").href="portail-module-"+MOD+".html",$("ret").textContent="← Portail du module "+MOD;
  $("pasG").hidden=okU(SY.u);
- const L=D.l.filter(f=>f&&okI(f.id)&&okD(f.d)).sort((a,b)=>b.d.localeCompare(a.d)),t=iso(new Date());
- const duJour=L.filter(f=>f.d===t),pick=duJour.find(f=>!MOD||!f.m||f.m===MOD)||duJour[0]||L.filter(f=>f.d<=t)[0]||L[L.length-1];
+ const L=D.l.filter(f=>f&&okI(f.id)&&okD(f.d)).sort(JOURF.cmp),t=iso(new Date());
+ const duJour=L.filter(f=>f.d===t),pick=JOURF.choix(L,MOD)||L.filter(f=>f.d<=t)[0]||L[L.length-1];
  const frc=s=>jour(s).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
  const nomF=f=>frc(f.d)+(f.t?" · "+f.t:"")+(f.fo?" · "+f.fo:"")+" ("+(f.p||[]).length+")";
- $("fs").innerHTML=L.map(f=>`<option value="${f.id}"${f===pick?" selected":""}>${esc(nomF(f))}</option>`).join("")||'<option value="">Aucune formation dans l’espace formateur</option>';
+ $("fs").innerHTML=L.map(f=>`<option value="${f.id}"${f===pick?" selected":""}>${JOURF.marque(f)}${esc(nomF(f))}</option>`).join("")||'<option value="">Aucune formation dans l’espace formateur</option>';
  const F=()=>L.find(f=>f.id===$("fs").value);
  const noms=f=>(f&&f.p||[]).map(p=>(p.p+" "+(p.n||"")).trim());
  /* demi-journée devinée : le nom de la formation (« matin », « après-midi ») sinon l'heure */
@@ -219,7 +220,15 @@ function formateur(){$("vF").hidden=false;
  const memo=()=>{OPT[cleF()]={j:$("fj").value,m:$("fm").value,fo:$("fa").value,l:$("fl").value};OPT._l=$("fl").value;try{localStorage.setItem("atir-emarg-opt",JSON.stringify(OPT))}catch(e){}};
  const regle=()=>{const f=F(),o=OPT[cleF()]||{};$("fj").value=o.j||devine(f);$("fm").value=o.m!=null?o.m:(MOD||(f&&f.m)||"");$("fa").value=o.fo!=null?o.fo:(f&&f.fo||"");$("fl").value=o.l!=null?o.l:(OPT._l||"");
   $("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone, avec celui des formateurs."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur.";SIG=[];dessine();charge()};
- $("fs").onchange=regle;
+ /* 29/12 : bandeau des formations du jour (jour.js) ; la page suit la formation en cours */
+ let vu=$("fs").value,ec=JOURF.enCours();
+ const bande=()=>{const c=JOURF.enCours(),e=L.find(f=>f.id===c),al=e&&c!==$("fs").value?`<div class="jfal"><span>⚠ Attention : la formation en cours est « ${esc(JOURF.nom(e))} ».</span><button type="button" data-jf="${c}">Revenir à la formation en cours</button></div>`:"";
+  $("jfz").innerHTML=al+JOURF.cartes({l:L,vu:$("fs").value,bouton:(f,z)=>z?"Voir quand même…":"Afficher celle-ci"});[...$("fs").options].forEach(o=>{const f=L.find(x=>x.id===o.value);if(f)o.textContent=JOURF.marque(f)+nomF(f)})};
+ const va=(id,sur)=>{const f=L.find(x=>x.id===id);if(!f)return;if(!sur&&id!==vu&&!JOURF.permis(f)){$("fs").value=vu;return}$("fs").value=vu=id;regle();bande()};
+ $("jfz").onclick=e=>{const b=e.target.closest("[data-jf]");if(b)va(b.dataset.jf)};
+ const suit=()=>{const c=JOURF.enCours();if(c!==ec){ec=c;if(c&&!L.some(f=>f.id===c)){location.reload();return}if(c)va(c,true)}bande()};
+ addEventListener("storage",suit);document.addEventListener("visibilitychange",()=>{if(!document.hidden)suit()});
+ $("fs").onchange=()=>va($("fs").value);
  $("fj").onchange=()=>{memo();SIG=[];dessine();charge()};$("fm").onchange=$("fa").oninput=$("fl").oninput=()=>{memo();dessine()};
  const lien=muet=>{const f=F();if(!okU(SY.u)){if(muet!==true)toast("Reliez d’abord cet appareil à la liste commune (espace formateur, onglet Sauvegarde).");return null}
   const o={u:SY.u,f:cleF(),d:f?f.d:t,m:$("fm").value,j:$("fj").value,l:$("fl").value.trim().slice(0,50),fo:$("fa").value.trim().slice(0,80),n:noms(f)};return SITE+"emargement.html#s="+b64(o)};
@@ -252,10 +261,10 @@ function formateur(){$("vF").hidden=false;
   $("pdf").disabled=true;$("pdf").textContent="Préparation du PDF…";
   try{await chargePDF();faitPDF({d:f?f.d:t,m:$("fm").value,DJ:dj,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},S)}catch(e){console.error(e);toast("Le PDF n’a pas pu être créé (connexion internet ?).")}
   $("pdf").disabled=false;$("pdf").textContent="Télécharger la fiche de présence signée (PDF)"};
- regle();
+ regle();bande();
  /* 28/12 : fin-formation.html ouvre cette page dans un cadre caché et demande la fiche signée pour le mail à la DRH.
     Module 2 : la ou les demi-journées réellement signées (pas celle devinée avec l'heure). */
- window.PDF_DIRECTION=async id=>{const f=L.find(x=>x.id===id);if(!f)throw "formation";if(!okU(SY.u))throw "lien";$("fs").value=id;regle();
+ window.PDF_DIRECTION=async id=>{const f=L.find(x=>x.id===id);if(!f)throw "formation";if(!okU(SY.u))throw "lien";$("fs").value=vu=id;regle();
   const j=await poste(SY.u,{cle:SY.k,lireEm:id});if(!j||!j.ok)throw j&&j.err==="cle"?"cle":"ko";if(!Array.isArray(j.em))throw "ko";const S=j.em;if(!S.length)throw "vide";
   let dj=["Matin","Après-midi"];if($("fm").value==="2"){const x=dj.filter(d=>S.some(s=>nrm(s.j)===nrm(d)));if(x.length)dj=x}
   await chargePDF();return faitPDF({d:f.d,m:$("fm").value,DJ:dj,l:$("fl").value.trim(),fo:$("fa").value.trim(),NP:noms(f),NF:forms($("fa").value)},S,true)};

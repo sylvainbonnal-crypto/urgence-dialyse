@@ -129,7 +129,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="liens.js?v=3"></script>
-<script src="equipes.js?v=6"></script>
+<script src="equipes.js?v=6"></script><script src="jour.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -139,7 +139,7 @@ const LC=window.LIENS_COMMUNS||{};
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const fr=d=>{if(!d)return "";const[y,m,j]=d.split("-");return `${+j} ${["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"][m-1]} ${y}`};
 const okMail=s=>/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(s),mails=s=>String(s||"").split(/[\s;,]+/).filter(okMail);
-const D=rd("atir-equipe",{l:[],cur:""}),L=(D.l||[]).slice().sort((a,b)=>b.d.localeCompare(a.d));
+const D=rd("atir-equipe",{l:[],cur:""}),L=(D.l||[]).slice().sort(JOURF.cmp);
 const GLOB=rd("atir-fin",{});
 /* les jeux comptés dans le récap (ordre de la formation) */
 const JEUX=[["kahoot","Kahoot d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
