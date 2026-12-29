@@ -1644,8 +1644,8 @@ function autoSend(m,pct,tot){
  const st=t=>{const e=$("#sendSt");if(e)e.innerHTML=t};
  const f=mails(ID.f),to=f[0]||ID.e,cc=[...f.slice(1),ID.e].filter((x,i,a)=>x&&x!==to&&a.indexOf(x)===i);
  fetch("https://formsubmit.co/ajax/"+encodeURIComponent(to),{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
-  body:JSON.stringify({_subject:"Projet Quizz – "+m.t+" – "+ID.p+" – "+pct+" %",_cc:cc.join(","),_replyto:ID.e,_captcha:"false",_template:"box",
-   Stagiaire:ID.n||ID.p,"E-mail":ID.e,Score:pct+" % ("+String(Math.round(tot*10)/10).replace(".",",")+" / "+m.qs.length+")",Topo:topo(true)})})
+  body:JSON.stringify(Object.assign({_subject:"Projet Quizz – "+m.t+" – "+ID.p+" – "+pct+" %",_cc:cc.join(","),_replyto:ID.e,_captcha:"false",_template:"box",
+   Stagiaire:ID.n||ID.p,"E-mail":ID.e,Score:pct+" % ("+String(Math.round(tot*10)/10).replace(".",",")+" / "+m.qs.length+")",Topo:topo(true)},window.SUPPORTS?{"Pour réviser":"Les supports de la formation (touchez un lien) :\n"+SUPPORTS.texte([String(S.m)])}:{}))})
  .then(r=>r.json()).then(j=>{
   if(j.success===true||j.success==="true")st("<b class=\"okt\">✓ Topo envoyé automatiquement</b> à vous et aux formateurs. Pensez à regarder vos courriers indésirables.");
   else if(/activ/i.test(j.message||""))st("<span class=\"warn\">L’envoi automatique n’est pas encore activé.</span> Le formateur ("+esc(to)+") a reçu un mail « Activate form » : il doit cliquer sur le lien une seule fois. En attendant, utilisez « Renvoyer avec ma messagerie ».");
@@ -1717,6 +1717,7 @@ if(location.hash==="#voix-liste")window.VOIX=listeVoix();
 route();
 }
 </script>
+<script src="supports.js?v=2"></script>
 <script src="commun.js?v=3"></script>
 </body>
 </html>

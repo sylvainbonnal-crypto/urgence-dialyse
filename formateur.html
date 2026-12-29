@@ -98,13 +98,13 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <p class="m">Gardez ce rappel : il contient un lien qui retrouve la liste, même si l’appareil l’a effacée (cela arrive sur iPhone).</p>
 <button class="go w" id="gm">✉ Ouvrir Gmail avec le mail du quiz prêt</button>
 <details id="gmd"><summary>Programmer l’envoi automatique dans Gmail : comment faire</summary>
-<p><b>Sur l’ordinateur</b></p><ol style="margin:4px 0 10px;padding-left:22px"><li>Touchez « Ouvrir Gmail avec le mail du quiz prêt ».</li><li>Cliquez dans le message vide et <b>collez (Ctrl+V)</b> : le texte et la miniature cliquable apparaissent.</li><li>Vérifiez en haut à droite que c’est bien votre compte du <b>travail</b>, et que les participants sont en <b>Cci</b>.</li><li>Ne touchez pas « Envoyer » : touchez la <b>petite flèche ▾</b> juste à côté, puis <b>« Programmer l’envoi »</b>.</li><li>« Choisir la date et l’heure » : <b id="gmj"></b>, 8 h, puis « Programmer l’envoi ».</li><li>Revenez ici et touchez <b>« Programmé dans Gmail »</b>.</li></ol>
+<p><b>Sur l’ordinateur</b></p><ol style="margin:4px 0 10px;padding-left:22px"><li>Touchez « Ouvrir Gmail avec le mail du quiz prêt ».</li><li>Cliquez dans le message vide et <b>collez (Ctrl+V)</b> : le texte et les miniatures cliquables apparaissent.</li><li>Vérifiez en haut à droite que c’est bien votre compte du <b>travail</b>, et que les participants sont en <b>Cci</b>.</li><li>Ne touchez pas « Envoyer » : touchez la <b>petite flèche ▾</b> juste à côté, puis <b>« Programmer l’envoi »</b>.</li><li>« Choisir la date et l’heure » : <b id="gmj"></b>, 8 h, puis « Programmer l’envoi ».</li><li>Revenez ici et touchez <b>« Programmé dans Gmail »</b>.</li></ol>
 <p><b>Sur téléphone ou tablette (application Gmail)</b></p><p class="m">« Copier le message » ci-dessous, nouveau mail dans Gmail, collez, participants en Cci, puis <b>⋮</b> en haut à droite › « Programmer l’envoi ».</p>
 <p class="m">Le mail part tout seul, même ordinateur éteint. Pour le changer ou l’annuler avant : dossier <b>« Programmé »</b> de Gmail.</p></details>
 <h3 style="margin:12px 0 4px">À copier dans Gmail</h3><div class="adr" id="ad3"></div>
-<button class="w" id="ml">Ouvrir dans une autre messagerie (sans miniature)</button>
-<button class="w" id="cp">Copier le message (avec la miniature cliquable)</button>
-<p class="m">À coller dans Outlook ou Gmail : la miniature et le bouton ouvrent le quiz.</p>
+<button class="w" id="ml">Ouvrir dans une autre messagerie</button>
+<button class="w" id="cp">Copier le message (avec les miniatures)</button>
+<p class="m">À coller dans Outlook ou Gmail : la grande image et le bouton ouvrent le quiz, les miniatures ouvrent les supports.</p>
 <div id="qa" class="al" hidden><p id="qat" style="margin-bottom:8px"></p><button class="go w" id="qap">⏰ Programmé dans Gmail</button><div class="r2"><button class="go" id="qay">Oui, il est parti</button><button id="qan">Non, pas encore</button></div></div>
 <div id="sm"></div>
 <details><summary>Quiz faits : noter les dates <span id="qn"></span></summary><p class="m">Vous recevez les résultats par mail. Notez ici la date pour chacun.</p><ul class="qz" id="qz"></ul></details>
@@ -1404,7 +1404,7 @@ module.exports = QRCode;
 var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
 
 </script>
-<script src="jour.js?v=1"></script><script src="liens.js?v=4"></script><script src="supports.js?v=1"></script>
+<script src="jour.js?v=1"></script><script src="liens.js?v=4"></script><script src="supports.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY="atir-equipe",SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
@@ -1449,7 +1449,7 @@ function corps(f,p,html){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),L=mods
  const a=[p?"Bonjour "+p.p+",":"Bonjour à tous,","Merci pour votre participation à la formation « Gestes d’urgence en dialyse » du "+fr(jour(f.d))+". Voici le quiz pour faire le point sur ce que vous avez retenu."],
   c=[html?"Touchez l’image ou le bouton, sur téléphone ou sur ordinateur.":"Touchez le lien, sur téléphone ou sur ordinateur.",p?"Vos informations sont déjà remplies : il suffit de commencer.":"Touchez votre prénom dans la liste.","Mettez le son : vos équipiers vous parlent."],
   z=["À la fin, vous recevez vos résultats par mail (regardez aussi les courriers indésirables). Les formateurs les reçoivent aussi.","Si le lien ne s’ouvre pas, copiez-le dans votre navigateur (Chrome, Safari…)."];
- if(!html)return a.join("\n\n")+"\n\n"+B.map(b=>b.t+" :\n"+b.u).join("\n\n")+"\n\nComment faire :\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n"+z.join("\n\n")+"\n\nMerci,\n"+sig;
+ if(!html)return a.join("\n\n")+"\n\n"+B.map(b=>b.t+" :\n"+b.u).join("\n\n")+"\n\nComment faire :\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n"+z.join("\n\n")+"\n\nPour réviser, les supports de la formation :\n"+SUPPORTS.texte(L)+"\n\nMerci,\n"+sig;
  const P=x=>"<p>"+esc(x)+"</p>";
  return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#11202d">'+a.map(P).join("")+B.map(b=>'<p style="margin:16px 0 8px"><a href="'+esc(b.u)+'" target="_blank"><img src="'+SITE+"vignettes/quiz-"+b.m+'.jpg" alt="Quiz du module '+b.m+'" width="420" style="display:block;width:100%;max-width:420px;height:auto;border:0;border-radius:10px"></a></p><p><a href="'+esc(b.u)+'" style="display:inline-block;background:#1d7a4c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir le quiz'+(L.length>1?" – "+esc(b.t):"")+"</a></p>").join("")
   +"<p><b>Comment faire :</b></p><ol>"+c.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>"+P(z[0])
@@ -1562,8 +1562,11 @@ $("tr").onclick=()=>{if(vide())return;const f=F();try{$("qb").innerHTML=makeQR(f
 $("qc").onclick=()=>$("qrov").hidden=true;addEventListener("keydown",e=>{if(e.key==="Escape")$("qrov").hidden=true});
 $("cp").onclick=()=>{if(vide())return;const f=F();copie(corps(f),corps(f,null,true),"Message copié. Collez-le dans un mail, avec les participants en copie cachée.");attente(f)};
 document.addEventListener("click",e=>{const l=e.target.closest("#ffin,[data-ffin]");if(!l)return;try{const f=F();if(f&&f.id)l.href="fin-formation.html#o="+encodeURIComponent(f.id)}catch(x){}},true);
-$("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}attente(f);location.href=mailto("",m.join(","),corps(f))};
-$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;attente(f,p);if(a)location.href=mailto(encodeURIComponent(p.e),"",corps(f,p));else copie(corps(f,p),corps(f,p,true),"Message copié pour "+p.p+".")};
+/* 30/12 : autre messagerie et lien personnel : le mail avec les miniatures est copié, à coller ; copie impossible : texte simple déjà rempli */
+async function ouvre(to,bcc,f,p){let ok=false;try{await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([corps(f,p)],{type:"text/plain"}),"text/html":new Blob([corps(f,p,true)],{type:"text/html"})})]);ok=true}catch(e){}
+ attente(f,p);if(ok)toast("Le mail avec les miniatures est copié : collez-le dans le message.");location.href=mailto(to,bcc,ok?"":corps(f,p))}
+$("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}ouvre("",m.join(","),f)};
+$("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a)return ouvre(encodeURIComponent(p.e),"",f,p);attente(f,p);copie(corps(f,p),corps(f,p,true),"Message copié pour "+p.p+".")};
 /* suivi de l'envoi : noté seulement quand le formateur confirme que le mail est parti (même après un retour de la messagerie) */
 const AK="atir-quiz-attente";
 function attente(f,p){try{localStorage.setItem(AK,JSON.stringify({f:f.id,p:p?p.id:"",t:Date.now()}))}catch(e){}montreAtt()}
