@@ -40,6 +40,7 @@
   function marque(s, fini) { var e = lisEm(s), o = {}; if (!e) return; try { o = JSON.parse(lit("atir-em-fini")) || {}; } catch (x) {} if (fini) { var h = new Date(); o[e.f + "|" + e.j] = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); } else delete o[e.f + "|" + e.j]; ecrit("atir-em-fini", JSON.stringify(o)); }
   function emargement(s, c) { marque(s, false); envoie({ j: "emarg", c: c || "", s: s }); }
   function finEmargement() { if (CMD.j === "emarg") { marque(CMD.s, true); envoie({ j: "att" }); } }
+  function attente() { if (CMD.j !== "att") envoie({ j: "att" }); }
   function recoit(m) {
     if (m.k === "cmd" && m.n > CMD.n && m.n > Date.now() - MAX) { CMD = m; garde(); rendu(); }
     if (m.k === "tab" && (m.c === "R" || m.c === "B")) {
@@ -130,7 +131,7 @@
     var avant = window.TERMINER_AVANT;
     window.TERMINER_AVANT = function () { try { if (avant) avant(); } finally { fini = true; if (CMD.j === J.j) envoie({ j: "att" }); } };
   }
-  window.TABLETTES = { redessine: rendu, emargement: emargement, finEmargement: finEmargement, enCours: function () { return CMD.j === "emarg" ? lisEm(CMD.s) : null; } };
+  window.TABLETTES = { redessine: rendu, emargement: emargement, finEmargement: finEmargement, attente: attente, enCours: function () { return CMD.j === "emarg" ? lisEm(CMD.s) : null; } };
   function debut() { window.TABCLE.cles(CLE).then(function (k) { KL = k; relie(); rendu(); }); }
   if (window.TABCLE) debut(); else { var x = document.createElement("script"); x.src = BASE + "tablettes-cle.js?v=1"; x.onload = debut; document.head.appendChild(x); }
 })();

@@ -1404,7 +1404,7 @@ module.exports = QRCode;
 var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
 
 </script>
-<script src="jour.js?v=1"></script>
+<script src="jour.js?v=1"></script><script src="liens.js?v=4"></script><script src="supports.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY="atir-equipe",SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
@@ -1453,7 +1453,10 @@ function corps(f,p,html){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),L=mods
  const P=x=>"<p>"+esc(x)+"</p>";
  return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#11202d">'+a.map(P).join("")+B.map(b=>'<p style="margin:16px 0 8px"><a href="'+esc(b.u)+'" target="_blank"><img src="'+SITE+"vignettes/quiz-"+b.m+'.jpg" alt="Quiz du module '+b.m+'" width="420" style="display:block;width:100%;max-width:420px;height:auto;border:0;border-radius:10px"></a></p><p><a href="'+esc(b.u)+'" style="display:inline-block;background:#1d7a4c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir le quiz'+(L.length>1?" – "+esc(b.t):"")+"</a></p>").join("")
   +"<p><b>Comment faire :</b></p><ol>"+c.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>"+P(z[0])
-  +'<p style="font-size:13px;color:#4f6070">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>'+B.map(b=>(L.length>1?esc(b.t)+" : ":"")+'<a href="'+esc(b.u)+'">'+esc(b.u)+"</a>").join("<br>")+"</p>"+P("Merci,")+P(sig)+"</div>"}
+  +'<p style="font-size:13px;color:#4f6070">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>'+B.map(b=>(L.length>1?esc(b.t)+" : ":"")+'<a href="'+esc(b.u)+'">'+esc(b.u)+"</a>").join("<br>")+"</p>"
+  /* 29/12 : miniatures des supports pédagogiques du ou des modules (supports.js) */
+  +'<p style="margin:22px 0 8px;font:bold 17px Arial,sans-serif;color:#0e3d61">Pour réviser : les supports de la formation</p><p>Touchez une image pour ouvrir le support.</p>'+SUPPORTS.vignettes(SUPPORTS.liste(L))
+  +P("Merci,")+P(sig)+"</div>"}
 const mailto=(to,bcc,t)=>"mailto:"+to+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&":"")+"subject="+encodeURIComponent(SUJ)+"&body="+encodeURIComponent(t.replace(/\n/g,"\r\n"));
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr"),cherche=(x,t)=>nrm(x.p+x.n).includes(nrm(t))||nrm(x.n+x.p).includes(nrm(t)),pro=p=>`<span class="tag ${p.r==="agent"?"a":""}">${p.r==="agent"?"Agent":"Infirmier(e)"}</span>`,crt=s=>jour(s).toLocaleDateString("fr-FR");
 const fait=(f,x)=>mods(f,x.r).every(m=>!!x["q"+m]),nomF=x=>fr(jour(x.d))+(x.t?" · "+x.t:""),vieux=f=>f.d<"2026-11-01"&&!f.qs;

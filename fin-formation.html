@@ -128,7 +128,7 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 </main>
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
-<script src="liens.js?v=3"></script>
+<script src="liens.js?v=4"></script><script src="supports.js?v=1"></script>
 <script src="equipes.js?v=6"></script><script src="jour.js?v=1"></script>
 <script>
 {
@@ -143,15 +143,12 @@ const D=rd("atir-equipe",{l:[],cur:""}),L=(D.l||[]).slice().sort(JOURF.cmp);
 const GLOB=rd("atir-fin",{});
 /* les jeux comptés dans le récap (ordre de la formation) */
 const JEUX=[["kahoot","Kahoot d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
-const SUP={
- "1":[["Diaporama · partie 1","https://docs.google.com/presentation/d/1bHCrGkoHbjA3s176kXn3armOxrhK8nF4_bV8NJ1Ok3M/edit?usp=drive_link"],["Diaporama · partie 2","https://docs.google.com/presentation/d/10TSskpZaNP7xmnVM4qKXQGxM2c6dOYdAQBvb4HaeJa8/edit?usp=drive_link"],["Diaporama · partie 3","https://docs.google.com/presentation/d/1BVGwZ4_MzWLuunJ2aOvcm65eWXC_A2dWpF6YSzlaqUM/edit?usp=drive_link"],["Comment agir ?",SITE+"comment-agir.html?p=1"],["PA = débit × RVS",SITE+"rvs.html?p=1"],["Volémie, natrémie, kaliémie","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie.html?p=1"],["Volémie : biais et limites","https://sylvainbonnal-crypto.github.io/jeux-istat/volemie-biais.html?p=1"],["Équilibre acido-basique","https://sylvainbonnal-crypto.github.io/jeux-istat/equilibre.html?p=1"],["Auscultation pulmonaire",SITE+"auscultation.html?p=1"]],
- "2":[["Présentation du module 2","https://docs.google.com/presentation/d/1r03HhetY2RRyjVc4WdhjYdAN_OLMHmXPhNZdUlK_Y30/edit?usp=drive_link"]]};
+const {SUP,VID,ytId,vign,vignettes}=window.SUPPORTS; /* supports.js : liste, miniatures (commun avec le mail du quiz) */
 /* 28/12 : jamais de page de formateur (portails, espace formateur, accueil…) dans ce qui est envoyé, même dans une liste enregistrée avant ;
    les supports du site s'ouvrent en mode participant (?p=1 : sans menu, voir commun.js) */
 const pageFormateur=u=>/\/urgence-dialyse\/(index\.html|portail-module-\d\.html|formateur\.html|fin-formation\.html|emargement\.html|evaluation\.html|tablette\.html)?([?#].*)?$/.test(u)||/\/jeux-istat\/(index\.html)?([?#].*)?$/.test(u);
 const nettoie=t=>String(t||"").split("\n").filter(l=>!pageFormateur(l.slice(l.lastIndexOf("|")+1).trim())).map(l=>l.replace(/(\/(?:rvs|equilibre|volemie|volemie-biais|auscultation|comment-agir)\.html)\s*$/,"$1?p=1")).map(l=>l.replace(/^\s*Volémie en dialyse(?=\s*\|)/,"Volémie, natrémie, kaliémie")).join("\n");
 const supDefaut=m=>(m==="2"?SUP["2"]:m==="1"?SUP["1"]:SUP["1"].concat(SUP["2"])).map(x=>x.join(" | ")).join("\n");
-const VID={t:LC.videoTitre||"Vidéo de la formation",u:LC.video||"https://youtu.be/go5c1RRuMTQ"};
 const quizLe=f=>"Le quiz vous sera envoyé "+(f&&/^\d{4}-\d\d-\d\d$/.test(f.q||"")?"le "+fr(f.q):"dans une quinzaine de jours")+".";
 const merciDefaut=f=>`Merci à toutes et à tous pour votre participation et votre bonne humeur pendant la formation « Gestes d’urgence en dialyse »${f&&f.d?" du "+fr(f.d):""}.\nVous trouverez ci-dessous le récapitulatif de la journée : les équipes, les scores des jeux, les réponses aux questions restées en suspens et le lien vers les supports et la vidéo.\n${quizLe(f)}`;
 
@@ -248,7 +245,6 @@ $("qa").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(!x)
 [["fo","fo"],["li","li"],["si","si"],["eR","eR"],["eB","eB"],["su","su"],["vt","vt"],["vu","vu"],["me","me"],["ob","ob"]].forEach(([id,k])=>$(id).addEventListener("input",()=>{S[k]=$(id).value;if(id==="vu")video();if(id==="su"||id==="vt"||id==="vu")supListe();if(id==="fo")drh();garde();apercu()}));
 ["mc","mf","md"].forEach(id=>$(id).addEventListener("input",()=>{garde();apercu();drh()}));
 $("sud").onclick=()=>{$("su").value=S.su=supDefaut(F&&F.m);supListe();garde();apercu()};
-const ytId=u=>(String(u).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)||[])[1]||"";
 function video(){const id=ytId($("vu").value);$("vv").innerHTML=id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${esc($("vt").value)}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>`:`<p class="m" style="color:#fff;padding:12px">Adresse YouTube non reconnue.</p>`}
 
 /* ---------- photo : réduite à 1400 px ---------- */
@@ -286,15 +282,6 @@ function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?
  if(c.L.length||c.vu){s+="LES SUPPORTS DE LA FORMATION\n";c.L.forEach(([a,u])=>s+=`- ${a} : ${u}\n`);if(c.vu)s+=`- ${c.vt} (vidéo) : ${c.vu}\n`;s+="\n"}
  s+="Bonne continuation à tous,\n"+(c.fo||"L’équipe de formation");return s}
 const P='style="margin:0 0 10px"',H=t=>`<h3 style="font:800 16px Arial,sans-serif;color:#0e3d61;margin:18px 0 6px;text-transform:uppercase;letter-spacing:.04em">${t}</h3>`,TD='style="padding:6px;border-bottom:1px solid #d6e0e8',TH='style="padding:6px;border-bottom:2px solid #0e3d61';
-/* 29/12 : miniatures cliquables. Images du dossier vignettes/ (adresse publique obligatoire : une messagerie n'affiche pas une image de l'appareil).
-   Image bloquée par la messagerie : le titre, cliquable aussi, reste dessous. Nouveau support du site : ajouter vignettes/<nom de la page>.jpg et son nom dans VIGN. */
-const VIGN=["equilibre","volemie","volemie-biais","rvs","auscultation","comment-agir"];
-function vign(a,u,vid){const y=ytId(u);if(y&&/youtu/.test(u))return `https://i.ytimg.com/vi/${y}/mqdefault.jpg`;
- const pg=(u.match(/github\.io\/.*?([\w-]+)\.html/)||[])[1],pt=(a.match(/partie\s*([123])/i)||[])[1];
- return SITE+"vignettes/"+(vid?"video":VIGN.includes(pg)?pg:/docs\.google\.com\/presentation/.test(u)?(pt?"dia-"+pt:/module\s*2/i.test(a)?"dia-m2":"dia"):"lien")+".jpg"}
-function vignettes(l){let h='<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:660px;table-layout:fixed">';
- for(let i=0;i<l.length;i+=2)h+="<tr>"+[l[i],l[i+1]].map(x=>x?`<td width="50%" valign="top" style="width:50%;padding:0 8px 16px 0;vertical-align:top"><a href="${esc(x[1])}" target="_blank" style="color:#1f5f94;text-decoration:none;font:bold 15px/1.35 Arial,sans-serif"><img src="${esc(x[2])}" alt="" width="310" style="display:block;width:100%;max-width:310px;height:auto;border:1px solid #c5d2dc;border-radius:8px;margin-bottom:6px">${esc(x[0])}</a></td>`:'<td width="50%"></td>').join("")+"</tr>";
- return h+"</table>"}
 function html(){const c=C();
  let h=`<div style="font:15px/1.5 Arial,sans-serif;color:#11202d;max-width:680px"><div style="background:#0e3d61;color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px"><div style="font:800 20px Arial,sans-serif">Gestes d’urgence en dialyse</div><div>${F?esc(fr(F.d))+(F.m?" · module "+F.m:""):"Récapitulatif de la formation"}</div></div>`;
  h+=`<p ${P}>Bonjour à toutes et à tous,</p>`+(c.merci?c.merci.split(/\n+/).map(p=>`<p ${P}>${esc(p)}</p>`).join(""):"");

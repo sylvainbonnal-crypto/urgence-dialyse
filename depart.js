@@ -68,9 +68,12 @@
     SUR = ""; if (z) J.rouvre(id);
     sl.value = id; var ev = new Event("change"); ev.jf = 1; sl.dispatchEvent(ev); moment = ""; PAN = false; QD = ""; EV = null;
     var f = formation(); if (!f || f.id !== id) return;
-    if (L && L.m === MOD) { if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement(); commence(f, !z); } else rendu();
+    if (L && L.m === MOD) commence(f, !z); else rendu();
   }
   function commence(f, ouvre) {
+    /* 29/12 : autre formation que la précédente → tablettes en attente, simulateur coupé et passé à la nouvelle formation (suite.js) */
+    var av = lance(), T = window.TABLETTES;
+    if (av && av.f && av.f !== f.id) { if (T) { if (T.enCours()) T.finEmargement(); else T.attente(); } if (window.SUITE) window.SUITE.passe(av.f, f.id, MOD); }
     ecrit(LK, { d: auj(), m: MOD, f: f.id }); var v = document.querySelector("#session .s-ok"); if (v) v.click();
     var E = lj("atir-em-fini"), j = MOD === "1" ? (new Date().getHours() < 12 || !E[f.id + "|Matin"] ? "Matin" : "Après-midi") : moment || devine(f);
     if (ouvre && !E[f.id + "|" + j]) emarge(formation() || f, j);   /* émargement déjà fait : on ne le relance pas */
@@ -79,18 +82,19 @@
   function fin(f, J, fini) {
     var L = lance(), n = (f.p || []).length;
     if (ENC) return "<div class='dfi'><p><b>⟳ Enregistrement… les mails s’ouvrent dans un instant.</b></p></div>";
-    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>" + (SUR === f.id ? "Toucher encore pour confirmer" : "Reprendre la formation") + "</button></div><p style='margin-top:10px'>Pensez aussi à la télécommande du simulateur : Préparation › « Terminer la formation ».</p></div>";
+    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>" + (SUR === f.id ? "Toucher encore pour confirmer" : "Reprendre la formation") + "</button></div></div>";
     if (!PAN) return "<div class='dfi'><button type='button' class='g' data-a='clore'>■ Terminer la formation</button></div>";
     var li = J.map(function (j) { var c = SIG.f === f.id ? Object.keys(SIG[nrm(j)] || {}).length : 0, ok = c > 0 || fini[f.id + "|" + j]; return "<li class='" + (ok ? "" : "ko") + "'>" + (ok ? "✓" : "⚠") + " Émargement " + j.toLowerCase() + " : " + (c ? c + " signature" + (c > 1 ? "s" : "") : ok ? "terminé" : "aucune signature vue") + "</li>"; }).join("");
     var e = EV && EV.f === f.id ? EV.n : -1;
     li += "<li class='" + (e >= 0 && e < n ? "ko" : "") + "'>" + (e < 0 ? "… Évaluations : nombre inconnu pour l’instant" : (e < n ? "⚠" : "✓") + " Évaluations reçues : " + e + " sur " + n) + (e < 0 || e < n ? " · <a href='evaluation.html?m=" + MOD + "'>afficher le QR code</a>" : "") + "</li>";
-    return "<div class='dfi'><div class='pan'><b class='h'>Avant de terminer</b><ul>" + li + "</ul>" +
+    return "<div class='dfi'><div class='pan'><b class='h'>Avant de terminer</b><p style='margin:6px 0'>La simulation en cours, la télécommande, le téléphone d’appel et les tablettes seront arrêtés.</p><ul>" + li + "</ul>" +
       (f.qs ? "<p>✓ " + (f.qs > auj() ? "Le quiz est déjà programmé dans Gmail." : "Le quiz est déjà noté envoyé.") + "</p>" : "<label>Quiz à envoyer le<input type='date' data-q min='" + esc(f.d) + "' value='" + esc(QD || qDef(f)) + "'></label>") +
       "<div class='bts'><button type='button' class='g' data-a='clore2'>Terminer et préparer les mails</button><button type='button' data-a='annule'>Annuler</button></div></div></div>";
   }
   function clore(f) {
     var S = document.getElementById("session"), i = S && S.querySelector(".s-qp"), b = S && S.querySelector(".s-pq"), d = QD || qDef(f);
-    if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement();
+    if (window.TABLETTES) { if (window.TABLETTES.enCours()) window.TABLETTES.finEmargement(); else window.TABLETTES.attente(); }
+    if (window.SUITE) window.SUITE.fin(f.id);
     if (!f.qs) { if (i && /^20\d\d-\d\d-\d\d$/.test(d) && d >= f.d) { i.value = d; i.dispatchEvent(new Event("change")); } if (b) b.click(); }
     var h = new Date(), L = lance(); L.fin = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); ecrit(LK, L); window.JOURF.finit(f.id, L.fin); ENC = true; PAN = false; QD = "";
     var ok = !f.qs && window.AFaire && window.AFaire.aQuiz(f.id), t0 = Date.now(), tx = function (q) { var e = document.querySelector(q); return e ? e.textContent : ""; };
@@ -104,7 +108,7 @@
   }
   function rendu() {
     var f = formation(), L = lance(), on = !!(f && L && L.m === MOD && L.f === f.id), t = auj(), T = window.TABLETTES, em = T ? T.enCours() : null, fini = lj("atir-em-fini"), s = SY();
-    var j0 = moment || devine(f), k = JSON.stringify([f, L, em, fini, !!s, SIG, moment, j0, !!T, PAN, EV, ENC, SUR, lj("atir-fin-jour"), (lj("atir-equipe").l || []).filter(function (x) { return x.d === t; })]); if (k === cle) return; cle = k;
+    var j0 = moment || devine(f), k = JSON.stringify([f, L, em, fini, !!s, SIG, moment, j0, !!T, PAN, EV, ENC, SUR, window.SUITE ? window.SUITE.etat() : "", lj("atir-fin-jour"), (lj("atir-equipe").l || []).filter(function (x) { return x.d === t; })]); if (k === cle) return; cle = k;
     var coul = MOD === "1" ? "#1d7a4c" : "#7b3fb3", h = "";
     if (!on) {
       var pb = !f ? "Choisissez ou créez la session du jour, juste en dessous." : f.d !== t ? "La session choisie n’est pas datée d’aujourd’hui : choisissez la bonne, juste en dessous." : f.m && f.m !== MOD ? "La session choisie est un module " + f.m + " : choisissez une session du module " + MOD + ", juste en dessous." : "";
@@ -113,7 +117,7 @@
         "<button type='button' class='g' data-a='go'" + (pb ? " disabled" : "") + ">▶ Commencer la formation</button>";
     } else {
       var J = MOD === "1" ? ["Matin", "Après-midi"] : [j0], tot = (f.p || []).length + String(f.fo || "").split(/\s*(?:,|;|&|\bet\b|\/)\s*/).filter(Boolean).length;
-      h = "<h3>" + (L.fin ? "✓ Terminée" : "● En cours") + " : " + esc(f.t || "Module " + MOD) + "</h3><p>Module " + MOD + " · " + (f.p || []).length + " participants" + (f.fo ? " · Formateurs : " + esc(f.fo) : "") + "</p>" + (s ? "" : "<p class='al'>Cet appareil n’est pas relié au tableau Google : l’émargement ne peut pas être reçu. Reliez-le dans l’espace formateur, onglet Sauvegarde.</p>") +
+      h = "<h3>" + (L.fin ? "✓ Terminée" : "● En cours") + " : " + esc(f.t || "Module " + MOD) + "</h3><p>Module " + MOD + " · " + (f.p || []).length + " participants" + (f.fo ? " · Formateurs : " + esc(f.fo) : "") + "</p>" + (window.SUITE && window.SUITE.etat() ? "<p><b>" + esc(window.SUITE.etat()) + "</b></p>" : "") + (s ? "" : "<p class='al'>Cet appareil n’est pas relié au tableau Google : l’émargement ne peut pas être reçu. Reliez-le dans l’espace formateur, onglet Sauvegarde.</p>") +
         "<div class='dem'>" + J.map(function (j) {
           var cours = em && em.f === f.id && em.j === j, ok = fini[f.id + "|" + j], n = SIG.f === f.id ? Object.keys(SIG[nrm(j)] || {}).length : 0, nb = n ? " · " + n + " signature" + (n > 1 ? "s" : "") + " sur " + tot : "";
           return "<div><b>Émargement · " + j + "</b><span class='" + (cours ? "cours" : ok ? "fait" : "") + "'>" + (cours ? "● En cours sur les tablettes" : ok ? "✓ Terminé à " + esc(ok) : "À faire") + nb + "</span>" +
@@ -126,7 +130,7 @@
   R.addEventListener("input", function (e) { if (e.target.matches("[data-q]")) QD = e.target.value; });
   R.addEventListener("click", function (e) {
     var jb = e.target.closest("[data-jf]"); if (jb) { passe(jb.dataset.jf); return; } var b = e.target.closest("[data-a]"), f = formation(); if (!b || !f) return; var a = b.dataset.a;
-    if (a === "go") { if (window.TABLETTES && window.TABLETTES.enCours() && window.TABLETTES.enCours().f !== f.id) window.TABLETTES.finEmargement(); window.JOURF.rouvre(f.id); commence(f, true); }
+    if (a === "go") { window.JOURF.rouvre(f.id); commence(f, true); }
     if (a === "em") emarge(f, b.dataset.j);
     if (a === "clore") { PAN = true; QD = ""; evals(f); compte(); }
     if (a === "annule") { PAN = false; QD = ""; }
