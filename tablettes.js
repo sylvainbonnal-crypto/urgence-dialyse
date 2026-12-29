@@ -122,7 +122,7 @@
     /* « Nouvelle partie » : le code du jeu a changé → les tablettes suivent */
     if (J && direct && !fini && CMD.j === J.j && CMD.s !== session()) lanceJeu();
     /* émargement en cours et demi-journée, lieu ou noms changés sur le PC : la feuille des tablettes suit (après 3 s sans changement) */
-    if (window.TAB_EMARG && direct && CMD.j === "emarg") { var c = codeEm(); if (c !== emVu) { emVu = c; emT = Date.now(); } else if (c && c !== CMD.s && Date.now() - emT > 3000) envoie({ j: "emarg", c: CMD.c || "", s: c }); }
+    if (window.TAB_EMARG && direct && CMD.j === "emarg") { var c = codeEm(); if (c !== emVu) { emVu = c; emT = Date.now(); } else if (c && c !== CMD.s && Date.now() - emT > 3000 && !document.hidden && (lisEm(c) || {}).f === (lisEm(CMD.s) || {}).f) /* 29/12 : une page d'émargement restée ouverte sur le matin ne remplace plus la feuille de l'après-midi */ envoie({ j: "emarg", c: CMD.c || "", s: c }); }
     rendu();
   }, 1000);
   /* « Terminer le jeu » (terminer.js) : les tablettes reviennent en attente */

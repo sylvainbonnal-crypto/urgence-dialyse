@@ -53,10 +53,16 @@
     var s = SY(); EV = null; if (!s) return;
     try { var r = await fetch(s.u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ cle: s.k, lireEv: f.id }) }), o = await r.json(); if (o && o.ok && Array.isArray(o.ev)) { EV = { f: f.id, n: o.ev.length }; rendu(); } } catch (e) {}
   }
+  /* 29/12 : formation du matin terminée → l'autre formation du jour en un appui (avant, il fallait la chercher dans « La session du jour ») */
+  function suite(f) {
+    var A = (lj("atir-equipe").l || []).filter(function (x) { return x.d === auj() && x.id !== f.id && (!x.m || x.m === MOD); });
+    if (!A.length) return "";
+    return "<div style='margin-top:14px'><p><b>L’autre formation du jour :</b></p><div class='bts'>" + A.map(function (x) { return "<button type='button' class='g' data-a='suite' data-f='" + esc(x.id) + "'>▶ Commencer : " + esc(x.t || "Module " + MOD) + " (" + (x.p || []).length + " participants)</button>"; }).join("") + "</div><p style='margin-top:8px'>Pensez aussi à la télécommande du simulateur : Préparation › « Terminer la formation », puis « ▶ Module " + MOD + " ».</p></div>";
+  }
   function fin(f, J, fini) {
     var L = lance(), n = (f.p || []).length;
     if (ENC) return "<div class='dfi'><p><b>⟳ Enregistrement… les mails s’ouvrent dans un instant.</b></p></div>";
-    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>Reprendre la formation</button></div></div>";
+    if (L.fin) return "<div class='dfi'><p><b>✓ Formation terminée à " + esc(L.fin) + ".</b></p><div class='bts'><a class='g' href='fin-formation.html#o=" + esc(f.id) + "'>✉ Les mails de fin de formation</a><button type='button' class='l' data-a='rouvrir'>Reprendre la formation</button></div>" + suite(f) + "</div>";
     if (!PAN) return "<div class='dfi'><button type='button' class='g' data-a='clore'>■ Terminer la formation</button></div>";
     var li = J.map(function (j) { var c = SIG.f === f.id ? Object.keys(SIG[nrm(j)] || {}).length : 0, ok = c > 0 || fini[f.id + "|" + j]; return "<li class='" + (ok ? "" : "ko") + "'>" + (ok ? "✓" : "⚠") + " Émargement " + j.toLowerCase() + " : " + (c ? c + " signature" + (c > 1 ? "s" : "") : ok ? "terminé" : "aucune signature vue") + "</li>"; }).join("");
     var e = EV && EV.f === f.id ? EV.n : -1;
@@ -103,6 +109,9 @@
   R.addEventListener("input", function (e) { if (e.target.matches("[data-q]")) QD = e.target.value; });
   R.addEventListener("click", function (e) {
     var b = e.target.closest("[data-a]"), f = formation(); if (!b || !f) return; var a = b.dataset.a;
+    if (a === "suite") { var sl = document.querySelector("#session .s-fs"); if (sl) { sl.value = b.dataset.f; sl.dispatchEvent(new Event("change")); moment = ""; PAN = false; QD = ""; EV = null;
+      if (window.TABLETTES && window.TABLETTES.enCours()) window.TABLETTES.finEmargement();
+      f = formation(); if (f && f.id === b.dataset.f) a = "go"; } }
     if (a === "go") { ecrit(LK, { d: auj(), m: MOD, f: f.id }); var v = document.querySelector("#session .s-ok"); if (v) v.click(); emarge(formation() || f, MOD === "1" ? (new Date().getHours() < 12 || !lj("atir-em-fini")[f.id + "|Matin"] ? "Matin" : "Après-midi") : moment || devine(f)); scrollTo({ top: 0, behavior: "smooth" }); compte(); }
     if (a === "em") emarge(f, b.dataset.j);
     if (a === "clore") { PAN = true; QD = ""; evals(f); compte(); }
