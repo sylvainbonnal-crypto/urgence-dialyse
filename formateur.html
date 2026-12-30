@@ -56,16 +56,26 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
  #tf .duo>section:first-child a.b{display:inline-flex;width:auto;margin:0 6px 6px 0}li{padding:3px 0}.ck{min-height:30px;margin-top:2px}.ln{min-height:36px}
  #tb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}section{margin-bottom:12px}}
 .r4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}@media(max-width:520px){.r4{grid-template-columns:1fr 1fr}}
-/* 30/12 : suivi des salariés, une ligne par personne */
-.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.tri button{padding:6px 4px;font-size:15px}.tri [aria-pressed=true]{background:#0e3d61;color:#fff}
-.sal{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px 12px;align-items:center}
+/* 30/12 : suivi des salariés : validité par module, une ligne par personne */
+#ts{--v:#1d7a4c;--o:#c96a00;--r:#b3261e;--n:#1b1b1b}
+.tbm{display:grid;gap:12px;margin-bottom:12px}@media(min-width:760px){.tbm{grid-template-columns:1fr 1fr}}
+.tbc{border:1px solid #cfdae3;border-radius:12px;padding:12px}.tbc h3{font:800 17px Archivo,sans-serif;margin:0;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.tbc h3 span{font:400 15px "Atkinson Hyperlegible",sans-serif;color:#4f6070}.tbc h3 b{color:#11202d}
+.jg{height:6px;border-radius:3px;background:#e1e8ee;margin:8px 0 10px;overflow:hidden}.jg i{display:block;height:100%;background:var(--v)}
+.cps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.cps button{display:block;border:1px solid #cfdae3;padding:8px 4px;font-weight:400;font-size:13px;line-height:1.2;color:#11202d;min-height:76px}.cps button b{display:block;font:800 24px/1.1 Archivo,sans-serif;margin-bottom:3px}.cps button:hover{background:#f5f8fa}.cps button[aria-pressed=true]{border-color:#0e3d61;box-shadow:inset 0 0 0 2px #0e3d61;background:#e8f0f6}
+.pt{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;flex:none;vertical-align:-1px}.pt.v{background:var(--v)}.pt.o{background:var(--o)}.pt.r{background:var(--r)}.pt.n{background:var(--n)}
+#pos[aria-pressed=true]{background:#fff!important;color:#0e3d61!important}
+.lgd{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:14px;color:#4f6070;margin:0 0 10px}
+#ts .r4{margin-bottom:4px}#plus{margin-bottom:6px}#plus>summary{padding:6px 0;font-size:15px}
+.res{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-top:1px solid #e1e8ee;padding-top:6px;scroll-margin-top:8px}.res b{font:800 17px Archivo,sans-serif}.res .ln{white-space:nowrap;flex:none}
+.sal{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px 16px;align-items:center}.un .sal{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .sal.th{font-weight:700;font-size:14px;color:#4f6070;padding:4px 10px 4px 30px;border-bottom:2px solid #0e3d61}
 #ls>li{display:block;padding:0}#ls>li.gh{font:800 16px Archivo,sans-serif;color:#0e3d61;background:#e8f0f6;padding:6px 10px;border:0}#ls>li.m{padding:12px 10px}
-#ls>li>details{margin:0}#ls>li>details>summary{list-style:none;position:relative;font-weight:400;color:#11202d;padding:8px 10px 8px 30px}
-#ls>li>details>summary::-webkit-details-marker{display:none}#ls>li>details>summary::before{content:"›";position:absolute;left:12px;top:6px;font-size:20px;line-height:1.2;color:#4f6070}#ls>li>details[open]>summary::before{transform:rotate(90deg)}
-#ls>li>details[open]{background:#f5f8fa}.sal .no{overflow-wrap:anywhere;font-size:17px}.dd{padding:0 10px 10px 30px}
-.mo{font-size:16px}.mo i{display:none}.mo small{display:block;font-size:13px;color:#4f6070}.mo b{color:#14603a}.mo.pv b{color:#0e3d61}.mo .att{color:#7a4a00}.mo .rec{color:#14603a}.mo.vi{color:#6b7a87}
-@media(max-width:699px){.tri{grid-template-columns:1.35fr .7fr 1.25fr}.tri button{padding:6px 2px;font-size:14px}.sal.th{display:none}.sal{grid-template-columns:1fr 1fr;align-items:start}.sal .no{grid-column:1/-1}.mo i{display:block;font-style:normal;font-size:13px;color:#4f6070}}
+#ls>li>details{margin:0}#ls>li>details>summary{list-style:none;position:relative;font-weight:400;color:#11202d;padding:10px 10px 10px 30px}
+#ls>li>details>summary::-webkit-details-marker{display:none}#ls>li>details>summary::before{content:"›";position:absolute;left:12px;top:8px;font-size:20px;line-height:1.2;color:#4f6070}#ls>li>details[open]>summary::before{transform:rotate(90deg)}
+#ls>li>details>summary:hover,#ls>li>details[open]{background:#f5f8fa}.sal .no{overflow-wrap:anywhere;font-size:17px}.sal .no small{display:block;font-size:14px;color:#4f6070}.sal .no small b{color:#11202d}.dd{padding:0 10px 10px 30px}
+.mo i.k{display:none}.mo small{display:block;font-size:14px;color:#4f6070;margin-top:2px}.mo small b{color:#0e3d61}
+.bd{display:inline-flex;align-items:center;font-size:14px;font-weight:700;border-radius:999px;padding:2px 10px 2px 8px;border:1px solid #cfdae3;background:#fff;white-space:nowrap}.bd.v{color:#14603a;border-color:#a9d6bd}.bd.o{color:#8a4700;border-color:#eec48f}.bd.r{color:#9b1c14;border-color:#eeb3ad}.bd.n{color:#1b1b1b;border-color:#a7b0b8}
+@media(max-width:699px){.tbc{padding:10px 8px}.tbc h3{display:block}.tbc h3 span{display:block;margin-top:2px}.cps{gap:4px}.cps button{font-size:12px;padding:6px 1px;letter-spacing:-.01em}.cps button .pt{display:block;margin:2px auto 3px}.res{scroll-margin-top:62px}.lgd{font-size:13px}.sal.th{display:none}.sal,.un .sal{grid-template-columns:1fr 1fr;align-items:start;gap:6px 10px}.sal .no{grid-column:1/-1}.mo i.k{display:block;font-style:normal;font-size:13px;color:#4f6070}.bd{font-size:13px;padding:2px 8px 2px 6px}.mo small{font-size:13px}}
 </style></head><body><main>
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
@@ -127,12 +137,15 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><div class="r4"><label>Module<select id="hm"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option></select></label><label>Année<select id="ha" class="ans"></select></label></div><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
 
 <div id="ts" hidden><section style="--c:#0e3d61"><h2>Les salariés <small id="ns"></small></h2>
-<input id="rs" type="search" name="recherche-salarie" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher un salarié" style="margin-bottom:8px">
-<div class="tri" id="so" role="group" aria-label="Ordre de la liste"><button data-so="d" aria-pressed="true">Chronologique</button><button data-so="n" aria-pressed="false">Nom</button><button data-so="j" aria-pressed="false">Jamais formés</button></div>
-<div class="r4"><label>Module<select id="smo"><option value="">Tous</option><option value="Module 1">Module 1 fait</option><option value="Module 2">Module 2 fait</option><option value="12">Modules 1 et 2 faits</option></select></label><label>Profil<select id="sr"><option value="">Tous</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label><label>Ancienneté<select id="sag"><option value="">Toutes</option><option value="0-1">Moins d’1 an</option><option value="1-2">De 1 à 2 ans</option><option value="2-3">De 2 à 3 ans</option><option value="3-99">Plus de 3 ans</option></select></label><label>Ordre<select id="sor"><option value="r">Plus récentes</option><option value="a">Plus anciennes</option></select></label><label>Année<select id="san" class="ans"></select></label><label>Quiz<select id="sqz"><option value="">Tous</option><option value="rien">Pas encore envoyé</option><option value="env">Envoyé, pas reçu</option><option value="rec">Reçu</option></select></label></div>
-<p class="m">Touchez un nom pour voir ses formations, noter un quiz, le modifier ou signaler son départ.</p>
-<div class="sal th" aria-hidden="true"><span>Nom</span><span>Module 1</span><span>Module 2</span></div>
-<ul id="ls"></ul>
+<div class="tbm" id="tbm"></div>
+<button class="pri w" id="pos" aria-pressed="false">Salariés à positionner</button>
+<p class="lgd"><span><i class="pt v"></i>À jour : 60 jours ou plus</span><span><i class="pt o"></i>À programmer : 30 à 59 jours</span><span><i class="pt r"></i>Prioritaire : moins de 30 jours ou expirée</span><span><i class="pt n"></i>Jamais formé</span><span>Validité : module 1, 24 mois ; module 2, 12 mois</span></p>
+<input id="rs" type="search" name="recherche-salarie" autocomplete="off" placeholder="Rechercher un nom ou un prénom" aria-label="Rechercher un salarié" style="margin-bottom:8px">
+<div class="r4"><label>Module<select id="fmo"><option value="">Modules 1 et 2</option><option value="1">Module 1</option><option value="2">Module 2</option></select></label><label>Statut<select id="fst"><option value="">Tous</option><option value="pos">À positionner</option><option value="r">Prioritaire</option><option value="o">À programmer</option><option value="n">Jamais formé</option><option value="v">À jour</option><option value="nn">Jamais formé, aucun module</option></select></label><label>Fonction<select id="sr"><option value="">Toutes</option><option value="ide">Infirmiers</option><option value="agent">Agents</option></select></label><label id="fcl" hidden>Centre<select id="fce"></select></label><label>Trier par<select id="so"><option value="p">Priorité</option><option value="e">Date d’échéance</option><option value="n">Nom</option><option value="d">Formation la plus récente</option><option value="a">Formation la plus ancienne</option></select></label></div>
+<details id="plus"><summary>Plus de filtres <span id="pln"></span></summary><div class="r4"><label>Module déjà suivi<select id="smo"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option><option value="12">Modules 1 et 2</option></select></label><label>Ancienneté<select id="sag"><option value="">Toutes</option><option value="0-1">Moins d’1 an</option><option value="1-2">De 1 à 2 ans</option><option value="2-3">De 2 à 3 ans</option><option value="3-99">Plus de 3 ans</option></select></label><label>Année<select id="san" class="ans"></select></label><label>Quiz<select id="sqz"><option value="">Tous</option><option value="rien">Pas encore envoyé</option><option value="env">Envoyé, pas reçu</option><option value="rec">Reçu</option></select></label></div></details>
+<div class="res" id="res"><b id="ret" aria-live="polite"></b><button class="ln" id="raz" hidden>Tout afficher</button></div>
+<div id="lsz"><div class="sal th" aria-hidden="true" id="tht"></div>
+<ul id="ls"></ul></div>
 <details id="pas" hidden><summary id="pan"></summary><ul id="pal"></ul></details>
 <button class="pri w" id="as">Ajouter un salarié</button><button class="w" id="cl">Coller une liste</button></section></div>
 
@@ -151,6 +164,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <dialog id="dp"><form id="fo" novalidate><h2 id="dt">Nouvelle personne</h2>
 <div class="r2"><label>Prénom *<input id="ip" maxlength="20" autocomplete="off" autocapitalize="words"></label><label>Nom<input id="in" maxlength="30" autocomplete="off" autocapitalize="words"></label></div>
 <label>E-mail (pour le quiz)<input id="ie" type="email" inputmode="email" autocomplete="off"></label>
+<label id="icl" hidden>Centre de rattachement<input id="ice" maxlength="40" list="ces" autocomplete="off" placeholder="Facultatif"></label><datalist id="ces"></datalist>
 <div class="seg" id="ro"><button type="button" data-r="ide" aria-pressed="true">Infirmier(e)</button><button type="button" data-r="agent" aria-pressed="false">Agent</button></div>
 <button class="pri w" id="ad">Enregistrer</button><button type="button" class="w" data-x>Annuler</button><button type="button" class="ln del" id="sx">Retirer de la liste des salariés</button></form></dialog>
 <dialog id="dc"><h2>Qui participe ?</h2><input id="rc" type="search" name="recherche-participant" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher"><ul id="lc"></ul><button class="pri w" data-x>Terminé</button></dialog>
@@ -1513,26 +1527,45 @@ const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.quer
  const sale=(D.maj||0)>(D.bk||0);$("bi").innerHTML=D.bk?`Dernière sauvegarde : <b>${fr(new Date(D.bk))}</b>.${sale?" <b>Des changements ne sont pas encore sauvegardés.</b>":" Tout est à jour."}`:"<b>Aucune sauvegarde pour l’instant.</b>";$("nbk").textContent="Sauvegarde"+(sale?" •":"");
  let av=0;try{av=!!localStorage.getItem(KEY+"-avant")}catch(e){}$("ba").hidden=!av}
 const OUV=new Set();
-let TRI="d";
-/* une case par module : dernière date faite, sinon prochaine date prévue */
-function caseM(x,k){const L=formsDe(x).filter(f=>estM(f,k)),t=iso(new Date()),f=L.find(f=>f.d<=t),v=L.filter(f=>f.d>t).pop(),lb=`<i>${k}</i>`;
- const pv=v?`<b>Prévu le ${crt(v.d)}</b>`:"";if(!f)return v?`<span class="mo pv">${lb}${pv}</span>`:`<span class="mo vi">${lb}—</span>`;
- const q=qzP(f,x),z=!q?"<small>"+age(f.d)+"</small>":q.s==="rec"?'<small class="rec">Quiz reçu ✓</small>':q.s==="env"?(q.e>t?`<small>Quiz programmé le ${crt(q.e)}</small>`:'<small class="att">Quiz envoyé, pas reçu</small>'):'<small>Quiz pas encore envoyé</small>';
- return `<span class="mo">${lb}<b>${crt(f.d)}</b>${z}${v?`<small>${pv}</small>`:""}</span>`}
-function drawS(){const A0=D.s.slice().sort(alpha),A=A0.filter(x=>!x.dep),Z=A0.filter(x=>x.dep&&cherche(x,$("rs").value)),jam=x=>!dern(x),j=A.filter(jam).length,f=F();
- $("ns").textContent=A.length?A.length+" salarié"+(A.length>1?"s":"")+" · "+j+" jamais formé"+(j>1?"s":""):"";
- const J=TRI==="j";["smo","san","sqz","sag"].forEach(k=>$(k).disabled=J);$("sor").disabled=TRI!=="d";
- const ro=$("sr").value,sm=J?"":$("smo").value,sa=J?"":$("san").value,sq=J?"":$("sqz").value,sg=J?"":$("sag").value,anc=$("sor").value==="a",t0=iso(new Date());
- const de=x=>formsDe(x).filter(f=>f.d<=t0&&(!sa||f.d.startsWith(sa))),dm=x=>de(x).filter(f=>!sm||sm==="12"||estM(f,sm)),a=(x,k)=>de(x).some(f=>estM(f,k));
- const pm=x=>J?jam(x):(sm==="12"?a(x,"Module 1")&&a(x,"Module 2"):!(sm||sa)||dm(x).length>0)&&(!sq||dm(x).map(f=>qzP(f,x)).some(q=>q&&q.s===sq));
+/* 30/12 : validité de chaque module, en mois, et seuils en jours (demande de Sylvain) */
+const VAL={1:24,2:12},ST={r:["Prioritaire","Prioritaires"],n:["Jamais formé","Jamais formés"],o:["À programmer","À programmer"],v:["À jour","À jour"]},RG="rnov";
+const plusM=(d,n)=>{const [y,m,j]=d.split("-").map(Number),f=new Date(y,m-1+n+1,0);f.setDate(Math.min(j,f.getDate()));return iso(f)};
+/* L : formations de la personne, la plus récente en premier ; c : couleur, d : dernière, e : échéance, j : jours restants, p : prochaine prévue */
+function etat(L,k,t){const M=L.filter(f=>estM(f,"Module "+k)),f=M.find(f=>f.d<=t),v=M.filter(f=>f.d>t).pop(),p=v?v.d:"";if(!f)return {k,c:"n",d:"",e:"",j:null,p};
+ const e=plusM(f.d,VAL[k]),j=Math.round((jour(e)-jour(t))/864e5);return {k,c:j>=60?"v":j>=30?"o":"r",d:f.d,e,j,p}}
+const jrs=n=>n+" jour"+(n>1?"s":"");
+function caseM(o){return `<span class="mo"${o.d?` title="Dernière formation : ${crt(o.d)}"`:""}><i class="k">Module ${o.k}</i><span class="bd ${o.c}"><i class="pt ${o.c}"></i>${ST[o.c][0]}</span>${o.e?`<small>${o.j<0?"Expirée le":"Échéance le"} ${crt(o.e)} · <span style="white-space:nowrap">${o.j<0?jrs(-o.j)+" de retard":o.j?jrs(o.j)+" restant"+(o.j>1?"s":""):"dernier jour"}</span></small>`:""}${o.p?`<small><b>Prévu le ${crt(o.p)}</b></small>`:""}</span>`}
+function drawS(){const A0=D.s.slice().sort(alpha),A=A0.filter(x=>!x.dep),Z=A0.filter(x=>x.dep&&cherche(x,$("rs").value)),f=F(),t0=iso(new Date()),V=k=>$(k).value;
+ /* centres : seulement si le programme Google sait les garder */
+ const cs=[...new Set(A.map(x=>x.ce||"").filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fr")),c0=V("fce");$("fcl").hidden=!SY.ce;$("fce").innerHTML='<option value="">Tous</option>'+cs.map(c=>`<option${c===c0?" selected":""}>${esc(c)}</option>`).join("")+`<option value="-"${c0==="-"?" selected":""}>Non renseigné</option>`;$("ces").innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join("");
+ const ro=V("sr"),ce=SY.ce?V("fce"):"",mo=V("fmo"),st=V("fst"),tri=V("so"),sm=V("smo"),sa=V("san"),sq=V("sqz"),sg=V("sag"),q=V("rs");
+ const E=new Map(A.map(x=>{const L=formsDe(x);return [x.id,{L,1:etat(L,1,t0),2:etat(L,2,t0)}]})),ks=mo?[+mo]:[1,2];
+ /* tableau de bord : suit la fonction et le centre choisis */
+ const Q=A.filter(x=>(!ro||x.r===ro)&&(!ce||(ce==="-"?!x.ce:x.ce===ce)));
+ $("tbm").innerHTML=[1,2].map(k=>{const n={v:0,o:0,r:0,n:0};let ok=0;Q.forEach(x=>{const e=E.get(x.id)[k];n[e.c]++;if(e.j!==null&&e.j>=0)ok++});const pc=Q.length?Math.round(100*ok/Q.length):0;
+  return `<div class="tbc"><h3>Module ${k}<span>Couverture <b>${pc} %</b> · ${ok} / ${Q.length} valides</span></h3><div class="jg"><i style="width:${pc}%"></i></div><div class="cps">${["v","o","r","n"].map(c=>`<button data-k="${k}" data-c="${c}" aria-pressed="${mo===""+k&&st===c}"><b>${n[c]}</b><i class="pt ${c}"></i>${ST[c][1]}</button>`).join("")}</div></div>`}).join("");
+ $("pos").textContent=st==="pos"?"Revenir à tous les salariés":"Salariés à positionner ("+Q.filter(x=>ks.some(k=>E.get(x.id)[k].c!=="v")).length+")";$("pos").setAttribute("aria-pressed",st==="pos");
+ /* modules concernés par le statut choisi */
+ const kc=x=>ks.filter(k=>{const c=E.get(x.id)[k].c;return !st||st==="nn"||(st==="pos"?c!=="v":c===st)});
+ const de=x=>E.get(x.id).L.filter(f=>f.d<=t0&&(!sa||f.d.startsWith(sa))),dm=x=>de(x).filter(f=>!sm||sm==="12"||estM(f,sm)),a=(x,k)=>de(x).some(f=>estM(f,k));
+ const pm=x=>(sm==="12"?a(x,"Module 1")&&a(x,"Module 2"):!(sm||sa)||dm(x).length>0)&&(!sq||dm(x).map(f=>qzP(f,x)).some(q=>q&&q.s===sq));
  /* ancienneté : âge de la dernière formation (du module choisi) */
- const il=n=>{const d=jour(t0);d.setFullYear(d.getFullYear()-n);return iso(d)},ag=x=>{if(!sg)return true;const [i,k]=sg.split("-").map(Number),L=formsDe(x).filter(f=>f.d<=t0&&(!sm||sm==="12"||estM(f,sm))),d=(L[0]||{}).d;return !!d&&(i===0||d<=il(i))&&d>il(k)};
- const dk=x=>(dm(x)[0]||{}).d||"",B=A.filter(x=>ag(x)&&cherche(x,$("rs").value)&&(!ro||x.r===ro)&&pm(x));if(B.length!==A.length)$("ns").textContent+=" · "+B.length+" affiché"+(B.length>1?"s":"");
- if(TRI==="d")B.sort((a,b)=>(anc?(dk(a)||"9").localeCompare(dk(b)||"9"):dk(b).localeCompare(dk(a)))||alpha(a,b));
- /* titres : le mois pour l'année en cours, sinon l'année */
- const gr=x=>{const d=dk(x);if(!d)return "Jamais formés";if(d.slice(0,4)!==t0.slice(0,4))return d.slice(0,4);const m=jour(d).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return m[0].toUpperCase()+m.slice(1)},nb={};if(TRI==="d")B.forEach(x=>{const g=gr(x);nb[g]=(nb[g]||0)+1});let gp="";
- $("ls").innerHTML=B.map(x=>{const L=formsDe(x);let h="";if(TRI==="d"){const g=gr(x);if(g!==gp){gp=g;h=`<li class="gh">${g} · ${nb[g]}</li>`}}
-  return h+`<li><details data-ov="${x.id}"${OUV.has(x.id)?" open":""}><summary><span class="sal"><span class="no"><b>${esc(x.n)}</b> ${esc(x.p)} ${pro(x)}</span>${["Module 1","Module 2"].map(k=>caseM(x,k)).join("")}</span></summary><div class="dd">${L.length?`<ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),M=mods(f,y.r);return `<li><b>${crt(f.d)} · ${esc(f.t||modN(f))}</b> (${age(f.d)})<br>${esc(f.fo||"formateurs non notés")}${vieux(f)?"":`<span class="qd">${M.map(m=>`<label>Quiz ${M.length>1?"module "+m+" ":""}reçu le<input type="date" data-qf="${f.id}" data-q="q${m}" data-i="${x.id}" value="${y["q"+m]||""}"></label>`).join("")}</span>`}</li>`}).join("")}</ul>`:'<p class="m">Aucune formation notée.</p>'}<button class="ln" data-ed="${x.id}">Modifier</button><button class="ln del" data-dp="${x.id}">Départ de l’ATIR</button></div></details></li>`}).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste est vide.")+"</li>";
+ const il=n=>{const d=jour(t0);d.setFullYear(d.getFullYear()-n);return iso(d)},ag=x=>{if(!sg)return true;const [i,k]=sg.split("-").map(Number),d=(E.get(x.id).L.find(f=>f.d<=t0&&(!sm||sm==="12"||estM(f,sm)))||{}).d;return !!d&&(i===0||d<=il(i))&&d>il(k)};
+ const B=Q.filter(x=>cherche(x,q)&&(st==="nn"?[1,2].every(k=>E.get(x.id)[k].c==="n"):kc(x).length>0)&&ag(x)&&pm(x));
+ const rg=x=>Math.min(...kc(x).map(k=>RG.indexOf(E.get(x.id)[k].c))),ech=x=>kc(x).map(k=>E.get(x.id)[k].e).filter(Boolean).sort()[0]||"9",dk=x=>(dm(x).find(f=>!mo||estM(f,"Module "+mo))||{}).d||"";
+ /* dans un groupe de priorité : l'échéance du module qui l'y a mis */
+ const ep=x=>{const g=RG[rg(x)];return kc(x).map(k=>E.get(x.id)[k]).filter(o=>o.c===g).map(o=>o.e).filter(Boolean).sort()[0]||"9"};
+ if(tri==="p")B.sort((a,b)=>rg(a)-rg(b)||ep(a).localeCompare(ep(b))||alpha(a,b));
+ if(tri==="e")B.sort((a,b)=>ech(a).localeCompare(ech(b))||alpha(a,b));
+ if(tri==="d")B.sort((a,b)=>dk(b).localeCompare(dk(a))||alpha(a,b));
+ if(tri==="a")B.sort((a,b)=>(dk(a)||"9").localeCompare(dk(b)||"9")||alpha(a,b));
+ const gr=tri==="p"?x=>{const c=RG[rg(x)];return `<i class="pt ${c}"></i>${ST[c][1]}`}:tri==="d"||tri==="a"?x=>{const d=dk(x);if(!d)return "Jamais formés";if(d.slice(0,4)!==t0.slice(0,4))return d.slice(0,4);const m=jour(d).toLocaleDateString("fr-FR",{month:"long",year:"numeric"});return m[0].toUpperCase()+m.slice(1)}:null,nb={};if(gr)B.forEach(x=>{const g=gr(x);nb[g]=(nb[g]||0)+1});let gp="";
+ const np=[sm,sg,sa,sq].filter(Boolean).length;$("pln").textContent=np?"("+np+" actif"+(np>1?"s":"")+")":"";$("raz").hidden=!(ro||ce||mo||st||np||q);
+ $("ns").textContent=A.length?A.length+" salarié"+(A.length>1?"s":""):"";
+ $("ret").textContent=(mo?"Module "+mo+" · ":"")+(st?$("fst").selectedOptions[0].text+" · ":"")+B.length+" salarié"+(B.length>1?"s":"");
+ $("lsz").className=mo?"un":"";$("tht").innerHTML="<span>Nom</span>"+ks.map(k=>`<span>Module ${k}</span>`).join("");
+ $("ls").innerHTML=B.map(x=>{const o=E.get(x.id),L=o.L;let h="";if(gr){const g=gr(x);if(g!==gp){gp=g;h=`<li class="gh">${g} · ${nb[g]}</li>`}}
+  return h+`<li><details data-ov="${x.id}"${OUV.has(x.id)?" open":""}><summary><span class="sal"><span class="no"><b>${esc(x.n)}</b> ${esc(x.p)} ${pro(x)}${x.ce&&SY.ce?`<small>${esc(x.ce)}</small>`:""}${st==="pos"?`<small>À positionner : <b>${kc(x).map(k=>"module "+k).join(" et ")}</b></small>`:""}</span>${ks.map(k=>caseM(o[k])).join("")}</span></summary><div class="dd">${[1,2].filter(k=>o[k].d).map(k=>`<p class="m" style="margin-bottom:4px">Dernier module ${k} : <b>${crt(o[k].d)}</b> (${age(o[k].d)})</p>`).join("")}${L.length?`<ul class="fl">${L.map(f=>{const y=f.p.find(z=>z.id===x.id),M=mods(f,y.r),z=qzP(f,x),qt=!z?"":z.s==="rec"?" · quiz reçu ✓":z.s==="env"?(z.e>t0?" · quiz programmé le "+crt(z.e):" · quiz envoyé, pas reçu"):" · quiz pas encore envoyé";return `<li><b>${crt(f.d)} · ${esc(f.t||modN(f))}</b><br>${esc(f.fo||"formateurs non notés")}${qt}${vieux(f)?"":`<span class="qd">${M.map(m=>`<label>Quiz ${M.length>1?"module "+m+" ":""}reçu le<input type="date" data-qf="${f.id}" data-q="q${m}" data-i="${x.id}" value="${y["q"+m]||""}"></label>`).join("")}</span>`}</li>`}).join("")}</ul>`:'<p class="m">Aucune formation notée.</p>'}<button class="ln" data-ed="${x.id}">Modifier</button><button class="ln del" data-dp="${x.id}">Départ de l’ATIR</button></div></details></li>`}).join("")||'<li class="m">'+(A.length?"Aucun salarié ne correspond à ce choix.":"La liste est vide.")+"</li>";
  $("pas").hidden=!Z.length;$("pan").textContent="Partis de l’ATIR ("+Z.length+")";
  $("pal").innerHTML=Z.map(x=>`<li><span class="i"><b>${esc(x.n)}</b> ${esc(x.p)} ${pro(x)}<small>Parti(e) le ${crt(x.dep)}${dern(x)?"<br>"+parMod(x):""}</small></span><button class="ln" data-ed="${x.id}">Modifier</button><button class="ln" data-dp="${x.id}">Réintégrer</button></li>`).join("");
  $("lc").innerHTML=A0.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&cherche(x,$("rc").value)).map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} ${pro(x)}</span></label></li>`).join("")||'<li class="m">'+(A.length?"Aucun nom trouvé.":"La liste des salariés est vide. Ajoutez une nouvelle personne.")+"</li>"}
@@ -1542,17 +1575,23 @@ const inscrit=(f,s)=>{if(!f.p.some(x=>x.id===s.id)){f.p.push({id:s.id,p:s.p,n:s.
 $("ro").onclick=e=>{const b=e.target.closest("button");if(b)setR(b.dataset.r)};
 document.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>{x.setAttribute("aria-pressed",x===b);$(x.dataset.t).hidden=x!==b});scrollTo(0,0)});
-function fiche(id,f){edit=id;pour=f;const x=id&&(D.s.find(y=>y.id===id)||F().p.find(y=>y.id===id))||{p:"",n:"",e:"",r:"ide"};$("ip").value=x.p;$("in").value=x.n||"";$("ie").value=x.e||"";setR(x.r);$("dt").textContent=id?"Modifier":"Nouvelle personne";$("sx").hidden=!id||!D.s.some(y=>y.id===id);$("sx").textContent="Retirer de la liste des salariés";$("sx").dataset.ok="";$("dp").showModal()}
+function fiche(id,f){edit=id;pour=f;const x=id&&(D.s.find(y=>y.id===id)||F().p.find(y=>y.id===id))||{p:"",n:"",e:"",r:"ide"};$("ip").value=x.p;$("in").value=x.n||"";$("ie").value=x.e||"";$("icl").hidden=!SY.ce;$("ice").value=x.ce||"";setR(x.r);$("dt").textContent=id?"Modifier":"Nouvelle personne";$("sx").hidden=!id||!D.s.some(y=>y.id===id);$("sx").textContent="Retirer de la liste des salariés";$("sx").dataset.ok="";$("dp").showModal()}
 $("np").onclick=()=>fiche(null,true);$("as").onclick=()=>fiche(null,false);$("ls").onclick=$("pal").onclick=e=>{const a=e.target.closest("[data-ed]");if(a)fiche(a.dataset.ed,false);const b=e.target.closest("[data-dp]");if(!b)return;const x=D.s.find(y=>y.id===b.dataset.dp);if(!x)return;
  if(!x.dep&&!b.dataset.ok){b.dataset.ok=1;b.textContent="Confirmer le départ ?";setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="Départ"}},3500);return}
  x.dep=x.dep?"":iso(new Date());x.u=Date.now();save();toast(x.dep?x.p+" "+x.n+" a quitté l’ATIR : retiré(e) de la liste des présents. Son historique est gardé, en bas de la liste (« Partis de l’ATIR »).":x.p+" "+x.n+" est de nouveau dans la liste des présents.")};
 $("fo").onsubmit=e=>{e.preventDefault();const f=F(),p=cap($("ip").value),n=cap($("in").value),m=$("ie").value.trim(),dit=(t,i)=>{alert2(t);$(i).focus()};if(!p)return dit("Entrez le prénom.","ip");if(m&&!okMail(m))return dit("L’e-mail n’est pas valide.","ie");
  const db=D.s.find(x=>x.id!==edit&&same(x,{p,n}));
  if(db){if(pour&&!edit){inscrit(f,db);if(m&&!db.e){db.e=m;db.u=Date.now()}$("dp").close();save();toast(db.p+" était déjà dans la liste des salariés : inscription faite.");return}return dit("Cette personne est déjà dans la liste. Ajoutez le nom pour les distinguer.","in")}
- let o=D.s.find(x=>x.id===edit);if(!o){o={id:edit||uid()};D.s.push(o)}Object.assign(o,{p,n,e:m,r:role,u:Date.now()});if(pour&&!edit)inscrit(f,o);$("dp").close();save()};
+ let o=D.s.find(x=>x.id===edit);if(!o){o={id:edit||uid()};D.s.push(o)}Object.assign(o,{p,n,e:m,r:role,u:Date.now()},SY.ce?{ce:$("ice").value.trim().slice(0,40)}:{});if(pour&&!edit)inscrit(f,o);$("dp").close();save()};
 function alert2(t){$("dt").textContent=t}
 $("sx").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore pour retirer";return}D.s=D.s.filter(x=>x.id!==edit);retire(edit);$("dp").close();save();toast("Retiré des salariés. Ses formations passées sont gardées.")};
-$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=$("sr").onchange=$("smo").onchange=$("san").onchange=$("sqz").onchange=$("sag").onchange=$("sor").onchange=drawS;$("so").onclick=e=>{const b=e.target.closest("[data-so]");if(!b)return;TRI=b.dataset.so;$("so").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawS()};$("hm").onchange=$("ha").onchange=draw;
+$("ch").onclick=()=>{$("rc").value="";drawS();$("dc").showModal()};$("rs").oninput=$("rc").oninput=drawS;["sr","fmo","fst","fce","so","smo","san","sqz","sag"].forEach(k=>$(k).onchange=drawS);
+/* un compteur touché filtre la liste ; touché encore, il enlève le filtre */
+const verListe=()=>{if(innerWidth<700)$("res").scrollIntoView({block:"start"})};
+$("tbm").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const {k,c}=b.dataset,on=b.getAttribute("aria-pressed")==="true";$("fmo").value=on?"":k;$("fst").value=on?"":c;drawS();const n=$("tbm").querySelector(`[data-k="${k}"][data-c="${c}"]`);if(n)n.focus({preventScroll:true});if(!on)verListe()};
+$("pos").onclick=()=>{const on=$("fst").value==="pos";$("fst").value=on?"":"pos";if(!on)$("so").value="p";drawS();if(!on)verListe()};
+$("raz").onclick=()=>{["rs","sr","fmo","fst","fce","smo","san","sqz","sag"].forEach(k=>$(k).value="");drawS()};
+$("hm").onchange=$("ha").onchange=draw;
 $("lc").onchange=e=>{const id=e.target.dataset.c,f=F();if(!id)return;if(e.target.checked)inscrit(f,D.s.find(x=>x.id===id));else f.p=f.p.filter(x=>x.id!==id);bouge(f);const y=$("dc").scrollTop;save();const c=document.querySelector('#lc [data-c="'+id+'"]');if(c)c.focus({preventScroll:true});$("dc").scrollTop=y};
 $("cl").onclick=()=>$("dl").showModal();
 function lire(t){const out=[];t.split(/\r?\n/).forEach(s=>{const e=(s.match(/[^\s;,<>\t]+@[^\s;,<>\t]+/)||[""])[0],r=/\b(agents?|AS|ASH|aides?[\s-]soignante?s?)\b/i.test(s)?"agent":"ide";
@@ -1624,7 +1663,7 @@ $("ic").onclick=()=>{if(vide())return;const f=F(),d=qp(f),e=new Date(d);e.setDat
 function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
-  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u),dep:okD(x&&x.dep)})).filter(x=>x.p),
+  s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u),dep:okD(x&&x.dep)},typeof x.ce==="string"?{ce:t(x.ce,40).replace(/^[=+@-]+/,"").trim()}:{})).filter(x=>x.p),
   l:o.l.slice(0,1000).filter(f=>f&&okI(f.id)&&okD(f.d)&&Array.isArray(f.p)).map(f=>({id:f.id,d:f.d,q:okD(f.q),qs:okD(f.qs),t:/^https?:/i.test(f.t||"")?"":t(f.t,40),fo:/^https?:/i.test(f.fo||"")?"":t(f.fo,60),m:["1","2"].includes(f.m)?f.m:"",u:num(f.u),p:f.p.slice(0,200).map(x=>Object.assign(pers(x),{q1:okD(x&&x.q1),q2:okD(x&&x.q2),qe:okD(x&&x.qe)})).filter(x=>x.p)}))}}
 /* fusion de B dans A : la fiche modifiée le plus récemment gagne ; rien n'est effacé, sauf ce qui a été retiré exprès (A.x) */
 function fusionner(A,B){A.s=A.s||[];A.l=A.l||[];A.x=A.x||[];const M={};
@@ -1653,7 +1692,7 @@ function syEtat(t,c){const e=$("sy");e.hidden=!SY.u;e.textContent=t;e.style.colo
 function planSync(){if(!SY.u)return;clearTimeout(syT);syT=setTimeout(sync,1500)}
 async function sync(){if(!SY.u)return;if(syEn){syRe=true;return}syEn=true;syEtat("⟳ Liste commune : synchronisation…");
  try{const r=await fetch(SY.u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({cle:SY.k,d:{s:D.s,l:D.l,x:D.x||[]}})}),j=await r.json();
-  if(!j||!j.ok)throw j&&(j.err==="cle"||j.err==="lecture")?j.err:"x";const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:F().id;SYNC_EN=true;save();SYNC_EN=false;
+  if(!j||!j.ok)throw j&&(j.err==="cle"||j.err==="lecture")?j.err:"x";if(!!j.ce!==!!SY.ce){SY.ce=j.ce?1:0;try{localStorage.setItem("atir-sync",JSON.stringify(SY))}catch(e){}}const c=D.cur;fusion(propre(j.d));D.cur=D.l.some(f=>f.id===c)?c:F().id;SYNC_EN=true;save();SYNC_EN=false;
   syEtat("✓ Liste commune à jour à "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))}
  catch(e){syEtat(e==="cle"?"⚠ Liste commune : la clé est refusée (onglet Sauvegarde).":e==="lecture"?"⚠ Le tableau Google n’a pas pu être relu : rien n’y a été écrit. Prévenez Claude.":"⚠ Liste commune injoignable : vos changements partiront à la prochaine connexion.","ko")}
  syEn=false;if(syRe){syRe=false;planSync()}}
