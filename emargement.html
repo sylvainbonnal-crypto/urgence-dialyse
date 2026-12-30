@@ -71,11 +71,12 @@ body.fs .ehd .sub{display:none}
 <div id="jfz"></div>
 <p class="al" id="pasG" hidden>Cet appareil n’est pas relié à la liste commune : les signatures ne pourraient pas être reçues. Ouvrez l’<a href="formateur.html">espace formateur</a>, onglet Sauvegarde, puis revenez ici.</p>
 <div class="ecols"><section><h2>1 · La formation</h2>
-<label>Formation<select id="fs"></select></label>
-<div class="r2"><label>Demi-journée<select id="fj"><option value="Matin">Matin</option><option value="Après-midi">Après-midi</option></select></label>
+<p id="fn" style="font:800 20px/1.25 Archivo,sans-serif;margin:0 0 6px"></p><label>Demi-journée<select id="fj"><option value="Matin">Matin</option><option value="Après-midi">Après-midi</option></select></label>
+<details id="mod2"><summary style="cursor:pointer;font-weight:700;padding:10px 0;min-height:44px">Changer la formation, le module, les formateurs ou le lieu</summary><label>Formation<select id="fs"></select></label>
+<div>
 <label>Module<select id="fm"><option value="1">Module 1</option><option value="2">Module 2</option><option value="">Modules 1 et 2</option></select></label></div>
 <label>Formateurs <small style="font-weight:400">(séparés par une virgule)</small><input id="fa" maxlength="80" autocomplete="off" placeholder="Laure Bouye, Emmanuel Marteau"></label>
-<label>Lieu<input id="fl" maxlength="50" autocomplete="off" placeholder="Salle de formation ATIR"></label>
+<label>Lieu<input id="fl" maxlength="50" autocomplete="off" placeholder="Salle de formation ATIR"></label></details>
 <p class="m" id="fi"></p>
 <button class="pri" id="qr">Afficher le QR code</button>
 <div class="r2"><button id="cl">Copier le lien</button><button id="ici">Signer sur cet appareil</button></div>
@@ -219,7 +220,7 @@ function formateur(){$("vF").hidden=false;
  const cleF=()=>(F()?F().id:"j"+t.replace(/-/g,""));
  const memo=()=>{OPT[cleF()]={j:$("fj").value,m:$("fm").value,fo:$("fa").value,l:$("fl").value};OPT._l=$("fl").value;try{localStorage.setItem("atir-emarg-opt",JSON.stringify(OPT))}catch(e){}};
  const regle=()=>{const f=F(),o=OPT[cleF()]||{};$("fj").value=o.j||devine(f);$("fm").value=o.m!=null?o.m:(MOD||(f&&f.m)||"");$("fa").value=o.fo!=null?o.fo:(f&&f.fo||"");$("fl").value=o.l!=null?o.l:(OPT._l||"");
-  $("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone, avec celui des formateurs."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur.";SIG=[];dessine();charge()};
+  $("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone, avec celui des formateurs."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur.";$("fn").textContent=f?nomF(f):"Aucune formation choisie";if(!f)$("mod2").open=true;SIG=[];dessine();charge()};
  /* 29/12 : bandeau des formations du jour (jour.js) ; la page suit la formation en cours */
  let vu=$("fs").value,ec=JOURF.enCours();
  const bande=()=>{const c=JOURF.enCours(),e=L.find(f=>f.id===c),al=e&&c!==$("fs").value?`<div class="jfal"><span>⚠ Attention : la formation en cours est « ${esc(JOURF.nom(e))} ».</span><button type="button" data-jf="${c}">Revenir à la formation en cours</button></div>`:"";

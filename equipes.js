@@ -39,17 +39,31 @@ var me=document.currentScript,RB=(me&&me.src?me.src:location.href).split("?")[0]
 function relais(){if(window.RELAIS)return Promise.resolve(window.RELAIS);if(!RP)RP=new Promise(function(ok){var x=document.createElement("script");x.src=RB+"relais.js?v=3";x.onload=function(){ok(window.RELAIS)};document.head.appendChild(x)});return RP}
 /* cet appareil renvoie ses scores du jour à la page de fin de formation qui les demande (si la page du jeu est ouverte) */
 if(/jeu|rvs|istat|quiz/i.test(location.pathname))setTimeout(function(){relais().then(function(R){R.repondre(sujet())})},1500);
-function envoi(m){try{m.d=jour();var cle=m.k==="sc"?"sc-"+m.jeu:m.k==="eq"?"eq-"+m.e+"-"+(m.n||[]).join("_"):m.k;relais().then(function(R){return R.envoie(sujet(),m,cle)}).catch(function(){})}catch(e){}}
+function envoi(m){try{m.d=jour();var cle=m.k==="sc"?"sc-"+m.jeu:m.k==="qz"?"qz-"+m.jeu:m.k==="eq"?"eq-"+m.e+"-"+(m.n||[]).join("_"):m.k;relais().then(function(R){return R.envoie(sujet(),m,cle)}).catch(function(){})}catch(e){}}
 /* bouton « Terminer » : envoie tout de suite les scores en attente (au lieu d'attendre 2,5 s) */
 var enAttente={};
 function envoieMaintenant(){Object.keys(enAttente).forEach(function(j){clearTimeout(attente[j]);envoi(enAttente[j]);delete enAttente[j]})}
 /* d = date AAAA-MM-JJ de la formation ; rend {R:[],B:[]} et {jeu:{R,B,…}} */
 function recupere(d){return relais().then(function(R){return R.historique(sujet(d))}).then(function(L){
- var q={R:[],B:[]},sc={},simu=[];L.forEach(function(l){var m;try{m=JSON.parse(l.message)}catch(e){return}if(!m)return;
+ var q={R:[],B:[]},sc={},simu=[],qz=[];L.forEach(function(l){var m;try{m=JSON.parse(l.message)}catch(e){return}if(!m)return;
   if(m.k==="eq"&&(m.e==="R"||m.e==="B")&&Array.isArray(m.n)){var o=m.e==="R"?"B":"R",n=propres(m.n);q[m.e]=propres(q[m.e].concat(n));q[o]=q[o].filter(function(p){return !n.some(function(x){return bas(x)===bas(p)})})}
   else if(m.k==="sc"&&m.jeu&&m.o)sc[m.jeu]=m.o
+  else if(m.k==="qz"&&m.x)qz.push(m)
   /* 16/12 : simulations jouées sur le simulateur iM60 (envoyées par la télécommande) */
-  else if(m.k==="simu"&&Array.isArray(m.s))m.s.forEach(function(x){if(x&&x.sid)simu.push(x)})});return {equipes:q,scores:sc,simu:simu}})}
+  else if(m.k==="simu"&&Array.isArray(m.s))m.s.forEach(function(x){if(x&&x.sid)simu.push(x)})});return ouvreQ(qz).then(function(o){return {equipes:q,scores:sc,simu:simu,quiz:o}})})}
+/* ---------- 30/12 : résultats complets du quiz d'entrée (modules 1 et 2) ----------
+   q = {m, n, moy, cl:[[prénom, score, %]], bas:[[question, %]]} rangé avec le gagnant (jeu « kahoot »).
+   Envoyé aussi aux autres appareils des formateurs, CHIFFRÉ avec la clé de la liste commune : le relais est public et le message porte
+   des prénoms et des notes. Appareil non relié à la liste commune : les résultats restent dessus. */
+function b6(u){var s="";u.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s)}function u8(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+function cleQ(){var k="";try{k=JSON.parse(localStorage.getItem("atir-sync")||"{}").k||""}catch(e){}if(!k||!window.crypto||!crypto.subtle)return Promise.resolve(null);
+ return crypto.subtle.digest("SHA-256",new TextEncoder().encode("quiz:"+k)).then(function(h){return crypto.subtle.importKey("raw",h,"AES-GCM",false,["encrypt","decrypt"])})}
+function quiz(q,f){if(!q||!q.cl||!q.cl.length)return;var id=f||fid(),p=q.cl[0][0],av=(rd(KS)[id]||{}).kahoot||{};if(JSON.stringify(av.quiz)===JSON.stringify(q))return;
+ score("kahoot",{lib:"Quiz d’entrée",premier:p,e:equipeDe(p,id)||(av.premier===p?av.e:"")||"",quiz:q},id,true);
+ clearTimeout(attente.qz);attente.qz=setTimeout(function(){cleQ().then(function(c){if(!c)return;var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},c,new TextEncoder().encode(JSON.stringify({f:id,q:q}))).then(function(d){envoi({k:"qz",jeu:id,x:b6(iv)+"."+b6(new Uint8Array(d))})})}).catch(function(){})},250)}
+function ouvreQ(L){return cleQ().then(function(c){if(!c)return {};var o={};return Promise.all(L.map(function(m){var p=String(m.x||"").split(".");
+ return crypto.subtle.decrypt({name:"AES-GCM",iv:u8(p[0])},c,u8(p[1]||"")).then(function(d){var r=JSON.parse(new TextDecoder().decode(d));if(r&&r.f&&r.q&&Array.isArray(r.q.cl))o[r.f]=r.q}).catch(function(){})})).then(function(){return o})}).catch(function(){return {}})}
 function scores(f){return rd(KS)[f||fid()]||{}}
 function setScores(o,f){var A=rd(KS);A[f||fid()]=o;wr(KS,A)}
 /* à ajouter après le #p=… du lien du QR code : composition des équipes déjà connue */
@@ -105,5 +119,5 @@ function boutonQR(clic){if(document.getElementById("bQr"))return document.getEle
  b.onclick=clic;document.body.appendChild(b);return b}
 function etatBoutonQR(vis){var b=document.getElementById("bQr");if(!b)return;b.setAttribute("aria-pressed",vis?"true":"false");b.title=vis?"Cacher le QR code":"Afficher le QR code";b.setAttribute("aria-label",b.title)}
 window.EQUIPES_FORMATION={etatBoutonQR:etatBoutonQR,COUL:COUL,fid:fid,formation:formation,equipes:equipes,setEquipe:setEquipe,remplaceEquipe:remplaceEquipe,ajoute:ajoute,equipeDe:equipeDe,videEquipes:videEquipes,
- score:score,scores:scores,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,rejoindre:rejoindre,pastille:pastille};
+ score:score,scores:scores,quiz:quiz,envoieMaintenant:envoieMaintenant,recupere:recupere,jour:jour,boutonQR:boutonQR,setScores:setScores,hashEquipes:hashEquipes,listeHash:listeHash,choisirTel:choisirTel,rejoindre:rejoindre,pastille:pastille};
 })();

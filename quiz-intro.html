@@ -87,7 +87,7 @@ button.go.pulse{animation:pu 1.2s infinite}@keyframes pu{50%{box-shadow:0 0 0 8p
 </main>
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
-<script src="equipes.js?v=5"></script>
+<script src="equipes.js?v=7"></script>
 <script src="relais.js?v=3"></script>
 <script>
 {
@@ -128,7 +128,14 @@ const classe=()=>presents().sort((x,y)=>score(y)-score(x)||temps(x)-temps(y));
 /* ---------- affichage ---------- */
 function bouton(){const b=$("bGo");b.disabled=false;clearTimeout(bT);const pr=presents(),tous=pr.length&&pr.every(p=>p.r[CUR]);b.hidden=PH==="res";b.classList.toggle("pulse",PH==="q"&&tous);
  b.textContent=PH==="lob"?"▶ Top départ : question 1":PH==="q"?"✓ Afficher la réponse":CUR<NQ-1?`Question ${CUR+2} →`:"🏆 Résultats"}
-function draw(){bouton();const qrVis=QRV!==null?QRV:PH==="lob";if(EQ)EQ.etatBoutonQR(qrVis);
+/* 30/12 : résultats complets enregistrés pour le mail de fin à chaque correction (même règle que le module 2).
+   Formation notée au lancement de la 1re question (quiz-intro-1-fid) : une partie rouverte plus tard ne va pas à la formation suivante. */
+function noteRes(){if(!EQ||!EQ.quiz||CUR<0)return;const K="quiz-intro-1-fid";let o={};try{o=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
+ if(o.s!==SES){if(CUR>0||PH!=="q")return;o={s:SES,f:EQ.fid()};try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}}
+ const nq=PH==="q"?CUR:CUR+1,J=classe().filter(p=>p.r.some(Boolean));if(!nq||!J.length)return;const I=[...Array(nq).keys()],ok=p=>I.filter(i=>juste(i,p.r[i])).length;
+ EQ.quiz({m:"1",nq,max:nq,n:J.length,moy:Math.round(J.reduce((s,p)=>s+ok(p),0)/J.length/nq*100),cl:J.map(p=>[p.n,ok(p),Math.round(ok(p)/nq*100)]),
+  bas:I.map(i=>[QS[i].q.length>90?QS[i].q.slice(0,88)+"…":QS[i].q,Math.round(J.filter(p=>juste(i,p.r[i])).length/J.length*100)]).filter(x=>x[1]<70).sort((a,b)=>a[1]-b[1]).slice(0,3)},o.f)}
+function draw(){try{noteRes()}catch(e){}bouton();const qrVis=QRV!==null?QRV:PH==="lob";if(EQ)EQ.etatBoutonQR(qrVis);
  $("clk").hidden=!(PH==="q"||PH==="rev");
  if(PH==="q"||PH==="rev"){$("lay").hidden=true;$("qv").hidden=false;question();if(qrVis)mini();else{const m=$("mini");if(m)m.remove()}return}
  const m=$("mini");if(m)m.remove();$("qv").hidden=true;$("lay").hidden=false;$("qrb").hidden=!qrVis;$("lay").classList.toggle("jeu",!qrVis);
@@ -164,7 +171,7 @@ setInterval(()=>{if(PH==="q"||PH==="rev")$("clk").textContent=mmss(Math.max(0,(P
 function msg(m,ts){
  if(m.k==="q"&&+m.i>CUR&&+m.i<NQ&&PH!=="res"){CUR=+m.i;PH="q";T0[CUR]=ts;QRV=null}
  else if(m.k==="rev"&&+m.i===CUR&&PH==="q"){PH="rev";T0[CUR+100]=ts}
- else if(m.k==="res"&&PH!=="res"){PH="res";const g=classe()[0];if(g&&EQ)EQ.score("kahoot",{lib:"Kahoot d’entrée",premier:g.n,e:eq(g)||""},undefined,true)}
+ else if(m.k==="res"&&PH!=="res"){PH="res";}
  else if(m.k==="hi"||m.k==="ans"){const id=String(m.id||"").slice(0,12),n=String(m.n||"").trim().slice(0,20);if(!id||!n)return;
   /* un même prénom qui rescanne (autre téléphone) remplace l'ancien s'il n'a pas encore répondu */
   for(const[k,q]of P)if(k!==id&&nrm(q.n)===nrm(n)&&!q.r.length)P.delete(k);

@@ -26,6 +26,9 @@ Ce site est le point d'entrée unique de la formation. Sa page d'accueil renvoie
 | `salle.js` | La salle animée du quiz (lit, machine, scope, chariot, équipiers), réutilisée par le replay du jeu d'équipe |
 | `depart.js` | En tête des portails : « Commencer la formation » (module marqué sélectionné, aussi sur l'accueil ; émargement ouvert sur les deux tablettes ; matin puis après-midi au module 1, matin ou après-midi au module 2) |
 | `tablette.html` + `tablettes.js` + `tablettes-cle.js` | Les deux tablettes d'équipe : un seul QR code, scanné une seule fois, puis choix de la couleur. Rouge = équipe rouge et poste examens, bleue = équipe bleue et scope. `tablettes.js` (portails, accueil, émargement, écrans des jeux) lance l'émargement, les jeux ou le simulateur sur les tablettes depuis le PC. Messages chiffrés avec la clé du QR code |
+| `parcours.js` | Portails en quatre étapes (Préparer, Animer, Terminer, Suivre) : déplace les blocs existants, ordre des activités dans `ORDRE` |
+| `suivi.js` | Où en est chaque formation : mails envoyés, signatures, évaluations ; partagé par le programme Google (12) |
+| `quiz-resultats.js` | Résultats du quiz d’entrée du module 2 pour le mail de fin |
 | `qr.js` | Fabrication des QR codes (utilisé par `evaluation.html`) |
 | `appareils.js` | QR codes des appareils du simulateur (scope, télécommande, poste examens, téléphone d'appel, poste médecin) pour une session : sur les portails, la session du jour du module (matin / après-midi) ; sur l'accueil, au choix, plus une session test (PIN 0000). Chaque session a son PIN, calculé à partir de la session |
 | `comment-agir.html` | « Comment agir ? » (diaporama d'introduction) : arbre de décision animé, du moins grave au plus grave |

@@ -96,7 +96,7 @@
     if (window.TABLETTES) { if (window.TABLETTES.enCours()) window.TABLETTES.finEmargement(); else window.TABLETTES.attente(); }
     if (window.SUITE) window.SUITE.fin(f.id);
     if (!f.qs) { if (i && /^20\d\d-\d\d-\d\d$/.test(d) && d >= f.d) { i.value = d; i.dispatchEvent(new Event("change")); } if (b) b.click(); }
-    var h = new Date(), L = lance(); L.fin = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); ecrit(LK, L); window.JOURF.finit(f.id, L.fin); ENC = true; PAN = false; QD = "";
+    var h = new Date(), L = lance(); L.fin = h.getHours() + " h " + String(h.getMinutes()).padStart(2, "0"); ecrit(LK, L); window.JOURF.finit(f.id, L.fin); if (window.SUIVI) window.SUIVI.note(f.id, "fin", auj()); ENC = true; PAN = false; QD = "";
     var ok = !f.qs && window.AFaire && window.AFaire.aQuiz(f.id), t0 = Date.now(), tx = function (q) { var e = document.querySelector(q); return e ? e.textContent : ""; };
     /* on laisse partir la liste commune et la note du quiz (1,5 s après le changement) avant de changer de page ; 8 s au plus */
     var iv = setInterval(function () { var t = Date.now() - t0; if (t < 3500 || (t < 8000 && /⟳/.test(tx("#session .s-sy")))) return; clearInterval(iv); ENC = false; location.href = "fin-formation.html#o=" + f.id + "&fin=" + (ok ? "q" : "1"); }, 250);

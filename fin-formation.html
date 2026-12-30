@@ -44,33 +44,50 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 .sl{margin-top:10px}.sl h3{margin:0 0 4px;font-size:15px}.sl .chk label{flex-wrap:wrap;row-gap:0;padding:6px 10px}.sl .chk label span{flex:1;min-width:0}.sl .chk a{display:block;width:100%;padding-left:30px;font-weight:400;font-size:13px;color:var(--B);word-break:break-all;text-decoration:underline}.sl.off{opacity:.45}
 .vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:8px}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .adr{display:grid;gap:6px;margin:8px 0}.adr>div{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;background:var(--soft,#eef3f7);border-radius:10px;padding:6px 10px}.adr span{overflow-wrap:anywhere;font-size:14px;max-height:4.6em;overflow:auto}.adr button{min-height:40px;width:auto;margin:0;padding:4px 12px;font-size:15px}.adr p{margin:0;font-size:14px;color:#9b1c14;font-weight:700}
+/* 30/12 : trois temps (vérifier, envoyer, compléter) ; tout le reste est replié, rien n'est retiré */
+.now{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;font-size:18px;margin:0 0 14px;padding:0 4px}.now b{font:800 22px Archivo,sans-serif}
+details.pl{background:#fff;color:#11202d;border-radius:16px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.18)}details.pl>summary{cursor:pointer;font:800 18px/1.25 Archivo,sans-serif;color:var(--navy);padding:14px 18px;min-height:52px}details.pl>summary small{font:400 15px "Atkinson Hyperlegible",sans-serif;color:var(--mut);margin-left:6px}
+details.pl>section,details.pl>.apercu{box-shadow:none;border-top:0;margin:0;padding-top:0;position:static;max-height:none}details.pl>section>h2:first-child{display:none}
+.ck{list-style:none;margin:0;padding:0}.ck li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.ck li:last-child{border:0}.ck i{font:800 20px/1 Archivo,sans-serif;text-align:center}.ck .ok i{color:var(--ok)}.ck .ko i{color:#b3261e}.ck .nu i{color:#8aa0b2}.ck .ko b{color:#9b1c14}.ck span small{display:block;color:var(--mut);font-size:14px}.ck button,.ck a.b{min-height:44px;font-size:15px;border-color:var(--line)}.ck .ko button,.ck .ko a.b{border-color:var(--navy)}
+.env{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}.env>div{border:2px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}.env>div.fait{border-color:var(--ok);background:#f1f9f4}.env h3{margin:0;font:800 18px/1.2 Archivo,sans-serif;color:var(--navy)}.env p{margin:0;font-size:15px}.env .m{font-size:14px}.env .go{width:100%;min-height:54px;margin-top:auto}.env .fait2{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;min-height:44px;cursor:pointer}.env .fait2 input{width:26px;height:26px;margin:0;flex:none}
 </style></head><body><main>
-<div class="top"><h1>Fin de formation : le récapitulatif</h1><a class="back" href="formateur.html">← Espace formateur</a></div>
-<section id="finb" hidden style="--c:#1d7a4c;margin-bottom:16px" role="status"><h2>✓ Formation terminée</h2><p id="fint" style="margin:0"></p><p class="m">Rien n’est parti : relisez, puis envoyez chaque mail.</p>
-<div class="acts"><button class="pri" id="fin1">1 · Mail à la DRH et aux cadres ↓</button><button class="pri" id="fin2">2 · Mail aux participants ↓</button><a class="b" id="fin3" href="formateur.html">3 · Programmer le quiz dans Gmail →</a></div></section>
+<div class="top"><h1>Fin de formation</h1><a class="back" href="formateur.html">← Espace formateur</a></div>
+<p class="now"><b id="nwT"></b><span id="nwS"></span></p>
+<section id="finb" hidden style="--c:#1d7a4c" role="status"><h2>✓ Formation terminée</h2><p id="fint" style="margin:0"></p></section>
+
+<section style="--c:#e09a1a"><h2>1 · Vérifier</h2><ul class="ck" id="ck"></ul></section>
+
+<section style="--c:#1d7a4c"><h2>2 · Envoyer</h2><p class="m">Rien ne part tout seul : Gmail s’ouvre avec le mail, vous relisez, vous envoyez.</p>
+<div class="env">
+<div id="eD"><h3>DRH et cadres</h3><p>Émargement et évaluations, en 2 PDF.</p><p class="m" id="eDs"></p><button class="go" id="eDb">✉ Ouvrir Gmail et télécharger les PDF</button><p class="m">Glissez ensuite les 2 PDF dans le mail.</p><label class="fait2"><input type="checkbox" id="eDf"><span>C’est envoyé</span></label></div>
+<div id="eP"><h3>Participants</h3><p>Équipes, scores, quiz d’entrée, réponses aux questions, supports et vidéo.</p><p class="m" id="ePs"></p><button class="go" id="ePb">✉ Ouvrir Gmail (mail copié)</button><p class="m">Collez le mail dans le message : Ctrl+V.</p><label class="fait2"><input type="checkbox" id="ePf"><span>C’est envoyé</span></label></div>
+<div id="eQ"><h3>Quiz à 15 jours</h3><p>Le mail du quiz, à programmer dans Gmail.</p><p class="m" id="eQs"></p><a class="b go" id="eQb" href="formateur.html" style="background:var(--ok);border-color:var(--ok);color:#fff">⏰ Programmer le quiz</a></div>
+</div></section>
+
+<h2 style="color:#fff;margin:20px 4px 10px">3 · Compléter ou modifier <small style="font:400 16px 'Atkinson Hyperlegible',sans-serif">si besoin</small></h2>
 <div class="lay"><div>
 
-<section><h2>1 · La formation</h2>
+<details class="pl" id="pF"><summary>Changer de formation, formateurs, lieu</summary><section><h2>1 · La formation</h2>
 <label>Formation<select id="fs"></select></label>
 <p class="m" id="fi"></p>
 <div class="r2"><label>Formateurs (signature)<input id="fo" maxlength="80" placeholder="Laure, Emmanuel, Sylvain"></label><label>Lieu / service<input id="li" maxlength="60" placeholder="ATIR"></label></div>
 <div class="acts"><a class="b" id="lq" href="formateur.html">📨 Envoi du quiz (espace formateur) →</a><a class="b" href="evaluation.html">⭐ Évaluation (QR)</a></div>
-</section>
+</section></details>
 
-<section style="--c:#7b3fb3"><h2>2 · Destinataires</h2>
+<details class="pl" id="pA"><summary>Adresses des mails</summary><section style="--c:#7b3fb3"><h2>2 · Destinataires</h2>
 <label>E-mails des cadres<input id="mc" placeholder="cadre1@atir.nc ; cadre2@atir.nc" autocomplete="off"></label>
 <label>E-mails des formateurs<input id="mf" placeholder="formateur@atir.nc" autocomplete="off"></label>
 <p class="m">Ces deux listes sont gardées sur cet appareil pour les prochaines formations.</p>
 <h3>Participants <small id="pn"></small></h3><div class="pp" id="pl"></div>
 <p class="m">Les e-mails des participants viennent de l’espace formateur (en rouge : e-mail manquant). Ils sont mis en copie cachée.</p>
-</section>
+</section></details>
 
-<section style="--c:#d2302a"><h2>3 · Les équipes et les scores</h2>
+<details class="pl" id="pS"><summary>Équipes, scores, quiz d’entrée, simulations</summary><section style="--c:#d2302a"><h2>3 · Les équipes et les scores</h2>
 <div class="r2"><label style="color:var(--R)">Équipe rouge<textarea id="eR" rows="2" placeholder="Prénoms séparés par des virgules"></textarea></label><label style="color:var(--B)">Équipe bleue<textarea id="eB" rows="2" placeholder="Prénoms séparés par des virgules"></textarea></label></div>
 <table class="sc"><thead><tr><th>Jeu</th><th>Inclure</th><th class="R">Rouge</th><th class="B">Bleue</th></tr></thead><tbody id="sb"></tbody><tfoot><tr><td>Total</td><td></td><td id="tR"></td><td id="tB"></td></tr></tfoot></table>
 <p class="win" id="wn"></p>
 <div class="acts"><button id="rs">↻ Reprendre les scores enregistrés par les jeux</button></div>
-<div class="kh"><h3 style="margin-top:0">Kahoot d’entrée : le gagnant</h3>
+<div class="kh"><h3 style="margin-top:0">Quiz d’entrée</h3><div id="qzr"></div>
 <p class="m">Le gagnant est nommé dans le récapitulatif et son équipe reçoit un bonus.</p>
 <div class="r2"><label>Prénom du gagnant<input id="kn" list="kl" maxlength="30" autocomplete="off" placeholder="ex. Marie"><datalist id="kl"></datalist></label>
 <div class="r2"><label>Son équipe<select id="ke"><option value="">?</option><option value="R">Rouge</option><option value="B">Bleue</option></select></label><label>Bonus<input id="kb" inputmode="numeric" maxlength="3"></label></div></div>
@@ -79,14 +96,14 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <p class="m">Repris du simulateur iM60 : une ligne par simulation (heure · scénario : participants). Corrigez à la main si besoin.</p>
 <textarea id="si" rows="5" placeholder="10 h 15 · Sc. 1 — Chute sous AVK : Marie Dupont (IDE — leader), Paul Martin (AS)"></textarea>
 <div class="acts"><button id="sir">↻ Reprendre les simulations du simulateur</button></div><p class="m" id="sit"></p></div>
-</section>
+</section></details>
 
-<section style="--c:#e09a1a"><h2>4 · Questions restées en suspens</h2>
+<details class="pl" id="pQ"><summary>Questions restées en suspens</summary><section style="--c:#e09a1a"><h2>4 · Questions restées en suspens</h2>
 <p class="m">Les questions auxquelles on n’a pas pu répondre sur le moment, et la réponse trouvée depuis.</p>
 <div id="qa"></div><div class="acts"><button id="qadd">+ Ajouter une question</button></div>
-</section>
+</section></details>
 
-<section style="--c:#1d7a4c"><h2>5 · Supports, vidéo et photo</h2>
+<details class="pl" id="pV"><summary>Photo de groupe, supports et vidéo</summary><section style="--c:#1d7a4c"><h2>5 · Supports, vidéo et photo</h2>
 <label>Les supports de la formation (un par ligne : titre | adresse)<textarea id="su" rows="6"></textarea></label>
 <div class="acts"><button id="sud">↺ Remettre les supports du module</button></div>
 <div class="r2"><label>Vidéo : titre<input id="vt" maxlength="80"></label><label>Vidéo : adresse<input id="vu" maxlength="200"></label></div>
@@ -94,42 +111,42 @@ table.sc{width:100%;border-collapse:collapse;margin-top:6px}
 <label>Photo de groupe<input id="pf" type="file" accept="image/*"></label>
 <p class="m">La photo va dans le PDF et la page HTML (elle n’est pas gardée sur l’appareil : à redéposer si on recharge la page). Demandez l’accord de chacun avant de l’envoyer.</p>
 <div id="ph"></div>
-</section>
+</section></details>
 
-<section style="--c:#0e3d61"><h2>6 · Ce qu’on partage</h2>
+<details class="pl" id="pC"><summary>Choisir ce qui est dans le mail</summary><section style="--c:#0e3d61"><h2>6 · Ce qu’on partage</h2>
 <p class="m">Décochez ce que vous ne voulez pas mettre dans le mail, le PDF et la page HTML.</p>
 <div class="chk" id="pa"></div>
-<div class="sl" id="psl"><h3>Les supports, un par un</h3><p class="m">Touchez le lien pour vérifier le support. Décochez ceux à ne pas envoyer. La liste vient de la section 5.</p><div class="chk" id="ps"></div></div>
-</section>
+<div class="sl" id="psl"><h3>Les supports, un par un</h3><p class="m">Touchez le lien pour vérifier le support. Décochez ceux à ne pas envoyer. La liste vient de « Photo de groupe, supports et vidéo ».</p><div class="chk" id="ps"></div></div>
+</section></details>
 
-<section style="--c:#0e3d61"><h2>7 · Le message</h2>
+<details class="pl" id="pM"><summary>Objet et message aux participants</summary><section style="--c:#0e3d61"><h2>7 · Le message</h2>
 <label>Objet<input id="ob" maxlength="140"></label>
 <label>Remerciements<textarea id="me" rows="5"></textarea></label>
-</section>
+</section></details>
 
-<section style="--c:#1d7a4c" id="drh"><h2>8 · Le mail à la DRH et aux cadres</h2>
+<details class="pl" id="pD"><summary>Mail DRH et cadres : relire, modifier, autres façons d’envoyer</summary><section style="--c:#1d7a4c" id="drh"><h2>8 · Le mail à la DRH et aux cadres</h2>
 <p class="m">Un mail à part, avec deux PDF : la feuille d’émargement signée et l’évaluation de la formation. Les scores des jeux n’y sont pas.</p>
 <label>E-mail de la DRH<input id="md" placeholder="drh@atir.nc" autocomplete="off"></label>
-<h3>À copier dans Gmail</h3><div class="adr" id="ad1"></div><p class="m">Les adresses des cadres et des formateurs viennent de la section 2.</p>
+<h3>À copier dans Gmail</h3><div class="adr" id="ad1"></div><p class="m">Les adresses des cadres et des formateurs viennent de « Adresses des mails ».</p>
 <div class="acts"><button class="pri" id="dp">1 · Préparer les 2 PDF</button></div>
 <div id="df" aria-live="polite"></div>
 <label>Objet<input id="dob" maxlength="160"></label>
 <label>Message<textarea id="dt" rows="15"></textarea></label>
 <div class="acts"><button class="go" id="ds" hidden>2 · Partager avec les PDF</button><button id="dl" hidden>⬇ Télécharger les PDF</button><button class="go" id="dg">✉ Ouvrir dans Gmail</button><button id="dm">Autre messagerie</button><button id="dc">📋 Copier le message</button><button id="dr">↺ Remettre le message proposé</button></div>
 <p class="m">Tablette ou téléphone : « Partager avec les PDF », choisissez votre messagerie, puis collez les adresses. PC : « Télécharger les PDF », « Ouvrir dans Gmail », puis glissez les 2 fichiers dans le mail (une page web ne peut pas les joindre toute seule).</p>
-</section>
+</section></details>
 
 </div>
-<div class="apercu" aria-live="polite"><h2>Aperçu du mail <span class="acts" style="margin:0"><button class="go" id="bg">✉ Ouvrir dans Gmail</button><button id="bm">Autre messagerie</button><button class="pri" id="bc">📋 Copier le mail</button><button id="bp">📄 PDF</button><button id="bh">🌐 Page HTML</button></span></h2>
+<details class="pl" id="pP" open><summary>Mail aux participants : aperçu, PDF, autres façons d’envoyer</summary><div class="apercu" aria-live="polite"><h2>Aperçu du mail <span class="acts" style="margin:0"><button class="go" id="bg">✉ Ouvrir dans Gmail</button><button id="bm">Autre messagerie</button><button class="pri" id="bc">📋 Copier le mail</button><button id="bp">📄 PDF</button><button id="bh">🌐 Page HTML</button></span></h2>
 <p class="m">« Ouvrir dans Gmail » remplit les adresses et l’objet, et copie le mail : collez-le dans le message (Ctrl+V). Joignez le PDF : il contient la photo.</p>
 <h3>À copier dans Gmail</h3><div class="adr" id="ad2"></div>
-<div id="mail"></div></div>
+<div id="mail"></div></div></details>
 </div>
 </main>
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
 <script src="liens.js?v=4"></script><script src="supports.js?v=2"></script>
-<script src="equipes.js?v=6"></script><script src="jour.js?v=1"></script>
+<script src="equipes.js?v=7"></script><script src="jour.js?v=1"></script><script src="suivi.js?v=1"></script><script src="quiz-intro-2-data.js?v=2"></script><script src="quiz-resultats.js?v=1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -142,7 +159,7 @@ const okMail=s=>/^[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+$/.test(s),mails=s=>String(s||""
 const D=rd("atir-equipe",{l:[],cur:""}),L=(D.l||[]).slice().sort(JOURF.cmp);
 const GLOB=rd("atir-fin",{});
 /* les jeux comptés dans le récap (ordre de la formation) */
-const JEUX=[["kahoot","Kahoot d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
+const JEUX=[["kahoot","Quiz d’entrée (bonus)"],["chocs","Quel traitement pour quel choc ?"],["rvs","PA = débit × RVS"],["istat","Analyseur sanguin (gaz du sang)"],["equipe","Du fauteuil au choc"],["autre","Autre (à préciser)"]];
 const {SUP,VID,ytId,vign,vignettes}=window.SUPPORTS; /* supports.js : liste, miniatures (commun avec le mail du quiz) */
 /* 28/12 : jamais de page de formateur (portails, espace formateur, accueil…) dans ce qui est envoyé, même dans une liste enregistrée avant ;
    les supports du site s'ouvrent en mode participant (?p=1 : sans menu, voir commun.js) */
@@ -165,12 +182,13 @@ function charge(){S=Object.assign(vide(),rd(cle(),{}));S.su=supAjour(nettoie(S.s
  let KQ=0;if(!S.kn){const k=Object.assign({},EQ.scores("jour-"+(F?F.d:EQ.jour())).kahoot,EQ.scores(fid()).kahoot);if(k.premier){S.kn=k.premier;S.ke=k.e||"";KQ=1}}if(!S.ob)S.ob=`Formation gestes d’urgence en dialyse${F&&F.d?" du "+fr(F.d):""} : récapitulatif`;
  $("fo").value=S.fo;$("li").value=S.li;$("si").value=S.si||"";$("sit").textContent="";$("eR").value=S.eR;$("eB").value=S.eB;$("su").value=S.su;$("vt").value=S.vt;$("vu").value=S.vu;$("me").value=S.me;$("ob").value=S.ob;
  $("md").value=GLOB.md||"";$("mc").value=GLOB.mc||"";$("mf").value=GLOB.mf||"";$("kn").value=S.kn||"";$("ke").value=S.ke||"";$("kb").value=S.kbn||"3";if(KQ){if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}$("kl").innerHTML=(F?F.p:[]).map(p=>`<option value="${esc(p.p)}">`).join("");partage();
- $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qas();parts();video();apercu();fichiers();drh();distant(false);if(!S.si.trim())simus(false)}
+ $("lq").href="formateur.html"+(F?"#o="+F.id:"");tableau();qzCherche();qas();parts();video();apercu();fichiers();drh();distant(false);verifie(true);if(!S.si.trim())simus(false)}
 /* équipes et scores envoyés par les jeux, même depuis un autre appareil (gardés 12 h par le relais) */
 function distant(force){const f0=fid();return EQ.recupere(F?F.d:EQ.jour()).then(r=>{if(fid()!==f0)return 0;let n=0;
  JEUX.forEach(([k])=>{const x=r.scores[k],y=S.sc[k];if(!x||k==="kahoot")return;if(force||(y.R===""&&y.B==="")){S.sc[k]=Object.assign(y,{on:true,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||y.d||"",max:x.max||""});EQ.score(k,x,fid(),true);n++}});
  ["R","B"].forEach(e=>{const l=r.equipes[e];if(l.length&&(force||!$("e"+e).value.trim())){$("e"+e).value=S["e"+e]=l.join(", ");n++}});
- if(n){tableau();garde();apercu()}return n}).catch(()=>0)}
+ if(!QZ&&r.quiz&&r.quiz[fid()]){EQ.quiz(r.quiz[fid()],fid());if(qzPrend(r.quiz[fid()]))n++}
+ if(n){if(S.kn&&!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke;kahoot()}tableau();garde();apercu()}return n}).catch(()=>0)}
 /* ---------- 16/12 : qui a joué quelle simulation (simulateur iM60) ----------
    Trois sources, réunies par simulation (sid) : cet appareil (si c'est le téléphone de la télécommande),
    le tableau Google (onglet caché _simu, si l'appareil est relié à la liste commune) et le relais du jour. */
@@ -191,7 +209,7 @@ async function simus(force){const f0=fid(),d=F?F.d:EQ.jour(),f=F?F.id:"";$("sit"
  if(force||!$("si").value.trim()){$("si").value=S.si=L.join("\n");garde();apercu()}
  $("sit").textContent=`${L.length} simulation${L.length>1?"s":""} trouvée${L.length>1?"s":""}.`+(A.some(s=>!(s.learners||[]).length)?" Sur la télécommande, touchez les noms de ceux qui jouent (Préparation › Équipe) pour qu’ils apparaissent ici.":"")+note;return L.length}
 $("sir").onclick=()=>simus(true);
-const garde=()=>{wr(cle(),S);GLOB.md=$("md").value;GLOB.mc=$("mc").value;GLOB.mf=$("mf").value;wr("atir-fin",GLOB)};
+const garde=()=>{coche();wr(cle(),S);GLOB.md=$("md").value;GLOB.mc=$("mc").value;GLOB.mf=$("mf").value;wr("atir-fin",GLOB)};
 
 /* ---------- formation et participants ---------- */
 $("fs").innerHTML=(L.length?L.map(f=>`<option value="${esc(f.id)}">${esc(fr(f.d))} · ${esc(f.t||(f.m?"Module "+f.m:"Formation"))} (${f.p.length})</option>`).join(""):"")+`<option value="">Sans formation choisie (aujourd’hui)</option>`;
@@ -218,19 +236,20 @@ const prem=s=>sansAcc(s).split(/[\s._-]+/)[0];
 function equipeDe(n){const p=prem(n);if(!p)return "";return $("eR").value.split(",").map(prem).includes(p)?"R":$("eB").value.split(",").map(prem).includes(p)?"B":""}
 function kahoot(){const b=num(S.kbn),e=S.ke,on=!!(S.kn.trim()&&e);S.k1=S.kn.trim();
  S.sc.kahoot=Object.assign(S.sc.kahoot||{},{on:S.sc.kahoot?S.sc.kahoot.on:true,R:on?(e==="R"?b:0):"",B:on?(e==="B"?b:0):"",d:"bonus pour l’équipe du gagnant",max:b});
- if(on)EQ.score("kahoot",{lib:"Kahoot d’entrée",R:S.sc.kahoot.R,B:S.sc.kahoot.B,max:b,det:"bonus pour l’équipe du gagnant",premier:S.k1},fid(),true)}
+ if(on)EQ.score("kahoot",{lib:"Quiz d’entrée",R:S.sc.kahoot.R,B:S.sc.kahoot.B,max:b,det:"bonus pour l’équipe du gagnant",premier:S.k1},fid(),true)}
 $("kn").addEventListener("input",()=>{S.kn=$("kn").value;const e=equipeDe(S.kn);if(e){S.ke=e;$("ke").value=e}kahoot();tableau();garde();apercu()});
 $("ke").addEventListener("change",()=>{S.ke=$("ke").value;kahoot();tableau();garde();apercu()});
 $("kb").addEventListener("input",()=>{S.kbn=$("kb").value;kahoot();tableau();garde();apercu()});
 
 /* ---------- ce qu'on partage (tout coché au départ) ---------- */
-const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["xp","L’explication des points"],["kah","Le gagnant du Kahoot"],["sim","Qui a joué quelle simulation"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"]];
-const on=k=>!S.part||S.part[k]!==false;
+const PART=[["merci","Remerciements"],["photo","Photo de groupe"],["pers","Formateurs et participants"],["eq","Les équipes"],["sc","Les scores des jeux"],["xp","L’explication des points"],["kah","Le quiz d’entrée : podium et réussite du groupe"],["qzc","Le quiz d’entrée : le classement complet, avec le score de chacun"],["sim","Qui a joué quelle simulation"],["qa","Questions restées en suspens"],["sup","Les supports"],["vid","La vidéo"],["cad","Envoyer aussi ce récapitulatif aux cadres"]];
+/* classement complet et envoi du récapitulatif aux cadres : seulement si on les coche */
+const NON={qzc:1,cad:1},on=k=>NON[k]?!!(S.part&&S.part[k]):!S.part||S.part[k]!==false;
 function partage(){$("pa").innerHTML=PART.map(([k,l])=>`<label><input type="checkbox" data-p="${k}" ${on(k)?"checked":""}>${esc(l)}</label>`).join("");supListe()}
 /* un support = une case, avec son lien (13/12/2026) */
 const hote=u=>{try{const h=new URL(u).hostname.replace(/^www\./,"");return /github\.io$/.test(h)?"site de la formation":h}catch(e){return u}};
 function supListe(){const l=supTous(),vu=$("vu").value.trim();$("psl").classList.toggle("off",!on("sup"));
- $("ps").innerHTML=(l.length?l.map(([a,u])=>`<label><input type="checkbox" data-u="${esc(u)}" ${supOn(u)?"checked":""} ${on("sup")?"":"disabled"}><span>${esc(a)}</span><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Ouvrir ↗ · ${esc(hote(u))}</a></label>`).join(""):`<p class="m">Aucun support avec une adresse en https:// dans la section 5.</p>`)+
+ $("ps").innerHTML=(l.length?l.map(([a,u])=>`<label><input type="checkbox" data-u="${esc(u)}" ${supOn(u)?"checked":""} ${on("sup")?"":"disabled"}><span>${esc(a)}</span><a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">Ouvrir ↗ · ${esc(hote(u))}</a></label>`).join(""):`<p class="m">Aucun support avec une adresse en https:// dans la liste des supports.</p>`)+
  (/^https?:\/\//.test(vu)?`<label><input type="checkbox" data-p="vid" ${on("vid")?"checked":""}><span>▶ ${esc($("vt").value.trim()||"La vidéo")}</span><a href="${esc(vu)}" target="_blank" rel="noopener" title="${esc(vu)}">Ouvrir ↗ · ${esc(hote(vu))}</a></label>`:"")}
 $("ps").addEventListener("change",e=>{const u=e.target.dataset.u,k=e.target.dataset.p;if(u){S.supX=S.supX||{};if(e.target.checked){delete S.supX[u];delete S.supX[u.replace(/\?p=1$/,"")]}else S.supX[u]=true}else if(k){S.part=S.part||{};S.part[k]=e.target.checked;partage()}else return;garde();apercu()});
 $("pa").addEventListener("change",e=>{const k=e.target.dataset.p;if(!k)return;S.part=S.part||{};S.part[k]=e.target.checked;supListe();garde();apercu()});
@@ -271,11 +290,19 @@ const REGLE={
  equipe:()=>"Prendre en charge un patient en équipe, jusqu’à l’arrêt cardiaque : chaque équipe part de 100 %, perd des points à chaque erreur et en gagne pour les bonnes prescriptions. Ce pourcentage est divisé par 10 (90 % = 9 points), puis +2 points pour l’équipe classée première."+maxi("equipe",14)};
 const INTRO="Chaque jeu rapporte des points à l’équipe rouge et à l’équipe bleue, et on les additionne : le plus grand total gagne. Les points comparent les équipes, pas les personnes.";
 /* ce qui part dans le mail, le PDF et la page, selon les cases cochées */
-function C(){const c={t:(t=>({R:vir(t.R),B:vir(t.B)}))(tot()),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores().map(x=>Object.assign({},x,{R:vir(x.R),B:vir(x.B)})),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.bloc=c.eq||c.Ls.length||c.kah;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le Kahoot d’entrée";return c}
+/* 30/12 : résultats du quiz d'entrée (equipes.js : EQ.quiz). QZ = {m, nq, max, n, moy, cl:[[prénom, score, %]], bas:[[question, %]]} */
+let QZ=null;const MED=["🥇","🥈","🥉"],ptQ=x=>x[1]+(QZ&&QZ.m==="1"?" / "+QZ.max:" points");
+const qzL=()=>{if(!QZ)return [];const L=[];if(on("kah")){L.push(["Podium",QZ.cl.slice(0,3).map((x,i)=>(i+1)+(i?"e ":"er ")+x[0]+" ("+ptQ(x)+")").join(", ")]);L.push(["Réussite du groupe",QZ.moy+" % de bonnes réponses ("+QZ.n+" participant"+(QZ.n>1?"s":"")+(QZ.nq<(QZ.m==="1"?5:9)?", "+QZ.nq+" questions jouées":"")+")"]);if(QZ.bas&&QZ.bas.length)L.push(["À revoir",QZ.bas.map(x=>x[0]+" ("+x[1]+" %)").join(" ; ")])}
+ if(on("qzc"))L.push(["Classement complet",QZ.cl.map((x,i)=>(i+1)+". "+x[0]+" : "+ptQ(x)+", "+x[2]+" %").join(" ; ")]);return L};
+function qzVue(){$("qzr").innerHTML=QZ?`<p class="m" style="font-size:15px">${QZ.n} participants · ${QZ.moy} % de bonnes réponses</p><table class="sc"><thead><tr><th>Classement</th><th>Score</th><th>Bonnes réponses</th></tr></thead><tbody>${QZ.cl.map((x,i)=>`<tr><td>${i+1}. ${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])} %</td></tr>`).join("")}</tbody></table>`:`<p class="m">Aucun résultat retrouvé. Vous pouvez écrire le prénom du gagnant.</p>`}
+/* où sont les résultats : cet appareil, une partie encore gardée par l'écran du quiz, puis les autres appareils (distant) */
+function qzPrend(q){if(!q||!Array.isArray(q.cl)||!q.cl.length)return false;QZ=q;if(!S.kn){S.kn=String(q.cl[0][0]);$("kn").value=S.kn;if(!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke}kahoot()}qzVue();return true}
+function qzCherche(){QZ=null;const k=EQ.scores(fid()).kahoot;if(!qzPrend(k&&k.quiz)){let q=null;try{q=window.QUIZ_RES&&QUIZ_RES.retrouve(F)}catch(e){}if(q){EQ.quiz(q,fid());qzPrend(q)}else qzVue()}}
+function C(){const c={t:(t=>({R:vir(t.R),B:vir(t.B)}))(tot()),merci:on("merci")?$("me").value.trim():"",photo:on("photo")?PHOTO:"",pers:!!F&&on("pers"),eq:on("eq")&&!!(noms("eR").length||noms("eB").length),Ls:lignesScores().map(x=>Object.assign({},x,{R:vir(x.R),B:vir(x.B)})),kah:on("kah")&&S.k1?S.k1:"",Q:on("qa")?S.qa.filter(q=>q.q.trim()):[],Si:on("sim")?$("si").value.split("\n").map(x=>x.trim()).filter(Boolean):[],L:on("sup")?sup():[],vu:on("vid")?$("vu").value.trim():"",vt:$("vt").value.trim()||"La vidéo",fo:$("fo").value.trim()};c.qz=qzL();c.bloc=c.eq||c.Ls.length||c.kah||c.qz.length;c.titreBloc=c.eq&&c.Ls.length?"Les équipes et les scores":c.eq?"Les équipes":c.Ls.length?"Les scores des jeux":"Le quiz d’entrée";return c}
 function texte(){const c=C();let s="Bonjour à toutes et à tous,\n\n"+(c.merci?c.merci+"\n\n":"");
  if(c.pers)s+=`Formation du ${fr(F.d)}${F.m?" (module "+F.m+")":""}${$("li").value.trim()?" · "+$("li").value.trim():""}${c.fo?"\nFormateurs : "+c.fo:""}\nParticipants : ${F.p.map(p=>p.p).join(", ")}\n\n`;
  if(c.bloc){s+=c.titreBloc.toUpperCase()+"\n";if(c.eq)s+=`Équipe rouge : ${noms("eR").join(", ")||"-"}\nÉquipe bleue : ${noms("eB").join(", ")||"-"}\n`;
-  if(c.kah)s+=`Gagnant du Kahoot d’entrée : ${c.kah}\n`;
+  if(c.kah)s+=`Gagnant du quiz d’entrée : ${c.kah}\n`;c.qz.forEach(([a,b])=>s+=`Quiz d’entrée, ${a[0].toLowerCase()+a.slice(1)} : ${b}\n`);
   if(c.Ls.length){if(on("xp"))s+=INTRO+"\n";c.Ls.forEach(x=>{s+=`- ${x.l} : rouge ${x.R} · bleue ${x.B}\n${x.x?"  "+x.x+"\n":""}`});s+=`Total : rouge ${c.t.R} · bleue ${c.t.B}${gagnant()?"\n"+gagnant().replace("🏆 ",""):""}\n`}s+="\n"}
  if(c.Si.length){s+="LES MISES EN SITUATION : QUI A JOUÉ QUOI\n";c.Si.forEach(x=>s+=`- ${x}\n`);s+="\n"}
  if(c.Q.length){s+="VOS QUESTIONS RESTÉES EN SUSPENS\n";c.Q.forEach(q=>{s+=`Q : ${q.q.trim()}\nR : ${q.r.trim()||"(réponse à venir)"}\n\n`})}
@@ -288,7 +315,8 @@ function html(){const c=C();
  if(c.photo)h+=`<p ${P}><img src="${c.photo}" alt="Photo de groupe" style="max-width:100%;border-radius:10px"></p>`;
  if(c.pers)h+=`<p ${P}>${c.fo?`<b>Formateurs :</b> ${esc(c.fo)}<br>`:""}<b>Participants :</b> ${esc(F.p.map(p=>p.p).join(", "))}</p>`;
  if(c.bloc){h+=H(c.titreBloc);if(c.eq)h+=`<p ${P}><b style="color:#d2302a">Équipe rouge :</b> ${esc(noms("eR").join(", ")||"-")}<br><b style="color:#2b7bbb">Équipe bleue :</b> ${esc(noms("eB").join(", ")||"-")}</p>`;
-  if(c.kah)h+=`<p ${P}>🏅 <b>Gagnant du Kahoot d’entrée :</b> ${esc(c.kah)}</p>`;
+  if(c.kah)h+=`<p ${P}>🏅 <b>Gagnant du quiz d’entrée :</b> ${esc(c.kah)}</p>`;
+  if(c.qz.length)h+=`<table style="border-collapse:collapse;width:100%;font:14px Arial,sans-serif;margin:0 0 12px"><tr><th colspan="2" ${TH};text-align:left">Quiz d’entrée</th></tr>`+c.qz.map(([a,b])=>`<tr><td ${TD};width:32%;vertical-align:top"><b>${esc(a)}</b></td><td ${TD}">${esc(b).replace(/ ; /g,"<br>")}</td></tr>`).join("")+"</table>";
   if(c.Ls.length)h+=(on("xp")?`<p ${P}>${esc(INTRO)}</p>`:"")+`<table style="border-collapse:collapse;width:100%;font:14px Arial,sans-serif"><tr><th ${TH};text-align:left">Jeu</th><th ${TH};color:#d2302a">Rouge</th><th ${TH};color:#2b7bbb">Bleue</th></tr>`+
    c.Ls.map(x=>`<tr><td ${TD}"><b>${esc(x.l)}</b>${x.x?`<br><span style="font-size:13px;color:#4f6070">${esc(x.x)}</span>`:""}</td><td ${TD};text-align:center">${x.R}</td><td ${TD};text-align:center">${x.B}</td></tr>`).join("")+
    `<tr><td style="padding:6px;font-weight:bold">Total</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.R}</td><td style="text-align:center;padding:6px;font-weight:bold">${c.t.B}</td></tr></table>`+(gagnant()?`<p style="font:bold 17px Arial,sans-serif;color:#0e3d61;margin:10px 0">${esc(gagnant())}</p>`:"")}
@@ -296,12 +324,13 @@ function html(){const c=C();
  if(c.Q.length)h+=H("Vos questions restées en suspens")+c.Q.map(q=>`<p ${P}><b>${esc(q.q.trim())}</b><br>${esc(q.r.trim()||"(réponse à venir)").replace(/\n/g,"<br>")}</p>`).join("");
  if(c.L.length||c.vu)h+=H("Les supports de la formation")+`<p ${P}>Touchez une image pour ouvrir le support.</p>`+vignettes(c.L.map(([a,u])=>[a,u,vign(a,u),SUPPORTS.dit(u)]).concat(c.vu?[["▶ "+c.vt,c.vu,vign(c.vt,c.vu,1)]]:[]));
  h+=`<p style="margin:16px 0 0">Bonne continuation à tous,<br><b>${esc(c.fo||"L’équipe de formation")}</b></p></div>`;return h}
+const toP=()=>on("cad")?mails($("mc").value):mails($("mf").value),ccP=()=>on("cad")?mails($("mf").value):[];
 const cciP=()=>F?[...new Set(F.p.map(p=>p.e||"").filter(okMail))]:[];
-$("bg").onclick=async()=>{const to=mails($("mc").value),cc=mails($("mf").value),b=cciP();if(!to.length&&!cc.length&&!b.length){toast("Ajoutez au moins une adresse e-mail.");return}
+$("bg").onclick=async()=>{const to=toP(),cc=ccP(),b=cciP();if(!to.length&&!cc.length&&!b.length){toast("Ajoutez au moins une adresse e-mail.");return}
  await copier(false);window.open(gmail({to:to.join(","),cc:cc.join(","),bcc:b.join(","),su:$("ob").value}),"_blank","noopener");toast("Le mail est copié : collez-le dans le message (Ctrl+V).")};
-function apercu(){listeAdr($("ad2"),[["À",mails($("mc").value).join(", ")],["Cc",mails($("mf").value).join(", ")],["Cci",cciP().join(", ")],["Objet",$("ob").value]],F?F.p.filter(p=>!okMail(p.e||"")).map(p=>p.p+" "+(p.n||"")):[]);$("mail").innerHTML=`<p class="m" style="margin-top:0"><b>À :</b> ${esc(mails($("mc").value).join(", ")||"(cadres)")}<br><b>Cc :</b> ${esc(mails($("mf").value).join(", ")||"(formateurs)")}<br><b>Cci :</b> ${F?F.p.filter(p=>okMail(p.e||"")).length:0} participant(s)<br><b>Objet :</b> ${esc($("ob").value)}</p>`+html()}
+function apercu(){listeAdr($("ad2"),[["À",toP().join(", ")],["Cc",ccP().join(", ")],["Cci",cciP().join(", ")],["Objet",$("ob").value]],F?F.p.filter(p=>!okMail(p.e||"")).map(p=>p.p+" "+(p.n||"")):[]);$("mail").innerHTML=`<p class="m" style="margin-top:0"><b>À :</b> ${esc(toP().join(", ")||(on("cad")?"(cadres)":"(formateurs)"))}<br>${on("cad")?`<b>Cc :</b> ${esc(ccP().join(", ")||"(formateurs)")}<br>`:""}<b>Cci :</b> ${F?F.p.filter(p=>okMail(p.e||"")).length:0} participant(s)<br><b>Objet :</b> ${esc($("ob").value)}</p>`+html()}
 
-$("bm").onclick=async()=>{const to=mails($("mc").value),cc=mails($("mf").value),bcc=F?F.p.map(p=>p.e||"").filter(okMail):[];
+$("bm").onclick=async()=>{const to=toP(),cc=ccP(),bcc=F?F.p.map(p=>p.e||"").filter(okMail):[];
  if(!to.length&&!cc.length&&!bcc.length){toast("Ajoutez au moins une adresse e-mail.");return}
  let body=texte();const u=b=>"mailto:"+to.join(",")+"?"+(cc.length?"cc="+encodeURIComponent(cc.join(","))+"&":"")+(bcc.length?"bcc="+encodeURIComponent(bcc.join(","))+"&":"")+"subject="+encodeURIComponent($("ob").value)+"&body="+encodeURIComponent(b.replace(/\n/g,"\r\n"));
  /* un mailto trop long ne s'ouvre pas : texte complet copié, à coller dans le mail */
@@ -336,10 +365,10 @@ async function piece(page,id){const c=document.createElement("iframe");c.setAttr
   const r=await Promise.race([w.PDF_DIRECTION(id),new Promise((_,ko)=>setTimeout(()=>ko("ko"),45000))]);
   return Object.assign({},r,{blob:null,file:new File([await r.blob.arrayBuffer()],r.nom,{type:"application/pdf"})})}
  finally{c.remove()}}
-$("dp").onclick=async()=>{if(!F){toast("Choisissez d’abord la formation (section 1).");return}const f0=fid(),b=$("dp");b.disabled=true;b.textContent="Préparation des PDF…";const N={fait:true,err:{}};
+$("dp").onclick=async()=>{if(!F){toast("Choisissez d’abord la formation (« Changer de formation »).");return}const f0=fid(),b=$("dp");b.disabled=true;b.textContent="Préparation des PDF…";const N={fait:true,err:{}};
  await Promise.all(PIECES.map(([k,p])=>piece(p,F.id).then(r=>{N[k]=r}).catch(e=>{const m=typeof e==="string"&&ERR[e];if(!m)console.error(e);N.err[k]=m?(typeof m==="string"?m:m[k]):"le PDF n’a pas pu être préparé (connexion internet ?)"})));
  b.disabled=false;b.textContent="1 · Préparer les 2 PDF";if(fid()!==f0)return;DR=N;fichiers();drh();
- const n=pieces().length;toast(n===2?"Les 2 PDF sont prêts."+(S.dt?" Votre message modifié n’a pas été changé.":""):n?"Un seul PDF est prêt : voyez le détail.":"Aucun PDF : voyez le détail.")};
+ coche();const n=pieces().length;if(b.dataset.muet){b.dataset.muet="";return}toast(n===2?"Les 2 PDF sont prêts."+(S.dt?" Votre message modifié n’a pas été changé.":""):n?"Un seul PDF est prêt : voyez le détail.":"Aucun PDF : voyez le détail.")};
 $("dob").addEventListener("input",()=>{S.dob=$("dob").value;garde();adrDrh()});$("dt").addEventListener("input",()=>{S.dt=$("dt").value;garde()});
 $("dr").onclick=()=>{S.dt=S.dob="";garde();drh()};
 $("dl").onclick=()=>pieces().forEach((f,i)=>setTimeout(()=>telecharge(f,f.name),i*700));
@@ -364,7 +393,8 @@ $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas
  if(c.photo){const im=new Image();await new Promise(ok=>{im.onload=ok;im.onerror=ok;im.src=c.photo});if(im.width){const w=LW,h=Math.min(110,w*im.height/im.width),ww=h*im.width/im.height;saut(h+4);doc.addImage(c.photo,"JPEG",X+(LW-ww)/2,y,ww,h);y+=h+6}}
  if(c.pers){c.fo&&para("Formateurs : "+c.fo,10);para("Participants : "+F.p.map(p=>p.p).join(", "),10)}
  if(c.bloc){titre(c.titreBloc);if(c.eq){para("Équipe rouge : "+(noms("eR").join(", ")||"-"),10.5,"bold",[210,48,42]);para("Équipe bleue : "+(noms("eB").join(", ")||"-"),10.5,"bold",[43,123,187])}
-  if(c.kah)para("Gagnant du Kahoot d'entrée : "+c.kah,11,"bold",BLEU);
+  if(c.kah)para("Gagnant du quiz d'entrée : "+c.kah,11,"bold",BLEU);
+  if(c.qz.length){para("Quiz d'entrée",10.5,"bold",BLEU);c.qz.forEach(([a,b])=>para(a+" : "+b,10))}
   if(c.Ls.length){if(on("xp"))para(INTRO,10);const ligne=(a,r,b,g,x)=>{const E=x?(doc.setFont("helvetica","normal"),doc.setFontSize(9),doc.splitTextToSize(pdfT(x),116)):[];saut(8+E.length*4);doc.setFont("helvetica",g?"bold":"normal");doc.setFontSize(10.5);doc.setTextColor(20);doc.text(pdfT(a),X,y);doc.text(String(r),X+130,y,{align:"center"});doc.text(String(b),X+158,y,{align:"center"});if(E.length){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(...GRIS);E.forEach(l=>{y+=4;doc.text(l,X,y)})}doc.setDrawColor(214,224,232);doc.line(X,y+2,W-X,y+2);y+=7};
    doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(210,48,42);doc.text("Rouge",X+130,y,{align:"center"});doc.setTextColor(43,123,187);doc.text("Bleue",X+158,y,{align:"center"});y+=6;
    c.Ls.forEach(x=>ligne(x.l,x.R,x.B,!!x.x,x.x));ligne("Total",c.t.R,c.t.B,true);if(gagnant())para(gagnant(),13,"bold",BLEU)}}
@@ -378,18 +408,54 @@ $("bp").onclick=async()=>{try{await chargePDF()}catch(e){toast("Le PDF n’a pas
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(...GRIS);doc.text(pdfT("ATIR · Formation gestes d'urgence en dialyse · édité le "+new Date().toLocaleDateString("fr-FR")),X,289);doc.text(i+" / "+n,W-X,289,{align:"right"})}
  doc.save(nomFich("pdf"))};
 
+/* ---------- 30/12 : 1 · Vérifier, 2 · Envoyer ---------- */
+let CP=null,cpT=0,PDFT="";
+const nomJ=f=>f?(f.t||(f.m?"Module "+f.m:"Formation")):"Aucune formation choisie";
+const ouvre=(id,champ)=>{const d=$(id);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});if(champ)setTimeout(()=>$(champ).focus({preventScroll:true}),500)};
+function coche(){if(!S)return;const p=F?F.p:[],n=p.length,L=[],sm=p.filter(x=>!okMail(x.e||"")),dj=F&&F.m==="2"?null:["Matin","Après-midi"],em=CP?CP.em:null;
+ const l=(c,b,s,t,a)=>L.push(`<li class="${c}"><i aria-hidden="true">${c==="ok"?"✓":c==="ko"?"!":"·"}</i><span><b>${esc(b)}</b>${s?`<small>${esc(s)}</small>`:""}</span>${t?a.includes(".html")?`<a class="b" href="${esc(a)}">${esc(t)}</a>`:`<button type="button" data-va="${esc(a)}">${esc(t)}</button>`:"<span></span>"}</li>`);
+ const mo=F&&F.m?"?m="+F.m:"";
+ if(!F)l("ko","Aucune formation choisie","","Choisir","pF fs");else{
+ if(!SUIVI.relie())l("ko","Appareil non relié au tableau Google","Les signatures et les évaluations ne peuvent pas être lues.","Relier","formateur.html");
+ else{const T=em?(dj||Object.keys(em)).map(j=>[j,em[j]||0]):[],s=T.length?T.map(x=>(dj||T.length>1?x[0]+" : ":"")+x[1]+" sur "+n).join(" · "):"";
+  l(!CP?"nu":T.length&&T.every(x=>x[1]>=n&&n)?"ok":"ko","Émargement",!CP?"Lecture du tableau…":s||"Aucune signature reçue","Voir","emargement.html"+mo);
+  l(!CP?"nu":n&&CP.ev>=n?"ok":"ko","Évaluations",!CP?"Lecture du tableau…":CP.ev+" sur "+n+(CP.ev<n?" · les PDF se refont seuls si une évaluation arrive":""),"QR code","evaluation.html"+mo)}
+ l(QZ?"ok":S.kn?"nu":"ko","Quiz d’entrée",QZ?QZ.n+" participants, "+QZ.moy+" % de réussite, 1er : "+QZ.cl[0][0]:S.kn?"Gagnant : "+S.kn+" (classement non retrouvé)":"Aucun résultat retrouvé",QZ?"Voir":"Compléter","pS kn");
+ const eq=noms("eR").length&&noms("eB").length,js=JEUX.filter(([k])=>k!=="kahoot"&&String(S.sc[k].R)+String(S.sc[k].B)!=="").length;
+ l(eq&&js?"ok":"ko","Équipes et scores",(eq?"Équipes faites":"Équipes à compléter")+" · "+js+" jeu"+(js>1?"x":"")+" avec un score"+(S.kn&&!S.ke?" · équipe du gagnant du quiz à préciser":""),eq&&js?"Voir":"Compléter","pS eR");
+ const si=$("si").value.split("\n").filter(x=>x.trim());l(si.length?"ok":"nu","Simulations",si.length?si.length+" simulation"+(si.length>1?"s":""):"Aucune trouvée","Voir","pS si");
+ l(sm.length?"ko":"ok","E-mails des participants",sm.length?"Manquant : "+sm.map(x=>x.p+" "+(x.n||"")).join(", "):"Tous présents",sm.length?"Compléter":"",sm.length?"formateur.html#o="+F.id:"");
+ if(!drhA().length||!mails($("mf").value).length)l("ko","Adresses de la DRH, des cadres, des formateurs","Gardées pour les prochaines formations.","Compléter",drhA().length?"pA mf":"pD md");
+ const q=S.qa.filter(x=>x.q.trim()),qr=q.filter(x=>!x.r.trim()).length;l(qr?"ko":q.length?"ok":"nu","Questions restées en suspens",q.length?q.length+" question"+(q.length>1?"s":"")+(qr?", "+qr+" sans réponse":""):"Aucune notée",q.length?"Voir":"Ajouter","pQ");
+ l(PHOTO?"ok":"nu","Photo de groupe",PHOTO?"Ajoutée":"Facultative",PHOTO?"Voir":"Ajouter","pV")}
+ const h=L.join("");if($("ck").dataset.h!==h){$("ck").dataset.h=h;$("ck").innerHTML=h}
+ $("nwT").textContent=nomJ(F);$("nwS").textContent=F?fr(F.d)+" · "+n+" participant"+(n>1?"s":"")+($("fo").value.trim()?" · "+$("fo").value.trim():""):"";
+ const et=(z,k)=>{const v=F?SUIVI.lit(F.id,k):"";$(z).classList.toggle("fait",!!v);$(z+"f").checked=!!v;$(z+"f").nextElementSibling.textContent=v?"✓ Envoyé le "+fr(v.slice(0,10)):"C’est envoyé";$(z+"f").disabled=!F};et("eD","dir");et("eP","par");
+ const np=pieces().length;$("eDs").textContent=(drhA().length?"À : "+drhA().join(", "):"Adresse à compléter")+(DR.fait?" · "+(np===2?"2 PDF prêts":np?"1 seul PDF prêt":"aucun PDF prêt"):SUIVI.relie()?" · PDF en préparation…":"");
+ $("ePs").textContent=cciP().length+" participant"+(cciP().length>1?"s":"")+" en copie cachée"+(on("cad")?" · cadres aussi":"");
+ const qs=F&&F.qs;$("eQ").classList.toggle("fait",!!qs);$("eQs").textContent=qs?(qs>EQ.jour()?"✓ Programmé pour le ":"✓ Envoyé le ")+fr(qs):F&&F.q?"Prévu le "+fr(F.q):"";$("eQb").href="formateur.html"+(F?"#o="+F.id:"")}
+$("ck").onclick=e=>{const b=e.target.closest("[data-va]");if(!b)return;const[a,c]=b.dataset.va.split(" ");ouvre(a,c)};
+/* signatures et évaluations relues toutes les 25 s ; les PDF sont refaits quand il en arrive une nouvelle */
+async function verifie(neuf){clearTimeout(cpT);if(neuf){CP=null;PDFT=""}coche();const f0=fid();if(F&&SUIVI.relie()&&!document.hidden){const r=await SUIVI.compte(F.id);if(fid()!==f0)return;if(r){CP=r;coche();if(r.t!==PDFT&&!$("dp").disabled&&(r.ev||Object.keys(r.em).length)){PDFT=r.t;$("dp").dataset.muet="1";$("dp").click()}else if(!DR.fait&&!r.ev&&!Object.keys(r.em).length){DR={fait:true,err:{em:ERR.vide.em,ev:ERR.vide.ev}};fichiers();coche()}}}
+ cpT=setTimeout(verifie,25000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)verifie()});
+SUIVI.synchro().then(()=>coche());
+[["eDf","dir"],["ePf","par"]].forEach(([i,k])=>$(i).onchange=()=>{if(!F)return;SUIVI.note(F.id,k,$(i).checked?SUIVI.auj():"");coche()});
+$("eDb").onclick=()=>{if(!drhA().length){toast("Ajoutez l’e-mail de la DRH ou des cadres.");ouvre("pD","md");return}const n=pieces().length;$("dg").click();if(n)$("dl").click();toast(n===2?"Les 2 PDF sont téléchargés : glissez-les dans le mail.":n?"Un seul PDF est prêt : regardez « Vérifier ».":"Aucun PDF prêt : regardez « Vérifier ».")};
+$("ePb").onclick=()=>$("bg").click();
+$("pa").addEventListener("change",()=>coche());
+
 charge();
 /* 28/12 : on arrive du bouton « Terminer la formation » du portail (#o=…&fin=1, ou fin=q si le quiz est programmé) :
    scores et équipes des jeux enregistrés pour cette formation, puis les 2 PDF préparés tout seuls */
-const va=e=>e.scrollIntoView({behavior:"smooth",block:"start"});$("fin1").onclick=()=>va($("drh"));$("fin2").onclick=()=>va($("mail").closest(".apercu"));
 const FIN=(location.hash.match(/&fin=(\w)/)||[])[1];
 if(FIN&&F){history.replaceState(null,"","#o="+F.id);
  const sc=EQ.scores(fid()),q=EQ.equipes(fid());let n=0;
  JEUX.forEach(([k])=>{const x=sc[k];if(!x||k==="kahoot"||(x.R==null&&x.B==null))return;S.sc[k]={on:S.sc[k].on!==false,R:x.R!=null?x.R:"",B:x.B!=null?x.B:"",d:x.det||"",max:x.max||""};n++});
  ["R","B"].forEach(e=>{if(!$("e"+e).value.trim()&&q[e].length)$("e"+e).value=S["e"+e]=q[e].join(", ")});
- tableau();garde();apercu();$("finb").hidden=false;
- $("fint").textContent=(n?`Équipes et scores enregistrés (${n} jeu${n>1?"x":""}). `:"Aucun score de jeu trouvé sur cet appareil pour l’instant. ")+(F.qs?(F.qs>EQ.jour()?"Quiz déjà programmé dans Gmail.":"Quiz déjà envoyé."):FIN==="q"?`Rappel d’envoi du quiz programmé${F.q?" pour le "+fr(F.q):""}, dans la liste À faire.`:"Le quiz n’a pas pu être programmé : faites-le sur le portail, « La session du jour ».");
- $("fin3").href="formateur.html#o="+F.id;$("fin3").hidden=!!F.qs;$("dp").click()}
+ if(S.kn&&!S.ke){S.ke=equipeDe(S.kn);$("ke").value=S.ke;kahoot()}tableau();garde();apercu();$("finb").hidden=false;
+ $("fint").textContent=(n?`Équipes et scores enregistrés (${n} jeu${n>1?"x":""}). `:"Aucun score de jeu trouvé sur cet appareil pour l’instant. ")+(F.qs?(F.qs>EQ.jour()?"Quiz déjà programmé dans Gmail.":"Quiz déjà envoyé."):FIN==="q"?`Rappel d’envoi du quiz programmé${F.q?" pour le "+fr(F.q):""}, dans la liste À faire.`:"Le quiz n’a pas pu être programmé : touchez « Programmer le quiz » ci-dessous.");
+ coche()}
 }
 </script>
 <script src="commun.js?v=3"></script>

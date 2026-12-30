@@ -23,7 +23,8 @@
  * Onglet « Émargement » : la fiche de présence signée sur téléphone (une ligne par personne et par demi-journée ;
  *   la signature est rangée en image, texte « data:image/png… », lue par la page emargement.html pour le PDF).
  * Quiz (module 1 ou 2) fini depuis le lien du mail : la date « Quiz reçu » du participant se remplit seule.
- * Version du 30/12/2026 (11, Centre de rattachement des salariés). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Onglet caché « _suivi » : où en est chaque formation (mails envoyés, heure de fin), partagé entre les appareils des formateurs.
+ * Version du 30/12/2026 (12, Suivi des formations partagé). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -67,6 +68,7 @@ function doPost(e){
   if(o.lireEv)return rep({ok:true,ev:lireEv(String(o.lireEv))});
   if(o.lireEm)return rep({ok:true,em:lireEm(String(o.lireEm))});
   if(o.lireSim)return rep({ok:true,sim:lireSim(o.lireSim)});
+  if(o.suivi){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(suivi(o.suivi))}finally{L.releaseLock()}}
   if(o.supEm){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(supEm(o.supEm))}finally{L.releaseLock()}}
   if(o.deb){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(debriefings(o.deb))}finally{L.releaseLock()}}
   if(o.sc){const L=LockService.getScriptLock();L.waitLock(25000);try{return rep(scenarios(o.sc))}finally{L.releaseLock()}}
@@ -151,6 +153,25 @@ function quizRecu(q){
   x[k]=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');f.u=Date.now();
   /* on garde la liste telle quelle, sauf cette date */
   ecrire(D);return {ok:true};
+}
+/* ===== Suivi des formations (12) : { "<formation>": { dir|par|fin: {v, u} } }, la valeur la plus récente gagne.
+   Réponse : le suivi réuni, et n = { "<formation>": { em: signatures de participants, ev: évaluations } } ===== */
+function okSuivi(o){const R={};if(!o||typeof o!=='object')return R;
+  Object.keys(o).slice(0,1000).forEach(f=>{if(!okI(f)||!o[f]||typeof o[f]!=='object')return;['dir','par','fin'].forEach(k=>{const x=o[f][k];if(!x||!Number.isFinite(x.u))return;
+    const v=String(x.v||'');if(v&&!/^\d{4}-\d\d-\d\d( \d\d? h \d\d)?$/.test(v))return;(R[f]=R[f]||{})[k]={v:v,u:x.u}})});return R}
+function suivi(q){
+  const sh=feuille('_suivi');let A={};
+  if(sh.getLastRow()>0){const j=sh.getRange(1,1,sh.getLastRow(),1).getValues().map(r=>String(r[0])).map(x=>x.charAt(0)==='|'?x.slice(1):x).join('');
+    if(j.trim())try{A=okSuivi(JSON.parse(j))}catch(_){return {ok:false,err:'lecture'}}}
+  const avant=JSON.stringify(A),B=okSuivi(q);
+  Object.keys(B).forEach(f=>Object.keys(B[f]).forEach(k=>{const a=(A[f]||{})[k];if(!a||B[f][k].u>a.u)(A[f]=A[f]||{})[k]=B[f][k]}));
+  const j=JSON.stringify(A);
+  if(j!==avant){const P=[];for(let i=0;i<j.length;i+=40000)P.push(['|'+j.slice(i,i+40000)]);sh.clear();sh.getRange(1,1,P.length,1).setNumberFormat('@').setValues(P)}
+  if(!sh.isSheetHidden())sh.hideSheet();
+  const n={},ss=SpreadsheetApp.getActiveSpreadsheet(),voit={};
+  const e=ss.getSheetByName('Émargement');if(e&&e.getLastRow()>1)e.getRange(2,1,e.getLastRow()-1,9).getValues().forEach(x=>{const f=String(x[1]),c=f+'|'+nrm(nuEM(x[8]));if(String(x[7])==='Formateur'||voit[c])return;voit[c]=1;(n[f]=n[f]||{em:0,ev:0}).em++});
+  const v=ss.getSheetByName('Évaluations');if(v&&v.getLastRow()>1)v.getRange(2,2,v.getLastRow()-1,1).getValues().forEach(x=>{const f=String(x[0]);(n[f]=n[f]||{em:0,ev:0}).ev++});
+  return {ok:true,suivi:A,n:n};
 }
 function lireEv(fid){
   const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Évaluations');

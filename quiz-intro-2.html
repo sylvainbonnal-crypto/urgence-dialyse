@@ -150,9 +150,9 @@ td.r{color:var(--mut);width:2.5em}
 <canvas id="cf"></canvas>
 <div id="toast" hidden role="status"></div>
 <script src="qr.js"></script>
-<script src="equipes.js?v=5"></script>
+<script src="equipes.js?v=7"></script>
 <script src="mqtt.min.js"></script>
-<script src="quiz-intro-2-data.js?v=2"></script>
+<script src="quiz-intro-2-data.js?v=2"></script><script src="quiz-resultats.js?v=1"></script>
 <script>
 {
 "use strict";
@@ -216,7 +216,10 @@ function bouton(){const b=$("bGo"),ph=PH(),pr=joueurs();
  $("bStop").hidden=ph!=="q";b.hidden=ph==="q"||ph==="res";b.classList.toggle("pulse",ph==="lob"&&pr.length>0);
  b.textContent=ph==="lob"?"▶ Lancer le quiz":ph==="rev"?"Classement →":ph==="lead"?(S.i<NQ-1?`Question ${S.i+2} →`:"🏆 Podium"):"";
  $("pinb").hidden=ph==="lob";$("pinT").textContent=PIN}
-function draw(){bouton();if(EQ&&EQ.etatBoutonQR)EQ.etatBoutonQR(S.ph==="lob");const ph=PH();
+/* 30/12 : résultats enregistrés pour le mail de fin DÈS chaque correction (avant : seulement le prénom du 1er, et seulement si on touchait « Podium »).
+   S.f = formation choisie au lancement de la 1re question : une partie rouverte plus tard ne va pas à la formation suivante. */
+let NOTE="";function noteRes(){if(!EQ||!EQ.quiz||S.i<0)return;const k=S.i+S.ph+repondu(S.i);if(k===NOTE)return;NOTE=k;if(!S.f){if(S.ph!=="q"||S.i>0)return;S.f=EQ.fid();sauve()}if(S.ph!=="q"||S.i>0)try{EQ.quiz(QUIZ_RES.calcule(S),S.f)}catch(e){}}
+function draw(){noteRes();bouton();if(EQ&&EQ.etatBoutonQR)EQ.etatBoutonQR(S.ph==="lob");const ph=PH();
  if(ph==="lob")return lobby();if(ph==="q")return question();if(ph==="rev")return correction();if(ph==="lead")return classement();if(ph==="res")return podium()}
 function lobby(){const a=attendus(),pr=joueurs(),f=formation();
  vue("lob"+urlTel(),`<div class="lob"><div class="qrb">${makeQR(urlTel(),520)}<div class="pin">${PIN}</div><p class="how">Scannez, ou ouvrez <b>${esc(location.host+location.pathname.replace(/[^/]*$/,""))}quiz-intro-module-2.html</b> et tapez le <b>code</b>.<br>Puis touchez votre <b>prénom</b>. Pas de compte à créer.</p></div><div class="room"><h2>Salle d’attente <span id="nb"></span></h2><p class="etat" id="et"></p><div class="chips" id="chips" style="flex:1"></div><p class="etat" style="font-size:clamp(13px,1.8vh,18px)">Formateurs : Emmanuel MARTEAU et Sylvain BONNAL · 9 questions · 60 secondes chacune</p></div></div>`);
@@ -287,7 +290,7 @@ $("bGo").onclick=()=>{const b=$("bGo"),ph=PH();
   if((!pr.length||manque.length)&&!b.dataset.ok){b.dataset.ok=1;b.textContent=pr.length?`Il manque ${manque.length} personne${manque.length>1?"s":""} : toucher encore`:"Personne n’est connecté : toucher encore";setTimeout(()=>{b.dataset.ok="";bouton()},3500);return}
   b.dataset.ok="";lance(0);return}
  if(ph==="rev"){VUE_LEAD=true;draw();return}
- if(ph==="lead"){if(S.i<NQ-1)lance(S.i+1);else{S.ph="res";diffuse();draw();const g=classe()[0];if(g&&EQ)try{EQ.score("kahoot",{lib:"Quiz d’entrée · module 2",premier:g.n,e:EQ.equipeDe?EQ.equipeDe(g.n)||"":""},undefined,true)}catch(e){}}}};
+ if(ph==="lead"){if(S.i<NQ-1)lance(S.i+1);else{S.ph="res";diffuse();draw();}}};
 $("bStop").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : arrêter";setTimeout(()=>{b.dataset.ok="";b.textContent="⏹ Arrêter la question"},3000);return}b.dataset.ok="";b.textContent="⏹ Arrêter la question";ferme()};
 document.addEventListener("keydown",e=>{if((e.key===" "||e.key==="ArrowRight")&&!e.target.closest("button,a,input")){e.preventDefault();const b=$("bGo");if(!b.hidden&&!b.disabled)b.click()}});
 $("bNew").onclick=e=>{const b=e.target;if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Toucher encore : tout effacer";setTimeout(()=>{b.dataset.ok="";b.textContent="↺ Nouvelle session"},3500);return}

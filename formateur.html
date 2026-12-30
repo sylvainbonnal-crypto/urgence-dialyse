@@ -80,7 +80,7 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <a class="back" href="index.html">← Accueil</a>
 <h1>Espace formateur</h1>
 <p id="sy" class="m" style="color:#d3e6f3;margin:-8px 0 10px" hidden></p>
-<nav><button data-t="tf" aria-pressed="true">Formation</button><button data-t="th" aria-pressed="false">Historique</button><button data-t="ts" aria-pressed="false">Salariés</button><button data-t="tb" aria-pressed="false" id="nbk">Sauvegarde</button></nav>
+<nav><button data-t="tf" aria-pressed="true">Formation</button><button data-t="th" aria-pressed="false">Suivi</button><button data-t="ts" aria-pressed="false">Salariés</button><button data-t="tb" aria-pressed="false" id="nbk">Sauvegarde</button></nav>
 
 <div id="tf">
 <section><h2>1 · La formation</h2>
@@ -95,9 +95,12 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <button class="pri w" id="ch">Choisir dans la liste des salariés</button>
 <button class="w" id="np">Ajouter une nouvelle personne</button></section>
 
-<div class="duo"><section style="--c:#7b3fb3"><h2>3 · Pendant la formation</h2>
-<p class="m">Dans les jeux, chacun scanne le QR code et touche son prénom. En fin de partie, le bouton « → Topo du simulateur » du jeu ajoute qui a trouvé quoi au topo de la journée (même code de salon).</p>
+<div class="duo"><section style="--c:#7b3fb3"><h2>3 · La formation, puis les mails de fin</h2>
+<p class="m">Tout se fait depuis le portail du module : émargement, jeux, simulateur, évaluation, fin.</p>
 <div class="r2"><a class="b w" href="portail-module-1.html">Portail module 1</a><a class="b w" href="portail-module-2.html">Portail module 2</a></div>
+<a class="b w go" id="ffin" href="fin-formation.html">Terminer : vérifier et envoyer les mails →</a>
+<details><summary>Ouvrir directement un écran</summary><p class="m">Dans les jeux, chacun scanne le QR code et touche son prénom. En fin de partie, le bouton « → Topo du simulateur » du jeu ajoute qui a trouvé quoi au topo de la journée (même code de salon).</p>
+
 <a class="b w go" href="emargement.html">Émargement : fiche de présence signée (QR)</a>
 <a class="b w go" href="evaluation.html">Évaluation de la formation (QR)</a>
 <a class="b w" href="rvs.html">Jeu PA = débit × RVS</a>
@@ -105,36 +108,35 @@ details.h>summary{list-style:none;color:#11202d;font-weight:400;padding:8px 0}de
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/jeux-istat/istat.html">Jeu analyseur sanguin</a>
 <a class="b w" href="jeu-equipe.html">Jeu d’équipe : du fauteuil au choc</a>
 <a class="b w" href="https://sylvainbonnal-crypto.github.io/Simu-im60/">Simulateur iM60</a>
-<a class="b w" href="fin-formation.html" data-ffin>Fin de formation : mail de conclusion</a>
-<label>Code de salon du simulateur<input id="sp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres (PIN affiché sur la tablette)"></label>
+<a class="b w" href="fin-formation.html" data-ffin>Fin de formation : mail de conclusion</a></details>
+<details><summary>Envoyer les noms : télécommande ou autre appareil</summary><label>Code de salon du simulateur<input id="sp" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 chiffres (PIN affiché sur la tablette)"></label>
 <button class="pri w" id="se">Envoyer les participants à la télécommande</button>
-<p class="m" id="ss">La télécommande doit être ouverte. Les noms arrivent dans l’onglet Préparation, « Présents aujourd’hui ».</p>
-<button class="w" id="tr">Envoyer les noms vers un autre appareil (QR)</button></section>
+<p class="m" id="ss">La télécommande doit être ouverte. Les noms arrivent dans l’onglet Préparation, « Présents aujourd’hui ».</p><button class="w" id="tr">Envoyer les noms vers un autre appareil (QR)</button></details></section>
 
 <section style="--c:#1d7a4c"><h2>4 · Le quiz</h2>
 <div class="r2"><label>Prévu le<input id="qp" type="date"></label><label>Envoyé le<input id="qs" type="date"></label></div>
 <p id="qd"></p>
-<button class="w" id="ic">📅 Mettre le rappel dans mon agenda</button>
-<p class="m">Gardez ce rappel : il contient un lien qui retrouve la liste, même si l’appareil l’a effacée (cela arrive sur iPhone).</p>
+<div id="mm" class="al" hidden></div>
 <button class="go w" id="gm">✉ Ouvrir Gmail avec le mail du quiz prêt</button>
 <details id="gmd"><summary>Programmer l’envoi automatique dans Gmail : comment faire</summary>
 <p><b>Sur l’ordinateur</b></p><ol style="margin:4px 0 10px;padding-left:22px"><li>Touchez « Ouvrir Gmail avec le mail du quiz prêt ».</li><li>Cliquez dans le message vide et <b>collez (Ctrl+V)</b> : le texte et les miniatures cliquables apparaissent.</li><li>Vérifiez en haut à droite que c’est bien votre compte du <b>travail</b>, et que les participants sont en <b>Cci</b>.</li><li>Ne touchez pas « Envoyer » : touchez la <b>petite flèche ▾</b> juste à côté, puis <b>« Programmer l’envoi »</b>.</li><li>« Choisir la date et l’heure » : <b id="gmj"></b>, 8 h, puis « Programmer l’envoi ».</li><li>Revenez ici et touchez <b>« Programmé dans Gmail »</b>.</li></ol>
 <p><b>Sur téléphone ou tablette (application Gmail)</b></p><p class="m">« Copier le message » ci-dessous, nouveau mail dans Gmail, collez, participants en Cci, puis <b>⋮</b> en haut à droite › « Programmer l’envoi ».</p>
 <p class="m">Le mail part tout seul, même ordinateur éteint. Pour le changer ou l’annuler avant : dossier <b>« Programmé »</b> de Gmail.</p></details>
-<h3 style="margin:12px 0 4px">À copier dans Gmail</h3><div class="adr" id="ad3"></div>
+<details><summary>Autres façons d’envoyer : adresses à copier, autre messagerie, rappel dans l’agenda</summary><h3 style="margin:12px 0 4px">À copier dans Gmail</h3><div class="adr" id="ad3"></div>
 <button class="w" id="ml">Ouvrir dans une autre messagerie</button>
 <button class="w" id="cp">Copier le message (avec les miniatures)</button>
 <p class="m">À coller dans Outlook ou Gmail : la grande image et le bouton ouvrent le quiz, les miniatures ouvrent les supports.</p>
+<button class="w" id="ic">📅 Mettre le rappel dans mon agenda</button>
+<p class="m">Gardez ce rappel : il contient un lien qui retrouve la liste, même si l’appareil l’a effacée (cela arrive sur iPhone).</p>
+</details>
 <div id="qa" class="al" hidden><p id="qat" style="margin-bottom:8px"></p><button class="go w" id="qap">⏰ Programmé dans Gmail</button><div class="r2"><button class="go" id="qay">Oui, il est parti</button><button id="qan">Non, pas encore</button></div></div>
 <div id="sm"></div>
 <details><summary>Quiz faits : noter les dates <span id="qn"></span></summary><p class="m">Vous recevez les résultats par mail. Notez ici la date pour chacun.</p><ul class="qz" id="qz"></ul></details>
 <details><summary>Envoyer un lien personnel</summary><p class="m">Prénom, e-mail et profil sont déjà remplis.</p><ul id="lp"></ul></details></section></div>
-<section style="--c:#e09a1a"><h2>5 · Fin de formation : le mail de conclusion</h2>
-<p class="m">Récapitulatif envoyé aux cadres, aux participants et aux formateurs : équipes rouge et bleue, scores des jeux (et bonus du Kahoot d’entrée), questions restées en suspens, supports, vidéo, photo de groupe. Mail préparé, PDF à joindre, page HTML.</p>
-<a class="b w go" id="ffin" href="fin-formation.html">Préparer le mail de conclusion →</a></section>
+
 </div>
 
-<div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><div class="r4"><label>Module<select id="hm"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option></select></label><label>Année<select id="ha" class="ans"></select></label></div><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
+<div id="th" hidden><section style="--c:#0e3d61"><h2>Toutes les formations <small id="hn"></small></h2><div class="r4"><label>Module<select id="hm"><option value="">Tous</option><option value="Module 1">Module 1</option><option value="Module 2">Module 2</option></select></label><label>Année<select id="ha" class="ans"></select></label></div><div id="afin"></div><p class="m">Touchez une formation pour voir les participants.</p><div id="hist"></div></section></div>
 
 <div id="ts" hidden><section style="--c:#0e3d61"><h2>Les salariés <small id="ns"></small></h2>
 <div class="tbm" id="tbm"></div>
@@ -1432,7 +1434,7 @@ module.exports = QRCode;
 var QR=R("index"),ECL=R("QRErrorCorrectLevel");return function(text,px){var q=new QR(-1,ECL.M);q.addData(text);q.make();var n=q.getModuleCount(),m=4,d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";var w=n+2*m;return '<svg xmlns="http://www.w3.org/2000/svg" width="'+(px||180)+'" height="'+(px||180)+'" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}})();
 
 </script>
-<script src="jour.js?v=1"></script><script src="liens.js?v=4"></script><script src="supports.js?v=2"></script>
+<script src="jour.js?v=1"></script><script src="suivi.js?v=1"></script><script src="liens.js?v=4"></script><script src="supports.js?v=2"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY="atir-equipe",SITE=/github\.io$/.test(location.hostname)?new URL(".",location.href.split("#")[0]).href:"https://sylvainbonnal-crypto.github.io/urgence-dialyse/";
@@ -1471,17 +1473,23 @@ const gl=(m,f)=>SITE+"module-"+m+".html#n="+btoa(String.fromCharCode(...new Text
 const pl=(m,p,f)=>SITE+"module-"+m+".html#q="+b64(Object.assign({p:p.p,n:p.n||"",e:p.e||"",r:p.r,i:p.id,f:f.id},okU(SY.u)?{u:SY.u}:{}));
 const full=(f,mail)=>SITE+"formateur.html#s="+b64({id:f.id,d:f.d,q:f.q||"",t:f.t||"",m:f.m||"",fo:f.fo||"",p:f.p.map(x=>mail?{id:x.id,p:x.p,n:x.n,e:x.e,r:x.r}:{id:x.id,p:x.p,n:x.n,r:x.r})});
 const SUJ="Quiz de la formation gestes d’urgence en dialyse";
+/* 30/12 : même mail pour plusieurs groupes du même jour (matin et après-midi). Un bouton par groupe : chacun retrouve ses prénoms, et « Reçu » se coche dans la bonne formation.
+   Case à cocher à chaque fois (rien n'est gardé après fermeture de la page). */
+const MEME=new Set(),freres=f=>D.l.filter(x=>x!==f&&x.d===f.d&&x.p.length).sort(JOURF.cmp),avec=f=>[f].concat(freres(f).filter(x=>MEME.has(x.id))).sort(JOURF.cmp),
+ groupe=f=>JOURF.rang(f)===0?"Groupe du matin":JOURF.rang(f)===2?"Groupe de l’après-midi":f.t||modN(f),
+ dest=f=>{const P=avec(f).flatMap(x=>x.p);return {m:[...new Set(P.map(p=>p.e||"").filter(okMail))],sans:P.filter(p=>!okMail(p.e||"")).map(p=>(p.p+" "+(p.n||"")).trim())}};
+$("mm").onchange=e=>{const i=e.target.dataset.mm;if(!i)return;e.target.checked?MEME.add(i):MEME.delete(i);draw()};
 /* texte du mail ; html=true : même message avec de vrais liens (bouton « Copier ») */
-function corps(f,p,html){const ide=p?p.r==="ide":f.p.some(y=>y.r==="ide"),L=mods(f,ide?"ide":"agent"),nm={1:"Module 1 (infirmiers)",2:"Module 2 (infirmiers et agents)"};
- const B=L.map(m=>({m,t:L.length>1?nm[m]:"Le quiz",u:p?pl(m,p,f):gl(m,f)})),sig="Les formateurs urgence"+(f.fo?" ("+f.fo+")":"");
+function corps(f,p,html){const G=p?[f]:avec(f),pls=G.length>1,ML=g=>mods(g,(p?p.r==="ide":g.p.some(y=>y.r==="ide"))?"ide":"agent"),L=[...new Set(G.flatMap(ML))].sort(),nm={1:"Module 1 (infirmiers)",2:"Module 2 (infirmiers et agents)"};
+ const B=G.flatMap(g=>ML(g).map(m=>({m,t:pls?groupe(g)+(L.length>1?" · "+nm[m]:""):L.length>1?nm[m]:"Le quiz",u:p?pl(m,p,g):gl(m,g)}))),fo=[...new Set(G.flatMap(g=>(g.fo||"").split(/\s*(?:,|&|\/|\bet\b)\s*/)).filter(Boolean))].join(", "),sig="Les formateurs urgence"+(pls?fo?" ("+fo+")":"":f.fo?" ("+f.fo+")":"");
  const a=[p?"Bonjour "+p.p+",":"Bonjour à tous,","Merci pour votre participation à la formation « Gestes d’urgence en dialyse » du "+fr(jour(f.d))+". Voici le quiz pour faire le point sur ce que vous avez retenu."],
-  c=[html?"Touchez l’image ou le bouton, sur téléphone ou sur ordinateur.":"Touchez le lien, sur téléphone ou sur ordinateur.",p?"Vos informations sont déjà remplies : il suffit de commencer.":"Touchez votre prénom dans la liste.","Mettez le son : vos équipiers vous parlent."],
+  c=[...(pls?["Repérez votre groupe : "+G.map(g=>groupe(g).replace(/^G/,"g")).join(" ou ")+"."]:[]),html?"Touchez l’image ou le bouton, sur téléphone ou sur ordinateur.":"Touchez le lien, sur téléphone ou sur ordinateur.",p?"Vos informations sont déjà remplies : il suffit de commencer.":"Touchez votre prénom dans la liste.","Mettez le son : vos équipiers vous parlent."],
   z=["À la fin, vous recevez vos résultats par mail (regardez aussi les courriers indésirables). Les formateurs les reçoivent aussi.","Si le lien ne s’ouvre pas, copiez-le dans votre navigateur (Chrome, Safari…)."];
  if(!html)return a.join("\n\n")+"\n\n"+B.map(b=>b.t+" :\n"+b.u).join("\n\n")+"\n\nComment faire :\n"+c.map((x,i)=>(i+1)+". "+x).join("\n")+"\n\n"+z.join("\n\n")+"\n\nPour réviser, les supports de la formation :\n"+SUPPORTS.texte(L)+"\n\nMerci,\n"+sig;
  const P=x=>"<p>"+esc(x)+"</p>";
- return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#11202d">'+a.map(P).join("")+B.map(b=>'<p style="margin:16px 0 8px"><a href="'+esc(b.u)+'" target="_blank"><img src="'+SITE+"vignettes/quiz-"+b.m+'.jpg" alt="Quiz du module '+b.m+'" width="420" style="display:block;width:100%;max-width:420px;height:auto;border:0;border-radius:10px"></a></p><p><a href="'+esc(b.u)+'" style="display:inline-block;background:#1d7a4c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir le quiz'+(L.length>1?" – "+esc(b.t):"")+"</a></p>").join("")
+ return '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#11202d">'+a.map(P).join("")+B.map(b=>(pls?'<p style="margin:22px 0 0;font:bold 18px Arial,sans-serif;color:#0e3d61">'+esc(b.t)+"</p>":"")+'<p style="margin:16px 0 8px"><a href="'+esc(b.u)+'" target="_blank"><img src="'+SITE+"vignettes/quiz-"+b.m+'.jpg" alt="Quiz du module '+b.m+'" width="420" style="display:block;width:100%;max-width:420px;height:auto;border:0;border-radius:10px"></a></p><p><a href="'+esc(b.u)+'" style="display:inline-block;background:#1d7a4c;color:#ffffff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Ouvrir le quiz'+(B.length>1?" – "+esc(b.t):"")+"</a></p>").join("")
   +"<p><b>Comment faire :</b></p><ol>"+c.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ol>"+P(z[0])
-  +'<p style="font-size:13px;color:#4f6070">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>'+B.map(b=>(L.length>1?esc(b.t)+" : ":"")+'<a href="'+esc(b.u)+'">'+esc(b.u)+"</a>").join("<br>")+"</p>"
+  +'<p style="font-size:13px;color:#4f6070">Si le bouton ne marche pas, copiez ce lien dans votre navigateur :<br>'+B.map(b=>(B.length>1?esc(b.t)+" : ":"")+'<a href="'+esc(b.u)+'">'+esc(b.u)+"</a>").join("<br>")+"</p>"
   /* 29/12 : miniatures des supports pédagogiques du ou des modules (supports.js) */
   +'<p style="margin:22px 0 8px;font:bold 17px Arial,sans-serif;color:#0e3d61">Pour réviser : les supports de la formation</p><p>Touchez une image pour ouvrir le support.</p>'+SUPPORTS.vignettes(SUPPORTS.liste(L))
   +P("Merci,")+P(sig)+"</div>"}
@@ -1489,6 +1497,14 @@ const mailto=(to,bcc,t)=>"mailto:"+to+"?"+(bcc?"bcc="+encodeURIComponent(bcc)+"&
 const alpha=(a,b)=>(a.n||a.p).localeCompare(b.n||b.p,"fr")||a.p.localeCompare(b.p,"fr"),cherche=(x,t)=>nrm(x.p+x.n).includes(nrm(t))||nrm(x.n+x.p).includes(nrm(t)),pro=p=>`<span class="tag ${p.r==="agent"?"a":""}">${p.r==="agent"?"Agent":"Infirmier(e)"}</span>`,crt=s=>jour(s).toLocaleDateString("fr-FR");
 const fait=(f,x)=>mods(f,x.r).every(m=>!!x["q"+m]),nomF=x=>fr(jour(x.d))+(x.t?" · "+x.t:""),vieux=f=>f.d<"2026-11-01"&&!f.qs;
 const age=d=>{const n=Math.round((jour(iso(new Date()))-jour(d))/864e5);return n<0?"à venir":n<1?"aujourd’hui":n<60?"il y a "+n+" jour"+(n>1?"s":""):n<730?"il y a "+Math.round(n/30.4)+" mois":"il y a "+Math.floor(n/365)+" ans"};
+/* 30/12 : suivi de chaque formation (suivi.js). Formations d'avant le 28/12/2026 : pas de mails de fin à cocher, donc rien d'affiché. */
+const suivie=x=>!vieux(x)&&x.d>="2026-12-28"&&x.d<=iso(new Date())&&x.p.length;
+function etapes(x){if(!suivie(x))return "";const c=SUIVI.nombres(x.id),n=x.p.length,b=(ok,t)=>`<span class="tag${ok?"":" no"}">${ok?"✓ ":"○ "}${t}</span>`;
+ return ' '+(c?b(c.em>=n,"émargement "+c.em+"/"+n)+" "+b(c.ev>=n,"évaluations "+c.ev+"/"+n)+" ":"")+b(SUIVI.lit(x.id,"dir"),"mail direction")+" "+b(SUIVI.lit(x.id,"par"),"mail participants")}
+function aFinir(){const A=D.l.filter(suivie).filter(x=>!SUIVI.lit(x.id,"dir")||!SUIVI.lit(x.id,"par")||!x.qs).sort(JOURF.cmp);
+ $("afin").innerHTML=A.length?`<div class="al"><b>À finir : ${A.length} formation${A.length>1?"s":""}</b><ul style="list-style:none;margin:6px 0 0;padding:0">${A.map(x=>`<li style="display:block;padding:6px 0"><b>${esc(nomF(x))}</b><br>${[[SUIVI.lit(x.id,"dir"),"mail direction","fin-formation.html"],[SUIVI.lit(x.id,"par"),"mail participants","fin-formation.html"],[x.qs,"quiz à programmer","formateur.html"]].filter(y=>!y[0]).map(y=>`<a href="${y[2]}#o=${esc(x.id)}" ${y[2][1]==="o"?`data-o="${esc(x.id)}"`:""} style="display:inline-flex;min-height:44px;align-items:center;margin-right:16px;font-weight:700;color:#0e3d61">${y[1]}</a>`).join("")}</li>`).join("")}</ul></div>`:""}
+$("afin").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;e.preventDefault();D.cur=b.dataset.o;save();document.querySelector('nav [data-t="tf"]').click();$("qd").scrollIntoView({block:"center"})};
+SUIVI.synchro().then(()=>draw());
 function qst(x){if(vieux(x))return '<span class="tag">Avant les quiz</span>';const n=x.p.length,r=x.p.filter(y=>fait(x,y)).length,t=iso(new Date());
  const e=x.p.filter(y=>y.qe).length;if(!x.qs&&e)return r>=n?'<span class="tag ok">Quiz tous reçus</span>':`<span class="tag wa">Quiz envoyé à ${e} / ${n} · reçus ${r} / ${n}</span>`;
  if(!x.qs)return qp(x)<=jour(t)?'<span class="tag ko">Quiz à envoyer</span>':`<span class="tag">Quiz prévu le ${qp(x).toLocaleDateString("fr-FR")}</span>`;
@@ -1510,15 +1526,16 @@ function draw(){const f=F(),n=f.p.length,d=qp(f),k=Math.round((d-jour(iso(new Da
  $("fs").innerHTML=T.map(x=>`<option value="${x.id}"${x===f?" selected":""}>${esc(nomF(x))}${x.fo?" · "+esc(x.fo):""} (${x.p.length})</option>`).join("");$("fd").value=f.d;if(document.activeElement!==$("ft"))$("ft").value=f.t||"";if(document.activeElement!==$("fa"))$("fa").value=f.fo||"";$("fm").value=f.m||"";$("qp").value=iso(d);$("qs").value=f.qs||"";
 const ys=[...new Set(D.l.map(x=>x.d.slice(0,4)))].sort().reverse();document.querySelectorAll(".ans").forEach(e=>{const v=e.value;e.innerHTML='<option value="">Toutes</option>'+ys.map(y=>`<option${y===v?" selected":""}>${y}</option>`).join("")});
  const hm=$("hm").value,ha=$("ha").value,T0=T;T=T.filter(x=>(!hm||estM(x,hm))&&(!ha||x.d.startsWith(ha)));
- let an="";$("hn").textContent=T.length!==T0.length?T.length+" / "+T0.length+" formations":T.length?T.length+" formation"+(T.length>1?"s":""):"";
+ aFinir();let an="";$("hn").textContent=T.length!==T0.length?T.length+" / "+T0.length+" formations":T.length?T.length+" formation"+(T.length>1?"s":""):"";
  $("hist").innerHTML=T.map(x=>{const y=x.d.slice(0,4),h=y!==an?`<p class="yr">${y}</p>`:"";an=y;const P=x.p.slice().sort(alpha);
-  return h+`<details class="h"><summary><span class="hs"><b>${crt(x.d)}${x.t?" · "+esc(x.t):""}</b><small>${esc(x.fo||"formateurs ?")}</small></span><small class="m">${x.p.length} participant${x.p.length>1?"s":""}</small> ${qst(x)}</summary><div class="pp">${P.map(y=>`<span>${esc(y.p)} ${esc(y.n)}${vieux(x)?"":fait(x,y)?" ✓":""}</span>`).join("")||"<span>Personne</span>"}</div><button class="ln" data-o="${x.id}">Ouvrir cette formation</button></details>`}).join("")||'<p class="m">Aucune formation.</p>';
+  return h+`<details class="h"><summary><span class="hs"><b>${crt(x.d)}${x.t?" · "+esc(x.t):""}</b><small>${esc(x.fo||"formateurs ?")}</small></span><small class="m">${x.p.length} participant${x.p.length>1?"s":""}</small> ${qst(x)}${etapes(x)}</summary><div class="pp">${P.map(y=>`<span>${esc(y.p)} ${esc(y.n)}${vieux(x)?"":fait(x,y)?" ✓":""}</span>`).join("")||"<span>Personne</span>"}</div><button class="ln" data-o="${x.id}">Ouvrir cette formation</button></details>`}).join("")||'<p class="m">Aucune formation.</p>';
  $("nb").textContent=n?n+" inscrit"+(n>1?"s":""):"";
  const sans=VOIX?f.p.filter(p=>!VOIX.has(nrm(p.p))):[];
  $("li").innerHTML=n?f.p.map(p=>`<li><span class="i"><b>${esc(p.p)} ${esc(p.n)}</b> ${pro(p)}${sans.includes(p)?' <span class="tag no">voix à créer</span>':""}<small>${esc(p.e)||"pas d’e-mail"}</small>${vieux(f)?"":`<button class="ck${f.qs||p.qe?" on":""}" data-qe="${p.id}">${f.qs>iso(new Date())&&!p.qe?"✓ Quiz programmé":f.qs||p.qe?"✓ Quiz envoyé":"Quiz envoyé ?"}</button><button class="ck${fait(f,p)?" on":""}" data-qr="${p.id}">${fait(f,p)?"✓ Reçu":"Reçu ?"}</button>`}</span><button class="ln" data-ed="${p.id}">Modifier</button><button class="ln del" data-de="${p.id}" aria-label="Retirer ${esc(p.p)} de la formation">✕</button></li>`).join(""):'<li class="m">Personne pour l’instant.</li>';
  const sv=[...new Set(sans.map(p=>p.p))];$("vx").innerHTML=sv.length?`<p class="al">Voix à créer avant le quiz : <b>${sv.map(esc).join(", ")}</b>. Sans elle, les équipiers disent « leader ».<br><button class="ln" id="vc">Copier la demande pour Claude</button></p>`:"";
  if(sv.length)$("vc").onclick=()=>copie("Crée la voix des prénoms pour le quiz : "+sv.join(", "));
- listeAdr($("ad3"),[["Cci",[...new Set(f.p.map(p=>p.e||"").filter(okMail))].join(", ")],["Objet",SUJ]],f.p.filter(p=>!okMail(p.e||"")).map(p=>(p.p+" "+(p.n||"")).trim()));$("gmj").textContent=fr(d);$("qd").innerHTML=f.qs>iso(new Date())?`<b>✓ Quiz programmé pour le ${fr(jour(f.qs))}</b> (envoi automatique par Gmail). Annulé dans Gmail ? Effacez la date « Envoyé le ».`:vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:f.p.some(x=>x.qe)?`<b>Quiz envoyé à ${f.p.filter(x=>x.qe).length} / ${n}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
+ const fr1=vieux(f)?[]:freres(f),ds=dest(f);$("mm").hidden=!fr1.length;$("mm").innerHTML=fr1.length?"<b>Un seul mail pour les groupes du même jour ?</b>"+fr1.map(x=>`<label style="display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px"><input type="checkbox" data-mm="${x.id}"${MEME.has(x.id)?" checked":""} style="width:24px;height:24px;flex:none;margin:0"><span>Ajouter « ${esc(JOURF.nom(x))} » (${x.p.length} participant${x.p.length>1?"s":""})${x.qs?" · quiz déjà noté envoyé":""}</span></label>`).join("")+(avec(f).length>1?`<small>${ds.m.length} adresses en Cci, un bouton par groupe dans le mail.</small>`:""):"";
+ listeAdr($("ad3"),[["Cci",ds.m.join(", ")],["Objet",SUJ]],ds.sans);$("gmj").textContent=fr(d);$("qd").innerHTML=f.qs>iso(new Date())?`<b>✓ Quiz programmé pour le ${fr(jour(f.qs))}</b> (envoi automatique par Gmail). Annulé dans Gmail ? Effacez la date « Envoyé le ».`:vieux(f)?"Formation d’avant les quiz.":f.qs?`<b>Quiz envoyé le ${fr(jour(f.qs))}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:f.p.some(x=>x.qe)?`<b>Quiz envoyé à ${f.p.filter(x=>x.qe).length} / ${n}</b> · reçus ${f.p.filter(x=>fait(f,x)).length} / ${n}.`:k>0?`À envoyer le <b>${fr(d)}</b> (dans ${k} jour${k>1?"s":""}).`:`<b>À envoyer maintenant</b> (prévu le ${fr(d)}).`;
  const sm=f.p.filter(p=>!okMail(p.e||""));$("sm").innerHTML=n&&sm.length?`<p class="al">Sans e-mail, donc pas dans le mail : ${sm.map(p=>esc(label(p,f))).join(", ")}.</p>`:"";
  $("lp").innerHTML=f.p.map(p=>`<li><span class="i">${esc(label(p,f))}</span>${okMail(p.e||"")?`<button class="ln" data-ma="${p.id}">Mail</button>`:""}<button class="ln" data-co="${p.id}">Copier</button></li>`).join("")
  $("qn").textContent=n?"("+f.p.filter(x=>fait(f,x)).length+" / "+n+")":"";
@@ -1632,20 +1649,21 @@ document.addEventListener("click",e=>{const l=e.target.closest("#ffin,[data-ffin
 /* 30/12 : autre messagerie et lien personnel : le mail avec les miniatures est copié, à coller ; copie impossible : texte simple déjà rempli */
 async function ouvre(to,bcc,f,p){let ok=false;try{await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([corps(f,p)],{type:"text/plain"}),"text/html":new Blob([corps(f,p,true)],{type:"text/html"})})]);ok=true}catch(e){}
  attente(f,p);if(ok)toast("Le mail avec les miniatures est copié : collez-le dans le message.");location.href=mailto(to,bcc,ok?"":corps(f,p))}
-$("ml").onclick=()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail);if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}ouvre("",m.join(","),f)};
+$("ml").onclick=()=>{if(vide())return;const f=F(),m=dest(f).m;if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}ouvre("",m.join(","),f)};
 $("lp").onclick=e=>{const f=F(),a=e.target.closest("[data-ma]"),b=e.target.closest("[data-co]"),p=f.p.find(x=>x.id===(a||b||{dataset:{}}).dataset[a?"ma":"co"]);if(!p)return;if(a)return ouvre(encodeURIComponent(p.e),"",f,p);attente(f,p);copie(corps(f,p),corps(f,p,true),"Message copié pour "+p.p+".")};
 /* suivi de l'envoi : noté seulement quand le formateur confirme que le mail est parti (même après un retour de la messagerie) */
 const AK="atir-quiz-attente";
-function attente(f,p){try{localStorage.setItem(AK,JSON.stringify({f:f.id,p:p?p.id:"",t:Date.now()}))}catch(e){}montreAtt()}
+function attente(f,p){try{localStorage.setItem(AK,JSON.stringify({f:f.id,p:p?p.id:"",g:p?[]:avec(f).filter(x=>x!==f).map(x=>x.id),t:Date.now()}))}catch(e){}montreAtt()}
 function litAtt(){try{const a=JSON.parse(localStorage.getItem(AK));if(a&&Date.now()-a.t<7*864e5)return a}catch(e){}return null}
+const autres=a=>(a&&a.g||[]).map(i=>D.l.find(x=>x.id===i)).filter(Boolean);
 function montreAtt(){const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f),p=f&&a.p&&f.p.find(x=>x.id===a.p);if(!f||(a.p&&!p)){$("qa").hidden=true;return}
- $("qat").innerHTML="Le mail du quiz "+(p?"pour <b>"+esc(p.p)+"</b>":"pour <b>toute la formation</b>")+" ("+esc(nomF(f))+") est-il parti, ou programmé ?";$("qap").hidden=!!p||qp(f)<=new Date();$("qap").textContent="⏰ Programmé dans Gmail pour le "+qp(f).toLocaleDateString("fr-FR");$("qa").hidden=false}
+ $("qat").innerHTML="Le mail du quiz "+(p?"pour <b>"+esc(p.p)+"</b>":autres(a).length?"pour <b>les "+(1+autres(a).length)+" groupes</b>":"pour <b>toute la formation</b>")+" ("+[f].concat(autres(a)).sort(JOURF.cmp).map(x=>esc(nomF(x))).join(" + ")+") est-il parti, ou programmé ?";$("qap").hidden=!!p||qp(f)<=new Date();$("qap").textContent="⏰ Programmé dans Gmail pour le "+qp(f).toLocaleDateString("fr-FR");$("qa").hidden=false}
 $("qay").onclick=()=>{const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f);try{localStorage.removeItem(AK)}catch(e){}if(!f)return montreAtt();const t=iso(new Date()),p=a.p&&f.p.find(x=>x.id===a.p);
- if(p)p.qe=p.qe||t;else f.qs=f.qs||t;bouge(f);save();montreAtt();toast("Noté : quiz envoyé le "+crt(t)+(SY.u?". Le tableau Google est mis à jour.":"."))};
+ if(p)p.qe=p.qe||t;else [f].concat(autres(a)).forEach(x=>{x.qs=x.qs||t;bouge(x)});bouge(f);save();montreAtt();toast("Noté : quiz envoyé le "+crt(t)+(SY.u?". Le tableau Google est mis à jour.":"."))};
 /* 28/12 : envoi programmé dans Gmail (« Programmer l'envoi ») : la date d'envoi notée est la date prévue */
-$("qap").onclick=()=>{const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f);try{localStorage.removeItem(AK)}catch(e){}if(!f)return montreAtt();f.q=f.qs=iso(qp(f));bouge(f);save();montreAtt();toast("Noté : quiz programmé pour le "+crt(f.qs)+".")};
+$("qap").onclick=()=>{const a=litAtt(),f=a&&D.l.find(x=>x.id===a.f);try{localStorage.removeItem(AK)}catch(e){}if(!f)return montreAtt();const dq=iso(qp(f));[f].concat(autres(a)).forEach(x=>{x.q=x.qs=dq;bouge(x)});save();montreAtt();toast("Noté : quiz programmé pour le "+crt(f.qs)+".")};
 /* 29/12 : Gmail ne reçoit que du texte par un lien : le mail avec la miniature est copié, à coller dans le message. Copie impossible : texte simple déjà rempli */
-$("gm").onclick=async()=>{if(vide())return;const f=F(),m=f.p.map(p=>p.e||"").filter(okMail),n=f.p.length-m.length;$("gmd").open=true;if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}
+$("gm").onclick=async()=>{if(vide())return;const f=F(),{m,sans}=dest(f),n=sans.length;$("gmd").open=true;if(!m.length){toast("Aucun e-mail dans la liste. Utilisez « Copier le message ».");return}
  let riche=false;try{await navigator.clipboard.write([new ClipboardItem({"text/plain":new Blob([corps(f)],{type:"text/plain"}),"text/html":new Blob([corps(f,null,true)],{type:"text/html"})})]);riche=true}catch(e){}
  const u="https://mail.google.com/mail/?view=cm&fs=1&bcc="+encodeURIComponent(m.join(","))+"&su="+encodeURIComponent(SUJ)+(riche?"":"&body="+encodeURIComponent(corps(f)));
  if(u.length>7500){toast("Le mail est trop long pour s’ouvrir tout prêt : utilisez « Copier le message ».");return}
@@ -1702,6 +1720,7 @@ $("sn").onclick=sync;$("sd").onclick=()=>{SY={u:"",k:""};try{localStorage.remove
 $("sl").onclick=()=>copie(SITE+"formateur.html#c="+b64(SY));
 setInterval(()=>{if(SY.u&&!document.hidden)sync()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});addEventListener("online",sync);
 function recoit(){const c=location.hash.match(/^#c=([\w-]+)$/);if(c){try{const o=u64(c[1]);history.replaceState(null,"",location.pathname);connecte(String(o.u||""),String(o.k||""));toast("Appareil relié à la liste commune.")}catch(e){toast("Ce lien de connexion est incomplet.")}return}
+ if(location.hash==="#suivi"){history.replaceState(null,"",location.pathname);document.querySelector('nav [data-t="th"]').click();return}
  const o=location.hash.match(/^#o=(\w{1,12})$/);if(o){history.replaceState(null,"",location.pathname);D.cur=o[1];document.querySelector('nav [data-t="tf"]').click();
   if(D.l.some(f=>f.id===o[1]))save();else toast("Formation en cours de récupération dans la liste commune…");
   setTimeout(()=>{draw();$("qp").closest("section").scrollIntoView({behavior:"smooth",block:"start"})},300);return}

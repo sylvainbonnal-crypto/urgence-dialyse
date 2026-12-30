@@ -80,9 +80,10 @@ body.fs .ehd .sub{display:none}
 <div id="jfz"></div>
 <p class="al" id="pasG" hidden>Cet appareil n’est pas relié à la liste commune : les évaluations ne pourraient pas être reçues. Ouvrez l’<a href="formateur.html">espace formateur</a>, onglet Sauvegarde, puis revenez ici.</p>
 <div class="ecols"><section><h2>1 · La formation</h2>
-<label>Formation<select id="fs"></select></label>
+<p id="fn" style="font:800 20px/1.25 Archivo,sans-serif;margin:0 0 6px"></p>
+<details id="mod2"><summary style="cursor:pointer;font-weight:700;padding:10px 0;min-height:44px">Changer la formation, le module ou les formateurs</summary><label>Formation<select id="fs"></select></label>
 <label>Module évalué<select id="fm"><option value="1">Module 1</option><option value="2">Module 2</option><option value="">Modules 1 et 2</option></select></label>
-<label>Formateurs<input id="fa" maxlength="60" autocomplete="off" placeholder="Laure, Emmanuel"></label>
+<label>Formateurs<input id="fa" maxlength="60" autocomplete="off" placeholder="Laure, Emmanuel"></label></details>
 <p class="m" id="fi"></p>
 <button class="pri" id="qr">Afficher le QR code pour les participants</button>
 <button id="cl">Copier le lien (à envoyer par message)</button>
@@ -182,7 +183,7 @@ function formateur(){$("vF").hidden=false;
  const nomF=f=>fr(f.d)+(f.t?" · "+f.t:"")+(f.fo?" · "+f.fo:"")+" ("+(f.p||[]).length+")";
  $("fs").innerHTML=L.map(f=>`<option value="${f.id}"${f===pick?" selected":""}>${JOURF.marque(f)}${esc(nomF(f))}</option>`).join("")||'<option value="">Aucune formation dans l’espace formateur</option>';
  const F=()=>L.find(f=>f.id===$("fs").value);
- const regle=()=>{const f=F();$("fm").value=MOD||(f&&f.m)||"";$("fa").value=f&&f.fo||"";$("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur, ou utilisez le lien sans liste.";REP=[];dessine();charge()};
+ const regle=()=>{const f=F();$("fm").value=MOD||(f&&f.m)||"";$("fa").value=f&&f.fo||"";$("fi").textContent=f?((f.p||[]).length?(f.p.length+" participant"+(f.p.length>1?"s":"")+" : leur nom sera proposé sur le téléphone."):"Aucun participant noté : chacun écrira son nom."):"Créez la formation dans l’espace formateur, ou utilisez le lien sans liste.";$("fn").textContent=f?nomF(f):"Aucune formation choisie";if(!f)$("mod2").open=true;REP=[];dessine();charge()};
  /* 29/12 : bandeau des formations du jour (jour.js) ; la page suit la formation en cours */
  let vu=$("fs").value,ec=JOURF.enCours();
  const bande=()=>{const c=JOURF.enCours(),e=L.find(f=>f.id===c),al=e&&c!==$("fs").value?`<div class="jfal"><span>⚠ Attention : la formation en cours est « ${esc(JOURF.nom(e))} ».</span><button type="button" data-jf="${c}">Revenir à la formation en cours</button></div>`:"";
