@@ -43,7 +43,7 @@ const FOP={"2026-12-28":"Emmanuel Marteau, Sylvain Bonnal","2026-12-29":"Emmanue
 const formateursPrevus=()=>{let n=0;D.l.forEach(f=>{const v=FOP[f.d];if(v&&f.fo!==v&&(!f.fo||(f.u||0)<FOT)){f.fo=v;f.u=Date.now();n++}});return n};
 /* ===== COMMUN : identique dans la page et dans le programme Google (Apps Script) ===== */
 /* tout ce qui arrive (fichier, lien, Google) est vérifié avant d'entrer dans la liste */
-function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
+function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&["agent","med"].includes(x.r)?x.r:"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
   s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u),dep:okD(x&&x.dep)})).filter(x=>x.p),
@@ -124,7 +124,7 @@ function drawQ(){const f=F(),z=$(".s-qz");z.hidden=!f;if(!f)return;const d=qp(f)
  $(".s-qi").innerHTML=f.qs?`<b>✓ Quiz ${f.qs>auj()?"programmé dans Gmail pour le":"envoyé le"} ${esc(jour(f.qs).toLocaleDateString("fr-FR"))}.</b>`:prog?`<b>✓ Envoi programmé</b> pour le ${esc(dd)}, dans la liste À faire. <button type="button" class="s-va">Voir la liste</button>`:`Pas encore programmé. Il le sera aussi en touchant « C’est bon pour aujourd’hui ».`}
 function drawL(){const f=F();if(!f||$(".s-ad").hidden)return;const q=nrm($(".s-rc").value);
  const A=D.s.filter(x=>(!x.dep||f.p.some(y=>y.id===x.id))&&(!q||nrm(x.p+x.n).includes(q)||nrm(x.n+x.p).includes(q))).sort(alpha);
- $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
+ $(".s-lc").innerHTML=A.map(x=>`<li><label><input type="checkbox" data-c="${x.id}"${f.p.some(y=>y.id===x.id)?" checked":""}><span>${esc(x.p)} ${esc(x.n)} <small>${x.r==="agent"?"Agent":x.r==="med"?"Médecin":"Infirmier(e)"}</small></span></label></li>`).join("")||`<li class="s-m">${D.s.length?"Aucun nom trouvé.":"La liste des salariés est vide sur cet appareil."}</li>`}
 /* ---------- actions ---------- */
 $(".s-fs").onchange=e=>{if(!e.target.value)return;const x=D.l.find(y=>y.id===e.target.value);if(!e.jf&&!JOURF.permis(x)){draw();return}D.cur=e.target.value;save()};
 $(".s-nf").onclick=()=>{const t=auj(),z=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d))[0],f={id:uid(),d:t,fo:FOP[t]||z&&z.fo||"",t:MOD?"Module "+MOD:"",m:MOD,q:"",qs:"",p:[],u:Date.now()};D.l.push(f);D.cur=f.id;save();$(".s-ad").hidden=false;$(".s-ch").setAttribute("aria-expanded","true");drawL();$(".s-rc").focus()};

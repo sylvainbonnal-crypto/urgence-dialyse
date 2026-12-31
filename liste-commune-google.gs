@@ -24,7 +24,7 @@
  *   la signature est rangée en image, texte « data:image/png… », lue par la page emargement.html pour le PDF).
  * Quiz (module 1 ou 2) fini depuis le lien du mail : la date « Quiz reçu » du participant se remplit seule.
  * Onglet caché « _suivi » : où en est chaque formation (mails envoyés, heure de fin), partagé entre les appareils des formateurs.
- * Version du 30/12/2026 (12, Suivi des formations partagé). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
+ * Version du 31/12/2026 (13, Médecins ; plus de « Formation complète »). Après une modification de ce fichier : Déployer > Gérer les déploiements > crayon > Version : nouvelle version.
  */
 const CLE = 'CHANGEZ-MOI';
 
@@ -35,7 +35,7 @@ const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||"")?s:"",okI=s=>/^\w{1,12}$/.test(s||""
 const same=(a,b)=>nrm(a.p)===nrm(b.p)&&nrm(a.n)===nrm(b.n);
 /* ===== COMMUN : identique dans la page et dans le programme Google (Apps Script) ===== */
 /* tout ce qui arrive (fichier, lien, Google) est vérifié avant d'entrer dans la liste */
-function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&x.r==="agent"?"agent":"ide"});
+function propre(o){const t=(v,k)=>String(v==null?"":v).slice(0,k),num=v=>Number.isFinite(v)?v:0,pers=x=>({id:okI(x&&x.id)||uid(),p:t(x&&x.p,20).trim(),n:t(x&&x.n,30).trim(),e:okMail(t(x&&x.e,90))?x.e:"",r:x&&["agent","med"].includes(x.r)?x.r:"ide"});
  if(!o||!Array.isArray(o.s)||!Array.isArray(o.l))throw 0;
  return {cur:okI(o.cur),x:(Array.isArray(o.x)?o.x:[]).filter(z=>z&&okI(z.id)&&Number.isFinite(z.t)).slice(0,5000).map(z=>({id:z.id,t:z.t})),
   s:o.s.slice(0,2000).map(x=>Object.assign(pers(x),{u:num(x&&x.u),dep:okD(x&&x.dep)},typeof x.ce==="string"?{ce:t(x.ce,40).replace(/^[=+@-]+/,"").trim()}:{})).filter(x=>x.p),
@@ -83,7 +83,7 @@ function doPost(e){
     const avant=JSON.stringify(D);
     if(o.d)fusionner(D,propre(o.d));
     if(JSON.stringify(D)!==avant)ecrire(D);
-    return rep({ok:true,d:D,ce:1});
+    return rep({ok:true,d:D,ce:1,me:1});
   }finally{L.releaseLock()}
 }
 const rep=o=>ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -101,14 +101,16 @@ function lire(){
 function ecrire(D){
   const j=JSON.stringify({s:D.s,l:D.l,x:D.x}),parts=[];for(let i=0;i<j.length;i+=40000)parts.push(['|'+j.slice(i,i+40000)]);
   const sh=feuille('_donnees');sh.clear();sh.getRange(1,1,parts.length,1).setNumberFormat('@').setValues(parts);if(!sh.isSheetHidden())sh.hideSheet();
-  const fr=d=>d?d.split('-').reverse().join('/'):'',mod=f=>f.m?'Module '+f.m:'Formation complète',pro=r=>r==='agent'?'Agent':'Infirmier(e)';
+  const fr=d=>d?d.split('-').reverse().join('/'):'',pro=r=>r==='agent'?'Agent':r==='med'?'Médecin':'Infirmier(e)';
+  /* même règle que modN dans la page : avant novembre 2026, une formation sans module noté = module 1 */
+  const mod=f=>{const z=(f.t||'').match(/module\s*([12])/i);return f.m?'Module '+f.m:z?'Module '+z[1]:f.d<'2026-11-01'?'Module 1':'Modules 1 et 2'};
   const L=D.l.slice().sort((a,b)=>b.d.localeCompare(a.d)),de=s=>L.filter(f=>f.p.some(p=>p.id===s.id));
   tableau('Salariés',['Nom','Prénom','E-mail','Profil','Centre','Statut','Dernière formation','Toutes les formations'],
     D.s.slice().sort((a,b)=>(a.n+a.p).localeCompare(b.n+b.p,'fr')).map(s=>{const F=de(s);return [s.n,s.p,s.e,pro(s.r),s.ce||'',s.dep?'Parti le '+fr(s.dep):'Présent',F[0]?fr(F[0].d)+' · '+mod(F[0]):'',F.map(f=>fr(f.d)+' '+mod(f)).join(' ; ')]}));
   tableau('Formations',['Date','Nom','Module','Formateurs','Participants','Quiz envoyé le','Quiz reçus'],
     L.map(f=>{const M=f.m?[f.m]:['1','2'],ok=f.p.filter(p=>(p.r==='agent'&&!f.m?['2']:M).every(m=>p['q'+m])).length;return [fr(f.d),f.t,mod(f),f.fo,String(f.p.length),fr(f.qs),ok+' / '+f.p.length]}));
   tableau('Participants',['Date','Formation','Formateurs','Nom','Prénom','Profil','Quiz envoyé','Quiz module 1 reçu','Quiz module 2 reçu'],
-    [].concat(...L.map(f=>f.p.map(p=>[fr(f.d),f.t||mod(f),f.fo,p.n,p.p,pro(p.r),fr(p.qe||f.qs),fr(p.q1),fr(p.q2)]))));
+    [].concat(...L.map(f=>f.p.map(p=>[fr(f.d),f.t||mod(f),f.fo,p.n,p.p,pro((D.s.find(s=>s.id===p.id)||p).r),fr(p.qe||f.qs),fr(p.q1),fr(p.q2)]))));
 }
 function tableau(n,h,rows){
   const sh=feuille(n),v=[h].concat(rows);sh.clear();
